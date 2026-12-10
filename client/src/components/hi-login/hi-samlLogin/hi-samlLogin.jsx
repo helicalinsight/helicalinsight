@@ -3,10 +3,12 @@ import { useRef } from 'react';
 import { useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { useSelector } from 'react-redux';
+import { useTranslation } from 'react-i18next';
 import { samlLogin } from '../../../base/service';
 import { loginValidations } from '../../../utils/validations';
 
 export default function HISamlLogin({ loginLogo, setIsNormalLoginForm }) {
+	const { t } = useTranslation();
 	const { saml } = useSelector(state => state.app.applicationSettingsData.userData);
 	const dispatch = useDispatch();
 	const [form] = Form.useForm();
@@ -48,7 +50,7 @@ export default function HISamlLogin({ loginLogo, setIsNormalLoginForm }) {
 				</div>
 				<div className="saml-footer">
 					<Button type="primary" htmlType="submit" className="saml-sign-on" >
-						START SINGLE SIGN-ON
+						{t('auth:START_SSO')}
 					</Button>
 					<a
 						className="login-form-credentials-link"
@@ -56,7 +58,7 @@ export default function HISamlLogin({ loginLogo, setIsNormalLoginForm }) {
 							setIsNormalLoginForm(true);
 						}}
 					>
-						Log In with Credentials
+						{t('auth:LOG_IN_WITH_CREDENTIALS')}
 					</a>
 				</div>
 			</div>

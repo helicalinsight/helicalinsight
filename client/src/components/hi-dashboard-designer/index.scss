@@ -91,13 +91,13 @@
     }
     * {
       .ql-align-right {
-        text-align: right;
+        text-align: end;
       }
       .ql-align-center {
         text-align: center;
       }
       .ql-align-left {
-        text-align: left;
+        text-align: start;
       }
     }
   }
@@ -121,16 +121,17 @@
     * {
       white-space: pre;
       .ql-editor {
-        padding: 2px 0px 0px 10px;
+        padding-block: 2px 0;
+        padding-inline: 10px 0;
       }
       .ql-align-right {
-        text-align: right;
+        text-align: end;
       }
       .ql-align-center {
         text-align: center;
       }
       .ql-align-left {
-        text-align: left;
+        text-align: start;
       }
       margin: 0px !important;
       white-space: pre;
@@ -141,7 +142,7 @@
   .hi-grid-item-options {
     display: none;
     position: absolute;
-    left: 0px;
+    inset-inline-start: 0px;
     z-index: 6;
     width: auto;
     background-color: $hi-white;
@@ -233,16 +234,17 @@
     }
     * {
       .ql-editor {
-        padding: 2px 0px 0px 10px;
+        padding-block: 2px 0;
+        padding-inline: 10px 0;
       }
       .ql-align-right {
-        text-align: right;
+        text-align: end;
       }
       .ql-align-center {
         text-align: center;
       }
       .ql-align-left {
-        text-align: left;
+        text-align: start;
       }
       margin: 0px !important;
       white-space: pre;
@@ -262,7 +264,7 @@
   }
   .hi-grid-item-open-mode-options {
     position: absolute;
-    right: 0px;
+    inset-inline-end: 0px;
     z-index: 3;
     width: auto;
     // background-color: #adc6ff;

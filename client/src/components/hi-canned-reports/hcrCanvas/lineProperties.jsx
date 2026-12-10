@@ -1,15 +1,18 @@
 import { Checkbox, Collapse, Input, Tooltip } from "antd";
+import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import NodeLineStyles from "./canvasProperty/hcrCanvasLineStyles";
 import NodeAlignment from "./nodeAlignment";
 import NodeColorPicker from "./nodeColorPicker";
 import { hcrCanvasPaneHelperMethods } from "./hcrCanvasPaneHelperMethods";
 import ElementProperties from "./elementProperties";
+import { getRtlPlacement } from "../../../i18n/direction";
 const { getHcrPropertyTooltipInfo } = hcrCanvasPaneHelperMethods
 
 const { TextArea } = Input;
 
 export default function LineProperties({ EditorPanels, onNodeConfigChange, nodeConfig }) {
+    const { t, i18n } = useTranslation();
     const { InputFiled, Position, InputNumberFiled, Size, SelectField } = EditorPanels;
     const designerProperties = useSelector(state => state.cannedReports.present?.hCROldConfigurations?.HCR?.HCR?.designerProperties || {});
     const { lineDirection } = designerProperties;
@@ -27,12 +30,12 @@ export default function LineProperties({ EditorPanels, onNodeConfigChange, nodeC
     } = tooltipInfo || {};
 
     const selectTypes = [{
-        title: "Direction",
+        title: t("cannedReports:DIRECTION"),
         options: lineDirection,
         key: 'direction',
         tooltip: tooltip_lineDirection
     }, {
-        title: "Style Name",
+        title: t("cannedReports:STYLE_NAME"),
         options: ["None", ...(customStyles.map((ele) => ele.styleName) || [])],
         key: 'styleName',
         tooltip: tooltip_lintStyleName
@@ -40,7 +43,7 @@ export default function LineProperties({ EditorPanels, onNodeConfigChange, nodeC
 
     const checkOptions = [
         {
-            label: 'Print repeated values',
+            label: t('cannedReports:PRINT_REPEATED_VALUES'),
             key: 'printRepeatedValues',
             tooltip: tooltip_printRepeatedValues
         }
@@ -74,7 +77,7 @@ export default function LineProperties({ EditorPanels, onNodeConfigChange, nodeC
 
     return <>
         <Collapse defaultActiveKey={'alignment'} size={'small'} className="node-property-collapse" >
-            <Collapse.Panel header={<span className="node-property-title">Line Styles</span>}
+            <Collapse.Panel header={<span className="node-property-title">{t("cannedReports:LINE_STYLES")}</span>}
                 key={'alignment'}
             >
                 <NodeLineStyles hideLineStyleTitle={true} InputNumberFiled={InputNumberFiled} SelectField={SelectField} nodeValues={nodeValues} onPropertyChange={onPropertyChange} />
@@ -114,15 +117,15 @@ export default function LineProperties({ EditorPanels, onNodeConfigChange, nodeC
                     })}
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'end' }}>
-                    <NodeColorPicker onPropertyChange={({ value }) => { onPropertyChange({ key: 'lineStyles', value: { ...nodeValues.lineStyles, color: value } }) }} clrVal={nodeValues.lineStyles.color} keyWord="color" label={'Color'} placement={'bottomLeft'} tooltip={tooltip_color} />
+                    <NodeColorPicker onPropertyChange={({ value }) => { onPropertyChange({ key: 'lineStyles', value: { ...nodeValues.lineStyles, color: value } }) }} clrVal={nodeValues.lineStyles.color} keyWord="color" label={t('common:COLOR')} placement={'bottomLeft'} tooltip={tooltip_color} />
                     {checkOptions.map(ele => {
                         return <div>
-                            <Checkbox style={{ marginLeft: 0, verticalAlign: 'sub' }}
+                            <Checkbox style={{ marginInlineStart: 0, verticalAlign: 'sub' }}
                                 onChange={(e) => {
                                     onPropertyChange({ key: 'lineStyles', value: { ...nodeValues.lineStyles, printRepeatedValues: e.target.checked } })
                                 }}
                                 checked={nodeValues.lineStyles[ele.key]}>
-                                {getTooltipInfo({ label: ele.label, tooltip: ele.tooltip, placement: 'left' })}
+                                {getTooltipInfo({ label: ele.label, tooltip: ele.tooltip, placement: getRtlPlacement('left', i18n.language) })}
                             </Checkbox>
                         </div>
                     })}
@@ -131,7 +134,7 @@ export default function LineProperties({ EditorPanels, onNodeConfigChange, nodeC
         </Collapse>
         {/* <Divider className="group-divider" /> */}
         <Collapse size={'small'} className="node-property-collapse" >
-            <Collapse.Panel header={<span className="node-property-title">Alignment</span>}
+            <Collapse.Panel header={<span className="node-property-title">{t("common:ALIGNMENT")}</span>}
                 key={'alignment'}
             >
                 <NodeAlignment onPropertyChange={onPropertyChange} nodeValues={nodeValues} InputNumberFiled={InputNumberFiled} Position={Position} Size={Size} />
@@ -139,13 +142,13 @@ export default function LineProperties({ EditorPanels, onNodeConfigChange, nodeC
         </Collapse>
         <Collapse size={"small"} className="node-property-collapse">
             <Collapse.Panel
-                header={<span className="node-property-title">Properties</span>}
+                header={<span className="node-property-title">{t("common:PROPERTIES")}</span>}
                 key={"Properties"}
             >
                 <ElementProperties
                     InputFiled={InputFiled}
                     getLabel={getTooltipInfo}
-                    component="Line"
+                    component={t("cannedReports:LINE")}
                     properties={nodeValues.properties || []}
                     componentId={nodeValues.id}
                     onPropertyChange={(updatedProperties) => {

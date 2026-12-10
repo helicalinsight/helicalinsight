@@ -1,10 +1,15 @@
 import createIBDashboardBridge, {
   DASHBOARD_CREATE_TILE,
+  INSTANT_DASHBOARD_GRID_SPACING,
+  INSTANT_FILTER_LAYOUT_HEIGHT,
+  applyDashboardOnDesigner,
   hasDashboardTileModel,
   matchStepReportModel,
+  withInstantDashboardGridSpacing,
 } from "../../../components/bridges/dashboard/dashboard-bridge";
 import createHReportBridge from "../../../components/bridges/hreport/hreport-bridge";
 import { getReportById } from "../../../components/bridges/hreport/utils";
+import actionTypes from "../../../redux/actions/actionTypes";
 
 jest.mock("../../../components/bridges/hreport/hreport-bridge", () => ({
   __esModule: true,
@@ -699,4 +704,88 @@ describe("createIBDashboardBridge - init flow", () => {
     });
     await expect(bridge.init()).resolves.toBeUndefined();
   });
+});
+
+describe("applyDashboardOnDesigner grid spacing", () => {
+  it("exposes Instant BI card spacing with visible canvas padding", () => {
+    expect(INSTANT_DASHBOARD_GRID_SPACING).toEqual({
+      horizontalMargin: 10,
+      verticalMargin: 10,
+      containerMarginHorizontal: 50,
+      containerMarginVertical: 20,
+    });
+  });
+
+  it("dispatches updateGridSettings with Instant BI spacing after storing the config", () => {
+    mockBridgeSuccess();
+    const dispatch = jest.fn();
+    const dashboardConfig = {
+      gridItemsData: [makeTile({ id: "text-1", compType: "text" })],
+      layout: [{ i: "text-1", x: 0, y: 0, w: 12, h: 1 }],
+      gridSettings: [],
+    };
+
+    const bridge = applyDashboardOnDesigner({ dispatch, dashboardConfig });
+
+    expect(bridge).not.toBeNull();
+    expect(dispatch).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: actionTypes.STORE_DASHBOARD_CONFIG,
+      }),
+    );
+    expect(dispatch).toHaveBeenCalledWith({
+      type: actionTypes.UPDATE_GRID_SETTINGS,
+      payload: [
+        { groupId: "grid", key: "horizontalMargin", value: 10 },
+        { groupId: "grid", key: "verticalMargin", value: 10 },
+        { groupId: "grid", key: "containerMarginHorizontal", value: 50 },
+        { groupId: "grid", key: "containerMarginVertical", value: 20 },
+        { groupId: "border", key: "enable", value: false },
+      ],
+    });
+  });
+
+  it("patches gridSettings margins onto an assembled dashboard config", () => {
+    const config = withInstantDashboardGridSpacing({
+      gridItemsData: [makeTile({ id: "chart-1" })],
+      layout: [{ i: "chart-1", x: 0, y: 0, w: 6, h: 4 }],
+      gridSettings: [
+        { key: "grid", values: { horizontalMargin: 0, verticalMargin: 0, containerMarginHorizontal: 0, containerMarginVertical: 0 } },
+        { key: "border", values: { enable: true } },
+      ],
+    });
+
+    expect(config.gridSettings.find((entry) => entry.key === "grid").values).toMatchObject({
+      horizontalMargin: 10,
+      verticalMargin: 10,
+      containerMarginHorizontal: 50,
+      containerMarginVertical: 20,
+    });
+    expect(config.gridSettings.find((entry) => entry.key === "border").values.enable).toBe(false);
+  });
+
+  it("shortens instant filter and apply-reset rows so content below sits closer", () => {
+    expect(INSTANT_FILTER_LAYOUT_HEIGHT).toBe(0.5);
+    const config = withInstantDashboardGridSpacing({
+      gridItemsData: [
+        { id: "text-1", compType: "html-component", initialPosition: { i: "text-1", x: 0, y: 0, w: 12, h: 2 } },
+        { id: "filter-1", compType: "filter-component", initialPosition: { i: "filter-1", x: 0, y: 2, w: 3, h: 1 } },
+        { id: "apply-1", compType: "apply-reset", initialPosition: { i: "apply-1", x: 3, y: 2, w: 2, h: 1 } },
+        { id: "chart-1", compType: DASHBOARD_CREATE_TILE, initialPosition: { i: "chart-1", x: 0, y: 3, w: 6, h: 4 } },
+      ],
+      layout: [
+        { i: "text-1", x: 0, y: 0, w: 12, h: 2 },
+        { i: "filter-1", x: 0, y: 2, w: 3, h: 1 },
+        { i: "apply-1", x: 3, y: 2, w: 2, h: 1 },
+        { i: "chart-1", x: 0, y: 3, w: 6, h: 4 },
+      ],
+      gridSettings: [{ key: "grid", values: {} }],
+    });
+
+    expect(config.layout.find((entry) => entry.i === "filter-1")).toMatchObject({ h: 0.5, y: 2 });
+    expect(config.layout.find((entry) => entry.i === "apply-1")).toMatchObject({ h: 0.5, y: 2 });
+    expect(config.layout.find((entry) => entry.i === "chart-1")).toMatchObject({ y: 2.5 });
+    expect(config.gridItemsData.find((item) => item.id === "filter-1").initialPosition.h).toBe(0.5);
+  });
+
 });

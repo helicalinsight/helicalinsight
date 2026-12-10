@@ -16,20 +16,20 @@
     padding: 10px 0px 10px 0px;
   }
   .hi-sidebar-file-browser-button {
-    text-align: left;
+    text-align: start;
   }
 }
 .sidebar-footer-text-left {
-  text-align: left;
-  padding-left: 5px;
+  text-align: start;
+  padding-inline-start: 5px;
 }
 
 .sidebar-footer-text-right {
-  text-align: right;
-  padding-right: 5px;
+  text-align: end;
+  padding-inline-end: 5px;
 }
 
 .sidebar-footer-text-right-hr{
-  text-align: right;
-  padding-right: 20px;
+  text-align: end;
+  padding-inline-end: 20px;
 }

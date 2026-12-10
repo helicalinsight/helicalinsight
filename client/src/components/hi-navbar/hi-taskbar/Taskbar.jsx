@@ -2,6 +2,7 @@ import { Fragment } from "react";
 import { DownOutlined, EditFilled } from "@ant-design/icons";
 import { Dropdown, List, Tooltip, Checkbox } from "antd";
 import { useDispatch, useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import { appActions } from "../../../redux/actions";
 import { leftMenuDrop, taskbarItems } from "../helperMethods";
 import { TaskbarIcon } from "../../common/custom-icons/CustomIcon";
@@ -22,6 +23,7 @@ const LayoutOptions = ({ options, defaultValue, callBack }) => {
 };
 
 const Taskbar = ({ activeRoute, taskbar, hideToggleSidebar = false }) => {
+  const { t } = useTranslation();
   const tutorialData = useSelector((state) => state.app.tutorialData);
   let leftMenu = taskbar ? taskbar : taskbarItems(activeRoute);
   const dispatch = useDispatch();
@@ -40,7 +42,7 @@ const Taskbar = ({ activeRoute, taskbar, hideToggleSidebar = false }) => {
     leftMenu = [
       ...leftMenu,
       {
-        tooltip: "Toggle Sidebar",
+        tooltip: t("Header:TOGGLE_SIDEBAR"),
         customClassName: "hi-navbar-toggle-sidebar-icon",
         icon: <TaskbarIcon />,
         callBack: () => {

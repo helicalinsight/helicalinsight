@@ -1,6 +1,7 @@
 import { Button, Drawer } from "antd";
 import { cloneDeep, isEqual } from "lodash-es";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import requests from "../../../base/requests";
 import { hcrActions } from "../../../redux/actions";
@@ -23,6 +24,7 @@ import {
   validateNodes,
 } from "../hcrHelperMethods";
 import HcrFilters from "./hcrFilters";
+import { getRtlPlacement } from "../../../i18n/direction";
 
 const HCRFiltersDrawer = ({
   hcrFiltersDrawerStatus,
@@ -42,6 +44,7 @@ const HCRFiltersDrawer = ({
   tableStyles = [],
   maybeFetchJrxml = () => { }
 }) => {
+  const { t, i18n } = useTranslation();
   const dispatch = useDispatch();
   const Notify = notify(dispatch);
   const { previewRequest } = requests.cannedReport(dispatch);
@@ -199,8 +202,8 @@ const HCRFiltersDrawer = ({
 
   return (
     <Drawer
-      title={<span className="hi-drawer-title">Filters</span>}
-      placement={previewParameters?.position?.toLowerCase() || "right"}
+      title={<span className="hi-drawer-title">{t("cannedReports:FILTERS")}</span>}
+      placement={getRtlPlacement(previewParameters?.position?.toLowerCase() || "right", i18n.language)}
       width={"24%"}
       zIndex={1000}
       mask={!isPreviewing}
@@ -220,7 +223,7 @@ const HCRFiltersDrawer = ({
             applyChanges(filters);
           }}
         >
-          Apply
+          {t("common:APPLY")}
         </Button>
       }
     >

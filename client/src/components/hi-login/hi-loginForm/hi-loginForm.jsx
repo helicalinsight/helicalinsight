@@ -1,5 +1,6 @@
 import { Form, Input, Button, Row, Col, Typography, Image, Radio, Space } from 'antd';
 import { useSelector, useDispatch } from 'react-redux';
+import { useTranslation } from 'react-i18next';
 import { loginValidations } from '../../../utils/validations';
 import { useHistory, useLocation } from 'react-router-dom';
 import { loginHandlers } from '../helperMethods';
@@ -18,6 +19,7 @@ export function credentialsValidator(credentials) {
 }
 
 function HILoginForm({ defaultAdmin, defaultUser, loginLogo, setIsNormalLoginForm }) {
+	const { t } = useTranslation();
 	const [form] = Form.useForm();
 	const { nxtRoute, applicationSettingsData, activeRoute, isAuthenticated } = useSelector((state) => state.app);
 	const dispatch = useDispatch();
@@ -47,7 +49,7 @@ function HILoginForm({ defaultAdmin, defaultUser, loginLogo, setIsNormalLoginFor
 		<Form data-testid="hi-login-form" className="main-login-form" layout="vertical" initialValues={{ username: '', password: '', organization: '' }}
 			form={form} autoComplete="off" onFinish={loginHandler}>
 			{loginLogo}
-			<Form.Item className="login-form-item" label="ORGANIZATION NAME" name="organization">
+			<Form.Item className="login-form-item" label={t('auth:ORGANIZATION_NAME')} name="organization">
 				<Input
 					addonBefore={
 						<Image
@@ -56,7 +58,7 @@ function HILoginForm({ defaultAdmin, defaultUser, loginLogo, setIsNormalLoginFor
 							className="org-logo"
 							preview={false}
 							src="images/hi-loginPageImages/org.png"
-							alt="organization"
+							alt={t('auth:ORG_ALT')}
 						/>
 					}
 				/>
@@ -64,7 +66,7 @@ function HILoginForm({ defaultAdmin, defaultUser, loginLogo, setIsNormalLoginFor
 			<Form.Item
 				autoFocus
 				className="login-form-item"
-				label="USER NAME"
+				label={t('auth:USER_NAME')}
 				name="username"
 				rules={[{ validator: loginValidations }]}
 			// validateTrigger="onFinish"
@@ -77,14 +79,14 @@ function HILoginForm({ defaultAdmin, defaultUser, loginLogo, setIsNormalLoginFor
 							className="user-logo"
 							preview={false}
 							src="images/hi-loginPageImages/user.png"
-							alt="user"
+							alt={t('auth:USER_ALT')}
 						/>
 					}
 				/>
 			</Form.Item>
 			<Form.Item
 				className="login-form-item"
-				label="PASSWORD"
+				label={t('auth:PASSWORD')}
 				name="password"
 				rules={[{ validator: loginValidations }]}
 			// validateTrigger="onFinish"
@@ -97,14 +99,14 @@ function HILoginForm({ defaultAdmin, defaultUser, loginLogo, setIsNormalLoginFor
 							className="password-logo"
 							preview={false}
 							src="images/hi-loginPageImages/pass.png"
-							alt="password"
+							alt={t('auth:PASSWORD_ALT')}
 						/>
 					}
 				/>
 			</Form.Item>
 			<Form.Item className="login-form-item login-btn">
 				<Button type="primary" htmlType="submit">
-					LOG IN
+					{t('auth:LOG_IN')}
 				</Button>
 			</Form.Item>
 			{!applicationSettingsData?.hideDefaultLoginButtons && <Row justify="space-around" className="login-form-actions" gutter={5}>
@@ -126,10 +128,10 @@ function HILoginForm({ defaultAdmin, defaultUser, loginLogo, setIsNormalLoginFor
 							className="login-form-img-responsive"
 							preview={false}
 							src="images/hi-loginPageImages/admin_signin.png"
-							alt="admin"
+							alt={t('auth:ADMIN_ALT')}
 						/>
 						<Paragraph className="action-text">
-							Default <br /> Admin
+							{t('auth:DEFAULT_ADMIN_LINE1')} <br /> {t('auth:DEFAULT_ADMIN_LINE2')}
 						</Paragraph>
 					</Button>
 				</Col>
@@ -151,10 +153,10 @@ function HILoginForm({ defaultAdmin, defaultUser, loginLogo, setIsNormalLoginFor
 							className="login-form-img-responsive"
 							preview={false}
 							src="images/hi-loginPageImages/user_signin.png"
-							alt="user"
+							alt={t('auth:USER_ALT')}
 						/>
 						<Paragraph className="action-text">
-							Default <br /> User
+							{t('auth:DEFAULT_USER_LINE1')} <br /> {t('auth:DEFAULT_USER_LINE2')}
 						</Paragraph>
 					</Button>
 				</Col>
@@ -167,7 +169,7 @@ function HILoginForm({ defaultAdmin, defaultUser, loginLogo, setIsNormalLoginFor
 							setIsNormalLoginForm(false);
 						}}
 					>
-						Log In with SAML
+						{t('auth:LOG_IN_WITH_SAML')}
 					</a>
 				</div>
 			)}

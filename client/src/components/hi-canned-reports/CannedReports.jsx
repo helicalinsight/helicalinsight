@@ -20,9 +20,9 @@ import {
   Typography,
 } from "antd";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { Panel, PanelGroup } from "react-resizable-panels";
-import { VList } from "virtuallist-antd";
 import { HITabs } from "..";
 import "../../../node_modules/codemirror/lib/codemirror.css";
 import "../../../node_modules/codemirror/mode/css/css.js";
@@ -48,14 +48,16 @@ import {
   dataProcessorHcr,
   fetchGetDataSourceHcr,
   getDataSourceType,
+  getHcrSidebarPanes,
   handleRunQuery,
-  hcrSidebarPanes,
   intToStringFuncHcr,
 } from "./hcrHelperMethods.js";
 import HcrParameterDrawer from "./hcrParameterDrawer.jsx";
 import HcrSidebar from "./hcrSidebar.jsx";
+import PreviewColumnSettings from "../common/components/preview-column-settings.jsx";
 import LoadingBar from "../common/components/hi-loading-bar.jsx";
 import QuerySettings from "../common/components/query-settings.jsx";
+import { getRtlPlacement } from "../../i18n/direction";
 const { Paragraph, Title, Text } = Typography;
 
 const hcrSidebarWidth = 16.4;
@@ -72,6 +74,7 @@ function CannedReports({
   resetQueryuuids = () => { },
   handleUpdateQueryuuids = () => { },
 }) {
+  const { t, i18n } = useTranslation();
   const activeTab =
     useSelector((state) =>
       state.cannedReports.present.hcrTabData.panes.find(
@@ -111,10 +114,18 @@ function CannedReports({
         (connType) => connType.dataSourcePane === selectedDS?.dataSourcePane,
       )
       ?.menu?.find((query) => query.id === selectedDS?.id) || null;
+  const previewFields = useMemo(
+    () => reqQuery?.executeQueryData?.field || [],
+    [reqQuery?.executeQueryData?.field],
+  );
+  const previewFieldNames = useMemo(
+    () => previewFields.map((field) => field.name),
+    [previewFields],
+  );
   const addTabRef = useRef(null);
   const dispatch = useDispatch();
   const [connectionData, setConnectionData] = useState([]);
-  const [treeVal, setTreeVal] = useState("Add Connection");
+  const [treeVal, setTreeVal] = useState(null);
   const Notify = notify(dispatch);
   const isQuerySaved = reqQuery?.isSaved || reqQuery === null;
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -125,7 +136,15 @@ function CannedReports({
     requests.cannedReport(dispatch);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [open, setOpen] = useState(false);
+  const [previewColumnNames, setPreviewColumnNames] = useState([]);
+  const [enablePreviewHorizontalScroll, setEnablePreviewHorizontalScroll] =
+    useState(false);
   const isQuery = selectedDS?.dataSourcePane !== hcrDSParameter;
+
+  useEffect(() => {
+    setPreviewColumnNames(previewFieldNames);
+  }, [previewFieldNames]);
+
   // Clean when tab changesss
   useEffect(() => {
     document
@@ -139,7 +158,7 @@ function CannedReports({
         const { baseType, id } = reqQuery.connectionDetails;
         setTreeVal(`${baseType}-${id}`);
       } else {
-        setTreeVal("Add Connection");
+        setTreeVal(null);
       }
     }
   }, [selectedDS, reqQuery?.connectionDetails]);
@@ -149,7 +168,7 @@ function CannedReports({
       const { baseType, id } = reqQuery.connectionDetails;
       setTreeVal(`${baseType}-${id}`);
     } else {
-      setTreeVal("Add Connection");
+      setTreeVal(null);
     }
     setDropdownOpen(false);
   }, [reqQuery?.connectionDetails]);
@@ -220,7 +239,7 @@ function CannedReports({
                     </Paragraph>
                   </Tooltip>
                   <Popover
-                    placement={"left"}
+                    placement={getRtlPlacement("left", i18n.language)}
                     overlayClassName="hcr-ds-popover"
                     content={getTooltip({
                       id,
@@ -252,43 +271,47 @@ function CannedReports({
   function getPreviewTabCls() {
     if (reqQuery) {
       const field = [];
-      reqQuery.executeQueryData?.field?.forEach((ele) => {
-        field.push({
-          title: () => (
-            <Tooltip
-              mouseEnterDelay={constants.mouseEnterDelay}
-              title={ele.name}
-            >
-              <Title
-                style={{ margin: 0, maxWidth: 120, }}
-                level={5}
-                // style={{ maxWidth: 60, marginBottom: 0 }}
-                ellipsis={true}
-              >
-                {ele.name}
-              </Title>
-            </Tooltip>
-          ),
-          dataIndex: ele.name,
-          key: ele.name,
-          className: "table-ellipsis",
-          render: (name, record) => {
-            return (
+      previewFields
+        .filter((ele) => previewColumnNames.includes(ele.name))
+        .forEach((ele) => {
+          field.push({
+            title: () => (
               <Tooltip
-                overlayClassName="security-validateTable-tooltip"
-                title={name}
+                mouseEnterDelay={constants.mouseEnterDelay}
+                title={ele.name}
               >
-                <Paragraph
-                  style={{ maxWidth: 120, marginBottom: 0 }}
-                  ellipsis={true}
+                <Title
+                  style={{
+                    margin: 0,
+                    fontSize: 14,
+                  }}
+                  level={5}
                 >
-                  {name}
-                </Paragraph>
+                  {ele.name}
+                </Title>
               </Tooltip>
-            );
-          },
+            ),
+            dataIndex: ele.name,
+            key: ele.name,
+            render: (name, record) => {
+              return (
+                <Tooltip
+                  overlayClassName="security-validateTable-tooltip"
+                  title={name}
+                >
+                  <Paragraph
+                    style={{
+                      marginBottom: 0,
+                      fontSize: 12,
+                    }}
+                  >
+                    {name}
+                  </Paragraph>
+                </Tooltip>
+              );
+            },
+          });
         });
-      });
       return field;
     }
     return [];
@@ -308,23 +331,11 @@ function CannedReports({
     }
   };
 
-  const vComponents = useMemo(() => {
-    let obj = {
-      vid: "hcrPreview",
-      resetTopWhenDataChange: false,
-      height: "100%",
-    };
-    // if (executeData?.data.length > 4) {
-    //     obj.height = 260;
-    // }
-    return VList(obj);
-  }, []);
-
   function refreshDSList() {
     fetchGetDataSourceHcr({
       dispatch, cb: () => {
         Notify.success({
-          message: "DataSources List refreshed successfully",
+          message: t("cannedReports:DATASOURCES_REFRESHED_SUCCESSFULLY"),
         });
       }
     });
@@ -403,7 +414,7 @@ function CannedReports({
               // remove={deleteReport}
               tabData={{
                 activeKey: sidebarPaneActiveKey,
-                panes: hcrSidebarPanes,
+                panes: getHcrSidebarPanes(t),
               }}
               setTabData={handleSideTabs}
               className="cr-left-tabs"
@@ -443,7 +454,7 @@ function CannedReports({
                         />
                       </span>
                     ) : null}
-                    Editor Pane: {reqQuery?.name}
+                    {t("cannedReports:EDITOR_PANE")}: {reqQuery?.name}
                   </span>
                   {checkIfGroovyConnection(reqQuery) ? (
                     <span className="hcr-selectedEditor selected-editor">
@@ -458,8 +469,8 @@ function CannedReports({
                 <div className="edtr-pane-editor-info-conn">
                   {isQuery && (
                     <Tooltip
-                      title="Query execution is mandatory to reflect field names and no.of fields in fields section."
-                      placement="right"
+                      title={t("cannedReports:QUERY_EXECUTION_MANDATORY_TOOLTIP")}
+                      placement={getRtlPlacement("right", i18n.language)}
                     >
                       <InfoCircleOutlined />
                     </Tooltip>
@@ -471,7 +482,7 @@ function CannedReports({
                       alignItems: "center",
                       width: 220,
                       justifyContent: "space-between",
-                      marginRight: 5,
+                      marginInlineEnd: 5,
                     }}
                   >
                     <TreeSelect
@@ -479,7 +490,7 @@ function CannedReports({
                       className="connection-tree"
                       open={dropdownOpen}
                       onDropdownVisibleChange={(open) => setDropdownOpen(open)}
-                      value={treeVal}
+                      value={treeVal || t("cannedReports:ADD_CONNECTION")}
                       dropdownStyle={{
                         maxHeight: 400,
                         overflow: "auto",
@@ -500,7 +511,7 @@ function CannedReports({
                           }
                         } else {
                           Notify.warning({
-                            message: "Please select a query",
+                            message: t("cannedReports:PLEASE_SELECT_A_QUERY"),
                           });
                         }
                       }}
@@ -522,7 +533,7 @@ function CannedReports({
                         );
                       }}
                     />
-                    <Tooltip title="Refresh" placement="left">
+                    <Tooltip title={t("common:REFRESH")} placement={getRtlPlacement("left", i18n.language)}>
                       <SyncOutlined
                         data-testid="hcr-refresh-icon"
                         onClick={() => {
@@ -554,7 +565,7 @@ function CannedReports({
                     <div className={"editor-container hcr-editor-container"}>
                       <Editor
                         className="hcr-editor"
-                        value={reqQuery?.config}
+                        value={reqQuery?.config ?? ""}
                         onChange={(value) => {
                           dispatch(
                             hcrHandleEditingDsPaneItem({
@@ -577,7 +588,7 @@ function CannedReports({
                       {!(reqQuery?.config || "").length ? (
                         <div className="hcr-editor-placeholder-container">
                           <span className="placeholder-text">
-                            Please write a query and save/run
+                            {t("cannedReports:WRITE_QUERY_AND_SAVE_RUN")}
                           </span>
                         </div>
                       ) : null}
@@ -599,7 +610,7 @@ function CannedReports({
                             );
                           }}
                         >
-                          Save
+                          {t("common:SAVE")}
                         </Button>
                         <Button
                           className={`editor-run ${isQuerySaved &&
@@ -617,15 +628,15 @@ function CannedReports({
                           onClick={() => {
                             if (!reqQuery) {
                               Notify.warning({
-                                message: "Please select a query",
+                                message: t("cannedReports:PLEASE_SELECT_A_QUERY"),
                               });
                             } else if (!reqQuery.isSaved) {
                               Notify.warning({
-                                message: "Please save the query",
+                                message: t("cannedReports:PLEASE_SAVE_THE_QUERY"),
                               });
                             } else if (!reqQuery.connectionDetails) {
                               Notify.warning({
-                                message: "Please add the connection",
+                                message: t("cannedReports:PLEASE_ADD_THE_CONNECTION"),
                               });
                             } else {
                               let paraList =
@@ -673,7 +684,7 @@ function CannedReports({
                             }
                           }}
                         >
-                          Run
+                          {t("common:RUN")}
                         </Button>
                       </div>
                     </div>
@@ -683,21 +694,32 @@ function CannedReports({
                     <div className="data-preview-container">
                       <div className="data-preview-header">
                         <div className="data-preview-title">
-                          <b>Data Preview</b>
+                          <b>{t("cannedReports:DATA_PREVIEW")}</b>
                           <Tooltip
-                            title="Only 10 records will be shown."
-                            placement="left"
+                            title={t("cannedReports:ONLY_10_RECORDS_SHOWN")}
+                            placement={getRtlPlacement("left", i18n.language)}
                           >
                             <InfoCircleOutlined />
                           </Tooltip>
                         </div>
+                        <PreviewColumnSettings
+                          columnNames={previewFieldNames}
+                          selectedColumnNames={previewColumnNames}
+                          horizontalScroll={enablePreviewHorizontalScroll}
+                          onApply={(columns, horizontalScroll) => {
+                            setPreviewColumnNames(columns);
+                            setEnablePreviewHorizontalScroll(horizontalScroll);
+                          }}
+                        />
                       </div>
                       {hcrQueryRunning && (
                         <div className="data-preview-loading-bar">
                           <LoadingBar handleClick={handleAbort} />
                         </div>
                       )}
-                      <div className="data-preview-content">
+                      <div
+                        className={`data-preview-content ${enablePreviewHorizontalScroll ? "data-preview-content-scroll" : "data-preview-content-wrap"}`}
+                      >
                         {hcrQueryRunning ? (
                           <CustomSkeletonFilebrowser />
                         ) : (
@@ -705,15 +727,19 @@ function CannedReports({
                             className="query-preview-table"
                             dataSource={reqQuery?.executeQueryData?.data || []}
                             columns={[...getPreviewTabCls()]}
-                            pagination={false}
+                            scroll={
+                              enablePreviewHorizontalScroll
+                                ? { x: "max-content" }
+                                : undefined
+                            }
+                            pagination={true}
                             size={"small"}
-                            tableLayout="auto"
+                            tableLayout={enablePreviewHorizontalScroll ? "auto" : "fixed"}
                             // scroll={{ y: 160 }}
                             rowClassName={(record, index) => {
                               let className = index % 2 && "table-row-color";
                               return className;
                             }}
-                            components={vComponents}
                           />
                         )}
                       </div>
@@ -729,8 +755,8 @@ function CannedReports({
                         : <DataSourcePanes tabNum={tabNum} contentTab={tabPanes.activeKey} />}
                 </Col> */}
         <Drawer
-          title={"Groovy configuration info"}
-          placement="right"
+          title={t("cannedReports:GROOVY_CONFIGURATION_INFO")}
+          placement={getRtlPlacement("right", i18n.language)}
           width="50%"
           onClose={() => setOpen(false)}
           visible={open}
@@ -739,28 +765,23 @@ function CannedReports({
           <div style={{ padding: "20px" }}>
             <Paragraph>
               <Text level={2}>
-                In the Groovy section, we write the query/groovy code that will
-                be executed to generate the report data. We can dynamically
-                change the report content based on specific conditions which are
-                used in the snippet. Here, we may specify a where clause in
-                order to filter out the data based on the{" "}
-                <b>user, org, profile, role</b> session variables. The value of
-                these variables are retrived from GroovyUsersSession object.
+                {t("cannedReports:GROOVY_INFO_DESCRIPTION_PREFIX")}{" "}
+                <b>user, org, profile, role</b>{" "}
+                {t("cannedReports:GROOVY_INFO_DESCRIPTION_SUFFIX")}
               </Text>
             </Paragraph>
 
             <Col>
-              <b>Note:</b>
+              <b>{t("cannedReports:NOTE")}:</b>
               <p>
-                The method{" "}
+                {t("cannedReports:GROOVY_SESSION_NOTE_PREFIX")}{" "}
                 <b>GroovyUsersSession.getValue('sessionVariableExpression')</b>{" "}
-                always return a String value.
+                {t("cannedReports:GROOVY_SESSION_NOTE_SUFFIX")}
               </p>
             </Col>
-            <Title level={4}>How to use?</Title>
+            <Title level={4}>{t("cannedReports:HOW_TO_USE")}</Title>
             <p>
-              Copy the below example and modify the code according to your
-              requirement.
+              {t("cannedReports:GROOVY_COPY_INSTRUCTION")}
             </p>
             <CopyText
               databaseDialect={"groovyCopyCode"}
@@ -798,7 +819,7 @@ public String evalCondition() {
             </Collapse>
 
             <Paragraph>
-              We can use the user session variables along with query parameters:
+              {t("cannedReports:GROOVY_SESSION_VARS_INTRO")}
             </Paragraph>
             {/* user */}
             <Row>
@@ -866,7 +887,7 @@ public String evalCondition() {
             <Row wrap align="middle">
               <Col>
                 <Paragraph>
-                  <Text strong>report parameters :</Text>
+                  <Text strong>{t("cannedReports:REPORT_PARAMETERS")} :</Text>
                 </Paragraph>
               </Col>
               <Col>
@@ -878,7 +899,7 @@ public String evalCondition() {
               </Col>
               <Col>
                 <Paragraph>
-                  <Text strong> eg :</Text>
+                  <Text strong> {t("cannedReports:EXAMPLE_ABBR")} :</Text>
                 </Paragraph>
               </Col>
               <Col>

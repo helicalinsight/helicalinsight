@@ -62,7 +62,7 @@ describe("Rendering Intial view", () => {
     );
     expect(screen.queryByTestId(/hi-notifications-title/i)).toBeTruthy();
     expect(screen.queryByTestId(/hi-notifications-title/i).innerHTML).toBe(
-      "No Notifications"
+      "No notifications"
     );
   });
 });

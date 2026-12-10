@@ -18,6 +18,7 @@ import {
   Popover,
 } from "antd";
 import { useSelector, useDispatch } from "react-redux";
+import { useTranslation } from "react-i18next";
 import { fileBrowserActions } from "../../../redux/actions";
 import { useDebounce } from "../../../hooks";
 import { searchData } from "../helperMethods.js";
@@ -41,6 +42,7 @@ const { TabPane } = Tabs;
 const { Search } = Input;
 
 const FilterByType = (props) => {
+  const { t } = useTranslation();
   const { filterOptions } = props;
   const dispatch = useDispatch();
 
@@ -55,12 +57,12 @@ const FilterByType = (props) => {
     filterOptions.length > 1 && (
       <Menu className="fb-filters" selectable defaultSelectedKeys={["all"]} onClick={onFilterChange}>
         <Menu.Item className="fb-filter-item" key={"all"} value={"all"} icon={<SettingFilled />}>
-          All
+          {t("common:ALL")}
         </Menu.Item>
         {filterOptions.map((option) => (
           <Menu.Item className="fb-filter-item" icon={option.icon} key={option.value} value={option.value}>
             <Tooltip title={option.value} placement="right">
-              <span>{option.label}</span>
+              <span>{option.labelKey ? t(option.labelKey) : option.label}</span>
             </Tooltip>
           </Menu.Item>
         ))}
@@ -70,6 +72,7 @@ const FilterByType = (props) => {
 };
 
 const GroupBy = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const onChange = (e) => {
     const val = e.target.value;
@@ -89,7 +92,7 @@ const GroupBy = () => {
       <Space direction="vertical">
         {groupByOptions.map((option) => (
           <Radio key={option.value} value={option.value}>
-            {option.label}
+            {option.labelKey ? t(option.labelKey) : option.label}
           </Radio>
         ))}
       </Space>
@@ -98,6 +101,7 @@ const GroupBy = () => {
 };
 
 const DynamicColumns = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const defaultCheckedValues = tableColumnsConfig.map((item) => item.value);
   const [selectedItems, setSelectedItems] = useState(null);
@@ -116,7 +120,7 @@ const DynamicColumns = () => {
       {tableColumnsConfig.length > 0 &&
         tableColumnsConfig.map((item) => (
           <Checkbox key={item.value} value={item.value}>
-            {item.label}
+            {item.labelKey ? t(item.labelKey) : item.label}
           </Checkbox>
         ))}
     </Checkbox.Group>
@@ -142,6 +146,7 @@ const DynamicColumns = () => {
 //   );
 // };
 const RearrangeSettings = ({ footerForm = {} }) => {
+  const { t } = useTranslation();
   const [visible, setVisible] = useState(false);
   let isActive = false;
   const groupByValue = useSelector(
@@ -160,10 +165,10 @@ const RearrangeSettings = ({ footerForm = {} }) => {
     <Menu>
       <Menu.Item key="rearrange-menu">
         <Tabs defaultActiveKey="1" tabPosition="left" size="small">
-          <TabPane tab="Group by" key="1">
+          <TabPane tab={t("fileBrowser:GROUP_BY")} key="1">
             <GroupBy />
           </TabPane>
-          <TabPane tab="Table Columns" key="2">
+          <TabPane tab={t("fileBrowser:TABLE_COLUMNS")} key="2">
             <DynamicColumns />
           </TabPane>
         </Tabs>
@@ -180,7 +185,7 @@ const RearrangeSettings = ({ footerForm = {} }) => {
         overlayClassName="global-filters-dropdown"
         onVisibleChange={onVisibleChange}
       >
-        <Tooltip title="Rearrange Data">
+        <Tooltip title={t("fileBrowser:REARRANGE_DATA")}>
           <Button type="text" style={{ height: 18 }} disabled={!(footerForm.type !== 'Save')} block icon={<MenuOutlined
             onClick={() => setVisible((prev) => !prev)}
             style={{ fontSize: 16, color: isActive ? "#1890ff" : "" }}
@@ -196,6 +201,7 @@ const RearrangeSettings = ({ footerForm = {} }) => {
 };
 
 const Filters = (props) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const { extensionOptions, isHideFilters = false } = props;
   const [visible, setVisible] = useState(false);
@@ -243,7 +249,7 @@ const Filters = (props) => {
         onVisibleChange={onVisibleChange}
       >
         {filterVisible ? (
-          <Tooltip title="Filters">
+          <Tooltip title={t("fileBrowser:FILTERS")}>
             <FilterOutlined
               onClick={() => setVisible((prev) => !prev)}
               style={{
@@ -261,6 +267,7 @@ const Filters = (props) => {
 };
 
 const FbSearch = (props) => {
+  const { t } = useTranslation();
   const { mode } = props;
   const globalSearch = useSelector((state) => state.fileBrowser.globalSearch);
   const dispatch = useDispatch();
@@ -319,7 +326,7 @@ const FbSearch = (props) => {
       <Input
         style={{ width: "100%" }}
         value={searchTerm}
-        placeholder="Search..."
+        placeholder={t("common:SEARCH_PLACEHOLDER")}
         allowClear
         onChange={(e) => setSearchTerm(e.target.value)}
       />
@@ -334,7 +341,7 @@ const FbSearch = (props) => {
         <Input
           ref={searchInput}
           value={searchTerm}
-          placeholder="Search..."
+          placeholder={t("common:SEARCH_PLACEHOLDER")}
           allowClear
           onChange={(e) => setSearchTerm(e.target.value)}
           onBlur={() => searchInput.current.focus()}
@@ -343,7 +350,7 @@ const FbSearch = (props) => {
       placement="leftBottom"
       trigger="click"
     >
-      <Tooltip title="Search">
+      <Tooltip title={t("common:SEARCH")}>
         <SearchOutlined
           ref={searchClick}
           style={{ fontSize: 16, color: searchTerm ? "#1890ff" : "" }}
@@ -361,6 +368,7 @@ const GlobalFilters = ({
   closeFb,
   isHideFilters,
 }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const onAddFolderToRoot = () => {
     dispatch(
@@ -381,7 +389,7 @@ const GlobalFilters = ({
         {mode != "compact" && (
           <>
             <RearrangeSettings footerForm={footerForm} />
-            <Tooltip title="Add folder to root">
+            <Tooltip title={t("fileBrowser:ADD_FOLDER_TO_ROOT")}>
               <FolderAddOutlined
                 onClick={onAddFolderToRoot}
                 style={{ fontSize: 16 }}
@@ -389,7 +397,7 @@ const GlobalFilters = ({
             </Tooltip>
           </>
         )}
-        <Tooltip title="Refresh">
+        <Tooltip title={t("common:REFRESH")}>
           <SyncOutlined
             onClick={() => {
               if (extensionOptions?.includes('image')) {
@@ -403,7 +411,7 @@ const GlobalFilters = ({
           />
         </Tooltip>
         {mode != "compact" && (
-          <Tooltip title="Close">
+          <Tooltip title={t("common:CLOSE")}>
             <CloseOutlined style={{ fontSize: 16 }} onClick={closeFb} />
           </Tooltip>
         )}

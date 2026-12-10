@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { Button, List, Card, Row, Col, Typography, Tooltip } from "antd";
 import { useDispatch, useSelector } from "react-redux";
 import { LoadData } from "../../lib/pagenation";
@@ -21,6 +22,7 @@ import { uuid } from "../../utils/uuid";
 const { Title, Text } = Typography;
 
 const HIUsers = (props) => {
+  const { t } = useTranslation();
   // const [count, setCount] = useState(1);
   const { customRole } = props;
   const { applicationSettingsData } = useSelector((state) => state.app) || {};
@@ -117,7 +119,7 @@ const HIUsers = (props) => {
                 >
                   <Text>
                     {" "}
-                    Profiles:{" "}
+                    {t("users:PROFILES_LABEL")}:{" "}
                     {user.profile
                       ?.map((item) => item.profileName)
                       ?.join(",")}{" "}
@@ -126,7 +128,7 @@ const HIUsers = (props) => {
               </Col>
               <Col className="text-align-none" span={24}>
                 <Tooltip title={user?.roles?.join(",")}>
-                  <Text>Roles: {user?.roles?.join(",")}</Text>
+                  <Text>{t("common:ROLES")}: {user?.roles?.join(",")}</Text>
                 </Tooltip>
               </Col>
             </Row>
@@ -149,7 +151,7 @@ const HIUsers = (props) => {
                     </Text>
                   </Col>
                   <Col span={24}>
-                    <Text className="hi-users-text">Reports</Text>
+                    <Text className="hi-users-text">{t("users:REPORTS")}</Text>
                   </Col>
                 </Row>
               </Col>
@@ -164,7 +166,7 @@ const HIUsers = (props) => {
                     </Text>
                   </Col>
                   <Col span={24}>
-                    <Text className="hi-users-text">Data Sources</Text>
+                    <Text className="hi-users-text">{t("users:DATA_SOURCES")}</Text>
                   </Col>
                 </Row>
               </Col>
@@ -174,7 +176,7 @@ const HIUsers = (props) => {
       </Col>
       <Col xs={24} lg={12}>
         <Card hoverable className="hi-users-card">
-          <Title data-testid="hi-whats-new" level={4}>What's New?</Title>
+          <Title data-testid="hi-whats-new" level={4}>{t("users:WHATS_NEW")}</Title>
           <List
             loading={!isFetchedWhatsNewContent}
             size="small"
@@ -190,7 +192,7 @@ const HIUsers = (props) => {
         <Card hoverable className="hi-users-card">
           <Row gutter={[16, 16]}>
             <Col span={24}>
-              <Title level={4}>Recent Reports</Title>
+              <Title level={4}>{t("users:RECENT_REPORTS")}</Title>
             </Col>
             {/* {[{ title: "hello" }, { title: "hel" }]} */}
             {latestReports?.map((item) => (

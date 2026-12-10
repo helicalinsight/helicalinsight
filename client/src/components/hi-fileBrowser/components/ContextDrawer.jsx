@@ -1,12 +1,15 @@
 import React, { useMemo, useEffect, useRef, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
+import { useTranslation } from "react-i18next";
 import { fileBrowserActions } from "../../../redux/actions";
 import requests from "../../../base/requests";
 import { EditFolderForm, SaveFileForm } from ".";
 import { renameItemById, addFolder } from "../helperMethods.js";
 import notify from "../../hi-notifications/notify";
 import { Drawer, Space, Button } from "antd";
+import { getRtlPlacement } from "../../../i18n/direction";
 const ContextDrawer = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const Notify = notify(dispatch);
   const files = useSelector((state) => state.fileBrowser.files.data);
@@ -100,9 +103,9 @@ const ContextDrawer = () => {
       "New Folder": (
         <EditFolderForm
           onFormConfirm={(name, record, isPublic, isHidden) => onAdd(name, record, files, false, isPublic, isHidden)}
-          title="Add new Folder"
+          title={t("fileBrowser:ADD_NEW_FOLDER")}
           onCancelClick={onCancelClick}
-          buttonText="add"
+          buttonText={t("common:ADD")}
           setDrawerTitle={setDrawerTitle}
           onDrawerSubmit={onDrawerSubmit}
           setOnDrawerSubmit={setOnDrawerSubmit}
@@ -113,10 +116,10 @@ const ContextDrawer = () => {
       "New Folder Root": (
         <EditFolderForm
           onFormConfirm={(name, record, isPublic, isHidden) => onAdd(name, "", files, true, isPublic, isHidden)}
-          title="Add new Folder"
+          title={t("fileBrowser:ADD_NEW_FOLDER")}
           addToRoot={true}
           onCancelClick={onCancelClick}
-          buttonText="add"
+          buttonText={t("common:ADD")}
           setDrawerTitle={setDrawerTitle}
           onDrawerSubmit={onDrawerSubmit}
           setOnDrawerSubmit={setOnDrawerSubmit}
@@ -129,9 +132,9 @@ const ContextDrawer = () => {
           onFormConfirm={(name, record, isPublic, isHidden) =>
             onRename(name, record, files, isPublic, isHidden)
           }
-          title="Rename"
+          title={t("fileBrowser:RENAME")}
           onCancelClick={onCancelClick}
-          buttonText="save"
+          buttonText={t("common:SAVE")}
           setDrawerTitle={setDrawerTitle}
           onDrawerSubmit={onDrawerSubmit}
           setOnDrawerSubmit={setOnDrawerSubmit}
@@ -142,7 +145,7 @@ const ContextDrawer = () => {
       ),
       "Save File": <SaveFileForm onCancelClick={onCancelClick} />,
     };
-  }, [files, setDrawerTitle, onDrawerSubmit]);
+  }, [files, setDrawerTitle, onDrawerSubmit, t]);
 
   useEffect(() => {
     if (!drawerVisible) {
@@ -170,7 +173,7 @@ const ContextDrawer = () => {
         <Drawer 
         data-testid = "hi-file-browser"
           title={drawerTitle}
-          placement="right"
+          placement={getRtlPlacement("right")}
           onClose={() => {
             setOnDrawerSubmit(false)
             setDrawerVisible(false)
@@ -186,11 +189,11 @@ const ContextDrawer = () => {
           width={400}
           extra={
             <Space>
-              <Button onClick={() => setDrawerVisible(false)}>Cancel</Button>
+              <Button onClick={() => setDrawerVisible(false)}>{t("common:CANCEL")}</Button>
               <Button loading={loading} disabled={loading} onClick={() => {
                 setOnDrawerSubmit(true)
               }} type="primary">
-                Submit
+                {t("common:SUBMIT")}
               </Button>
             </Space>
           }

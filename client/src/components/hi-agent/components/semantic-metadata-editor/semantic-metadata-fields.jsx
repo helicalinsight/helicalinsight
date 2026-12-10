@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { Tooltip, Select, Input } from "antd";
 import { InfoCircleOutlined } from "@ant-design/icons";
 import { ChipsEditor } from "./semantic-metadata-chips-editor";
@@ -7,11 +8,12 @@ import { getSemanticTooltipText } from "./semantic-metadata-tooltips";
 const { Option } = Select;
 
 export function InfoTooltip({ label, info }) {
+  const { t } = useTranslation();
   const tooltipTitle =
     info ??
     (typeof label === "string" && label.trim()
-      ? getSemanticTooltipText(label)
-      : "Info");
+      ? getSemanticTooltipText(label, t)
+      : t("common:INFO"));
 
   return (
     <Tooltip
@@ -72,9 +74,10 @@ export function SelectField({
   onChange,
   allowFree = false,
 }) {
+  const { t } = useTranslation();
   const handleChange = (val) => {
     if (val === "custom") {
-      const v = window.prompt("Custom value:", value || "");
+      const v = window.prompt(t("agent:CUSTOM_VALUE_PROMPT"), value || "");
       if (v) onChange(v);
     } else {
       onChange(val ?? "");
@@ -87,7 +90,7 @@ export function SelectField({
   if (value && !options.includes(value)) {
     opts.push(
       <Option key={value} value={value}>
-        {value} (custom)
+        {t("agent:VALUE_CUSTOM", { value })}
       </Option>,
     );
     seen.add(value);
@@ -106,7 +109,7 @@ export function SelectField({
   if (allowFree) {
     opts.push(
       <Option key="custom" value="custom">
-        + Custom...
+        {t("agent:ADD_CUSTOM_OPTION")}
       </Option>,
     );
   }
@@ -120,7 +123,7 @@ export function SelectField({
         style={{ width: "100%" }}
         value={value || undefined}
         onChange={handleChange}
-        placeholder="Select an option"
+        placeholder={t("agent:SELECT_OPTION_PLACEHOLDER")}
         allowClear
         onClear={() => onChange("")}
       >

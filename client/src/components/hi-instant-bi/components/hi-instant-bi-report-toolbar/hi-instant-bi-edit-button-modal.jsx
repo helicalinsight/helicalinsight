@@ -1,4 +1,5 @@
 import { Modal } from "antd";
+import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { derivedFormDataConvertorToReportProps } from "../../utils/instant-bi-utilities";
 import { handleEditModalOnOK } from "./hi-handle-edit-mode-on-ok";
@@ -8,6 +9,7 @@ const HIInstantBIEditButtonModal = ({
   editModalVisible,
   setEditModalVisible,
 }) => {
+  const { t } = useTranslation();
   const derivedFormdata = useSelector(
     (state) => state.instantBI.derivedFormdata
   );
@@ -20,7 +22,7 @@ const HIInstantBIEditButtonModal = ({
   return (
     <Modal
       visible={editModalVisible}
-      okText={"Leave"}
+      okText={t("instantBi:LEAVE")}
       onOk={() => {
         handleEditModalOnOK({ dispatch, reportProps });
       }}
@@ -28,7 +30,7 @@ const HIInstantBIEditButtonModal = ({
         setEditModalVisible(false);
       }}
     >
-      Are you sure you want to leave?
+      {t("instantBi:CONFIRM_LEAVE")}
     </Modal>
   );
 };

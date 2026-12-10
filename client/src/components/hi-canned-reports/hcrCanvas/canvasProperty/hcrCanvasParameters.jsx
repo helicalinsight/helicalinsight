@@ -1,4 +1,5 @@
 import { Button, Collapse, Input, Select, Space, Switch, Tooltip } from "antd";
+import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { hcrActions } from "../../../../redux/actions";
 import {
@@ -61,31 +62,27 @@ const paraTypes = [
   hcrParaDateAndTimeRange,
 ];
 
-const rangeSelectionTypes = [
-  {
-    label: "Start",
-    key: "start",
-  },
-  {
-    label: "End",
-    key: "end",
-  },
-];
-
-const multipleTypes = [
-  { key: "true", value: true },
-  { key: "false", value: false },
-];
-
 function Parameter({
   parameter,
   EditorPanels,
   parametersMenu,
   tooltipInfo = {},
 }) {
+  const { t } = useTranslation();
   const { InputFiled, Position, InputNumberFiled, Size, SelectField } =
     EditorPanels;
   const { name, canvasValues = {}, executeQueryData, id } = parameter;
+
+  const rangeSelectionTypes = [
+    {
+      label: t("common:START"),
+      key: "start",
+    },
+    {
+      label: t("common:END"),
+      key: "end",
+    },
+  ];
 
   const {
     tooltip_hideFilter = {},
@@ -106,15 +103,20 @@ function Parameter({
   } = tooltipInfo || {};
   const dispatch = useDispatch();
 
+  const multipleTypes = [
+    { key: "true", value: true },
+    { key: "false", value: false },
+  ];
+
   let optionSelectTypes = [
     [
       {
-        label: "Display",
+        label: t("cannedReports:DISPLAY"),
         key: "display",
         options: executeQueryData.field,
       },
       {
-        label: "Value",
+        label: t("common:VALUE"),
         key: "value",
         options: executeQueryData.field,
       },
@@ -126,14 +128,14 @@ function Parameter({
       ...optionSelectTypes,
       [
         {
-          label: "Display Format",
+          label: t("cannedReports:DISPLAY_FORMAT"),
           key: "displayFormat",
           options: canvasValues.filterType?.toLowerCase().includes("time")
             ? dateTimeFormats
             : dateFormats,
         },
         {
-          label: "Value Format",
+          label: t("cannedReports:VALUE_FORMAT"),
           key: "valueFormat",
           options: canvasValues.filterType?.toLowerCase().includes("time")
             ? dateTimeFormats
@@ -152,7 +154,7 @@ function Parameter({
         >
           <Space>
             <div className="parameter-label">
-              {getLabel({ label: "Hide Filter", tooltip: tooltip_hideFilter })}
+              {getLabel({ label: t("cannedReports:HIDE_FILTER"), tooltip: tooltip_hideFilter })}
             </div>
             <Switch
               disabled={canvasValues.disabled}
@@ -172,7 +174,7 @@ function Parameter({
           <div>
             <div className="parameter-label">
               {" "}
-              {getLabel({ label: "Filter Type", tooltip: tooltip_fieldType })}
+              {getLabel({ label: t("cannedReports:FILTER_TYPE"), tooltip: tooltip_fieldType })}
             </div>
             <Select
               style={{ width: 235 }}
@@ -194,7 +196,7 @@ function Parameter({
             <div className="property-label">
               {" "}
               {getLabel({
-                label: "Default Value",
+                label: t("cannedReports:DEFAULT_VALUE"),
                 tooltip: tooltip_defaultValue,
               })}
             </div>
@@ -220,7 +222,7 @@ function Parameter({
                 header={
                   <span className="canvas-parameter-inner-title">
                     {getLabel({
-                      label: "Range Parameters",
+                      label: t("cannedReports:RANGE_PARAMETERS"),
                       tooltip: tooltip_dateRangeParameters,
                     })}
                   </span>
@@ -232,15 +234,15 @@ function Parameter({
                     return (
                       <div>
                         <div className="parameter-label">
-                          {ele.label === "Start" || ele.label === "End"
+                          {ele.key === "start" || ele.key === "end"
                             ? getLabel({
                                 label: ele.label,
                                 tooltip:
-                                  ele.label === "Start"
+                                  ele.key === "start"
                                     ? tooltip_dateRangeStart
                                     : tooltip_dateRangeEnd,
                                 placement:
-                                  ele.label === "End" ? "left" : undefined,
+                                  ele.key === "end" ? "left" : undefined,
                               })
                             : ele.label}
                         </div>
@@ -318,7 +320,7 @@ function Parameter({
                 <span className="canvas-parameter-inner-title">
                   {" "}
                   {getLabel({
-                    label: "Options",
+                    label: t("common:OPTIONS"),
                     tooltip: tooltip_options,
                   })}
                 </span>
@@ -329,7 +331,7 @@ function Parameter({
                 <div className="parameter-label">
                   {" "}
                   {getLabel({
-                    label: "Multiple",
+                    label: t("cannedReports:MULTIPLE"),
                     tooltip: tooltip_multiple,
                   })}
                 </div>
@@ -365,21 +367,21 @@ function Parameter({
                       return (
                         <div>
                           <div className="parameter-label">
-                            {ele.label === "Display" ||
-                            ele.label === "Value" ||
-                            ele.label === "Display Format" ||
-                            ele.label === "Value Format"
+                            {ele.key === "display" ||
+                            ele.key === "value" ||
+                            ele.key === "displayFormat" ||
+                            ele.key === "valueFormat"
                               ? getLabel({
                                   label: ele.label,
                                   tooltip: {
-                                    Display: tooltip_display,
-                                    Value: tooltip_value,
-                                    "Display Format": tooltip_displayFormat,
-                                    "Value Format": tooltip_valueFormat,
-                                  }[ele.label],
+                                    display: tooltip_display,
+                                    value: tooltip_value,
+                                    displayFormat: tooltip_displayFormat,
+                                    valueFormat: tooltip_valueFormat,
+                                  }[ele.key],
                                   placement:
-                                    ele.label === "Value" ||
-                                    ele.label === "Value Format"
+                                    ele.key === "value" ||
+                                    ele.key === "valueFormat"
                                       ? "left"
                                       : undefined,
                                 })
@@ -426,22 +428,22 @@ function Parameter({
                     <span className="canvas-parameter-inner-title">
                       {" "}
                       {getLabel({
-                        label: "Quotes",
+                        label: t("cannedReports:QUOTES"),
                         tooltip: tooltip_quotes,
                       })}
                     </span>
                   }
                   key={"options1"}
                 >
-                  {[{ label: "open" }, { label: "close" }].map((ele) => {
+                  {[{ key: "open", label: t("common:OPEN") }, { key: "close", label: t("common:CLOSE") }].map((ele) => {
                     return (
                       <div>
                         <div className="property-label">
-                          {ele.label === "open" || ele.label === "close"
+                          {ele.key === "open" || ele.key === "close"
                             ? getLabel({
                                 label: ele.label,
                                 tooltip:
-                                  ele.label === "open"
+                                  ele.key === "open"
                                     ? tooltip_openQuotes
                                     : tooltip_closeQuotes,
                               })
@@ -450,7 +452,7 @@ function Parameter({
                         <Input
                           style={{ width: "105%" }}
                           disabled={canvasValues.isChecked}
-                          value={canvasValues[ele.label]}
+                          value={canvasValues[ele.key]}
                           onChange={(e) => {
                             dispatch(
                               hcrActions.handleEditingDsPaneItem({
@@ -459,7 +461,7 @@ function Parameter({
                                 key: "canvasValues",
                                 value: {
                                   ...canvasValues,
-                                  [ele.label]: e.target.value,
+                                  [ele.key]: e.target.value,
                                 },
                               }),
                             );
@@ -479,6 +481,7 @@ function Parameter({
 }
 
 export default function HCRCanvasParameters({ EditorPanels }) {
+  const { t } = useTranslation();
   const activeTab =
     useSelector((state) =>
       state.cannedReports.present.hcrTabData.panes.find(
@@ -501,7 +504,7 @@ export default function HCRCanvasParameters({ EditorPanels }) {
         <Collapse.Panel
           header={
             <span className="canvas-property-title">
-              {getLabel({ label: "Parameters", tooltip: tooltip_parameters })}
+              {getLabel({ label: t("cannedReports:PARAMETERS"), tooltip: tooltip_parameters })}
             </span>
           }
           key={"parameter"}

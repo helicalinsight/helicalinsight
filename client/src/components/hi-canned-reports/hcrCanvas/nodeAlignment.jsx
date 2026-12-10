@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import { hcrCanvasPaneHelperMethods } from "./hcrCanvasPaneHelperMethods";
 const { getHcrPropertyTooltipInfo } = hcrCanvasPaneHelperMethods
@@ -5,6 +6,7 @@ const { getHcrPropertyTooltipInfo } = hcrCanvasPaneHelperMethods
 const props = ['x', 'y', 'width', 'height']
 
 export default function NodeAlignment({ InputNumberFiled, nodeValues, onPropertyChange }) {
+    const { t } = useTranslation();
     const HcrPropertiesConfiguration = useSelector(state => state.cannedReports.present?.hCROldConfigurations?.HcrPropertiesConfiguration || {});
     const { tooltipInfo = {} } = HcrPropertiesConfiguration || {};
     const {
@@ -20,10 +22,16 @@ export default function NodeAlignment({ InputNumberFiled, nodeValues, onProperty
         width: tooltip_alignmentWidth,
         height: tooltip_alignmentHeight,
     }
+    const labels = {
+        x: 'X',
+        y: 'Y',
+        width: t('common:WIDTH'),
+        height: t('common:HEIGHT'),
+    }
     return <div className="alignment-properties">
         {props.map(ele => {
             return <InputNumberFiled
-                label={<div className="property-label">{getHcrPropertyTooltipInfo({ label: ele[0].toUpperCase() + ele?.slice(1), tooltip: tooltips[ele] })}{ }</div>}
+                label={<div className="property-label">{getHcrPropertyTooltipInfo({ label: labels[ele], tooltip: tooltips[ele] })}{ }</div>}
                 value={nodeValues[ele]}
                 width={110}
                 onKeyDown={(e) => {

@@ -1,7 +1,9 @@
+import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import { hcrActions } from "../../../../redux/actions";
 
 export default function CanvasPageSetup({ SelectField, dispatch, pageProperties, orientation, getLabel = () => { } }) {
+    const { t } = useTranslation();
     const activeTab = useSelector(state => state.cannedReports.present.hcrTabData.panes.find(pane => pane.key === state.cannedReports.present.hcrTabData.activeKey)) || {};
     const { canvasProperties } = activeTab;
     const { layout } = canvasProperties;
@@ -12,7 +14,7 @@ export default function CanvasPageSetup({ SelectField, dispatch, pageProperties,
 
     return <div className="page-setup-properties">
         <SelectField
-            label={getLabel({ label: 'Page Size', tooltip: tooltip_pageSize })}
+            label={getLabel({ label: t('cannedReports:PAGE_SIZE'), tooltip: tooltip_pageSize })}
             value={layout.name}
             options={Object.keys(pageProperties).map(pageName => {
                 return {
@@ -26,7 +28,7 @@ export default function CanvasPageSetup({ SelectField, dispatch, pageProperties,
             }}
         />
         <SelectField
-            label={<div className="property-label">{getLabel({ label: 'Orientation', tooltip: tooltip_pageSetupOreientation, placement: "left" })}</div>}
+            label={<div className="property-label">{getLabel({ label: t('cannedReports:ORIENTATION'), tooltip: tooltip_pageSetupOreientation, placement: "left" })}</div>}
             value={layout.orientation}
             options={orientation.map(type => {
                 return {

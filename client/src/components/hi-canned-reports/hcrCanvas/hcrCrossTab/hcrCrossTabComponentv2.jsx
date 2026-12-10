@@ -1,4 +1,5 @@
 import HIIcon from '../../../common/icons/hi-icons';
+import { useTranslation } from "react-i18next";
 import "../advanceComponents/crosstab/hcrCrosstab.scss";
 import HCRCrosstabViewMode from '../advanceComponents/crosstab/hcrCrosstabViewMode';
 import "../advanceComponents/table/hcrAdvancedTable.scss";
@@ -29,17 +30,16 @@ const ctTemplate = (
 )
 
 const HCRCrossTabComponentV2 = (props) => {
-    const { isElementRender, label = "Cross Tab", width, data = {} } = props;
+    const { t } = useTranslation();
+    const { isElementRender, width, data = {} } = props;
     const { isCTConstructed } = data || {};
 
     return (
         <div>
             {isElementRender ? (
-                <div style={{ display: 'flex', width, gap: 10 }}>
-                    <HIIcon name="hi-hcr-crosstab" />
-                    <div>
-                        <span style={{ height: 20 }}>{label}</span>
-                    </div>
+                <div className="element-wrapper hcr-cross-tab-element-wrapper">
+                    <HIIcon name="hi-hcr-crosstab" className="ele-icn" />
+                    <span style={{ minHeight: 20 }}>{t("cannedReports:CROSS_TAB")}</span>
                 </div>
             ) : (
                 isCTConstructed ? <HCRCrosstabViewMode data={data} /> : ctTemplate

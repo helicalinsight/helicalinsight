@@ -54,7 +54,7 @@
       .toolbar-unsaved-dot {
         position: absolute;
         top: 2px;
-        right: 2px;
+        inset-inline-end: 2px;
         width: 6px;
         height: 6px;
         border-radius: 50%;

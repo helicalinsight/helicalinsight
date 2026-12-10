@@ -7,13 +7,11 @@ const { loginUrl, adminHomeUrl } = routesUrl;
 const { updateAppDetails, updateRoute } = appActions;
 const { URL_AUTHENTICATION, URL_AUTHENTICATION_FAILED } = actionTypes;
 
-export const getRoutePathname = (route = "") => route.split("?")[0];
-
 export function updateActiveRoute({ pathname, activeRoute, isAuthenticated, dispatch, history, nxtRoute, parameters }) {
 	if (isAuthenticated) {
 		if (pathname) {
 			if (parameters) {
-				let { j_organization, username, password, authToken, ...rest } = parameters;
+				let { j_organization, organization, username, password, authToken, ...rest } = parameters;
 				pathname += qs.stringify(rest, { arrayFormat: 'repeat', addQueryPrefix: true });
 			}
 			dispatch(updateRoute(pathname));
@@ -28,7 +26,7 @@ export function updateActiveRoute({ pathname, activeRoute, isAuthenticated, disp
 	} else {
 		if (pathname !== loginUrl) {
 			nxtRoute = pathname;
-			let { j_organization, username, password, authToken, ...rest } = parameters || {};
+			let { j_organization, organization, username, password, authToken, ...rest } = parameters || {};
 			nxtRoute += qs.stringify(rest, { arrayFormat: 'repeat', addQueryPrefix: true });
 		}
 		dispatch(

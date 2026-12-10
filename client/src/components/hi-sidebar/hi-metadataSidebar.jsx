@@ -2,6 +2,7 @@ import { ApartmentOutlined, CloseOutlined, EditOutlined, ExclamationCircleOutlin
 import { Button, Checkbox, Col, Dropdown, Input, Menu, Modal, Popconfirm, Popover, Row, Table, Tooltip, Typography } from "antd";
 import { cloneDeep, isEqual } from "lodash-es";
 import React, { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useDrag } from "react-dnd";
 import { useDispatch, useSelector, useStore } from "react-redux";
 import { v4 as uuidv4 } from "uuid";
@@ -33,7 +34,7 @@ const { Column } = Table;
 const { Search } = Input;
 const tooltipDelay = constants.mouseEnterDelay
 
-const tableMenu = ({ record, dispatch, dsListToRender, store, isAfterSaveMode, mode }) => (
+const tableMenu = ({ record, dispatch, dsListToRender, store, isAfterSaveMode, mode, t }) => (
   <Menu
     onClick={({ key }) => {
       if (key !== "addToMetadata") {
@@ -60,26 +61,24 @@ const tableMenu = ({ record, dispatch, dsListToRender, store, isAfterSaveMode, m
         }
       }
       Modal.confirm({
-        title: "Add To Metadata",
+        title: t('metadata:ADD_TO_METADATA'),
         icon: <ExclamationCircleOutlined />,
         content: (
           <Row>
             <Col>
-              <strong>Changes will be reflected based on below actions:</strong>
+              <strong>{t('metadata:CHANGES_REFLECTED_BELOW_ACTIONS')}</strong>
             </Col>
             <Col>
-              <strong>Merge </strong>:The changes made in metadata panel will be
-              kept as is and changes in the datasource panel will be synched
+              <strong>{t('metadata:MERGE')} </strong>:{t('metadata:MERGE_METADATA_DESCRIPTION')}
             </Col>
             <Col>
-              <strong>Reload</strong>:The metadata will be overriden by the
-              selection made in the datasource panel
+              <strong>{t('common:RELOAD')}</strong>:{t('metadata:RELOAD_METADATA_DESCRIPTION')}
             </Col>
           </Row>
         ),
         okButtonProps: { disabled: (mode === "edit" || isAfterSaveMode) ? true : false },
-        okText: "Reload",
-        cancelText: "Merge",
+        okText: t('common:RELOAD'),
+        cancelText: t('metadata:MERGE'),
         okType: 'danger',
         cancelType: 'primary',
         onOk: () => {
@@ -107,13 +106,13 @@ const tableMenu = ({ record, dispatch, dsListToRender, store, isAfterSaveMode, m
     }}
   >
     <Menu.Item key="addToMetadata" value={record}>
-      Add to Metadata
+      {t('metadata:ADD_TO_METADATA')}
     </Menu.Item>
     <Menu.Item key="reset" value={record}>
-      Reset
+      {t('common:RESET')}
     </Menu.Item>
     <Menu.Item key="selectAll" value={record}>
-      Select All
+      {t('common:SELECT_ALL')}
     </Menu.Item>
   </Menu>
 );
@@ -144,7 +143,7 @@ const handleEditDs = (dispatch, record) => {
   );
 };
 
-const dsMenu = ({ record, dispatch, handleDsAction }) => {
+const dsMenu = ({ record, dispatch, handleDsAction, t }) => {
   return (
     <Menu
       onClick={({ key }) => {
@@ -152,7 +151,7 @@ const dsMenu = ({ record, dispatch, handleDsAction }) => {
       }}
     >
       <Menu.Item key="refreshDataSource">
-        <Tooltip title="Refresh">
+        <Tooltip title={t('common:REFRESH')}>
           <SyncOutlined />
         </Tooltip>
       </Menu.Item>
@@ -161,7 +160,7 @@ const dsMenu = ({ record, dispatch, handleDsAction }) => {
         onClick={() => handleEditDs(dispatch, record)}
         disabled={record?.permissionLevel < 3 ? true : false}
       >
-        <Tooltip title="Edit">
+        <Tooltip title={t('common:EDIT')}>
           <EditOutlined />
         </Tooltip>
       </Menu.Item>
@@ -170,6 +169,7 @@ const dsMenu = ({ record, dispatch, handleDsAction }) => {
 };
 
 const HIMetadatSidebar = ({ handleAbort, filebrowserFor, setFilebrowserFor, saveType, openFB, onEditMetadata }) => {
+  const { t } = useTranslation();
   const dsListToRenderFromRedux = useSelector(
     (state) => state.metadata.present.datasourceListToRender,
     isEqual
@@ -382,10 +382,10 @@ const HIMetadatSidebar = ({ handleAbort, filebrowserFor, setFilebrowserFor, save
       type: "Save",
       form: (
         <SaveItems
-          formHeading="Metadata file name"
+          formHeading={t('metadata:METADATA_FILE_NAME')}
           onFormSumbit={onFormSumbit}
-          saveButtonText="Save"
-          cancelButtonText="Cancel"
+          saveButtonText={t('common:SAVE')}
+          cancelButtonText={t('common:CANCEL')}
           inputValue={metadataName}
           validateName={validateMetadataName}
         />
@@ -398,7 +398,7 @@ const HIMetadatSidebar = ({ handleAbort, filebrowserFor, setFilebrowserFor, save
       append: true,
       options: [
         {
-          name: "Edit",
+          name: t('common:EDIT'),
           key: 'edit',
           id: 'edt',
           merge: true,
@@ -426,7 +426,7 @@ const HIMetadatSidebar = ({ handleAbort, filebrowserFor, setFilebrowserFor, save
 
   return (
     <React.Fragment>
-      <Modal title={((metadataModeChangeModalVisible.currentMode === 'edit' && mode === 'create') || (metadataModeChangeModalVisible.currentMode === 'create' && (mode === 'edit' || mode === ''))) ? 'Confirm Mode Switch?' : 'Open Another Metadata File?'}
+      <Modal title={((metadataModeChangeModalVisible.currentMode === 'edit' && mode === 'create') || (metadataModeChangeModalVisible.currentMode === 'create' && (mode === 'edit' || mode === ''))) ? t('metadata:CONFIRM_MODE_SWITCH') : t('metadata:OPEN_ANOTHER_METADATA_FILE')}
         visible={metadataModeChangeModalVisible.visible}
         onOk={() => { confirm() }}
         onCancel={() => {
@@ -435,7 +435,7 @@ const HIMetadatSidebar = ({ handleAbort, filebrowserFor, setFilebrowserFor, save
           })
         }}>
         <Text>
-          {`${((metadataModeChangeModalVisible.currentMode === 'edit' && mode === 'create') || (metadataModeChangeModalVisible.currentMode === 'create' && mode === 'edit')) ? 'Are you sure you want to switch the mode? This will discard any unsaved changes.' : 'Are you sure you want to open another metadata file? This will discard any unsaved changes.'}`}
+          {((metadataModeChangeModalVisible.currentMode === 'edit' && mode === 'create') || (metadataModeChangeModalVisible.currentMode === 'create' && mode === 'edit')) ? t('metadata:CONFIRM_MODE_SWITCH_MESSAGE') : t('metadata:CONFIRM_OPEN_ANOTHER_METADATA_MESSAGE')}
         </Text>
       </Modal>
       {!isGlobalFbEnabled && Object.keys(fbProperties).length > 0 && (
@@ -477,7 +477,7 @@ const HIMetadatSidebar = ({ handleAbort, filebrowserFor, setFilebrowserFor, save
                   }
                 }}
               >
-                CREATE
+                {t('common:CREATE')}
               </Button>
             </TutorialInfo>
           </Col>
@@ -498,7 +498,7 @@ const HIMetadatSidebar = ({ handleAbort, filebrowserFor, setFilebrowserFor, save
                   openFB({})
                 }}
               >
-                EDIT
+                {t('common:EDIT')}
               </Button>
             </TutorialInfo>
           </Col>
@@ -507,7 +507,7 @@ const HIMetadatSidebar = ({ handleAbort, filebrowserFor, setFilebrowserFor, save
           <Col span={24}>
             <Search
               data-testid="metadata-sidebar-search"
-              placeholder="Search Datasources"
+              placeholder={t('metadata:SEARCH_DATASOURCES')}
               allowClear
               onSearch={(e) => handleSearchDSNames(e)}
             />
@@ -591,7 +591,7 @@ const HIMetadatSidebar = ({ handleAbort, filebrowserFor, setFilebrowserFor, save
               <Row>
                 <Col span={24} className="pl-10">
                   <Text strong>
-                    Selected tables {tableCount.selected}/{tableCount.total}
+                    {t('metadata:SELECTED_TABLES_COUNT', { selected: tableCount.selected, total: tableCount.total })}
                   </Text>
                 </Col>
                 {!areWeTestingWithJest() && (
@@ -627,6 +627,7 @@ const DragAssist = ({
   abortRequest,
   getApi
 }) => {
+  const { t } = useTranslation();
   const requestId = uuidv4();
   const store = useStore();
   const dispatch = useDispatch();
@@ -651,27 +652,27 @@ const DragAssist = ({
 
   const loadingStatus = useSelector((state) => state.metadata.present.loadingStatus);
   const getTooltipTitle = ({ item, category = false }) => {
-    let result = {};
+    let result = [];
     if (category === "dataSource" && item?.data) {
-      result["Id"] = item.data.id;
-      result["Type"] = item.data.type;
-      if (item.data?.dir) result["Dir"] = item.data.dir;
+      result.push({ key: "Id", label: t('metadata:ID'), value: item.data.id });
+      result.push({ key: "Type", label: t('common:TYPE'), value: item.data.type });
+      if (item.data?.dir) result.push({ key: "Dir", label: t('metadata:DIR'), value: item.data.dir });
       if (!item.dataSourceType) {
         const source = dataSourceTypes.find(source => source.type === item.data?.type);
-        result["DataSourceType"] = source?.name;
+        result.push({ key: "DataSourceType", label: t('metadata:DATASOURCE_TYPE'), value: source?.name });
       } else {
-        result["DataSourceType"] = item.dataSourceType;
+        result.push({ key: "DataSourceType", label: t('metadata:DATASOURCE_TYPE'), value: item.dataSourceType });
       }
     }
     return (
       <div className="hi-metadata-ds-info-tooltip">
         <table>
           <tbody>
-            {Object.keys(result).map((key) => {
+            {result.map(({ key, label, value }) => {
               return (
                 <tr key={key} style={{ color: 'white' }}>
-                  <td >{key} &nbsp;</td>
-                  <td >{result[key]}</td>
+                  <td >{label} &nbsp;</td>
+                  <td >{value}</td>
                 </tr>
               );
             })}
@@ -713,16 +714,19 @@ const DragAssist = ({
               dsListToRender,
               dispatch,
               store,
+              t,
             })}
             trigger={["contextMenu"]}
           >
             <Row>
               <Col span={20}>
-                <Tooltip mouseEnterDelay={tooltipDelay} title={`Table : ${item.name}`}>
-                  <Text ellipsis={true}>
-                    <TableOutlined />
-                    {` ${item.name}`}
-                  </Text>
+                <Tooltip mouseEnterDelay={tooltipDelay} title={t('metadata:TABLE_TOOLTIP', { name: item.name })}>
+                  <span className="hi-tree-node-row">
+                    <TableOutlined className="hi-tree-node-icon" />
+                    <Text ellipsis={true} className="hi-tree-node-label">
+                      {item.name}
+                    </Text>
+                  </span>
                 </Tooltip>
               </Col>
               <Col span={4}>
@@ -775,7 +779,7 @@ const DragAssist = ({
                         </Col>
                         <Col >
                           <Tooltip mouseEnterDelay={tooltipDelay}
-                            title={`List of ${item.name} datasources to create metadata`}
+                            title={t('metadata:DATASOURCE_GROUP_TOOLTIP', { name: item.name })}
                           >
                             <Text strong ellipsis={true}>
                               &nbsp;
@@ -789,7 +793,7 @@ const DragAssist = ({
                     <Col span={4}>
                       <Row justify="end">
                         <Tooltip mouseEnterDelay={tooltipDelay}
-                          title={`${item.children?.length} connection(s) available`}
+                          title={t('metadata:CONNECTIONS_AVAILABLE', { count: item.children?.length || 0 })}
                         >
                           <Text strong>
                             <div className="number-circle">
@@ -809,16 +813,18 @@ const DragAssist = ({
                     >
                       <Row>
                         <Col span={22}>
-                          &nbsp;
                           <Tooltip mouseEnterDelay={tooltipDelay} title={!serviceErrorStatus[item.key] ? item.name : ''}>
-                            <Text
-                              ellipsis={{ tooltip: false }}
-                              type={item.key in serviceErrorStatus ? 'danger' : 'default'}
-                            >
-                              <LinkOutlined />
-                              <Tooltip mouseEnterDelay={tooltipDelay} title={serviceErrorStatus[item.key] ? item.name : ''}>
-                                {item.name}
-                              </Tooltip>
+                            <span className="hi-tree-node-row hi-tree-node-row--ds">
+                              <LinkOutlined className="hi-tree-node-icon" />
+                              <Text
+                                ellipsis={{ tooltip: false }}
+                                className="hi-tree-node-label"
+                                type={item.key in serviceErrorStatus ? 'danger' : 'default'}
+                              >
+                                <Tooltip mouseEnterDelay={tooltipDelay} title={serviceErrorStatus[item.key] ? item.name : ''}>
+                                  {item.name}
+                                </Tooltip>
+                              </Text>
                               {
                                 item.key in serviceErrorStatus && <span className='ds-fetch-error'>
                                   <Tooltip mouseEnterDelay={tooltipDelay} title={serviceErrorStatus[item.key]}>
@@ -826,7 +832,7 @@ const DragAssist = ({
                                   </Tooltip>
                                 </span>
                               }
-                            </Text>
+                            </span>
                           </Tooltip>
                         </Col>
                       </Row>
@@ -842,7 +848,7 @@ const DragAssist = ({
                         <Input
                           size="small"
                           key={item.uuid}
-                          placeholder="search"
+                          placeholder={t('common:SEARCH')}
                           className={classnames(
                             Object.keys(searchIds || {}).indexOf(item.uuid) === -1
                               ? "search-ds-hide"
@@ -856,7 +862,7 @@ const DragAssist = ({
                             handleDSSearch({ text: e.target.value, item: item })
                           }}
                         />
-                        {Object.keys(searchIds || {}).indexOf(item.uuid) === -1 ? <Tooltip title="Search">
+                        {Object.keys(searchIds || {}).indexOf(item.uuid) === -1 ? <Tooltip title={t('common:SEARCH')}>
                           <SearchOutlined className="metadata-search"
                             data-testid='search-icon-datasource-search-metadata'
                             onClick={() => {
@@ -875,6 +881,7 @@ const DragAssist = ({
                             dsListToRender,
                             dispatch,
                             handleDsAction,
+                            t,
                           })}
                           trigger={["contextMenu", "click"]}
                         >
@@ -893,15 +900,18 @@ const DragAssist = ({
               schema: (
                 <Row>
                   <Col span={24}>
-                    <Tooltip mouseEnterDelay={tooltipDelay} title={!serviceErrorStatus[item.key] ? `Schema : ${item.name}` : ''}>
-                      <Text
-                        ellipsis={{ tooltip: false }}
-                        type={item.key in serviceErrorStatus ? 'danger' : 'default'}
-                      >
-                        <ApartmentOutlined />
-                        <Tooltip mouseEnterDelay={tooltipDelay} title={serviceErrorStatus[item.key] ? `Schema : ${item.name}` : ''}>
-                          {item.name}
-                        </Tooltip>
+                    <Tooltip mouseEnterDelay={tooltipDelay} title={!serviceErrorStatus[item.key] ? t('metadata:SCHEMA_TOOLTIP', { name: item.name }) : ''}>
+                      <span className="hi-tree-node-row">
+                        <ApartmentOutlined className="hi-tree-node-icon" />
+                        <Text
+                          ellipsis={{ tooltip: false }}
+                          className="hi-tree-node-label"
+                          type={item.key in serviceErrorStatus ? 'danger' : 'default'}
+                        >
+                          <Tooltip mouseEnterDelay={tooltipDelay} title={serviceErrorStatus[item.key] ? t('metadata:SCHEMA_TOOLTIP', { name: item.name }) : ''}>
+                            {item.name}
+                          </Tooltip>
+                        </Text>
                         {
                           item.key in serviceErrorStatus && <span className='ds-fetch-error'>
                             <Tooltip mouseEnterDelay={tooltipDelay} title={serviceErrorStatus[item.key]}>
@@ -909,7 +919,7 @@ const DragAssist = ({
                             </Tooltip>
                           </span>
                         }
-                      </Text>
+                      </span>
                     </Tooltip>
                   </Col>
                   {loadingStatus[item.key] && (
@@ -922,15 +932,20 @@ const DragAssist = ({
               catalog: (
                 <Row>
                   <Col span={24}>
-                    <Tooltip mouseEnterDelay={tooltipDelay} title={!serviceErrorStatus[item.key] ? `Catalog : ${item.name}` : ''}>
-                      <Text
-                        ellipsis={{ tooltip: false }}
-                        type={item.key in serviceErrorStatus ? 'danger' : 'default'}
-                      >
-                        <HIIcon type='hi-news-paper' />
-                        <Tooltip mouseEnterDelay={tooltipDelay} title={serviceErrorStatus[item.key] ? `Catalog : ${item.name}` : ''}>
-                          {item.name}
-                        </Tooltip>
+                    <Tooltip mouseEnterDelay={tooltipDelay} title={!serviceErrorStatus[item.key] ? t('metadata:CATALOG_TOOLTIP', { name: item.name }) : ''}>
+                      <span className="hi-tree-node-row">
+                        <span className="hi-tree-node-icon">
+                          <HIIcon type='hi-news-paper' />
+                        </span>
+                        <Text
+                          ellipsis={{ tooltip: false }}
+                          className="hi-tree-node-label"
+                          type={item.key in serviceErrorStatus ? 'danger' : 'default'}
+                        >
+                          <Tooltip mouseEnterDelay={tooltipDelay} title={serviceErrorStatus[item.key] ? t('metadata:CATALOG_TOOLTIP', { name: item.name }) : ''}>
+                            {item.name}
+                          </Tooltip>
+                        </Text>
                         {
                           item.key in serviceErrorStatus && <span className='ds-fetch-error'>
                             <Tooltip mouseEnterDelay={tooltipDelay} title={serviceErrorStatus[item.key]}>
@@ -938,7 +953,7 @@ const DragAssist = ({
                             </Tooltip>
                           </span>
                         }
-                      </Text>
+                      </span>
                     </Tooltip>
                   </Col>
                   {loadingStatus[item.key] && (

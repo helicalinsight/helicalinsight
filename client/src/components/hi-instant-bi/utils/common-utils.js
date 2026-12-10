@@ -141,6 +141,29 @@ export const transformRecommendations = (arr, chunkSizes = [2, 3, 4, 2]) => {
   return result;
 }
 
+export const getTabItems = (t) => [
+  {
+    key: "preview",
+    title: t("common:PREVIEW"),
+    icon: <EyeOutlined />,
+  },
+  {
+    key: "data",
+    title: t("instantBi:DATA"),
+    icon: <TableOutlined />,
+  },
+  {
+    key: "metadata",
+    title: t("instantBi:SEMANTIC"),
+    icon: <DatabaseOutlined />,
+  },
+  {
+    key: "sql",
+    title: t("instantBi:SQL"),
+    icon: <ConsoleSqlOutlined />,
+  },
+];
+
 export const tabItems = [
   {
     key: "preview",

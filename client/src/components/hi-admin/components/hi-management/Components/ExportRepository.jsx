@@ -1,10 +1,12 @@
 import { Button, Form, Tooltip, Space } from "antd";
+import { useTranslation } from "react-i18next";
 import { InfoCircleOutlined } from "@ant-design/icons";
 import { useDispatch, useSelector } from "react-redux";
 import { fileBrowserActions } from "../../../../../redux/actions";
 import ExportModal from "../../../../hi-fileBrowser/components/ExportModal";
 
 const ExportRepository = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   // const exportModalData = useSelector(
   //   (store) => store.fileBrowser.exportModalData
@@ -25,12 +27,12 @@ const ExportRepository = () => {
       >
         <Form.Item
           label={[
-            <Tooltip title=" Initiate a full repository export. Please note that this process may take some time depending on the repository size and network speed. Ensure you remain connected until the export is complete. You will receive a notification once your export is ready for download.">
+            <Tooltip title={t("admin:EXPORT_REPOSITORY_TOOLTIP")}>
               <InfoCircleOutlined
-                style={{ marginRight: "5px", fontSize: "14px" }}
+                style={{ marginInlineEnd: "5px", fontSize: "14px" }}
               />
             </Tooltip>,
-            "Export Repository",
+            t("admin:EXPORT_REPOSITORY"),
           ]}
         >
           <Space>
@@ -47,7 +49,7 @@ const ExportRepository = () => {
                 );
               }}
             >
-              Export All
+              {t("admin:EXPORT_ALL")}
             </Button>
           </Space>
         </Form.Item>

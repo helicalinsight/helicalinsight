@@ -200,17 +200,17 @@ public class HIJasperQueryExecuter implements IComponent {
         PreviewLimit previewLimit = PreviewLimit.resolve(driverClass, requestedLimit, maxRows);
         
         efwdJson.addProperty("processedLimitQuery",query);
+        efwdJson.addProperty("maxRows", previewLimit.rows());
         switch (previewLimit.kind()) {
-            case UNLIMITED:
-                break;
-            case STATEMENT:
-                efwdJson.addProperty("maxRows", previewLimit.rows());
-                break;
-            case SQL_WRAP:
+        	case SQL_WRAP:
                 formData.addProperty("query", query);
                 if (requestedLimit == null) {
-                	efwdJson.remove("maxRows");
-                    formData.addProperty("hasStoredProcedure",GsonUtility.optBooleanValue(connectionDetails, "hasStoredProcedure", false));
+                	boolean hasStoredProcedure = GsonUtility.optBooleanValue(connectionDetails, "hasStoredProcedure", false);
+                    formData.addProperty("hasStoredProcedure",hasStoredProcedure);
+                    if(hasStoredProcedure) {
+                    	// JDBC treats 0 as no row cap.
+                    	efwdJson.addProperty("maxRows", 0);
+                    }
                 }
                 efwdJson.addProperty("processedLimitQuery", ViewLabelsRetrievalComponent.query(formData, dialectOfDatabase, Integer.toString(previewLimit.rows())));
                 break;

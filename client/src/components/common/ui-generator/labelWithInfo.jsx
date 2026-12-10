@@ -1,5 +1,6 @@
 import { Tooltip } from "antd";
 import { QuestionCircleOutlined } from "@ant-design/icons";
+import i18n from "../../../i18n";
 import "./ui-label-info.scss";
 
 const tooltipTitle = (description) => {
@@ -25,7 +26,7 @@ export const labelWithInfo = (label, description) => {
     >
       <QuestionCircleOutlined
         className="ui-label-info"
-        aria-label="More information"
+        aria-label={i18n.t("settings:MORE_INFORMATION")}
       />
     </Tooltip>,
   ];

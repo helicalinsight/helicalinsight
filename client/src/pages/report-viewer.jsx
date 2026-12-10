@@ -28,6 +28,7 @@ import {
 } from "antd";
 import React, { useState, useEffect, useLayoutEffect } from "react";
 import { useSelector, useDispatch } from "react-redux";
+import { useTranslation } from "react-i18next";
 import { HINavbar } from "../components";
 import { ViewerDrawerEmail, ViewerDrawerSchedule } from "../components";
 import { modeTypes } from "../components/hi-fileBrowser/constants";
@@ -39,6 +40,7 @@ import { toggleNotifications } from "../redux/actions/useractions.actions";
 import ViewMode from "./viewer";
 import TutorialInfo from "../components/common/hi-tutorial";
 import { removeAllReports } from "../redux/actions/hreport.actions";
+import { buildLocalizedHashPath } from "../i18n/languageRouting";
 const { Text, Paragraph } = Typography;
 
 const { showNavbar, toggleSidebar } = appActions;
@@ -53,20 +55,20 @@ const ViewModeHOC = ({
   params,
   reportViewerMode,
   jwtView,
-  parametersReview,
   setParametersReview,
 }) => {
+  const { t, i18n } = useTranslation();
   const dispatch = useDispatch();
   const items = [
     {
       key: "1",
-      label: "Email",
+      label: t("Header:EMAIL"),
       icon: <MailFilled />,
       onClick: () => dispatch(appActions.setViewerEmailModalVisibility(true)),
     },
     {
       key: "2",
-      label: "Schedule",
+      label: t("Header:SCHEDULE"),
       icon: <ClockCircleOutlined />,
       onClick: () => dispatch(appActions.setViewerScheduleVisibility(true)),
     },
@@ -101,19 +103,12 @@ const ViewModeHOC = ({
   };
 
   const onOpenClick = (mode) => {
-    const queryString = qs.stringify(
-      {
-        ...parameters,
-        ...(parametersReview?.parameters || {}),
-        dir: newPath.join("/"),
-        file: viewModeInfo.file.name,
-        mode,
-      },
-      { arrayFormat: "repeat" }
-    );
     window.open(
       window.baseURL +
-      `#/report-viewer?${queryString}`
+      buildLocalizedHashPath(
+        i18n.resolvedLanguage || i18n.language,
+        `/report-viewer?dir=${newPath.join("/")}&file=${viewModeInfo.file.name}&mode=${mode}`
+      )
     );
   };
 
@@ -149,9 +144,9 @@ const ViewModeHOC = ({
   if (reportViewerMode !== MAIN_WINDOW_MODE) {
     taskEles.push({
       key: 'Notifications',
-      label: 'Notifications',
+      label: t("Header:NOTIFICATIONS"),
       className: 'report-viewer-menu-item',
-      icon: <Tooltip title={"Notifications"} overlayStyle={{ padding: "0px" }}>  <Badge offset={[0, 14]} color="#1890ff" size="small" count={notificationData.length}>
+      icon: <Tooltip title={t("Header:NOTIFICATIONS")} overlayStyle={{ padding: "0px" }}>  <Badge offset={[0, 14]} color="#1890ff" size="small" count={notificationData.length}>
         <BellOutlined style={{ fontSize: 18 }} onClick={() => dispatch(toggleNotifications())} />
       </Badge></Tooltip>,
     })
@@ -161,7 +156,7 @@ const ViewModeHOC = ({
     if (item.dropdown) {
       taskEles.push(
         {
-          key: item.title,
+          key: item.key || item.title,
           label: item.title,
           className: 'report-viewer-menu-item',
           icon: <Tooltip title={item.title}>{item.icon}</Tooltip>,
@@ -170,7 +165,7 @@ const ViewModeHOC = ({
               menuItem.key === "currentReport" ? null : {
               className: 'report-viewer-sub-menu-item' + " " + (menuItem.className || ''),
               label: <Tooltip title={menuItem.tooltip || null}>{menuItem.title}</Tooltip>,
-              key: menuItem.title,
+              key: menuItem.key || menuItem.title,
               onClick: menuItem.callback,
               icon: menuItem.icon
             }
@@ -181,7 +176,7 @@ const ViewModeHOC = ({
         item.title = getFullCacheTime(lastModified);
         taskEles.push(
           {
-            key: item.title,
+            key: item.key,
             label: item.title,
             className: 'report-viewer-menu-item',
             icon: <Tooltip overlayInnerStyle={{ width: "230px" }} title={item.title}>{item.icon}</Tooltip>,
@@ -191,7 +186,7 @@ const ViewModeHOC = ({
       } else {
         taskEles.push(
           {
-            key: item.title,
+            key: item.key || item.title,
             label: item.title,
             className: 'report-viewer-menu-item',
             icon: <Tooltip title={item.title}>{item.icon}</Tooltip>,
@@ -206,9 +201,9 @@ const ViewModeHOC = ({
     taskEles = [...taskEles,
     {
       className: 'report-viewer-menu-item',
-      label: "Open in new window",
+      label: t("Header:OPEN_IN_NEW_WINDOW"),
       key: "Open in new window",
-      icon: <Tooltip title={"Open in new window"}>
+      icon: <Tooltip title={t("Header:OPEN_IN_NEW_WINDOW")}>
         <SelectOutlined rotate={90} />
       </Tooltip>,
       onClick: () => {
@@ -216,9 +211,9 @@ const ViewModeHOC = ({
       }
     }, {
       key: "Preview report",
-      label: "Preview report",
+      label: t("Header:PREVIEW_REPORT"),
       className: 'report-viewer-menu-item',
-      icon: <Tooltip title={"Preview report"}>
+      icon: <Tooltip title={t("Header:PREVIEW_REPORT")}>
         <ExpandIcon />
       </Tooltip>,
       onClick: () => setExpanded((prev) => !prev)
@@ -227,8 +222,8 @@ const ViewModeHOC = ({
     if (viewModeInfo.extension !== "instant") {
       taskEles.push({
         key: "Email/Schedule",
-        label: "Email/Schedule",
-        icon: <Tooltip title={"Email/Schedule"}>
+        label: t("Header:EMAIL_SCHEDULE"),
+        icon: <Tooltip title={t("Header:EMAIL_SCHEDULE")}>
           <MailOutlined />
         </Tooltip>,
         className: 'report-viewer-menu-item',
@@ -236,7 +231,7 @@ const ViewModeHOC = ({
           return {
             className: 'report-viewer-sub-menu-item',
             label: e.label,
-            key: e.label,
+            key: e.key,
             onClick: e.onClick,
             icon: e.icon,
             disabled: e.disabled
@@ -247,11 +242,11 @@ const ViewModeHOC = ({
 
     taskEles.push({
       key: "Save Report",
-      label: "Save Report",
+      label: t("Header:SAVE_REPORT"),
       className: 'report-viewer-menu-item pad-0-0-0-12',
       disabled: true,
       icon:
-        <Tooltip title={"Save Report"}>
+        <Tooltip title={t("Header:SAVE_REPORT")}>
           <SaveOutlined />
         </Tooltip>
     });
@@ -279,7 +274,7 @@ const ViewModeHOC = ({
                       style={{
                         display: "flex",
                         alignItems: "center",
-                        marginLeft: 5,
+                        marginInlineStart: 5,
                       }}
                       active={"true"}
                       size={"small"}
@@ -291,6 +286,7 @@ const ViewModeHOC = ({
               {
                 <Col span={12}>
                   <Menu
+                    key={i18n.dir()}
                     // overflowedIndicator={<SaveOutlined />}
                     // openKeys={['Export']}
                     // defaultOpenKeys={['Export']}
@@ -321,6 +317,7 @@ const ViewModeHOC = ({
 };
 
 const ReportViewer = ({ report, urlObj }) => {
+  const { t } = useTranslation();
   const { viewModeInfo } = useSelector((state) => state.app);
   const dispatch = useDispatch();
   urlObj = urlObj || {};
@@ -379,14 +376,13 @@ const ReportViewer = ({ report, urlObj }) => {
       params={params}
       jwtView={report}
       reportViewerMode={reportViewerMode}
-      parametersReview={parametersReview}
       setParametersReview={setParametersReview}
     />
   ) : (
     <TutorialInfo elementKey="hr-report-viewer">
       <Empty
         className="user-module-empty"
-        description={<Text type="secondary">Please select a report</Text>}
+        description={<Text type="secondary">{t("Header:PLEASE_SELECT_REPORT")}</Text>}
       />
     </TutorialInfo>
   );

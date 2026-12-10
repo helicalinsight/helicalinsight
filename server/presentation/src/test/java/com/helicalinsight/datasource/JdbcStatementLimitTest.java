@@ -17,6 +17,7 @@ import com.helicalinsight.efw.ApplicationProperties;
 public class JdbcStatementLimitTest {
 
 	private static final String DRIVER = "com.mysql.cj.jdbc.Driver";
+	private static final String STRATEGY = "default.jdbc.preview.row.limit.strategy";
 
 	private String savedSystemDirectory;
 	private File systemDirectory;
@@ -47,26 +48,44 @@ public class JdbcStatementLimitTest {
 	@Test
 	public void fileCreatedLaterIsPickedUpWithoutRestart() throws Exception {
 		assertFalse(JdbcStatementLimit.useStatementLimit(DRIVER));
-		write("true", 2_000L);
+		write("JDBC_BATCH", 2_000L);
 		assertTrue(JdbcStatementLimit.useStatementLimit(DRIVER));
 	}
 
 	@Test
 	public void unchangedTimestampKeepsThePreviousDecision() throws Exception {
-		write("true", 5_000L);
+		write("JDBC_BATCH", 5_000L);
 		assertTrue(JdbcStatementLimit.useStatementLimit(DRIVER));
 
-		write("false", 5_000L);
+		write("SQL_WRAP", 5_000L);
 		assertTrue(JdbcStatementLimit.useStatementLimit(DRIVER));
 
-		write("false", 9_000L);
+		write("SQL_WRAP", 9_000L);
+		assertFalse(JdbcStatementLimit.useStatementLimit(DRIVER));
+	}
+
+	@Test
+	public void jdbcBatchIgnoresCase() throws Exception {
+		write("jdbc_batch", 3_500L);
+		assertTrue(JdbcStatementLimit.useStatementLimit(DRIVER));
+	}
+
+	@Test
+	public void unknownTokenUsesSqlWrap() throws Exception {
+		write("NOT_A_STRATEGY", 3_000L);
+		assertFalse(JdbcStatementLimit.useStatementLimit(DRIVER));
+	}
+
+	@Test
+	public void oldBooleanTokenUsesSqlWrap() throws Exception {
+		write("true", 4_000L);
 		assertFalse(JdbcStatementLimit.useStatementLimit(DRIVER));
 	}
 
 	private void write(String value, long modifiedAt) throws Exception {
 		Properties properties = new Properties();
 		properties.setProperty(DRIVER, value);
-		properties.setProperty("default", "false");
+		properties.setProperty(STRATEGY, "SQL_WRAP");
 		try (FileOutputStream output = new FileOutputStream(propertiesFile)) {
 			properties.store(output, null);
 		}

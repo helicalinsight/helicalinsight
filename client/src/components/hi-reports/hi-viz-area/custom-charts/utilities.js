@@ -1,3 +1,4 @@
+import i18n from "../../../../i18n";
 import Muze, { Layer } from "@chartshq/react-muze/components";
 import {
     Legend,
@@ -122,7 +123,7 @@ export const getTooltip = (type, reportData, dataSourceSettings, tableColumnName
                     style={{
                         color,
                         fontSize,
-                        textAlign: checkIsNumeric(columnList, tableColumnName) ? "right" : "left",
+                        textAlign: checkIsNumeric(columnList, tableColumnName) ? "right" : "start",
                         cursor: 'pointer'
                     }}
                     className={"hr-report-cell"}
@@ -675,29 +676,29 @@ export const enableInteractivity = (type, report, otherProps) => {
 }
 
 export const reportInfo = {
-    id: "id of current report",
-    mode: "current mode i.e edit|open",
-    metadata: "metadata of current report",
-    functions: "info of function in current report",
-    databaseFunctions: "info of database functions",
-    dateFunctions: "info of date functions",
-    fields: "fields present in fields pane",
-    filters: "filters info of current active report",
-    marksList: "list of the marks in marks section",
-    activeTool: "active tool , i.e which tool is selected Visualization|Filters|Properties etc. ",
-    scripts: "Info of scripts i.e post fetch , pre fetch, post execution, pre execution.",
-    styles: "info of css written in css editor",
-    sqlString: "info if sql written in sql editor",
-    options: "info of table options",
-    interactiveMode: "info of interactive mode",
-    drillDownList: "info about drilldown report",
-    currentDrillDown: "current drill down report",
-    drillThroughList: "info about drillthrough report",
-    selectedType: "info of selected visualization type",
-    reportData: "info of report's other data , i.e columns, rows etc.",
-    properties: "info of properties pane",
-    reportInfo: "curent report's information",
-    database: "info of database",
+    get id() { return i18n.t("reportTranslation:VF_RPT_INFO_ID"); },
+    get mode() { return i18n.t("reportTranslation:VF_RPT_INFO_MODE"); },
+    get metadata() { return i18n.t("reportTranslation:VF_RPT_INFO_METADATA"); },
+    get functions() { return i18n.t("reportTranslation:VF_RPT_INFO_FUNCTIONS"); },
+    get databaseFunctions() { return i18n.t("reportTranslation:VF_RPT_INFO_DB_FUNCTIONS"); },
+    get dateFunctions() { return i18n.t("reportTranslation:VF_RPT_INFO_DATE_FUNCTIONS"); },
+    get fields() { return i18n.t("reportTranslation:VF_RPT_INFO_FIELDS"); },
+    get filters() { return i18n.t("reportTranslation:VF_RPT_INFO_FILTERS"); },
+    get marksList() { return i18n.t("reportTranslation:VF_RPT_INFO_MARKS_LIST"); },
+    get activeTool() { return i18n.t("reportTranslation:VF_RPT_INFO_ACTIVE_TOOL"); },
+    get scripts() { return i18n.t("reportTranslation:VF_RPT_INFO_SCRIPTS"); },
+    get styles() { return i18n.t("reportTranslation:VF_RPT_INFO_STYLES"); },
+    get sqlString() { return i18n.t("reportTranslation:VF_RPT_INFO_SQL_STRING"); },
+    get options() { return i18n.t("reportTranslation:VF_RPT_INFO_OPTIONS"); },
+    get interactiveMode() { return i18n.t("reportTranslation:VF_RPT_INFO_INTERACTIVE_MODE"); },
+    get drillDownList() { return i18n.t("reportTranslation:VF_RPT_INFO_DRILL_DOWN_LIST"); },
+    get currentDrillDown() { return i18n.t("reportTranslation:VF_RPT_INFO_CURRENT_DRILL_DOWN"); },
+    get drillThroughList() { return i18n.t("reportTranslation:VF_RPT_INFO_DRILL_THROUGH_LIST"); },
+    get selectedType() { return i18n.t("reportTranslation:VF_RPT_INFO_SELECTED_TYPE"); },
+    get reportData() { return i18n.t("reportTranslation:VF_RPT_INFO_REPORT_DATA"); },
+    get properties() { return i18n.t("reportTranslation:VF_RPT_INFO_PROPERTIES"); },
+    get reportInfo() { return i18n.t("reportTranslation:VF_RPT_INFO_REPORT_INFO"); },
+    get database() { return i18n.t("reportTranslation:VF_RPT_INFO_DATABASE"); },
 }
 
 export const getGridChartLabels = (props) => {

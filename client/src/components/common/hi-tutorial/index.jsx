@@ -1,23 +1,42 @@
 import { useSelector, useDispatch } from "react-redux";
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { Popconfirm } from "antd";
 import { CloseOutlined } from "@ant-design/icons";
 import { appActions } from "../../../redux/actions/app.actions";
 import tutorialItems from "./tutorial-items";
 import { Typography, Row, Col } from "antd";
+import { getRtlPlacement } from "../../../i18n/direction";
 import "./index.scss";
 
 const { Title, Paragraph } = Typography;
 
 const TutorialInfo = (props) => {
+  const { t, i18n } = useTranslation();
   const { elementKey, placement = "bottom", showFbCompact, className = '' } = props;
   const tutorialData = useSelector((state) => state.app.tutorialData || {});
   const showFileBrowser = useSelector((state) => state.fileBrowser.showFileBrowser);
   const activeRoute = useSelector((state) => state.app.activeRoute);
-  const { key, description, title, moduleKey } = tutorialData;
+  const { key, description, descriptionKey, descriptionSections, title, titleKey, moduleKey } = tutorialData;
   const tutorialIndex = tutorialItems[moduleKey]?.findIndex(
     (item) => item.key === key
   );
+  const resolvedTitle = titleKey ? t(titleKey) : title;
+  const resolvedDescription = descriptionKey
+    ? t(descriptionKey)
+    : descriptionSections
+      ? (
+        <div>
+          {descriptionSections.map((section, idx) => (
+            <React.Fragment key={section.headingKey}>
+              {idx > 0 && <br />}
+              <h5>{t(section.headingKey)}</h5>
+              <p>{t(section.bodyKey)}</p>
+            </React.Fragment>
+          ))}
+        </div>
+      )
+      : description;
   const text = (
     <Row className="hi-tutorial-container">
       <Col span={24}>
@@ -28,7 +47,7 @@ const TutorialInfo = (props) => {
               className="hi-title"
               level={5}
             >
-              {title}
+              {resolvedTitle}
             </Title>
           </Col>
           <Col>
@@ -47,7 +66,7 @@ const TutorialInfo = (props) => {
         </Row>
       </Col>
       <Col>
-        <Paragraph className="hi-description">{description}</Paragraph>
+        <Paragraph className="hi-description">{resolvedDescription}</Paragraph>
       </Col>
     </Row>
   );
@@ -98,24 +117,24 @@ const TutorialInfo = (props) => {
         icon={false}
         title={text}
         overlayClassName={`hi-tutorial ${className}`}
-        placement={placement}
+        placement={getRtlPlacement(placement, i18n.language)}
         visible={(key === elementKey) && (elementKey === "hi-designer-reports") ? showFbCompact ? true : !showFileBrowser : !showFileBrowser}
         onConfirm={confirm}
         onCancel={cancel}
         okText={
           tutorialItems[moduleKey]?.length === 1
-            ? "Exit"
+            ? t("settings:TUTORIAL_EXIT")
             : tutorialIndex === tutorialItems[moduleKey]?.length - 1
-              ? "Exit"
-              : "Next"
+              ? t("settings:TUTORIAL_EXIT")
+              : t("common:NEXT")
         }
         showCancel={tutorialItems[moduleKey]?.length > 1}
         cancelText={
           tutorialItems[moduleKey]?.length === 1
             ? null
             : !tutorialIndex
-              ? "Exit"
-              : "Back"
+              ? t("settings:TUTORIAL_EXIT")
+              : t("common:BACK")
         }
       >
         {props.children}

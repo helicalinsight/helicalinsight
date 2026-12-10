@@ -1,6 +1,8 @@
 import { InputNumber, Tooltip } from 'antd'
+import { useTranslation } from 'react-i18next'
 
 const TextParagraph = (props = {}) => {
+    const { t } = useTranslation();
 
     const {
         nodeValues = {},
@@ -12,65 +14,65 @@ const TextParagraph = (props = {}) => {
     const { paragraph = {} } = nodeValues
 
     const lineSpacingOptions = [
-        { label: "Single", value: "Single" },
-        { label: "1.5 Lines", value: "1_1_2" },
-        { label: "Double", value: "Double" },
-        { label: "At Least", value: "AtLeast" },
-        { label: "Fixed", value: "Fixed" },
-        { label: "Proportional", value: "Proportional" },
+        { label: t("cannedReports:LINE_SPACING_SINGLE"), value: "Single" },
+        { label: t("cannedReports:LINE_SPACING_1_5"), value: "1_1_2" },
+        { label: t("cannedReports:LINE_SPACING_DOUBLE"), value: "Double" },
+        { label: t("cannedReports:LINE_SPACING_AT_LEAST"), value: "AtLeast" },
+        { label: t("cannedReports:LINE_SPACING_FIXED"), value: "Fixed" },
+        { label: t("cannedReports:LINE_SPACING_PROPORTIONAL"), value: "Proportional" },
     ]
 
     const selectTypes = [
         {
-            title: "Line Spacing",
+            title: t("cannedReports:LINE_SPACING"),
             options: lineSpacingOptions,
             key: "lineSpacing",
-            tooltip: "Type of line spacing for the text object.",
+            tooltip: t("cannedReports:LINE_SPACING_TOOLTIP"),
             value: paragraph.lineSpacing || "Single"
         }
     ]
 
     const inputTypes = [
         {
-            title: "Line Spacing Size",
+            title: t("cannedReports:LINE_SPACING_SIZE"),
             key: "lineSpacingSize",
-            tooltip: "Line spacing size.",
+            tooltip: t("cannedReports:LINE_SPACING_SIZE_TOOLTIP"),
             value: paragraph.lineSpacingSize || 1
         },
         {
-            title: "First Line Indent",
+            title: t("cannedReports:FIRST_LINE_INDENT"),
             key: "firstLineIndent",
-            tooltip: "First line indentation size.",
+            tooltip: t("cannedReports:FIRST_LINE_INDENT_TOOLTIP"),
             value: paragraph.firstLineIndent || 0
         },
         {
-            title: "Left Indent",
+            title: t("cannedReports:LEFT_INDENT"),
             key: "leftIndent",
-            tooltip: "Left indentation size.",
+            tooltip: t("cannedReports:LEFT_INDENT_TOOLTIP"),
             value: paragraph.leftIndent || 0
         },
         {
-            title: "Right Indent",
+            title: t("cannedReports:RIGHT_INDENT"),
             key: "rightIndent",
-            tooltip: "Right indentation size.",
+            tooltip: t("cannedReports:RIGHT_INDENT_TOOLTIP"),
             value: paragraph.rightIndent || 0
         },
         {
-            title: "Spacing After",
+            title: t("cannedReports:SPACING_AFTER"),
             key: "spacingAfter",
-            tooltip: "Spacing after paragraph.",
+            tooltip: t("cannedReports:SPACING_AFTER_TOOLTIP"),
             value: paragraph.spacingAfter || 0
         },
         {
-            title: "Spacing Before",
+            title: t("cannedReports:SPACING_BEFORE"),
             key: "spacingBefore",
-            tooltip: "Spacing before paragraph.",
+            tooltip: t("cannedReports:SPACING_BEFORE_TOOLTIP"),
             value: paragraph.spacingBefore || 0
         },
         {
-            title: "Tab Stop Width",
+            title: t("cannedReports:TAB_STOP_WIDTH"),
             key: "tabStopWidth",
-            tooltip: "Tab stop width.",
+            tooltip: t("cannedReports:TAB_STOP_WIDTH_TOOLTIP"),
             value: paragraph.tabStopWidth || 0
         },
     ]

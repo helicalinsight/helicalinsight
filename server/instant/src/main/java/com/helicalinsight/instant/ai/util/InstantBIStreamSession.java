@@ -23,7 +23,9 @@ import java.util.concurrent.ExecutionException;
 
 /**
  * One InstantBI SSE proxy session. Forwards Python activity events and wraps
- * {@code complete} in the same {@code {status:1, response:...}} envelope used by JSON.
+ * {@code complete} with {@link InstantBIUtils#buildStatusEnvelope} (failures
+ * via {@code ControllerUtils.statusZeroJson}). Failed completes are re-emitted
+ * as {@code error} events so HIStreamClient can toast them.
  */
 public class InstantBIStreamSession {
 
@@ -124,13 +126,15 @@ public class InstantBIStreamSession {
         JsonObject prepared;
         if ("/data-insight".equals(endpoint) || "/data-insight-service".equals(endpoint)) {
             prepared = InstantBIUtils.prepareDataInsightResponse(raw);
+            // prepareDataInsightResponse drops error; keep it for the envelope.
+            String error = InstantBIUtils.extractErrorMessage(pythonPayload);
+            if (StringUtils.isNotBlank(error) && StringUtils.isBlank(GsonUtility.optString(prepared, "error"))) {
+                prepared.addProperty("error", error);
+            }
         } else {
             prepared = InstantBIUtils.prepareResponse("", raw, null);
         }
-        JsonObject envelope = new JsonObject();
-        envelope.addProperty("status", 1);
-        envelope.add("response", prepared);
-        return envelope;
+        return InstantBIUtils.buildStatusEnvelope(prepared);
     }
 
     private void dispatchEvent(String eventName, String data, String endpoint) {
@@ -139,7 +143,13 @@ public class InstantBIStreamSession {
         }
         JsonObject payload = parseJsonObject(data);
         if ("complete".equals(eventName)) {
-            writeEvent("complete", wrapComplete(endpoint, payload));
+            JsonObject envelope = wrapComplete(endpoint, payload);
+            // Failures: emit the statusZeroJson response body as error for HIStreamClient.
+            if (envelope.has("status") && envelope.get("status").getAsInt() == 0) {
+                writeEvent("error", envelope.getAsJsonObject("response"));
+                return;
+            }
+            writeEvent("complete", envelope);
             return;
         }
         writeEvent(StringUtils.defaultIfBlank(eventName, "message"), payload);

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import {
   Form,
@@ -19,54 +20,54 @@ import { InfoCircleOutlined } from "@ant-design/icons";
 import { fileBrowserActions } from "../../../redux/actions";
 import "../hi-user-module.scss";
 const { Option } = Select;
-const repeatOptions = [
-  { title: "Daily", value: "daily", text: "day", max: 31 },
-  { title: "Weekly", value: "weekly", text: "week", max: 4 },
-  { title: "Monthly", value: "monthly", text: "month", max: 12 },
-  { title: "Yearly", value: "yearly", text: "year", max: 31 },
-];
-const days = [
-  { value: "Sunday", title: "S", id: 1 },
-  { value: "Monday", title: "M", id: 2 },
-  { value: "Tuesday", title: "T", id: 3 },
-  { value: "Wednesday", title: "W", id: 4 },
-  { value: "Thursday", title: "T", id: 5 },
-  { value: "Friday", title: "F", id: 6 },
-  { value: "Saturday", title: "S", id: 7 },
-];
-
-const repeateByMonthOptions = [
-  { value: "dayOfTheMonth", title: "day of the month" },
-  { value: "dayOfTheWeek", title: "day of the week" },
-];
 const timezones = mtz.tz.names();
-const radioOptions = [
-  { value: "never", title: "Never" },
-  { value: "after", title: "After" },
-  { value: "on", title: "On" },
-];
 const dateFormat = "DD/MM/YYYY hh:mm A";
 
-const getOrdinalSuffix = (num) => {
+const getOrdinalSuffix = (num, t) => {
   switch (num % 10) {
-      case 1: return 'First';
-      case 2: return 'Second';
-      case 3: return 'Third';
-      case 4: return 'Fourth';
-      case 5: return 'Fifth';
+      case 1: return t('users:ORDINAL_FIRST');
+      case 2: return t('users:ORDINAL_SECOND');
+      case 3: return t('users:ORDINAL_THIRD');
+      case 4: return t('users:ORDINAL_FOURTH');
+      case 5: return t('users:ORDINAL_FIFTH');
       default: return '';
   }
 };
 
-const getNthWeekday = (date) => {
+const getNthWeekday = (date, t) => {
   const nthWeekday = Math.floor((date.date() - 1) / 7) + 1;
-  const ordinalSuffix = getOrdinalSuffix(nthWeekday);
+  const ordinalSuffix = getOrdinalSuffix(nthWeekday, t);
   const weekdayName = date.format('dddd');
 
   return `${ordinalSuffix} ${weekdayName}`;
 };
 
 const SchedulingOptions = (props) => {
+  const { t } = useTranslation();
+  const repeatOptions = [
+    { title: t("users:DAILY"), value: "daily", text: "day", unitLabel: t("users:UNIT_DAY"), max: 31 },
+    { title: t("users:WEEKLY"), value: "weekly", text: "week", unitLabel: t("users:UNIT_WEEK"), max: 4 },
+    { title: t("users:MONTHLY"), value: "monthly", text: "month", unitLabel: t("users:UNIT_MONTH"), max: 12 },
+    { title: t("users:YEARLY"), value: "yearly", text: "year", unitLabel: t("users:UNIT_YEAR"), max: 31 },
+  ];
+  const days = [
+    { value: "Sunday", title: t("users:DAY_SHORT_SUN"), id: 1 },
+    { value: "Monday", title: t("users:DAY_SHORT_MON"), id: 2 },
+    { value: "Tuesday", title: t("users:DAY_SHORT_TUE"), id: 3 },
+    { value: "Wednesday", title: t("users:DAY_SHORT_WED"), id: 4 },
+    { value: "Thursday", title: t("users:DAY_SHORT_THU"), id: 5 },
+    { value: "Friday", title: t("users:DAY_SHORT_FRI"), id: 6 },
+    { value: "Saturday", title: t("users:DAY_SHORT_SAT"), id: 7 },
+  ];
+  const repeateByMonthOptions = [
+    { value: "dayOfTheMonth", title: t("users:DAY_OF_THE_MONTH") },
+    { value: "dayOfTheWeek", title: t("users:DAY_OF_THE_WEEK") },
+  ];
+  const radioOptions = [
+    { value: "never", title: t("users:NEVER") },
+    { value: "after", title: t("users:AFTER") },
+    { value: "on", title: t("users:ON") },
+  ];
   const dispatch = useDispatch();
   const Notify = notify(dispatch);
   const { form, submitClicked, setSubmitClicked, buildScheduleFormData, onClose, apiRef } = props;
@@ -189,7 +190,7 @@ const SchedulingOptions = (props) => {
 
       // adding starting time
       if(repeatBy === "dayOfTheWeek" && repeats === "monthly"){
-        summary += `on ${getNthWeekday(moment(startsOn))} at ${moment(startsOn).format(  "hh:mm A")}`;
+        summary += `on ${getNthWeekday(moment(startsOn), t)} at ${moment(startsOn).format(  "hh:mm A")}`;
       }else{
         summary += `at ${moment(startsOn).format("Do MMMM, YYYY  hh:mm A")}`;
       }
@@ -283,7 +284,7 @@ const SchedulingOptions = (props) => {
         endsOn: moment(new Date(), dateFormat),
       }}
     >
-      <Form.Item label="Repeats" name="repeats">
+      <Form.Item label={t("users:REPEATS")} name="repeats">
         <Select
           style={{
             width: 120,
@@ -294,7 +295,7 @@ const SchedulingOptions = (props) => {
           ))}
         </Select>
       </Form.Item>
-      <Form.Item label="Repeats every">
+      <Form.Item label={t("users:REPEATS_EVERY")}>
         <Form.Item name="repeatsEvery" noStyle>
           <Select style={{ width: 120 }}>
             {repeatsEveryArray.map((num) => (
@@ -302,18 +303,18 @@ const SchedulingOptions = (props) => {
             ))}
           </Select>
         </Form.Item>
-        <span style={{ fontSize: 15, marginLeft: 8 }}>
+        <span style={{ fontSize: 15, marginInlineStart: 8 }}>
           {repeateOptionObj
-            ? repeateOptionObj.text +
-            `(s) ${repeateOptionObj.text === "week"
-              ? "(" + form.getFieldValue("repeatsEvery") + " * 7 days)"
+            ? repeateOptionObj.unitLabel +
+            ` ${repeateOptionObj.text === "week"
+              ? "(" + form.getFieldValue("repeatsEvery") + " * 7 " + t("users:DAYS") + ")"
               : ""
             }`
             : ""}
         </span>
       </Form.Item>
       <Form.Item
-        label="Repeat On"
+        label={t("users:REPEAT_ON")}
         name="repeatOn"
         hidden={
           form.getFieldValue("repeats") !== "weekly" ||
@@ -332,7 +333,7 @@ const SchedulingOptions = (props) => {
         </Checkbox.Group>
       </Form.Item>
       <Form.Item
-        label="Repeat By"
+        label={t("users:REPEAT_BY")}
         name="repeatBy"
         hidden={form.getFieldValue("repeats") !== "monthly"}
       >
@@ -342,7 +343,7 @@ const SchedulingOptions = (props) => {
           ))}
         </Radio.Group>
       </Form.Item>
-      <Form.Item label="Timezone" name="timezone">
+      <Form.Item label={t("users:TIMEZONE")} name="timezone">
         <Select showSearch>
           {timezones.map((time) => (
             <Option value={time + " " + `(GMT ${mtz.tz(time).format("Z")})`}>
@@ -352,7 +353,7 @@ const SchedulingOptions = (props) => {
         </Select>
       </Form.Item>
       <Form.Item
-        label="Starts On"
+        label={t("users:STARTS_ON")}
         name="startsOn"
         rules={[
           {
@@ -363,7 +364,7 @@ const SchedulingOptions = (props) => {
               );
               if (minuteDiff < 0)
                 return Promise.reject(
-                  "Start date cannot be before current date!"
+                  t("users:START_DATE_BEFORE_CURRENT_ERROR")
                 );
               return Promise.resolve();
             },
@@ -378,7 +379,7 @@ const SchedulingOptions = (props) => {
         />
       </Form.Item>
       <Form.Item
-        label="Ends"
+        label={t("users:ENDS")}
         name="ends"
         style={{ marginBottom: ends === "never" ? 24 : 10 }}
       >
@@ -411,7 +412,7 @@ const SchedulingOptions = (props) => {
         </Form.Item>
         {form.getFieldValue("ends") &&
           form.getFieldValue("ends") === "after" && (
-            <div style={{ marginLeft: 8 }}>Occurrences</div>
+            <div style={{ marginInlineStart: 8 }}>{t("users:OCCURRENCES")}</div>
           )}
       </Row>
       <Form.Item
@@ -428,7 +429,7 @@ const SchedulingOptions = (props) => {
                 "minutes"
               );
               if (minuteDiff < 1)
-                return Promise.reject("End date cannot be before start date!");
+                return Promise.reject(t("users:END_DATE_BEFORE_START_ERROR"));
               return Promise.resolve();
             },
           },
@@ -444,10 +445,10 @@ const SchedulingOptions = (props) => {
       </Form.Item>
       <Form.Item
         label={[
-          "Summary",
-          <Tooltip title="Resets at 1st of every month and January 1st of every year.">
+          t("users:SUMMARY"),
+          <Tooltip title={t("users:SUMMARY_RESET_TOOLTIP")}>
             <InfoCircleOutlined
-              style={{ marginLeft: 5, fontSize: 11, cursor: "pointer" }}
+              style={{ marginInlineStart: 5, fontSize: 11, cursor: "pointer" }}
             />
           </Tooltip>,
         ]}

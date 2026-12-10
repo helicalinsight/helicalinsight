@@ -1,5 +1,6 @@
 import { Button, Collapse, Divider, Space } from 'antd'
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import useHCRCascadeSelector from '../../../../../hooks/useHCRCascadeSelector'
 import { hcrActions } from '../../../../../redux/actions'
 import { hcrCrosstabMeasuresAggregateFns } from '../../../hcr-constants'
@@ -7,6 +8,7 @@ import FieldSelector from '../../fieldSelector'
 import { getCategoryClassNames } from '../utils'
 
 const CrosstabMeasure = (props = {}) => {
+    const { t } = useTranslation();
     const {
         data = {},
         EditorPanels,
@@ -78,19 +80,19 @@ const CrosstabMeasure = (props = {}) => {
             className="node-property-collapse"
         >
             <Collapse.Panel
-                header={<span className="node-property-title">Measure {label}</span>}
+                header={<span className="node-property-title">{t("cannedReports:MEASURE")} {label}</span>}
                 key={"measure"}
             >
                 <div className="property-group-wrapper" >
                     <InputFiled
-                        label={<div className="property-label" >Name</div>}
+                        label={<div className="property-label" >{t("common:NAME")}</div>}
                         value={measureState.label}
                         onChange={(value) => {
                             handleChange("label", value)
                         }}
                     />
                     <SelectField
-                        label={<div className="property-label" >Calculation</div>}
+                        label={<div className="property-label" >{t("cannedReports:CALCULATION")}</div>}
                         value={measureState.calculation}
                         options={hcrCrosstabMeasuresAggregateFns.map((aggregate) => ({
                             label: aggregate,
@@ -102,7 +104,7 @@ const CrosstabMeasure = (props = {}) => {
                         width={248}
                     />
                     <div>
-                        <div className="property-label" >Value Expression</div>
+                        <div className="property-label" >{t("cannedReports:VALUE_EXPRESSION")}</div>
                         <FieldSelector
                             onChange={handleExpressionChange}
                             value={measureState.measureExpression}
@@ -111,7 +113,7 @@ const CrosstabMeasure = (props = {}) => {
                         />
                     </div>
                     <div>
-                        <div className="property-label" >Value Class</div>
+                        <div className="property-label" >{t("cannedReports:VALUE_CLASS")}</div>
                         <FieldSelector
                             onChange={handleClassNameChange}
                             value={measureState.className}
@@ -128,7 +130,7 @@ const CrosstabMeasure = (props = {}) => {
                         type="link"
                         onClick={handleSaveClick}
                     >
-                        Save
+                        {t("common:SAVE")}
                     </Button>
                 </Space>
             </Collapse.Panel>

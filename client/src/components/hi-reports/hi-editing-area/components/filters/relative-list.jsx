@@ -3,6 +3,7 @@ import { DownOutlined, InfoCircleOutlined } from "@ant-design/icons";
 import { Button, Checkbox, Col, Drawer, Dropdown, Input, Menu, Radio, Row, Tooltip } from "antd";
 import moment from "moment";
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from "react-i18next";
 import {
     changeEqualDateTime,
     changeRangeDateTime,
@@ -10,9 +11,11 @@ import {
     createRelativePart,
     datePickerFormat, funcMap, getDatePart, getRelativeDateRange, getRelativeList, getRelativePartList, momentDateFormat, rangeConditions
 } from "../../../../../utils/filter-utils";
+import { getRtlPlacement } from "../../../../../i18n/direction";
 
 
 const RelativeList = props => {
+    const { t } = useTranslation();
     let { filter, elementId, dateValuesType } = props
     let { condition, dataType, datePart, anchor, mapping } = filter
     let displayDateFunc = datePart, valueDateFunc = datePart
@@ -179,7 +182,7 @@ const RelativeList = props => {
     }
 
     const tooltipInfo = (
-        <Tooltip title={"The values you have selected differ from the current settings. To update and apply your new selections, please click the 'Apply' button."}>
+        <Tooltip title={t("reportTranslation:RELATIVE_DATE_APPLY_INFO")}>
             <span className="relative-list-info-icon" data-testid={`relative-list-info-icon`}>
                 <InfoCircleOutlined />
             </span>
@@ -211,29 +214,29 @@ const RelativeList = props => {
         <Drawer
             data-testid="hi-report-relativelist-drawer"
             title={
-                <span data-testid="hi-report-relativelist-drawer-title" className="">Relative Date{'('}s{')'}</span>
+                <span data-testid="hi-report-relativelist-drawer-title" className="">{t("reportTranslation:RELATIVE_DATES_TITLE")}</span>
             }
-            placement="right"
+            placement={getRtlPlacement("right")}
             width={"30%"}
             onClose={() => props.toggleRelList(filter)}
             visible={dateValuesType === "relative-list"}
         >
             <div className="relative-list"  >
                 {!range && <li className="relative-value" data-testid={`hr-relative-list-value-${datePart}`}>
-                    Selected Value : {moment(dateValue).format(toolTipFormat)}
+                    {t("reportTranslation:SELECTED_VALUE")} : {moment(dateValue).format(toolTipFormat)}
                     {tooltipInfo}
                 </li>}
                 {range && <li className="relative-value" >
                     <div>
-                        Selected Value : {moment(startValue).format(toolTipFormat)}
-                        <span className="seperator" >to</span>
+                        {t("reportTranslation:SELECTED_VALUE")} : {moment(startValue).format(toolTipFormat)}
+                        <span className="seperator" >{t("common:TO")}</span>
                         {moment(endValue).format(toolTipFormat)}
                         {tooltipInfo}
                     </div>
                 </li>}
                 <li className="relative-row anchor-date" >
                     <Checkbox onChange={() => toggleAnchor(!isAnchor)} checked={isAnchor} data-testid={`hr-relative-list-checkbox-${datePart}`}>
-                        Anchor Relative To
+                        {t("reportTranslation:ANCHOR_RELATIVE_TO")}
                     </Checkbox>
                     {isAnchor && <Input
                         value={anchorStr}
@@ -309,7 +312,7 @@ const RelativeList = props => {
                 <li>
                     <div className="relative-footer" >
                         <Button onClick={applyChanges} type="primary">
-                            Apply
+                            {t("common:APPLY")}
                         </Button>
                     </div>
                 </li>

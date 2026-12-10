@@ -1,6 +1,7 @@
 import { Skeleton } from "antd";
 import { isEqual } from "lodash-es";
 import React, { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { v4 as uuidv4 } from "uuid";
 import { HIFileBrowser, HIInstantBIModule, HINavbar, HITabs } from "../components";
@@ -19,7 +20,9 @@ import HILayout from "../layouts/hi-layout";
 import { appActions, fileBrowserActions } from "../redux/actions";
 import { AGENT_INTERACT_ACTION } from "../components/hi-fileBrowser/constants";
 import { addNewIBReport, changeIBReport, loadInitialIBReport, removeIBReport, updateCacheRefreshStatus, updateInstantBIMode } from "../redux/actions/instant-bi.actions";
+import { loadIntialReport } from "../redux/actions/hreport.actions";
 import { routesUrl } from "../app/constants";
+import i18n from "../i18n";
 
 
 let env = process.env.NODE_ENV;
@@ -32,6 +35,7 @@ const createReportId = () => {
 };
 
 const HIInstantBI = (props) => {
+  const { i18n: activeI18n } = useTranslation();
   let { mode, file, urlObj = {}, slashMode = false, environment, exploreOnActiveTab = false } = props;
   let [reportId, setReportId] = useState("");
   const {
@@ -117,7 +121,7 @@ const HIInstantBI = (props) => {
       if (tempReports.length && isActiveConnected) {
         if (tempReports.length > 3) {
           return Notify.warning({
-            message: "You have reached the maximum number of tabs.",
+            message: i18n.t("instantBi:MAX_TABS_REACHED"),
             type: "Frontend",
           });
         }
@@ -165,6 +169,24 @@ const HIInstantBI = (props) => {
       })
     );
   }, [reportName, isInstantOpenFile, file, reportId]);
+
+  const prevLanguageRef = useRef(activeI18n.language);
+  useEffect(() => {
+    if (prevLanguageRef.current === activeI18n.language) return;
+    prevLanguageRef.current = activeI18n.language;
+    if (!isInstantOpenFile || !reportName || typeof props.renderTaskbar !== "function") return;
+    props.renderTaskbar(
+      getInstantBIOpenTaskbarItems({
+        dispatch,
+        file,
+        reportId,
+        setFileInfo: props.setFileInfo,
+        onCacheRefresh: () => {
+          dispatch(updateCacheRefreshStatus())
+        }
+      })
+    );
+  }, [activeI18n.language]);
 
   useEffect(() => {
     if (!isEqual(file, fileInfoRef.current) && isOpenMode) {
@@ -279,6 +301,19 @@ const HIInstantBI = (props) => {
   };
 
   const storeMetadata = (rec) => {
+    // Changing the semantic model in Slash clears every hreport tab and
+    // leaves a single fresh report, matching a brand-new hreport session.
+    if (slashMode && exploreOnActiveTab) {
+      dispatch((thunkDispatch, getState) => {
+        const hreportState = getState().hreport?.present;
+        const hasHreportTabs = (hreportState?.reports || []).some(
+          (report) => !report.isInstantReport
+        );
+        if (hasHreportTabs) {
+          thunkDispatch(loadIntialReport({ reportId: createReportId() }));
+        }
+      });
+    }
     connectAgentToReport({
       path: rec.path,
       title: rec.title,
@@ -316,7 +351,7 @@ const HIInstantBI = (props) => {
 
   const handleShare = () => {
     if (!reportInfo?.location || !reportInfo?.uuid) {
-      Notify.warning({ message: "Please save the report!" });
+      Notify.warning({ message: i18n.t("instantBi:PLEASE_SAVE_REPORT") });
       return;
     }
     shareRef.current = true;
@@ -400,10 +435,10 @@ const HIInstantBI = (props) => {
           type: "Save",
           form: (
             <SaveItems
-              formHeading="Report file name"
+              formHeading={i18n.t("dashboard:REPORT_FILE_NAME")}
               onFormSumbit={onSaveAsFormSubmit}
-              saveButtonText="Save"
-              cancelButtonText="Cancel"
+              saveButtonText={i18n.t("common:SAVE")}
+              cancelButtonText={i18n.t("common:CANCEL")}
               inputValue={"Instant_1"}
             />
           ),
@@ -421,10 +456,10 @@ const HIInstantBI = (props) => {
         type: "Save",
         form: (
           <SaveItems
-            formHeading="Report file name"
+            formHeading={i18n.t("dashboard:REPORT_FILE_NAME")}
             onFormSumbit={onSaveAsFormSubmit}
-            saveButtonText="Save"
-            cancelButtonText="Cancel"
+            saveButtonText={i18n.t("common:SAVE")}
+            cancelButtonText={i18n.t("common:CANCEL")}
             inputValue={reportName}
           />
           ),

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Row, Col, Form, Tooltip, Input, Button, Space, Tabs } from "antd";
 import { useDispatch, useSelector } from "react-redux";
 import { LoadingOutlined, QuestionCircleOutlined } from "@ant-design/icons";
@@ -28,6 +29,7 @@ const acceptFileTypes = {
 }
 
 const DataSourceDefaultFiles = (props) => {
+  const { t } = useTranslation();
   const {
     editable,
     driverCategory,
@@ -102,7 +104,7 @@ const DataSourceDefaultFiles = (props) => {
 
       Notify.warning({
         type: "Network Call",
-        message: `Uploading File ${fileUploaded?.name}`,
+        message: t("datasource:UPLOADING_FILE", { fileName: fileUploaded?.name }),
       });
 
       formData.append("destination", "");
@@ -122,7 +124,7 @@ const DataSourceDefaultFiles = (props) => {
 
           Notify.success({
             type: "Network Call",
-            message: `Uploaded File : ${fileUploaded.name}`,
+            message: t("datasource:UPLOADED_FILE", { fileName: fileUploaded.name }),
           });
         },
         (e) => {
@@ -188,21 +190,21 @@ const DataSourceDefaultFiles = (props) => {
                 name="hostName"
                 htmlFor={null}
                 label={[
-                  "Host",
-                  <Tooltip title="Please enter the server detail/IP/url where your data resides. Eg: 127.0.0.1 or https://dummyjson.com/products">
+                  t("datasource:HOST"),
+                  <Tooltip title={t("datasource:HOST_TOOLTIP")}>
                     <QuestionCircleOutlined
-                      style={{ marginLeft: "5px", fontSize: "10px" }}
+                      style={{ marginInlineStart: "5px", fontSize: "10px" }}
                     />
                   </Tooltip>,
                 ]}
                 rules={[
                   {
                     required: true,
-                    message: "Please enter Host Name",
+                    message: t("datasource:PLEASE_ENTER_HOST_NAME"),
                   },
                 ]}
               >
-                <Input id= {uuidv4()} placeholder="Please enter Host Name" />
+                <Input id= {uuidv4()} placeholder={t("datasource:PLEASE_ENTER_HOST_NAME")} />
               </Form.Item>
             </Col>
           )}
@@ -214,21 +216,21 @@ const DataSourceDefaultFiles = (props) => {
               name="port"
               htmlFor={null}
               label={[
-                "Port",
-                <Tooltip title="Please enter the port number to connect your database server">
+                t("datasource:PORT"),
+                <Tooltip title={t("datasource:PORT_TOOLTIP")}>
                   <QuestionCircleOutlined
-                    style={{ marginLeft: "5px", fontSize: "10px" }}
+                    style={{ marginInlineStart: "5px", fontSize: "10px" }}
                   />
                 </Tooltip>,
               ]}
               rules={[
                 {
                   required: true,
-                  message: "Please enter Port Number",
+                  message: t("datasource:PLEASE_ENTER_PORT_NUMBER"),
                 },
               ]}
             >
-              <Input id= {uuidv4()} placeholder="Please enter Port" />
+              <Input id= {uuidv4()} placeholder={t("datasource:PLEASE_ENTER_PORT")} />
             </Form.Item>
           </Col>
         )}
@@ -239,10 +241,10 @@ const DataSourceDefaultFiles = (props) => {
           <Col span={12}>
             <Form.Item
               name="inputUrl"
-              label="URL"
+              label={t("datasource:URL")}
               initialValue={editable ? editData.jdbcUrl : ""}
             >
-              <Input placeholder="Please enter Url" />
+              <Input placeholder={t("datasource:PLEASE_ENTER_URL")} />
             </Form.Item>
           </Col>
         )}
@@ -256,21 +258,21 @@ const DataSourceDefaultFiles = (props) => {
                 htmlFor={null}
                 onKeyDown={(e) => (e.keyCode === 13 ? e.preventDefault() : "")}
                 label={[
-                  "Database Name",
-                  <Tooltip title="Please enter the name of your database For Ex: path/service id/service name.">
+                  t("datasource:DATABASE_NAME"),
+                  <Tooltip title={t("datasource:DATABASE_NAME_TOOLTIP")}>
                     <QuestionCircleOutlined
-                      style={{ marginLeft: "5px", fontSize: "10px" }}
+                      style={{ marginInlineStart: "5px", fontSize: "10px" }}
                     />
                   </Tooltip>,
                 ]}
                 rules={[
                   {
                     required: true,
-                    message: "Please enter database name",
+                    message: t("datasource:PLEASE_ENTER_DATABASE_NAME"),
                   },
                 ]}
               >
-                <Input id= {uuidv4()} placeholder="Please enter Database name" />
+                <Input id= {uuidv4()} placeholder={t("datasource:PLEASE_ENTER_DATABASE_NAME")} />
               </Form.Item>
             </Col>
           )}
@@ -283,19 +285,19 @@ const DataSourceDefaultFiles = (props) => {
               htmlFor={null}
               onKeyDown={(e) => (e.keyCode === 13 ? e.preventDefault() : "")}
               label={[
-                "Datasource Name",
-                <Tooltip title="Please enter a name of your choice to save the datasource.">
+                t("datasource:DATASOURCE_NAME"),
+                <Tooltip title={t("datasource:DATASOURCE_NAME_TOOLTIP")}>
                   <QuestionCircleOutlined
-                    style={{ marginLeft: "5px", fontSize: "10px" }}
+                    style={{ marginInlineStart: "5px", fontSize: "10px" }}
                   />
                 </Tooltip>,
               ]}
               rules={[
-                { required: true, message: "Please enter datasource Name" },
+                { required: true, message: t("datasource:PLEASE_ENTER_DATASOURCE_NAME") },
               ]}
               initialValue={editable ? dataSourceEditName : ""}
             >
-              <Input id= {uuidv4()} placeholder="Please enter datasource Name" />
+              <Input id= {uuidv4()} placeholder={t("datasource:PLEASE_ENTER_DATASOURCE_NAME")} />
             </Form.Item>
           </Col>
         )}
@@ -320,10 +322,10 @@ const DataSourceDefaultFiles = (props) => {
                 htmlFor={null}
                 onKeyDown={(e) => (e.keyCode === 13 ? e.preventDefault() : "")}
                 label={[
-                  "User Name",
-                  <Tooltip title="Please enter username credential if required to connect to your database server">
+                  t("common:USERNAME"),
+                  <Tooltip title={t("datasource:USERNAME_TOOLTIP")}>
                     <QuestionCircleOutlined
-                      style={{ marginLeft: "5px", fontSize: "10px" }}
+                      style={{ marginInlineStart: "5px", fontSize: "10px" }}
                     />
                   </Tooltip>,
                 ]}
@@ -333,7 +335,7 @@ const DataSourceDefaultFiles = (props) => {
                   key: "username",
                 })}
               >
-                <Input id= {uuidv4()} placeholder="Please enter User Name" />
+                <Input id= {uuidv4()} placeholder={t("datasource:PLEASE_ENTER_USERNAME")} />
               </Form.Item>
             </Col>
             <Col span={12}>
@@ -342,10 +344,10 @@ const DataSourceDefaultFiles = (props) => {
                 htmlFor={null}
                 onKeyDown={(e) => (e.keyCode === 13 ? e.preventDefault() : "")}
                 label={[
-                  "Password",
-                  <Tooltip title="Please enter password credential if required to connect to your database server">
+                  t("common:PASSWORD"),
+                  <Tooltip title={t("datasource:PASSWORD_TOOLTIP")}>
                     <QuestionCircleOutlined
-                      style={{ marginLeft: "5px", fontSize: "10px" }}
+                      style={{ marginInlineStart: "5px", fontSize: "10px" }}
                     />
                   </Tooltip>,
                 ]}
@@ -356,7 +358,7 @@ const DataSourceDefaultFiles = (props) => {
                   key: "password",
                 })}
               >
-                <Input id= {uuidv4()} type="password" placeholder="Please enter Password" />
+                <Input id= {uuidv4()} type="password" placeholder={t("datasource:PLEASE_ENTER_PASSWORD")} />
               </Form.Item>
             </Col>
           </Row>
@@ -376,10 +378,10 @@ const DataSourceDefaultFiles = (props) => {
           />
           <Form.Item
             label={[
-              "File Data",
-              <Tooltip title="Please upload your data file here">
+              t("datasource:FILE_DATA"),
+              <Tooltip title={t("datasource:FILE_DATA_TOOLTIP")}>
                 <QuestionCircleOutlined
-                  style={{ marginLeft: "5px", fontSize: "10px" }}
+                  style={{ marginInlineStart: "5px", fontSize: "10px" }}
                 />
               </Tooltip>,
             ]}
@@ -397,7 +399,7 @@ const DataSourceDefaultFiles = (props) => {
               icon={isUploading[UPLOAD_FILE_DATA] ? <LoadingOutlined /> : ""}
               disabled={isUploading[UPLOAD_FILE_DATA]}
             >
-              Upload
+              {t("common:UPLOAD")}
             </Button>
           </Form.Item>
         </Col>
@@ -418,7 +420,7 @@ const DataSourceDefaultFiles = (props) => {
 
       {isFlatFile() && (
         <Col span={24}>
-          <Form.Item label={["Configuration Editor", <TooltipDrawer />]}>
+          <Form.Item label={[t("datasource:CONFIGURATION_EDITOR"), <TooltipDrawer />]}>
             <WrappedConfigEditor
               // editorRefValue={configEditorRef?.current?.editor?.getValue()}
             />
@@ -441,7 +443,7 @@ const DataSourceDefaultFiles = (props) => {
                     )
                   }
                 >
-                  Test Connection
+                  {t("datasource:TEST_CONNECTION")}
                 </Button>
               </Form.Item>
               <Form.Item>
@@ -455,7 +457,7 @@ const DataSourceDefaultFiles = (props) => {
                     )
                   }
                 >
-                  {editable ? "Update Datasource" : "Save Datasource"}
+                  {editable ? t("datasource:UPDATE_DATASOURCE") : t("datasource:SAVE_DATASOURCE")}
                 </Button>
               </Form.Item>
             </Space>

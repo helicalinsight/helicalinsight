@@ -1,6 +1,6 @@
-FROM eclipse-temurin:25-jdk-noble AS tomcat
+FROM eclipse-temurin:25.0.5.1_2-jdk-noble AS tomcat
 
-ARG TOMCAT_VERSION=11.0.27
+ARG TOMCAT_VERSION=11.0.29
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends curl \
@@ -13,7 +13,7 @@ RUN apt-get update \
     && rm -rf /tmp/tomcat.tar.gz /var/lib/apt/lists/*
 
 
-FROM eclipse-temurin:25-jdk AS builder
+FROM eclipse-temurin:25.0.5.1_2-jdk-noble AS builder
 
 WORKDIR /build
 

@@ -2,6 +2,7 @@ import { CaretDownOutlined, DeleteOutlined, ExclamationCircleOutlined, InfoCircl
 import { AutoComplete, Col, Dropdown, Image, Menu, Modal, Popconfirm, Popover, Row, Tooltip, Typography } from 'antd';
 import { cloneDeep } from 'lodash-es';
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { useDrop } from 'react-dnd';
 import { useDispatch, useSelector, useStore } from 'react-redux';
 import constants from '../../../../../constants';
@@ -12,11 +13,13 @@ import { utilsJoinsActions } from '../../../utils/joins/joins';
 import SortableTable from './hi-sortable-table';
 import JoinsPopover from './joinsPopover';
 import PopconfirmBody from '../../../../common/components/Hi-Popconfirm';
+import { getRtlPlacement } from '../../../../../i18n/direction';
 
 const { Text } = Typography
 
 
 function Joins() {
+    const { t, i18n } = useTranslation();
     const dataSource = useSelector(state => state.metadata.present.dataSourcesAddedToMetadata)
     const tables = useSelector(state => state.metadata.present.tables)
     const tablesMergeType = useSelector(state => state.metadata.present.tablesMergeType)
@@ -65,19 +68,19 @@ function Joins() {
         >
             <tbody>
                 <tr>
-                    <td>Table :&nbsp;</td>
+                    <td>{t('metadata:TABLE')} :&nbsp;</td>
                     <td>{tableName}</td>
                 </tr>
                 <tr>
-                    <td>Column :&nbsp;</td>
+                    <td>{t('metadata:COLUMN')} :&nbsp;</td>
                     <td>{columnName}</td>
                 </tr>
                 <tr>
-                    <td>DataSource :&nbsp;</td>
+                    <td>{t('metadata:DATASOURCE')} :&nbsp;</td>
                     <td>{source?.datasourceName}</td>
                 </tr>
                 <tr>
-                    <td>Id :&nbsp;</td>
+                    <td>{t('metadata:ID')} :&nbsp;</td>
                     <td>{source?.id}</td>
                 </tr>
             </tbody>
@@ -110,21 +113,21 @@ function Joins() {
 
     React.useEffect(() => { // component did mount
         isShowJoinModal && tablesMergeType === 'merge' && joins.length && Modal.confirm({
-            title: 'Joins',
+            title: t('metadata:JOINS'),
             icon: <ExclamationCircleOutlined />,
             content: <Row>
                 <Col>
-                    <strong>Changes will be reflected based on below actions:</strong>
+                    <strong>{t('metadata:CHANGES_REFLECTED_BELOW_ACTIONS')}</strong>
                 </Col>
                 <Col>
-                    <strong>Merge </strong>:The changes made in joins will be kept as is and new join(s) will be added.
+                    <strong>{t('metadata:MERGE')} </strong>:{t('metadata:MERGE_JOINS_DESCRIPTION')}
                 </Col>
                 <Col>
-                    <strong>Reload</strong>:The joins will be overriden as per the table(s) in the metadata panel
+                    <strong>{t('common:RELOAD')}</strong>:{t('metadata:RELOAD_JOINS_DESCRIPTION')}
                 </Col>
             </Row>,
-            okText: "Reload",
-            cancelText: "Merge",
+            okText: t('common:RELOAD'),
+            cancelText: t('metadata:MERGE'),
             okType: 'danger',
             cancelType: 'primary',
             onOk: () => {
@@ -241,18 +244,18 @@ function Joins() {
         }}>
             <Menu.Item key='discardColumn' icon={<DeleteOutlined />}>
                 <a>
-                    Discard column
+                    {t('metadata:DISCARD_COLUMN')}
                 </a>
             </Menu.Item>
             <Menu.Item key='swapColumns' icon={<SwapOutlined />}>
                 <a>
-                    Swap columns
+                    {t('metadata:SWAP_COLUMNS')}
                 </a>
             </Menu.Item>
             <Menu.Divider />
             <Menu.Item key='discardJoin' icon={<DeleteOutlined />}>
                 <a>
-                    Discard join
+                    {t('metadata:DISCARD_JOIN')}
                 </a>
             </Menu.Item>
         </Menu>
@@ -270,7 +273,7 @@ function Joins() {
                         preview={false}
                         src={`images/hi-metadata/Joins_images/${key}.png`}
                     />
-                    {key}
+                    {t(`metadata:JOIN_${key.toUpperCase()}`)}
                 </Menu.Item>
             ))}
         </Menu>
@@ -388,12 +391,12 @@ function Joins() {
 
     const columns = [
         {
-            title: 'S.No',
+            title: t('metadata:S_NO'),
             dataIndex: 'index',
             width: 50,
         },
         {
-            title: 'Left Column',
+            title: t('metadata:LEFT_COLUMN'),
             dataIndex: 'leftColumn',
             className: classnames('drag-visible'),
             render: (text, record) => {
@@ -412,7 +415,7 @@ function Joins() {
                             onSearch={(searchText) => getAutoCompleteOptions({ record, searchText, type: 'left' })}
                             className='width100pcnt'
                             onChange={data => onChange({ record, data, type: 'left' })}
-                            placeholder="select left column"
+                            placeholder={t('metadata:SELECT_LEFT_COLUMN')}
                             filterOption
                             onFocus={e => { getAutoCompleteOptions({ record, searchText: e?.target?.value || '', type: 'left' }) }}
                         />
@@ -444,7 +447,7 @@ function Joins() {
                             </Col>
                             {
                                 validColumn && <Col span={2}>
-                                    <Tooltip title="The following table is required by the join is not included in the metadata panel, Please include it or discard this join.">
+                                    <Tooltip title={t('metadata:INVALID_JOIN_TABLE_TOOLTIP')}>
                                         <QuestionCircleOutlined />
                                     </Tooltip>
                                 </Col>
@@ -455,7 +458,7 @@ function Joins() {
             }
         },
         {
-            title: 'Join',
+            title: t('metadata:JOIN'),
             dataIndex: 'type',
             width: 60,
             render: (text, record) => {
@@ -473,7 +476,7 @@ function Joins() {
             }
         },
         {
-            title: 'Right Column',
+            title: t('metadata:RIGHT_COLUMN'),
             dataIndex: 'rightColumn',
             render: (text, record) => {
                 if (!record.right.table) {
@@ -492,7 +495,7 @@ function Joins() {
                             filterOption
                             className='width100pcnt'
                             onChange={data => onChange({ record, data, type: 'right' })}
-                            placeholder="select right column"
+                            placeholder={t('metadata:SELECT_RIGHT_COLUMN')}
                             onFocus={e => { getAutoCompleteOptions({ record, searchText: e?.target?.value || '', type: 'right' }) }}
                         />
                     </DropAssist>
@@ -523,7 +526,7 @@ function Joins() {
                             </Col>
                             {
                                 validColumn && <Col span={2}>
-                                    <Tooltip title="The following table is required by the join is not included in the metadata panel, Please include it or discard this join.">
+                                    <Tooltip title={t('metadata:INVALID_JOIN_TABLE_TOOLTIP')}>
                                         <QuestionCircleOutlined />
                                     </Tooltip>
                                 </Col>
@@ -534,18 +537,18 @@ function Joins() {
             },
         },
         {
-            title: 'Action',
+            title: t('metadata:ACTION'),
             dataIndex: '',
             key: 'x',
             width: 60,
             render: (text, record) => <Popconfirm
-                title={<PopconfirmBody intent="delete" description={"Are you sure want to delete the selected join(s)? You cannot undo this action."} />}
+                title={<PopconfirmBody intent="delete" description={t('metadata:CONFIRM_DELETE_JOINS')} />}
 
                 onConfirm={() => handleJoinActions({ action: 'discardJoin', record, dispatch, joins })}
                 onCancel={() => { }}
-                okText="Ok"
-                cancelText="Cancel"
-                placement='left'
+                okText={t('common:OK')}
+                cancelText={t('common:CANCEL')}
+                placement={getRtlPlacement('left', i18n.language)}
                 overlayClassName={'hi-antd-popconfirm-min-width-300'}
             >
                 {/* 
@@ -638,12 +641,12 @@ function Joins() {
     >
         <Menu.Item key='discardSelectedJoins' icon={<DeleteOutlined />}>
             <a>
-                Delete selected joins
+                {t('metadata:DELETE_SELECTED_JOINS')}
             </a>
         </Menu.Item>
         <Menu.Item key='deleteInvalid' icon={<DeleteOutlined />}>
             <a>
-                Delete invalid joins
+                {t('metadata:DELETE_INVALID_JOINS')}
             </a>
         </Menu.Item>
     </Menu>
@@ -654,19 +657,19 @@ function Joins() {
                     <Col span={3} className='text-align-end'>
                         <Row>
                             <Col span={8}>
-                                <Tooltip mouseEnterDelay={constants.mouseEnterDelay} title='Add new join'>
+                                <Tooltip mouseEnterDelay={constants.mouseEnterDelay} title={t('metadata:ADD_NEW_JOIN')}>
                                     <PlusOutlined ref={buttonAddRef} onClick={() => {
                                         handleJoinActions({ action: 'addNewJoin', dispatch, joins })
                                     }} />
                                 </Tooltip>
                             </Col>
                             <Col span={8}>
-                                <Dropdown overlay={deleteMenu} placement="bottomLeft">
+                                <Dropdown overlay={deleteMenu} placement={getRtlPlacement("bottomLeft", i18n.language)}>
                                     <DeleteOutlined />
                                 </Dropdown>
                             </Col>
                             <Col span={8}>
-                                <Tooltip title={JoinsPopover} placement="leftTop">
+                                <Tooltip title={<JoinsPopover />} placement={getRtlPlacement("leftTop", i18n.language)}>
                                     <InfoCircleOutlined />
                                 </Tooltip>
                             </Col>

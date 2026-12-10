@@ -1,5 +1,6 @@
 import { Button, Collapse, Divider, Space } from 'antd';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import useHCRCascadeSelector from '../../../../../hooks/useHCRCascadeSelector';
 import { hcrActions } from '../../../../../redux/actions';
 import { getCategoryClassNames } from '../utils';
@@ -7,6 +8,7 @@ import FieldSelector from '../../fieldSelector';
 import { NUMERIC_CLASSNAMES } from '../contants';
 
 const ParameterProperties = (props = {}) => {
+    const { t } = useTranslation();
     const {
         dispatch,
         EditorPanels,
@@ -88,20 +90,20 @@ const ParameterProperties = (props = {}) => {
             className="node-property-collapse"
         >
             <Collapse.Panel
-                header={<span className="node-property-title">Parameter</span>}
+                header={<span className="node-property-title">{t("cannedReports:PARAMETER")}</span>}
                 key={"field"}
                 data-testid="hcr-outline-ds-node-field-collapse"
             >
                 <div className="property-group-wrapper" >
                     <InputFiled
-                        label={<div className="property-label" >Name</div>}
+                        label={<div className="property-label" >{t("common:NAME")}</div>}
                         value={paramState.name}
                         onChange={(value) => {
                             handleChange("name", value)
                         }}
                     />
                     <div>
-                        <div className="property-label" >Class Name</div>
+                        <div className="property-label" >{t("cannedReports:CLASS_NAME")}</div>
                         <FieldSelector
                             onChange={handleClassNameChange}
                             value={paramState.type}
@@ -110,7 +112,7 @@ const ParameterProperties = (props = {}) => {
                         />
                     </div>
                     <InputFiled
-                        label={<div className="property-label" >Value</div>}
+                        label={<div className="property-label" >{t("common:VALUE")}</div>}
                         value={paramState.defaultValue}
                         onChange={(value) => {
                             handleChange("defaultValue", value)
@@ -124,7 +126,7 @@ const ParameterProperties = (props = {}) => {
                         type="link"
                         onClick={handleSaveClick}
                     >
-                        Save
+                        {t("common:SAVE")}
                     </Button>
                 </Space>
             </Collapse.Panel>

@@ -17,7 +17,7 @@
   }
 
   .plugins-title {
-    padding-left: 10px;
+    padding-inline-start: 10px;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -25,7 +25,7 @@
 
   .plugins-refresh-button {
     text-align: end;
-    padding-right: 7px;
+    padding-inline-end: 7px;
   }
 
   .plugin-refresh-button {
@@ -40,7 +40,7 @@
   }
 
   .plugin-warning-icon {
-    margin-right: 5px;
+    margin-inline-end: 5px;
   }
 
   .table-row-color {

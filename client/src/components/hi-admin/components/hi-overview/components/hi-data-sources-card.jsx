@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { Row, Col, Card, Table, Tooltip, Skeleton, Button, Drawer, Popconfirm } from "antd";
 import { useSelector, useDispatch } from "react-redux";
 import { SyncOutlined, SmallDashOutlined, ExclamationCircleFilled } from "@ant-design/icons";
@@ -13,8 +14,10 @@ import notify from "../../../../hi-notifications/notify";
 import LoadingBar from "../../../../common/components/hi-loading-bar";
 import PopconfirmBody from "../../../../common/components/Hi-Popconfirm";
 import CacheDataCard from "../../../../common/custom-icons/CustomSkeletons/CachedDataCard";
+import { getRtlPlacement } from "../../../../../i18n/direction";
 
 const HIDataSourcesCard = ({ handleAbort, apiRef }) => {
+  const { t } = useTranslation();
   const cachedDataSources = useSelector(
     (state) => state.admin?.cachedDataSources
   );
@@ -72,7 +75,7 @@ const HIDataSourcesCard = ({ handleAbort, apiRef }) => {
 
   const columns = [
     {
-      title: () => <Tooltip title="ID">ID</Tooltip>,
+      title: () => <Tooltip title={t("admin:ID")}>{t("admin:ID")}</Tooltip>,
       dataIndex: "id",
       className: "table-ellipsis",
       showSorterTooltip: false,
@@ -84,7 +87,7 @@ const HIDataSourcesCard = ({ handleAbort, apiRef }) => {
       ),
     },
     {
-      title: () => <Tooltip title="Name">Name</Tooltip>,
+      title: () => <Tooltip title={t("common:NAME")}>{t("common:NAME")}</Tooltip>,
       dataIndex: "name",
       className: "table-ellipsis",
 
@@ -96,7 +99,7 @@ const HIDataSourcesCard = ({ handleAbort, apiRef }) => {
       ),
     },
     {
-      title: () => <Tooltip title="Type">Type</Tooltip>,
+      title: () => <Tooltip title={t("common:TYPE")}>{t("common:TYPE")}</Tooltip>,
       dataIndex: "type",
       className: "table-ellipsis",
 
@@ -108,7 +111,7 @@ const HIDataSourcesCard = ({ handleAbort, apiRef }) => {
       ),
     },
     {
-      title: () => <Tooltip title="Base Type">Base Type</Tooltip>,
+      title: () => <Tooltip title={t("admin:BASE_TYPE")}>{t("admin:BASE_TYPE")}</Tooltip>,
       dataIndex: "baseType",
       className: "table-ellipsis",
 
@@ -121,7 +124,7 @@ const HIDataSourcesCard = ({ handleAbort, apiRef }) => {
     },
     {
       title: () => (
-        <Tooltip title="Data Source Provider">Data Source Provider</Tooltip>
+        <Tooltip title={t("admin:DATA_SOURCE_PROVIDER")}>{t("admin:DATA_SOURCE_PROVIDER")}</Tooltip>
       ),
       dataIndex: "dataSourceProvider",
       className: "table-ellipsis",
@@ -134,7 +137,7 @@ const HIDataSourcesCard = ({ handleAbort, apiRef }) => {
       ),
     },
     {
-      title: () => <Tooltip title="Cache Status">Cache Status</Tooltip>,
+      title: () => <Tooltip title={t("admin:CACHE_STATUS")}>{t("admin:CACHE_STATUS")}</Tooltip>,
       dataIndex: "isDatabaseMetadataCached",
       className: "table-ellipsis",
 
@@ -183,7 +186,7 @@ const HIDataSourcesCard = ({ handleAbort, apiRef }) => {
             <Col>
               <Row gutter={[16, 16]}>
                 <Col>
-                  <Tooltip placement="left" title="View cached datasources">
+                  <Tooltip placement="left" title={t("admin:VIEW_CACHED_DATASOURCES")}>
                     <SmallDashOutlined
                       data-testid="hi-data-sources-card-button"
                       onClick={() => {
@@ -195,9 +198,9 @@ const HIDataSourcesCard = ({ handleAbort, apiRef }) => {
                     data-testid="hi-data-sources-card-drawer"
                     title={
                       <span
-                        className="hi-drawer-title">Cached Data Sources</span>
+                        className="hi-drawer-title">{t("admin:CACHED_DATA_SOURCES")}</span>
                     }
-                    placement="right"
+                    placement={getRtlPlacement("right")}
                     className="drawer"
                     width={"60%"}
                     onClose={onClose}
@@ -229,16 +232,16 @@ const HIDataSourcesCard = ({ handleAbort, apiRef }) => {
                             >
                               {!selectedIds.length
                                 ? cachedDataSources?.dataSources?.length
-                                  ? "Delete All"
-                                  : `Delete Selected (${selectedIds.length})`
-                                : `Delete Selected (${selectedIds.length})`}
+                                  ? t("admin:DELETE_ALL")
+                                  : t("admin:DELETE_SELECTED_COUNT", { count: selectedIds.length })
+                                : t("admin:DELETE_SELECTED_COUNT", { count: selectedIds.length })}
                             </Button>
                           </Popconfirm>
                           : <Button
                             disabled={disabledButtonCheck}
 
                           >
-                            {`Delete Selected (${selectedIds.length})`}
+                            {t("admin:DELETE_SELECTED_COUNT", { count: selectedIds.length })}
                           </Button>}</>
                     }
                   >
@@ -267,7 +270,7 @@ const HIDataSourcesCard = ({ handleAbort, apiRef }) => {
                   </Drawer>
                 </Col>
                 <Col>
-                  <Tooltip placement="left" title="Refresh">
+                  <Tooltip placement="left" title={t("common:REFRESH")}>
                     <SyncOutlined
                       data-testid="hi-data-sources-card-refresh-icon"
                       onClick={() => {
@@ -295,7 +298,7 @@ const HIDataSourcesCard = ({ handleAbort, apiRef }) => {
             data-testid="hi-data-sources-title"
             className="hi-overview-main-heading"
           >
-            Data sources cached
+            {t("admin:DATA_SOURCES_CACHED")}
           </p>
         </Card>
       )

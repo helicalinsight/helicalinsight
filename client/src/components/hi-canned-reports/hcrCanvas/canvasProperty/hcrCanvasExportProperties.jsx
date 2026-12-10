@@ -7,6 +7,7 @@ import {
     Tooltip
 } from "antd";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import { v4 as uuidv4 } from "uuid";
 import { hcrActions } from "../../../../redux/actions";
@@ -15,6 +16,7 @@ import notify from "../../../hi-notifications/notify";
 
 
 export default function CanvasExportProperties({ dispatch, InputFiled, getLabel = () => { } }) {
+    const { t } = useTranslation();
     const [drawerVisible, setDrawerVisible] = useState(false);
     const [options, setOptions] = useState([])
     let initialPropertyValue = {
@@ -60,7 +62,7 @@ export default function CanvasExportProperties({ dispatch, InputFiled, getLabel 
 
         Notify.success({
             type: "Frontend",
-            message: "Property added successfully.",
+            message: t("cannedReports:PROPERTY_ADDED_SUCCESSFULLY"),
         });
 
         setNewProperty(initialPropertyValue);
@@ -94,7 +96,7 @@ export default function CanvasExportProperties({ dispatch, InputFiled, getLabel 
         );
         Notify.success({
             type: "Frontend",
-            message: "Property updated successfully.",
+            message: t("cannedReports:PROPERTY_UPDATED_SUCCESSFULLY"),
         });
     }
 
@@ -104,15 +106,15 @@ export default function CanvasExportProperties({ dispatch, InputFiled, getLabel 
 
         Notify.success({
             type: "Frontend",
-            message: "Property deleted successfully.",
+            message: t("cannedReports:PROPERTY_DELETED_SUCCESSFULLY"),
         });
     }
 
 
 
 
-    const getPLabel = (label) => {
-        return <div className="property-label">{getLabel({ label, tooltip: label === "Property" ? tooltip_propertyName : tooltip_propertyValue })}</div>
+    const getPLabel = (label, tooltip) => {
+        return <div className="property-label">{getLabel({ label, tooltip })}</div>
     }
 
     const getOptions = (value) => {
@@ -148,7 +150,7 @@ export default function CanvasExportProperties({ dispatch, InputFiled, getLabel 
     return (
         <div>
             <div>
-                {getPLabel("Property")}
+                {getPLabel(t("cannedReports:PROPERTY"), tooltip_propertyName)}
                 <AutoComplete
                     popupMatchSelectWidth={252}
                     style={{ width: 255 }}
@@ -171,7 +173,7 @@ export default function CanvasExportProperties({ dispatch, InputFiled, getLabel 
             </div>
 
             <div>
-                {getPLabel("Value")}
+                {getPLabel(t("common:VALUE"), tooltip_propertyValue)}
                 <Input
                     size="middle"
                     value={newProperty.value}
@@ -192,18 +194,18 @@ export default function CanvasExportProperties({ dispatch, InputFiled, getLabel 
             /> */}
             <Space style={{ margin: "8px 0" }}>
                 <Button onClick={handleAdd} size="small" type="link" disabled={!newProperty.key || !newProperty.value}>
-                    Add
+                    {t("common:ADD")}
                 </Button>
             </Space>
 
             {hcrExportProperties?.length ?
                 <div className="property-label" style={{ cursor: 'pointer' }} onClick={() => setDrawerVisible(true)}>
-                    {hcrExportProperties.length} {hcrExportProperties.length === 1 ? "property" : "properties"} configured (click to edit)
+                    {t("cannedReports:PROPERTIES_CONFIGURED_CLICK_TO_EDIT", { count: hcrExportProperties.length })}
                 </div>
                 : null}
 
             <HCRExportPropertiesDrawer
-                title="Report Properties"
+                title={t("cannedReports:REPORT_PROPERTIES")}
                 visible={drawerVisible}
                 onClose={handleDrawerClose}
                 data={hcrExportProperties}

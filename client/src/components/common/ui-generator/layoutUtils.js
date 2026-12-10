@@ -1,3 +1,5 @@
+import i18n from "../../../i18n";
+
 /**
  * Layout JSON helpers for ui-generator.
  * Expected shape:
@@ -220,7 +222,14 @@ export const isFieldReadOnly = (field, { isAdd = false } = {}) => {
 
 export const getFieldRules = (field) => {
   if (field?.required) {
-    return [{ required: true, message: `${field.label || field.name} is required` }];
+    return [
+      {
+        required: true,
+        message: i18n.t("settings:FIELD_REQUIRED", {
+          field: field.label || field.name,
+        }),
+      },
+    ];
   }
   return undefined;
 };

@@ -1,6 +1,7 @@
 import "../../../node_modules/react-resizable/css/styles.css";
 import "../../../node_modules/react-grid-layout/css/styles.css";
 import React, { useEffect, useState, useMemo, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { Responsive, WidthProvider } from "react-grid-layout";
 import { SizeAwareHIGridItem, HIGridItemDrawer } from "./components";
 import { useDispatch, useSelector } from "react-redux";
@@ -73,6 +74,7 @@ const getImageProperties = (gridItemsData) => {
 
 }
 const HIDashboardDesigner = (designerProps) => {
+  const { t } = useTranslation();
   const { refresh, setRefresh, parameters, fromInstant = false } = designerProps || {};
   const history = useHistory();
   const { location } = history || {};
@@ -162,45 +164,45 @@ const HIDashboardDesigner = (designerProps) => {
 
   let group = [
     {
-      label: <Tooltip title={"Set advanced properties"}>Advance</Tooltip>,
+      label: <Tooltip title={t("dashboard:SET_ADVANCED_PROPERTIES")}>{t("dashboard:ADVANCE")}</Tooltip>,
       key: "advanced",
       children: [
         {
-          label: <Tooltip title={"Set CSS"}>CSS</Tooltip>,
+          label: <Tooltip title={t("dashboard:SET_CSS")}>{t("dashboard:CSS")}</Tooltip>,
           key: "css",
           // tooltip: "Set CSS",
         },
         {
-          label: <Tooltip title={"Set HTML"}>HTML</Tooltip>,
+          label: <Tooltip title={t("dashboard:SET_HTML")}>{t("dashboard:HTML")}</Tooltip>,
           key: "html",
           // tooltip: "Set HTML",
         },
 
         {
-          label: <Tooltip title={"Set javascript"}>JS</Tooltip>,
+          label: <Tooltip title={t("dashboard:SET_JAVASCRIPT")}>{t("dashboard:JS")}</Tooltip>,
           key: "javascript",
           // tooltip: "Set javascript",
         },
       ],
     },
     {
-      label: <Tooltip title={"Set background"}>Background</Tooltip>,
+      label: <Tooltip title={t("dashboard:SET_BACKGROUND")}>{t("dashboard:BACKGROUND")}</Tooltip>,
       key: "background",
       // tooltip: "Set background",
     },
     {
-      label: <Tooltip title={"Set border"}>Border</Tooltip>,
+      label: <Tooltip title={t("dashboard:SET_BORDER")}>{t("dashboard:BORDER")}</Tooltip>,
       key: "border",
       // tooltip: "Set border",
     },
 
     {
-      label: <Tooltip title={"Set header"}>Header</Tooltip>,
+      label: <Tooltip title={t("dashboard:SET_HEADER")}>{t("dashboard:HEADER")}</Tooltip>,
       key: "header",
       // tooltip: "Set header",
     },
     {
-      label: <Tooltip title={"Set shadow"}>Shadow</Tooltip>,
+      label: <Tooltip title={t("dashboard:SET_SHADOW")}>{t("dashboard:SHADOW")}</Tooltip>,
       key: "shadow",
       // tooltip: "Set shadow",
     },
@@ -208,15 +210,15 @@ const HIDashboardDesigner = (designerProps) => {
     { type: "divider", key: "divider2" },
 
     {
-      label: <Tooltip title={"Add filters to dashboard"}>Filters</Tooltip>,
+      label: <Tooltip title={t("dashboard:ADD_FILTERS_TO_DASHBOARD")}>{t("dashboard:FILTERS")}</Tooltip>,
       key: "parameters",
     },
     ...(selectedItems.length > 1
       ? [
         {
           label: (
-            <Tooltip title={"Add tagged group items to new grid item"}>
-              Group
+            <Tooltip title={t("dashboard:ADD_TAGGED_GROUP_ITEMS")}>
+              {t("common:GROUP")}
             </Tooltip>
           ),
           key: "grouping",
@@ -226,46 +228,46 @@ const HIDashboardDesigner = (designerProps) => {
       : []),
     { type: "divider", key: "divider5" },
     {
-      label: "Add",
+      label: t("common:ADD"),
       key: "add",
       children: [
         {
-          label: <Tooltip title={"Add image to dashboard"}>Image</Tooltip>,
+          label: <Tooltip title={t("dashboard:ADD_IMAGE_TO_DASHBOARD")}>{t("dashboard:IMAGE")}</Tooltip>,
           key: "image",
         },
         {
-          label: <Tooltip title={"Add text to dashboard"}>Text</Tooltip>,
+          label: <Tooltip title={t("dashboard:ADD_TEXT_TO_DASHBOARD")}>{t("dashboard:TEXT")}</Tooltip>,
           key: "text",
         },
         {
-          label: <Tooltip title={"Add tabs to dashboard"}>Tab</Tooltip>,
+          label: <Tooltip title={t("dashboard:ADD_TABS_TO_DASHBOARD")}>{t("dashboard:TAB")}</Tooltip>,
           key: "tab",
         },
         {
-          label: <Tooltip title={"Add HTML component to dashboard"}>HTML</Tooltip>,
+          label: <Tooltip title={t("dashboard:ADD_HTML_COMPONENT_TO_DASHBOARD")}>{t("dashboard:HTML")}</Tooltip>,
           key: "html-component",
         },
         {
-          label: <Tooltip title={"Add dropdown component to dashboard"}>Dropdown</Tooltip>,
+          label: <Tooltip title={t("dashboard:ADD_DROPDOWN_COMPONENT_TO_DASHBOARD")}>{t("dashboard:DROPDOWN")}</Tooltip>,
           key: "select-dropdown",
         },
       ],
     },
     { type: "divider", key: "divider3" },
     {
-      label: "Grid Settings",
+      label: t("dashboard:GRID_SETTINGS"),
       key: "gridsettings",
       children: [
         {
-          label: <Tooltip title={"Set breakpoints"}>Breakpoints</Tooltip>,
+          label: <Tooltip title={t("dashboard:SET_BREAKPOINTS")}>{t("dashboard:BREAKPOINTS")}</Tooltip>,
           key: "breakpoints",
         },
         {
-          label: <Tooltip title={"Set columns"}>Columns</Tooltip>,
+          label: <Tooltip title={t("dashboard:SET_COLUMNS")}>{t("dashboard:COLUMNS")}</Tooltip>,
           key: "columns",
         },
         {
-          label: <Tooltip title={"Configure grid"}>Grid</Tooltip>,
+          label: <Tooltip title={t("dashboard:CONFIGURE_GRID")}>{t("dashboard:GRID")}</Tooltip>,
           key: "grid",
         },
       ],
@@ -319,7 +321,7 @@ const HIDashboardDesigner = (designerProps) => {
 
   const settingsObj = {
     key: "settings",
-    label: "Settings",
+    label: t("common:SETTINGS"),
   };
 
   group.push(settingsObj);

@@ -4,7 +4,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
-import static org.mockito.Mockito.never;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -33,7 +33,7 @@ public class JDBCDriverPreviewLimitTest {
 	@Before
 	public void setUp() throws Exception {
 		jdbcDao = mock(JdbcDaoImpl.class);
-		when(jdbcDao.query(any(), any())).thenReturn(new JsonObject());
+		when(jdbcDao.query(any(), any(), any())).thenReturn(new JsonObject());
 		driver = new JDBCDriver();
 		connectionDetails = new JsonObject();
 		connectionDetails.addProperty("Url", "jdbc:h2:mem:preview");
@@ -49,8 +49,7 @@ public class JDBCDriverPreviewLimitTest {
 
 		execute(request);
 
-		verify(jdbcDao).query(any(), eq(ORIGINAL));
-		verify(jdbcDao, never()).setLimit(any());
+		verify(jdbcDao).query(any(), eq(ORIGINAL), isNull());
 	}
 
 	@Test
@@ -61,8 +60,7 @@ public class JDBCDriverPreviewLimitTest {
 
 		execute(request);
 
-		verify(jdbcDao).setLimit(25);
-		verify(jdbcDao).query(any(), eq(ORIGINAL));
+		verify(jdbcDao).query(any(), eq(ORIGINAL), eq(25));
 	}
 
 	private void execute(JsonObject request) {

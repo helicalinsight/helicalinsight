@@ -1,17 +1,19 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Row, Col } from "antd";
 import Editor from "./Editor";
 import classNames from "classnames";
 import { InfoCircleFilled } from "@ant-design/icons";
 
 const ParametersEditor = (props) => {
+  const { t } = useTranslation();
   const { parametersData, sql, setSql, js, setJs } = props;
   const [activeEditor, setActiveEditor] = useState("js");
 
   if (parametersData.length === 0)
     return (
       <p className="create-message">
-        <InfoCircleFilled /> &nbsp; Please Add parameters to create report
+        <InfoCircleFilled /> &nbsp; {t('reportTranslation:PLEASE_ADD_PARAMETERS')}
       </p>
     );
   return (
@@ -24,7 +26,7 @@ const ParametersEditor = (props) => {
         span={12}
         onClick={() => setActiveEditor("js")}
       >
-        <span>Configuration</span>
+        <span>{t('reportTranslation:CONFIGURATION')}</span>
       </Col>
       <Col
         span={12}

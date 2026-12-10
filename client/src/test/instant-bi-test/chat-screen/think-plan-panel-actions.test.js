@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { Provider } from "react-redux";
 import { createStore } from "redux";
 
@@ -46,7 +46,7 @@ jest.mock("../../../components/hi-instant-bi/components/chat-screen/ib-dashboard
 
 jest.mock("../../../components/common/components/hi-loading-bar", () => ({
   __esModule: true,
-  default: () => null,
+  default: () => require("react").createElement("div", { "data-testid": "hi-loading-bar" }),
 }));
 
 jest.mock("../../../components/hi-instant-bi/instant-bi-tooltip-title", () => ({
@@ -68,6 +68,7 @@ jest.mock("../../../components/hi-instant-bi/utils/explore-instant-dashboard", (
 jest.mock("../../../components/hi-instant-bi/utils/instant-bi-requests", () => ({
   __esModule: true,
   loadInstantBIDataInsight: jest.fn(() => ({ abort: jest.fn() })),
+  openThinkReportsAsTabs: jest.fn(() => Promise.resolve()),
 }));
 
 jest.mock("../../../components/hi-instant-bi/utils/common-utils", () => ({
@@ -88,7 +89,14 @@ jest.mock("../../../components/hi-instant-bi/components/chat-screen/dashboard-vi
 
 const ThinkPlanPanel = require("../../../components/hi-instant-bi/components/chat-screen/think-plan-panel").default;
 const { exploreInstantDashboard } = require("../../../components/hi-instant-bi/utils/explore-instant-dashboard");
-const { loadInstantBIDataInsight } = require("../../../components/hi-instant-bi/utils/instant-bi-requests");
+const {
+  loadInstantBIDataInsight,
+  openThinkReportsAsTabs,
+} = require("../../../components/hi-instant-bi/utils/instant-bi-requests");
+const {
+  SLASH_ENVIRONMENT,
+  SlashModeContext,
+} = require("../../../components/hi-instant-bi/slash/slash-mode");
 
 const store = createStore((state = {
   app: { applicationSettingsData: { streamResponse: false } },
@@ -113,19 +121,28 @@ const activeReport = {
   subject: { model: { file: "sales.metadata", dir: "agents" } },
 };
 
-const renderPanel = ({ isOpenMode = false, isEditMode = false, model = dashboardModel } = {}) => render(
+const renderPanel = ({
+  isOpenMode = false,
+  isEditMode = false,
+  model = dashboardModel,
+  environment = "",
+  slashMode = false,
+} = {}) => render(
   <Provider store={store}>
-    <ThinkPlanPanel
-      questionHistory={questionHistory}
-      planMessageId="message-1"
-      planChatSequenceId="seq-1"
-      userInput="Question"
-      dashboardModel={model}
-      dispatch={store.dispatch}
-      activeReport={activeReport}
-      isOpenMode={isOpenMode}
-      isEditMode={isEditMode}
-    />
+    <SlashModeContext.Provider value={slashMode}>
+      <ThinkPlanPanel
+        questionHistory={questionHistory}
+        planMessageId="message-1"
+        planChatSequenceId="seq-1"
+        userInput="Question"
+        dashboardModel={model}
+        dispatch={store.dispatch}
+        activeReport={activeReport}
+        isOpenMode={isOpenMode}
+        isEditMode={isEditMode}
+        environment={environment}
+      />
+    </SlashModeContext.Provider>
   </Provider>
 );
 
@@ -134,6 +151,8 @@ describe("ThinkPlanPanel - response actions", () => {
     mockActiveDashboardViewId = null;
     exploreInstantDashboard.mockClear();
     loadInstantBIDataInsight.mockClear();
+    openThinkReportsAsTabs.mockClear();
+    openThinkReportsAsTabs.mockImplementation(() => Promise.resolve());
   });
 
   test("shows Explore Dashboard in create mode when a dashboard is available", () => {
@@ -141,6 +160,12 @@ describe("ThinkPlanPanel - response actions", () => {
 
     expect(screen.getByTestId("ib-think-plan-explore-dashboard")).toBeTruthy();
     expect(screen.queryByTestId("ib-think-plan-data-insight-btn")).toBeNull();
+  });
+
+  test("hides Explore Dashboard in Slash mode", () => {
+    renderPanel({ slashMode: true, environment: SLASH_ENVIRONMENT });
+
+    expect(screen.queryByTestId("ib-think-plan-explore-dashboard")).toBeNull();
   });
 
   test("shows Explore Dashboard and Explain in edit mode", () => {
@@ -199,5 +224,63 @@ describe("ThinkPlanPanel - response actions", () => {
       useLoadChatPayload: true,
       think: true,
     }));
+  });
+
+  test("shows the loading bar while Open reports in tabs is opening charts", async () => {
+    jest.useFakeTimers();
+    try {
+      let resolveOpen;
+      openThinkReportsAsTabs.mockImplementation(
+        () => new Promise((resolve) => { resolveOpen = resolve; }),
+      );
+      renderPanel({ environment: SLASH_ENVIRONMENT });
+
+      expect(screen.queryByTestId("ib-think-open-reports-loading")).toBeNull();
+
+      fireEvent.click(screen.getByTestId("ib-think-plan-view-dashboard"));
+
+      expect(screen.getByTestId("ib-think-open-reports-loading")).toBeTruthy();
+      expect(screen.getByTestId("hi-loading-bar")).toBeTruthy();
+      expect(openThinkReportsAsTabs).not.toHaveBeenCalled();
+
+      jest.runOnlyPendingTimers();
+
+      expect(openThinkReportsAsTabs).toHaveBeenCalledWith(expect.objectContaining({
+        dispatch: store.dispatch,
+        steps: questionHistory,
+      }));
+      expect(screen.getByTestId("ib-think-open-reports-loading")).toBeTruthy();
+
+      resolveOpen();
+      jest.useRealTimers();
+      await waitFor(() => {
+        expect(screen.queryByTestId("ib-think-open-reports-loading")).toBeNull();
+      });
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  test("paints the Open reports loader before openThinkReportsAsTabs starts", () => {
+    jest.useFakeTimers();
+    try {
+      openThinkReportsAsTabs.mockImplementation(() => {
+        expect(screen.getByTestId("ib-think-open-reports-loading")).toBeTruthy();
+        expect(screen.getByTestId("hi-loading-bar")).toBeTruthy();
+        return Promise.resolve();
+      });
+      renderPanel({ environment: SLASH_ENVIRONMENT });
+
+      fireEvent.click(screen.getByTestId("ib-think-plan-view-dashboard"));
+
+      expect(screen.getByTestId("ib-think-open-reports-loading")).toBeTruthy();
+      expect(openThinkReportsAsTabs).not.toHaveBeenCalled();
+
+      jest.runOnlyPendingTimers();
+
+      expect(openThinkReportsAsTabs).toHaveBeenCalled();
+    } finally {
+      jest.useRealTimers();
+    }
   });
 });

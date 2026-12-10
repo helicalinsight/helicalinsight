@@ -1,0 +1,15 @@
+{
+  "TITLE": "Notifications",
+  "NO_NOTIFICATIONS": "No notifications",
+  "CLEAR_ALL": "Clear All",
+  "MARK_ALL_READ": "Mark all as read",
+  "VIEW_DETAILS": "View Details",
+  "ERROR_DETAILS": "Error Details",
+  "DOWNLOAD_PROGRESS": "Download Progress",
+  "DOWNLOAD_COMPLETE": "Download Complete",
+  "DOWNLOAD_FAILED": "Download Failed",
+  "CANCEL_DOWNLOAD": "Cancel Download",
+  "NOTIFICATION_DETAILS": "Notification Details",
+  "CLICK_TO_SHOW_MORE": "Click to show more",
+  "FRONTEND": "Frontend"
+}

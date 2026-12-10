@@ -2,6 +2,7 @@ import { ExperimentOutlined } from "@ant-design/icons";
 import { Card, Input, Space, Tooltip } from "antd";
 import { cloneDeep, isEmpty } from "lodash";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useDrag } from "react-dnd";
 import { useSelector } from "react-redux";
 import { HCR_CROSSTAB_CELL_HEIGHT, HCR_CROSSTAB_CELL_WIDTH, HCR_TABLE_DATA_CELL_HEIGHT, HCR_TABLE_DATA_CELL_WIDTH, hcrTableBandOrder, } from "../hcr-constants";
@@ -11,6 +12,7 @@ import HCRChartsComponent from "./hcrCharts/hcrChartsComponent";
 import { ImageNode, LineNode, PageBreakNode, TextNode } from "./nodes";
 import HCRCrossTabComponentV2 from "./hcrCrossTab/hcrCrossTabComponentv2";
 import { CROSSTAB_VERSION } from "./advanceComponents/contants";
+import { getRtlPlacement } from "../../../i18n/direction";
 
 const { Search } = Input;
 
@@ -127,7 +129,7 @@ const advancedTableNode = {
 }
 
 const crossTabNodev2 = {
-    component: <HCRCrossTabComponentV2 data={crossTabDatav2} isElementRender={true} label={"Cross Tab"} />,
+    component: <HCRCrossTabComponentV2 data={crossTabDatav2} isElementRender={true} />,
     data: crossTabDatav2,
     key: 'crosstabv2'
 }
@@ -205,6 +207,7 @@ const pageBreakNode = {
 const defaultNodes = [imageNode, lineNode, pageBreakNode, textNode, advancedTableNode, crossTabNodev2, hcrChartsNode];
 
 const DefaultNodeItem = ({ node, isExperimental = false }) => {
+    const { t, i18n } = useTranslation();
     const canvasMargin = useSelector(state => state.cannedReports.present.hcrTabData.panes.find(pane => pane.key === state.cannedReports.present.hcrTabData.activeKey)?.canvasProperties?.margin || {});
     const [{ }, drag] = useDrag(() => {
         return {
@@ -218,8 +221,8 @@ const DefaultNodeItem = ({ node, isExperimental = false }) => {
 
     return <span ref={drag} style={{ cursor: 'pointer' }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            {node.component}
-            {isExperimental ? <Tooltip title="Experimental Module" placement="right">
+            <div style={{ flex: 1, minWidth: 0 }}>{node.component}</div>
+            {isExperimental ? <Tooltip title={t("cannedReports:EXPERIMENTAL_MODULE")} placement={getRtlPlacement("right", i18n.language)}>
                 <ExperimentOutlined
                     style={{
                         fontSize: "10px",
@@ -252,6 +255,7 @@ const DefaultNodeItem = ({ node, isExperimental = false }) => {
 // }
 
 export default function HcrCanvasSidebar() {
+    const { t } = useTranslation();
     const [elementSearch, setElementSearch] = useState('');
     let visibleNodes = cloneDeep(defaultNodes);
     const { settings: { experimentalSubModules = {} } = {}, showExperimentalFeatures = false, } = useSelector((state) => state.app.applicationSettingsData) || {};
@@ -276,18 +280,19 @@ export default function HcrCanvasSidebar() {
 
     return <Space direction="vertical" size='middle' className="canvas-sidebar">
         <Input
-            placeholder="Search Element"
+            placeholder={t("cannedReports:SEARCH_ELEMENT")}
             allowClear
             // onSearch={onSearch}
             onChange={onSearch}
             style={{
                 width: 205,
+                maxWidth: "100%",
             }}
         />
-        <Card title="Elements" className="elements-card">
-            <Space direction="vertical" className="gap-4" style={{ paddingLeft: 15 }}>
+        <Card title={t("cannedReports:ELEMENTS")} className="elements-card">
+            <Space direction="vertical" className="gap-4" style={{ paddingInlineStart: 15, width: "100%" }}>
                 {visibleNodes.filter(ele => (ele.key.toLowerCase()).includes(elementSearch.toLowerCase())).map(node => {
-                    return <DefaultNodeItem node={node} isExperimental={node?.isExperimental} />;
+                    return <DefaultNodeItem key={node.key} node={node} isExperimental={node?.isExperimental} />;
                 })}
             </Space>
         </Card>

@@ -5,7 +5,6 @@ import com.helicalinsight.datasource.EfwdQueryProcessor;
 import com.helicalinsight.datasource.GsonUtility;
 import com.helicalinsight.datasource.IDriver;
 import com.helicalinsight.datasource.managed.IJdbcDao;
-import com.helicalinsight.datasource.managed.JdbcDaoImpl;
 import com.helicalinsight.efw.ApplicationProperties;
 import com.helicalinsight.efw.exceptions.EfwServiceException;
 import com.helicalinsight.efw.framework.utils.ApplicationContextAccessor;
@@ -61,11 +60,12 @@ public class CalciteAdapter implements IDriver {
             }
 
             IJdbcDao jdbcDao = ApplicationContextAccessor.getBean(IJdbcDao.class);
-            if (requestParameterJson.has("maxRows") && (jdbcDao instanceof JdbcDaoImpl)) {
-                ((JdbcDaoImpl) jdbcDao).setLimit(requestParameterJson.get("maxRows").getAsInt());
+            Integer maxRows = null;
+            if (requestParameterJson.has("maxRows")) {
+                maxRows = requestParameterJson.get("maxRows").getAsInt();
                 query = GsonUtility.optStringValue(requestParameterJson,"processedLimitQuery", query);
             }
-            return jdbcDao.query(connection, query);
+            return jdbcDao.query(connection, query, maxRows);
         } catch (Exception ex) {
             throw new EfwServiceException(ex);
         }

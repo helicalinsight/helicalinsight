@@ -15,6 +15,7 @@ import {
 } from "antd";
 import { cloneDeep, isEmpty, isEqual } from "lodash";
 import { useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { v4 as uuidv4 } from "uuid";
 import { useFieldSelection } from "../../../hooks/useHCRFieldsSelection";
@@ -33,67 +34,52 @@ import NodeAlignment from "./nodeAlignment";
 import NodeColorPicker from "./nodeColorPicker";
 import ElementProperties from "./elementProperties";
 import notify from "../../hi-notifications/notify";
+import { getRtlPlacement } from "../../../i18n/direction";
 const { getHcrPropertyTooltipInfo } = hcrCanvasPaneHelperMethods;
-
-const tableCellColors = [
-  {
-    label: "Table Header Color",
-    key: "headerColor",
-    tooltip: "Table Header Color",
-    placement: "topLeft",
-  },
-  {
-    label: "Column Header Color",
-    key: "columnHeaderColor",
-    tooltip: "Column Header Color",
-    placement: "bottom",
-  },
-  {
-    label: "Table Body Color",
-    key: "bodyColor",
-    tooltip: "Table Body Color",
-    placement: "topLeft",
-  },
-];
-
-const tableBooleanOptions = [
-  {
-    label: "Add Table Header",
-    key: "addTableHeader",
-    tooltip: "Add Table Header",
-  },
-  {
-    label: "Add Column Header",
-    key: "addColumnHeader",
-    tooltip: "Add Column Header",
-  },
-  {
-    label: 'Add Group Header',
-    key: 'addGroupHeader',
-    tooltip: "Add Table Header",
-  },
-  {
-    label: 'Add Group Footer',
-    key: 'addGroupFooter',
-    tooltip: "Add Group Footer",
-  },
-  {
-    label: "Add Column Footer",
-    key: "addColumnFooter",
-    tooltip: "Add Column Footer",
-  },
-  {
-    label: "Add Table Footer",
-    key: "addTableFooter",
-    tooltip: "Add Table Footer",
-  },
-];
 
 export default function AdvancedTableProperties({
   EditorPanels,
   nodeConfig,
   onNodeConfigChange = () => { },
 }) {
+  const { t, i18n } = useTranslation();
+  const tableCellColors = [
+    { label: t("cannedReports:TABLE_HEADER_COLOR"), key: "headerColor", tooltip: t("cannedReports:TABLE_HEADER_COLOR"), placement: "topLeft" },
+    { label: t("cannedReports:COLUMN_HEADER_COLOR"), key: "columnHeaderColor", tooltip: t("cannedReports:COLUMN_HEADER_COLOR"), placement: "bottom" },
+    { label: t("cannedReports:TABLE_BODY_COLOR"), key: "bodyColor", tooltip: t("cannedReports:TABLE_BODY_COLOR"), placement: "topLeft" },
+  ];
+  const tableBooleanOptions = [
+    {
+      label: t("cannedReports:ADD_TABLE_HEADER"),
+      key: "addTableHeader",
+      tooltip: t("cannedReports:ADD_TABLE_HEADER"),
+    },
+    {
+      label: t("cannedReports:ADD_COLUMN_HEADER"),
+      key: "addColumnHeader",
+      tooltip: t("cannedReports:ADD_COLUMN_HEADER"),
+    },
+    {
+      label: t("cannedReports:ADD_GROUP_HEADER"),
+      key: "addGroupHeader",
+      tooltip: t("cannedReports:ADD_GROUP_HEADER"),
+    },
+    {
+      label: t("cannedReports:ADD_GROUP_FOOTER"),
+      key: "addGroupFooter",
+      tooltip: t("cannedReports:ADD_GROUP_FOOTER"),
+    },
+    {
+      label: t("cannedReports:ADD_COLUMN_FOOTER"),
+      key: "addColumnFooter",
+      tooltip: t("cannedReports:ADD_COLUMN_FOOTER"),
+    },
+    {
+      label: t("cannedReports:ADD_TABLE_FOOTER"),
+      key: "addTableFooter",
+      tooltip: t("cannedReports:ADD_TABLE_FOOTER"),
+    },
+  ];
   const { InputNumberFiled, InputFiled } = EditorPanels;
 
   const {
@@ -456,31 +442,35 @@ export default function AdvancedTableProperties({
   const handleQueryChange = (value) => {
     if (value === mainQuery) {
       return Notify.warning({
-        message: "This Dataset is currently used as main dataset. Please assign a separate dataset for Table.",
+        message: t("cannedReports:DATASET_USED_AS_MAIN_FOR_TABLE"),
       });
     }
-    onPropertyChange({ key: "selectedQueryID", value });
+    const selectedSubDataSet = subDataSets.find((ds) => ds.id === value);
+    const otherProperties = selectedSubDataSet ? {
+      selectedFields: selectedSubDataSet.selectedFields || [],
+      selectedGroupFields: selectedSubDataSet.selectedGroupFields || [],
+    } : {};
+    onPropertyChange({ key: "selectedQueryID", value }, otherProperties);
   }
 
   const renderTooltipContent = () => {
     return (
       <div>
-        <span>To Generate Table. follow these steps :</span>
+        <span>{t("cannedReports:GENERATE_TABLE_STEPS_HEADER")}</span>
         <br />
         <span>
-          Select Query {"->"} Select Fields {"->"} Select Table Column {"->"}{" "}
-          Click on Apply
+          {t("cannedReports:GENERATE_TABLE_STEPS")}
         </span>
         <br />
-        <b>Note: </b>
+        <b>{t("cannedReports:NOTE")}: </b>
         <span>
-          Once you clicked on "Apply Button", you won't be able to change: Query, Selected Fields, Table Columns Fields, Group Fields and table configuration options will also be disabled.
+          {t("cannedReports:GENERATE_TABLE_APPLY_NOTE")}
         </span>
       </div>
     );
   };
 
-  const querySelectMenu = getHCRAdvanceComponentQueryMenu(activeTab, selectedQueryID)
+  const querySelectMenu = getHCRAdvanceComponentQueryMenu(activeTab)
 
   return (
     <>
@@ -492,8 +482,8 @@ export default function AdvancedTableProperties({
         <Collapse.Panel
           header={
             <span className="node-property-title">
-              Table
-              <Tooltip placement="left" title={renderTooltipContent()}>
+              {t("cannedReports:TABLE")}
+              <Tooltip placement={getRtlPlacement("left", i18n.language)} title={renderTooltipContent()}>
                 <InfoCircleOutlined className="ant-property-info-icon" />
               </Tooltip>
             </span>
@@ -503,7 +493,7 @@ export default function AdvancedTableProperties({
           <div>
             <div className="property-label">
               {getHcrPropertyTooltipInfo({
-                label: "Query",
+                label: t("cannedReports:QUERY"),
                 tooltip: tooltip_query,
               })}
             </div>
@@ -514,7 +504,7 @@ export default function AdvancedTableProperties({
                 value: query.id,
               }))}
               onChange={(value) => handleQueryChange(value)}
-              placeholder="Please select query"
+              placeholder={t("cannedReports:PLEASE_SELECT_QUERY")}
               allowClear={!selectedQueryID ? false : true}
               showArrow
               style={{ width: "100%" }}
@@ -524,7 +514,7 @@ export default function AdvancedTableProperties({
           <div>
             <div className="property-label">
               {getHcrPropertyTooltipInfo({
-                label: "Select Fields",
+                label: t("cannedReports:SELECT_FIELDS"),
                 tooltip: tooltip_selectFields,
               })}
             </div>
@@ -569,7 +559,7 @@ export default function AdvancedTableProperties({
           <div>
             <div className="property-label">
               {getHcrPropertyTooltipInfo({
-                label: "Select Table Group Fields",
+                label: t("cannedReports:SELECT_TABLE_GROUP_FIELDS"),
                 tooltip: tooltip_selectFieldsGroup,
               })}
             </div>
@@ -611,7 +601,7 @@ export default function AdvancedTableProperties({
           <div>
             <div className="property-label">
               {getHcrPropertyTooltipInfo({
-                label: "Select Fields For Table Columns",
+                label: t("cannedReports:SELECT_FIELDS_FOR_TABLE_COLUMNS"),
                 tooltip: tooltip_selectFieldsColumns,
               })}
             </div>
@@ -673,7 +663,7 @@ export default function AdvancedTableProperties({
         {/* table properties */}
         <Collapse size={"small"} className="node-property-collapse">
           <Collapse.Panel
-            header={<span className="node-property-title">Alignment</span>}
+            header={<span className="node-property-title">{t("common:ALIGNMENT")}</span>}
             key={"alignment"}
           >
             <NodeAlignment
@@ -685,13 +675,13 @@ export default function AdvancedTableProperties({
         </Collapse>
         <Collapse.Panel
           header={
-            <span className="node-property-title">Table Configuration</span>
+            <span className="node-property-title">{t("cannedReports:TABLE_CONFIGURATION")}</span>
           }
           key={"tableConfiguration"}
         >
           <div>
             <div className="parameter-label">
-              Use alternated detail rows background
+              {t("cannedReports:USE_ALTERNATED_DETAIL_ROWS_BG")}
             </div>
             <Switch
               checked={nodeValues.expression}
@@ -705,7 +695,7 @@ export default function AdvancedTableProperties({
                 onPropertyChange={({ value }) => onPropertyChange({ key: "expressionBackColor", value })}
                 clrVal={nodeValues.expressionBackColor || "#BFE1FF"}
                 keyWord="color"
-                label={"Alt. Row Detail"}
+                label={t("cannedReports:ALT_ROW_DETAIL")}
                 disabled={isSelectionDisabled}
               />
             )}
@@ -755,13 +745,13 @@ export default function AdvancedTableProperties({
       </Collapse>
       <Collapse size={"small"} className="node-property-collapse">
         <Collapse.Panel
-          header={<span className="node-property-title">Properties</span>}
+          header={<span className="node-property-title">{t("common:PROPERTIES")}</span>}
           key={"Properties"}
         >
           <ElementProperties
             InputFiled={InputFiled}
             getLabel={getHcrPropertyTooltipInfo}
-            component="Table"
+            component={t("cannedReports:TABLE")}
             properties={nodeValues.properties || []}
             componentId={nodeValues.id}
             onPropertyChange={(updatedProperties) => {
@@ -778,7 +768,7 @@ export default function AdvancedTableProperties({
           type="link"
           onClick={handleApply}
         >
-          Apply
+          {t("common:APPLY")}
         </Button>{" "}
       </Space>
     </>

@@ -1,5 +1,8 @@
 .hi-dashboard-drawer {
   .ant-drawer-body {
     padding: 0px 5px 0px 5px !important;
+    html[dir="rtl"] & {
+      overflow-x: hidden;
+    }
   }
 }

@@ -10,6 +10,7 @@ import { Button, Input, Space } from "antd";
 import { SearchOutlined } from "@ant-design/icons";
 import Highlighter from "react-highlight-words";
 import { capitalize, handleReset, handleSearch } from "../hi-recycle-bin/helperMethods.js";
+import i18n from "../../../../i18n";
 
 export const getRolesEditTableData = ({activeRecord, roleData}) => {
   const result =  (activeRecord?.orgName === "Null"
@@ -44,7 +45,7 @@ export const getTableColumnSearchProps = ({dataIndex, searchText, searchedColumn
     >
       <Input
         ref={searchInput}
-        placeholder={`Search ${capitalize(dataIndex)}`}
+        placeholder={i18n.t("admin:SEARCH_FIELD", { field: capitalize(dataIndex) })}
         value={selectedKeys[0]}
         onChange={(e) => setSelectedKeys(e.target.value ? [e.target.value] : [])}
         onPressEnter={() => handleSearch(selectedKeys, confirm, dataIndex, setSearchText, setSearchedColumn)}
@@ -63,7 +64,7 @@ export const getTableColumnSearchProps = ({dataIndex, searchText, searchedColumn
             width: 90,
           }}
         >
-          Search
+          {i18n.t("common:SEARCH")}
         </Button>
         <Button
           onClick={() => clearFilters && handleReset(clearFilters, setSearchText, confirm)}
@@ -72,7 +73,7 @@ export const getTableColumnSearchProps = ({dataIndex, searchText, searchedColumn
             width: 90,
           }}
         >
-          Reset
+          {i18n.t("common:RESET")}
         </Button>
       </Space>
     </div>

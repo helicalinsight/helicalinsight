@@ -1,11 +1,13 @@
 import { Modal } from "antd";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { HashRouter, useHistory } from "react-router-dom";
+import { Router } from "react-router-dom";
 import { checkReport } from "../app/helperMethods";
 import { HIRoutes } from "../components";
 import { applicationSettingsHandler } from "../customHooks/applicationSettingsCheckLayer";
 import useCookieManager from "../customHooks/cookieManager";
+import i18n from "../i18n";
+import { createLanguageHashHistory } from "../i18n/languageRouting";
 import { appActions } from "../redux/actions";
 import { ReportViewer } from "./report-viewer";
 
@@ -51,6 +53,14 @@ const HIRouter = ({ report, auth }) => {
   //   });
   // };
   // getUserConfirmation={getConfirm}
+  const languageHistory = useMemo(() => createLanguageHashHistory(i18n), []);
+
+  useEffect(() => {
+    return () => {
+      languageHistory.destroy();
+    };
+  }, [languageHistory]);
+
   let content = null
   if((report || auth)){
     if(settings){
@@ -60,9 +70,9 @@ const HIRouter = ({ report, auth }) => {
     content = <HIRoutes />
   }
   return (
-    <HashRouter >
+    <Router history={languageHistory}>
       {content}
-    </HashRouter>
+    </Router>
   );
 };
 // {report ? (settings ? <ReportViewer report={report} /> : <></>) : <HIRoutes />}

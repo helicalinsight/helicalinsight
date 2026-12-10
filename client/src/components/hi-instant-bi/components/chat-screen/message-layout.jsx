@@ -5,6 +5,7 @@ import {
 } from "@ant-design/icons"
 import { Modal, Popover, Row, Space, Typography } from 'antd'
 import React, { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
 import Markdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
@@ -12,8 +13,9 @@ import LoadingBar from '../../../common/components/hi-loading-bar'
 import HIIcon from '../../../common/icons/hi-icons'
 import notify from '../../../hi-notifications/notify'
 import InstantBITooltip from '../../instant-bi-tooltip-title'
-import { cleanSQL, getInstantBIAgentSubject, resolveInstantBiSql } from '../../utils/common-utils'
-import { applyReportModelToActiveHreport, buildSemanticDetails, loadChartDataInsight, shouldUseLoadChatPayloadForInsight } from '../../utils/instant-bi-requests'
+import { cleanSQL, getInstantBIAgentSubject, parseBackendErrorMessage, resolveInstantBiSql } from '../../utils/common-utils'
+import { activeHreportSnapshot, applyReportModelToActiveHreport, buildSemanticDetails, loadChartDataInsight, shouldUseLoadChatPayloadForInsight } from '../../utils/instant-bi-requests'
+import { IbResponseError } from '../ib-custom-chart'
 import IBSpace from '../ib-space/ib-space'
 import InstantChartView from "./chart-view"
 import ChatScreenRecommendationSkeleton from './chat-screen-skeleton'
@@ -110,6 +112,7 @@ const FastAnswer = ({
   showInlineChart = true,
   expandedFooter = null,
 }) => {
+  const { t } = useTranslation();
   const collapsedQuestion = String(title || question || "").trim() || "Chart";
   // The chart keeps Explain's click handler. The text itself renders under the question.
   const chartTabsProps = {
@@ -156,7 +159,7 @@ const FastAnswer = ({
               <ChatTabs {...chartTabsProps} />
             </Row>
             <Modal
-              title="Preview"
+              title={t("common:PREVIEW")}
               visible={maximized}
               onCancel={onCloseMaximized}
               width="95%"
@@ -182,6 +185,7 @@ const FastAnswer = ({
 };
 
 const MessageLayout = ({ chatItem = {}, index, ...rest }) => {
+  const { t } = useTranslation();
   const streamResponse = useSelector((state) => Boolean(state.app.applicationSettingsData?.streamResponse));
   const {
     vf = "",
@@ -398,8 +402,54 @@ const MessageLayout = ({ chatItem = {}, index, ...rest }) => {
   const handleCopySQL = async () => {
     try {
       await navigator.clipboard.writeText(cleanSQL(resolvedSql));
-      Notify.success({ type: "Frontend", message: "SQL copied !" });
+      Notify.success({ type: "Frontend", message: t("instantBi:SQL_COPIED") });
     } catch (err) { }
+  };
+
+  const handleFastVizToggle = () => {
+    const next = !fastVizOpen;
+    const model = resolvedFullChatResponse?.report_model || fullChatResponse?.report_model;
+    if (next && slashMode && exploreOnActiveTab && model && Object.keys(model).length) {
+      const showSelectedResponse = () => {
+        setFastVizOpen(true);
+        // Existing Slash behavior: draw the selected answer on the open report tab.
+        applyReportModelToActiveHreport({
+          dispatch,
+          reportModel: model,
+          semanticDetails: buildSemanticDetails({
+            vizDetails,
+            reportModel: model,
+            fullChatResponse,
+            resolvedFullChatResponse,
+            insight: resolvedText || dataInsightContent,
+            chatId: activeChatID,
+            chatSequenceId,
+            userInput: chatItem.userInput || userInput,
+            agent: agentSubject,
+          }),
+        });
+      };
+      const { isEmpty } = activeHreportSnapshot(dispatch);
+      if (isEmpty) {
+        showSelectedResponse();
+      } else {
+        Modal.confirm({
+          title: t("instantBi:REPLACE_CANVAS_TITLE", {
+            defaultValue: "Replace the current visualization?",
+          }),
+          content: t("instantBi:REPLACE_CANVAS_MESSAGE", {
+            defaultValue:
+              "The canvas already shows a visualization. Selecting this response will replace it. If you do not want to replace it, select the New Tab option to view the response separately. Do you want to continue?",
+          }),
+          okText: t("common:YES", { defaultValue: "Yes" }),
+          cancelText: t("common:NO", { defaultValue: "No" }),
+          onOk: showSelectedResponse,
+          onCancel: () => setFastVizOpen(false),
+        });
+      }
+      return;
+    }
+    setFastVizOpen(next);
   };
 
   const isLoadErrorState = isAbortedSequence || isFailedSequence;
@@ -407,7 +457,7 @@ const MessageLayout = ({ chatItem = {}, index, ...rest }) => {
   const renderLoadError = (message) => (
     <Space align="center" className="message-container__load-error" size={4}>
       <Text type="secondary">{message}</Text>
-      <InstantBITooltip title="Retry">
+      <InstantBITooltip title={t("common:RETRY")}>
         <ReloadOutlined
           className="copy-chat-response-icon"
           data-testid="retry-chat-load"
@@ -441,7 +491,7 @@ const MessageLayout = ({ chatItem = {}, index, ...rest }) => {
       workingLines: chatItem.activityTrail || [],
       workingActive: Boolean(chatItem.isStreaming),
       workingQuestion: chatItem.userInput || userInput || "",
-      workingFallback: "No workings recorded for this response.",
+      workingFallback: t("instantBi:NO_WORKINGS_RECORDED_RESPONSE"),
       streamingEnabled: streamResponse,
     }),
     vizDetails,
@@ -494,9 +544,9 @@ const MessageLayout = ({ chatItem = {}, index, ...rest }) => {
             {chatItem.isUser ? (
               <Text>{chatItem.text}</Text>
             ) : isAbortedSequence ? (
-              renderLoadError("Response aborted")
+              renderLoadError(t("instantBi:RESPONSE_ABORTED"))
             ) : isFailedSequence ? (
-              renderLoadError("Unable to load response")
+              renderLoadError(t("instantBi:UNABLE_TO_LOAD_RESPONSE"))
             ) : isPendingScrollLoad ? (
               isLoadingChat ? (
                 <div className="ib-load-chat-loading-bar" data-testid="ib-load-chat-loading-bar">
@@ -504,7 +554,7 @@ const MessageLayout = ({ chatItem = {}, index, ...rest }) => {
                   <ChatScreenRecommendationSkeleton />
                 </div>
               ) : (
-                <Text type="secondary">Just a moment…</Text>
+                <Text type="secondary">{t("instantBi:JUST_A_MOMENT")}</Text>
               )
             ) : chatItem.isThinkPlan ? (
               <ThinkPlanPanel
@@ -538,8 +588,22 @@ const MessageLayout = ({ chatItem = {}, index, ...rest }) => {
                   active
                   lines={chatItem.activityTrail || []}
                   question={chatItem.userInput || userInput}
-                  fallback="Working on your visualization…"
+                  fallback={t("instantBi:WORKING_ON_VISUALIZATION")}
                   testId="ib-viz-stream-work-behind"
+                />
+              </div>
+            ) : chatItem.error ? (
+              // Reuse the shared Instant BI error template (the same one charts
+              // render), so a failed answer never dumps the raw backend error
+              // into the bubble. parseBackendErrorMessage already unwraps the
+              // serialized {"message": ..., "className": ...} payloads.
+              <div className="message-container__chat-error" data-testid="ib-chat-error">
+                <IbResponseError
+                  details={
+                    parseBackendErrorMessage(resolvedText) ||
+                    parseBackendErrorMessage(resolvedFullChatResponse?.error) ||
+                    parseBackendErrorMessage(fullChatResponse?.error)
+                  }
                 />
               </div>
             ) : (
@@ -550,29 +614,7 @@ const MessageLayout = ({ chatItem = {}, index, ...rest }) => {
                 title={vizDetails?.vf_title}
                 question={chatItem.userInput || userInput}
                 open={fastVizOpen}
-                onToggle={() => {
-                  const next = !fastVizOpen;
-                  // Slash expand draws the chart on the open report, the same action as Explore.
-                  if (next && slashMode && exploreOnActiveTab) {
-                    const model = resolvedFullChatResponse?.report_model || fullChatResponse?.report_model;
-                    applyReportModelToActiveHreport({
-                      dispatch,
-                      reportModel: model,
-                      semanticDetails: buildSemanticDetails({
-                        vizDetails,
-                        reportModel: model,
-                        fullChatResponse,
-                        resolvedFullChatResponse,
-                        insight: resolvedText || dataInsightContent,
-                        chatId: activeChatID,
-                        chatSequenceId,
-                        userInput: chatItem.userInput || userInput,
-                        agent: agentSubject,
-                      }),
-                    });
-                  }
-                  setFastVizOpen(next);
-                }}
+                onToggle={handleFastVizToggle}
                 showInlineChart={!slashMode}
                 expandedFooter={null}
                 chartClassName={`chart-container${hasMessage ? " chart-container--with-tabs" : ""}${hasPreviewError && activeTab === "preview" ? " chart-container--preview-error" : ""}`}

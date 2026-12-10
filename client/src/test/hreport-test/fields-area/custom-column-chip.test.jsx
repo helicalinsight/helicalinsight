@@ -52,7 +52,7 @@ describe('CustomColumnChip', () => {
     test('shows placeholder when alias is empty', () => {
         renderWithProvider(<CustomColumnChip alias="" type={textType} />);
         const label = screen.getByTestId('hr-custom-column-chip-label');
-        expect(label.textContent).toBe('Custom column');
+        expect(label.textContent).toBe('Custom Column');
         expect(label.className).toMatch('custom-column-chip-placeholder');
     });
 

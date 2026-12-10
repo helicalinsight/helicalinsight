@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { Drawer, Button } from "antd";
 import { useSelector, useDispatch } from "react-redux";
 import {
@@ -14,12 +15,14 @@ import SortableTable from "./hi-sortable-table";
 import "./index.scss";
 import { updateDashboardVariables } from "../../../../redux/actions";
 import DashboardInstantFilter from "../dashboard-instant-filter";
+import { getRtlPlacement } from "../../../../i18n/direction";
 
 const DragHandle = SortableHandle(() => (
   <MenuOutlined style={{ cursor: "grab", color: "#999" }} />
 ));
 
 const HIReportParametersDrawer = () => {
+  const { t, i18n } = useTranslation();
   // variables
 
   const variables = useSelector((state) => state.dashboard.present.dashboardVariables);
@@ -43,7 +46,7 @@ const HIReportParametersDrawer = () => {
     ...(!isOpenMode && !previewMode
       ? [
         {
-          title: "Sort",
+          title: t("common:SORT"),
           dataIndex: "sort",
           width: 10,
           className: "drag-visible",
@@ -52,7 +55,7 @@ const HIReportParametersDrawer = () => {
       ]
       : []),
     {
-      title: "Filter",
+      title: t("common:FILTER"),
       dataIndex: "index",
       width: 80,
       className: "drag-visible",
@@ -87,7 +90,7 @@ const HIReportParametersDrawer = () => {
     ...(!isOpenMode && !previewMode
       ? [
         {
-          title: "Close",
+          title: t("common:CLOSE"),
           dataIndex: "close",
           width: 10,
           className: "drag-visible",
@@ -113,8 +116,8 @@ const HIReportParametersDrawer = () => {
 
   return (
     <Drawer
-      title={<span className="hi-drawer-title">Filters</span>}
-      placement={parameterSettings?.orientation}
+      title={<span className="hi-drawer-title">{t("dashboard:FILTERS")}</span>}
+      placement={getRtlPlacement(parameterSettings?.orientation || "right", i18n.language)}
       width={"24%"}
       mask={false}
       zIndex={999}
@@ -141,12 +144,12 @@ const HIReportParametersDrawer = () => {
                 }
               }}
             >
-              Apply
+              {t("common:APPLY")}
             </Button>
           )}
           <Button
             size="small"
-            style={{ marginLeft: 8 }}
+            style={{ marginInlineStart: 8 }}
             onClick={() => {
               // Reset logic
               dispatch((dispatch, getState) => {
@@ -161,7 +164,7 @@ const HIReportParametersDrawer = () => {
               dispatch(applyDashboardFilters(new Date().getTime().toString()));
             }}
           >
-            Reset
+            {t("common:RESET")}
           </Button>
         </>
       }

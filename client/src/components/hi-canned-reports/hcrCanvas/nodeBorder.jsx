@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import NodeColorPicker from "./nodeColorPicker";
 import { Divider } from "antd";
@@ -6,6 +7,7 @@ const { getHcrPropertyTooltipInfo } = hcrCanvasPaneHelperMethods
 
 
 export default function NodeBorders({ directions = ['Top', 'Bottom', 'Left', 'Right'], onPropertyChange, InputNumberFiled, SelectField, nodeValues }) {
+    const { t } = useTranslation();
     const designerProperties = useSelector(state => state.cannedReports.present?.hCROldConfigurations?.HCR?.HCR?.designerProperties || {});
     const { lineStyle: lineStyles } = designerProperties;
     const HcrPropertiesConfiguration = useSelector(state => state.cannedReports.present?.hCROldConfigurations?.HcrPropertiesConfiguration || {});
@@ -27,12 +29,19 @@ export default function NodeBorders({ directions = ['Top', 'Bottom', 'Left', 'Ri
         Right: tooltip_borderRight
     }
 
+    const directionLabels = {
+        Top: t('common:TOP'),
+        Bottom: t('common:BOTTOM'),
+        Left: t('common:LEFT'),
+        Right: t('common:RIGHT'),
+    }
+
     return directions.map(direction => {
         return <div className="property-group-wrapper">
-            <div className="property-group">{getHcrPropertyTooltipInfo({ label: direction, tooltip: borderTootips[direction] || "" })}   </div>
+            <div className="property-group">{getHcrPropertyTooltipInfo({ label: directionLabels[direction] || direction, tooltip: borderTootips[direction] || "" })}   </div>
             <div className="border-properties">
                 <InputNumberFiled
-                    label={<div className="property-label">{getHcrPropertyTooltipInfo({ label: "Stroke", tooltip: tooltip_stroke })}</div>}
+                    label={<div className="property-label">{getHcrPropertyTooltipInfo({ label: t("cannedReports:STROKE"), tooltip: tooltip_stroke })}</div>}
                     value={nodeValues?.borders[direction]?.stroke}
                     width={110}
                     onKeyDown={(e) => {
@@ -54,7 +63,7 @@ export default function NodeBorders({ directions = ['Top', 'Bottom', 'Left', 'Ri
                     }}
                 />
                 <SelectField
-                    label={<div className="property-label">{getHcrPropertyTooltipInfo({ label: "Style", tooltip: tooltip_style })}</div>}
+                    label={<div className="property-label">{getHcrPropertyTooltipInfo({ label: t("cannedReports:STYLE"), tooltip: tooltip_style })}</div>}
                     value={nodeValues?.borders[direction]?.style}
                     options={lineStyles.map(lineStyle => {
                         return {
@@ -75,7 +84,7 @@ export default function NodeBorders({ directions = ['Top', 'Bottom', 'Left', 'Ri
                         });
                     }}
                 />
-                <NodeColorPicker onPropertyChange={onPropertyChange} borders={nodeValues.borders} clrVal={nodeValues.borders[direction]?.color} keyWord="color" label={'Color'} direction={direction} tooltip={tooltip_color} />
+                <NodeColorPicker onPropertyChange={onPropertyChange} borders={nodeValues.borders} clrVal={nodeValues.borders[direction]?.color} keyWord="color" label={t('common:COLOR')} direction={direction} tooltip={tooltip_color} />
             </div>
             <Divider className="group-divider" />
         </div>

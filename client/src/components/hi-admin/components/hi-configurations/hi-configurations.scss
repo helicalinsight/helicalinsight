@@ -115,7 +115,8 @@
   }
 
   .hi-config-file-panel {
-    padding: 6px 4px 6px 6px;
+    padding-block: 6px;
+    padding-inline: 6px 4px;
 
     .hi-config-file-panel-header {
       h5 {
@@ -200,7 +201,8 @@
     }
 
     .ant-collapse-content-box {
-      padding: 0 0 4px 4px !important;
+      padding-block: 0 4px !important;
+      padding-inline: 4px 0 !important;
     }
   }
 
@@ -234,13 +236,13 @@
   }
 
   .hi-config-category-count {
-    margin-left: auto;
+    margin-inline-start: auto;
     flex-shrink: 0;
     min-width: 16px;
     padding: 0 4px;
     font-size: 10px;
     line-height: 16px;
-    text-align: right;
+    text-align: end;
     color: rgba(0, 0, 0, 0.45);
     font-variant-numeric: tabular-nums;
   }
@@ -274,7 +276,7 @@
       }
 
       .ant-list-item-meta-avatar {
-        margin-right: 6px;
+        margin-inline-end: 6px;
       }
     }
   }
@@ -329,7 +331,7 @@
     min-height: 0;
     min-width: 0;
     width: 100%;
-    padding-right: 2px;
+    padding-inline-end: 2px;
 
     .hi-config-layout-form {
       max-width: 100%;
@@ -363,7 +365,7 @@
 
         .ant-form-item-label {
           padding-bottom: 0;
-          padding-right: 8px;
+          padding-inline-end: 8px;
           flex: 0 0 160px;
           max-width: 160px;
 
@@ -384,7 +386,7 @@
           }
 
           .ant-form-item-control {
-            margin-left: 0;
+            margin-inline-start: 0;
           }
         }
       }
@@ -393,13 +395,13 @@
         background: transparent !important;
         border: none !important;
         border-radius: 0 !important;
-        padding-left: 0 !important;
-        padding-right: 0 !important;
+        padding-inline-start: 0 !important;
+        padding-inline-end: 0 !important;
       }
 
       .ui-form-generator-section__body {
-        padding-left: 0;
-        border-left: none;
+        padding-inline-start: 0;
+        border-inline-start: none;
       }
     }
   }
@@ -470,7 +472,7 @@
   }
 
   .hi-config-tree-node-value {
-    margin-left: 4px;
+    margin-inline-start: 4px;
   }
 
   .hi-config-tree-node-actions {

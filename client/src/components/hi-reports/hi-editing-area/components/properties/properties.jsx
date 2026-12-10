@@ -17,113 +17,134 @@ import ReactQuill, { Quill } from "react-quill";
 import "react-quill/dist/quill.snow.css";
 import { getFieldDisplayName } from "../../../../../utils/utilities";
 import TooltipTemplateEditor from "./tooltip-template-editor";
+import { useTranslation } from "react-i18next";
+import i18n from "../../../../../i18n";
 
 
-const getLabelForHreportGroup = ({ text, label }) => {
-  return <ShortCutText scLocation="HR PR" {...{ text, menuItem: true }}>{label}</ShortCutText>;
+const HreportGroupLabel = ({ text, labelKey, fallback, children }) => {
+  const { t } = useTranslation();
+  const defaultText = typeof children === "string" ? children : fallback;
+  return (
+    <ShortCutText scLocation="HR PR" {...{ text, menuItem: true }}>
+      {labelKey ? t(labelKey, defaultText) : defaultText}
+    </ShortCutText>
+  );
+};
+
+const getLabelForHreportGroup = ({ text, labelKey, label }) => {
+  return (
+    <HreportGroupLabel text={text} labelKey={labelKey} fallback={label}>
+      {label}
+    </HreportGroupLabel>
+  );
 };
 
 export const propertyPaneGroupItems = [
   {
-    label: getLabelForHreportGroup({ label: "Title", text: "T" }),
+    label: getLabelForHreportGroup({ labelKey: "reportTranslation:PROP_GROUP_TITLE", label: "Title", text: "T" }),
     key: "title",
   },
   {
-    label: getLabelForHreportGroup({ label: "Sub Title", text: "U" }),
+    label: getLabelForHreportGroup({ labelKey: "reportTranslation:PROP_GROUP_SUBTITLE", label: "Sub Title", text: "U" }),
     key: "subTitle",
   },
   {
-    label: getLabelForHreportGroup({ label: "Format", text: "F" }),
+    label: getLabelForHreportGroup({ labelKey: "reportTranslation:PROP_GROUP_FORMAT", label: "Format", text: "F" }),
     key: "format",
   },
   {
-    label: getLabelForHreportGroup({ label: "Cache", text: "E" }),
+    label: getLabelForHreportGroup({ labelKey: "reportTranslation:PROP_GROUP_CACHE", label: "Cache", text: "E" }),
     key: "cache",
   },
   {
-    label: getLabelForHreportGroup({ label: "Color", text: "C" }),
+    label: getLabelForHreportGroup({ labelKey: "reportTranslation:PROP_GROUP_COLOR", label: "Color", text: "C" }),
     key: "color",
   },
   {
-    label: getLabelForHreportGroup({ label: "Bar", text: "B" }),
+    label: getLabelForHreportGroup({ labelKey: "reportTranslation:PROP_GROUP_BAR", label: "Bar", text: "B" }),
     key: "bar",
   },
   {
-    label: getLabelForHreportGroup({ label: "Radial", text: "I" }),
+    label: getLabelForHreportGroup({ labelKey: "reportTranslation:PROP_GROUP_RADIAL", label: "Radial", text: "I" }),
     key: "radial",
   },
   {
-    label: getLabelForHreportGroup({ label: "Legend", text: "L" }),
+    label: getLabelForHreportGroup({ labelKey: "reportTranslation:PROP_GROUP_LEGEND", label: "Legend", text: "L" }),
     key: "legend",
   },
   {
-    label: getLabelForHreportGroup({ label: "Axis", text: "X" }),
+    label: getLabelForHreportGroup({ labelKey: "reportTranslation:PROP_GROUP_AXIS", label: "Axis", text: "X" }),
     key: "axisRange",
   },
   {
-    label: getLabelForHreportGroup({ label: "Card", text: "D" }),
+    label: getLabelForHreportGroup({ labelKey: "reportTranslation:PROP_GROUP_CARD", label: "Card", text: "D" }),
     key: "card",
   },
   {
-    label: getLabelForHreportGroup({ label: "Labels", text: "O" }),
+    label: getLabelForHreportGroup({ labelKey: "reportTranslation:PROP_GROUP_LABELS", label: "Labels", text: "O" }),
     key: "labels",
   },
   {
-    label: getLabelForHreportGroup({ label: "Grid Table", text: "Y" }),
+    label: getLabelForHreportGroup({ labelKey: "reportTranslation:PROP_GROUP_GRID_TABLE", label: "Grid Table", text: "Y" }),
     key: "crosstab",
   },
   {
-    label: getLabelForHreportGroup({ label: "Table", text: "Z" }),
+    label: getLabelForHreportGroup({ labelKey: "reportTranslation:PROP_GROUP_TABLE", label: "Table", text: "Z" }),
     key: "table",
   },
   {
-    label: getLabelForHreportGroup({ label: "Map", text: "M" }),
+    label: getLabelForHreportGroup({ labelKey: "reportTranslation:PROP_GROUP_MAP", label: "Map", text: "M" }),
     key: "map",
   },
   {
-    label: getLabelForHreportGroup({ label: "Line", text: "N" }),
+    label: getLabelForHreportGroup({ labelKey: "reportTranslation:PROP_GROUP_LINE", label: "Line", text: "N" }),
     key: "line",
   },
   {
-    label: getLabelForHreportGroup({ label: "Progress", text: "P" }),
+    label: getLabelForHreportGroup({ labelKey: "reportTranslation:PROP_GROUP_PROGRESS", label: "Progress", text: "P" }),
     key: "progress",
   },
   {
-    label: getLabelForHreportGroup({ label: "Radar", text: "G" }),
+    label: getLabelForHreportGroup({ labelKey: "reportTranslation:PROP_GROUP_RADAR", label: "Radar", text: "G" }),
     key: "radar",
   },
   {
-    label: getLabelForHreportGroup({ label: "Shape", text: "H" }),
+    label: getLabelForHreportGroup({ labelKey: "reportTranslation:PROP_GROUP_SHAPE", label: "Shape", text: "H" }),
     key: "shape",
   },
   {
-    label: getLabelForHreportGroup({ label: "Color Palette", text: "J" }),
+    label: getLabelForHreportGroup({ labelKey: "reportTranslation:PROP_GROUP_COLOR_PALETTE", label: "Color Palette", text: "J" }),
     key: "chartTheme",
   },
   {
-    label: getLabelForHreportGroup({ label: "Charts", text: "K" }),
+    label: getLabelForHreportGroup({ labelKey: "reportTranslation:PROP_GROUP_CHARTS", label: "Charts", text: "K" }),
     key: "charts",
   },
   {
-    label: getLabelForHreportGroup({ label: "Relation", text: "V" }),
+    label: getLabelForHreportGroup({ labelKey: "reportTranslation:PROP_GROUP_RELATION", label: "Relation", text: "V" }),
     key: "relationChart",
   },
   {
-    label: getLabelForHreportGroup({ label: "Canvas", text: "Q" }),
+    label: getLabelForHreportGroup({ labelKey: "reportTranslation:PROP_GROUP_CANVAS", label: "Canvas", text: "Q" }),
     key: "canvas",
   },
   {
-    label: getLabelForHreportGroup({ label: "Filter", text: "Shft + F" }),
+    label: getLabelForHreportGroup({ labelKey: "reportTranslation:PROP_FILTER", label: "Filter", text: "Shft + F" }),
     key: "filter",
   },
   {
-    label: getLabelForHreportGroup({ label: "Tooltip", text: "Shft + T" }),
+    label: getLabelForHreportGroup({ labelKey: "reportTranslation:PROP_TOOLTIP", label: "Tooltip", text: "Shft + T" }),
     key: "tooltip",
   },
 ];
 
 export function sortPropertyPane(groupItems) {
-  return groupItems.sort((a, b) => a.label.props.children.localeCompare(b.label.props.children))
+  const getSortLabel = (item) => {
+    const props = item?.label?.props || {};
+    const fallback = typeof props.children === "string" ? props.children : props.fallback || "";
+    return props.labelKey ? i18n.t(props.labelKey, fallback) : String(fallback);
+  };
+  return groupItems.sort((a, b) => getSortLabel(a).localeCompare(getSortLabel(b)));
 }
 
 const intialGenerateReportProp = {
@@ -134,6 +155,7 @@ const intialGenerateReportProp = {
 }
 
 const HrProperties = (props) => {
+  const { i18n: activeI18n } = useTranslation();
   const dispatch = useDispatch();
   const applyRef = useRef()
   const resetRef = useRef()
@@ -475,7 +497,8 @@ const HrProperties = (props) => {
     formatColorCenterValue,
     enableAdvanceSteps,
     enableCustomFormatting,
-    customFormat
+    customFormat,
+    activeI18n.language
   ]);
 
   useEffect(() => {

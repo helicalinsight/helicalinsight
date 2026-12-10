@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Typography, Input, Button, Form } from "antd";
 import { useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import { SelectedItemBreadcrumb } from ".";
 import { capitalize } from "lodash";
 const { Title } = Typography;
@@ -12,6 +13,7 @@ const CustomSaveForm = ({
   buttonText,
   addToRoot
 }) => {
+  const { t } = useTranslation();
   const clickedContextRecord = useSelector(
     (state) => state.fileBrowser.clickedContextItemDetails.clickedRecord
   );
@@ -38,10 +40,10 @@ const CustomSaveForm = ({
         <SelectedItemBreadcrumb pathItem={clickedContextRecord} />
         <Title level={5}>{title}</Title>
       </> : 
-        <Title level={5}>Add folder to root</Title>
+        <Title level={5}>{t("fileBrowser:ADD_FOLDER_TO_ROOT")}</Title>
       }
       <Form {...layout} name="control-hooks">
-        <Form.Item label="Name" rules={[{ required: true }]}>
+        <Form.Item label={t("common:NAME")} rules={[{ required: true, message: t("common:REQUIRED_FIELD") }]}>
           <Input
             value={defaultInput}
             onChange={(e) => setDefaultInput(e.target.value)}
@@ -52,13 +54,13 @@ const CustomSaveForm = ({
           <Button
             type="primary"
             htmlType="submit"
-            style={{ marginRight: 8 }}
+            style={{ marginInlineEnd: 8 }}
             onClick={onSubmit}
           >
             {capitalize(buttonText)}
           </Button>
           <Button type="danger" htmlType="button" onClick={onCancelClick}>
-            Cancel
+            {t("common:CANCEL")}
           </Button>
         </Form.Item>
       </Form>

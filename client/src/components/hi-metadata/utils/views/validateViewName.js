@@ -32,20 +32,22 @@
 //     }
 // }
 
+import i18n from "../../../../i18n";
+
 export function validateViewName(viewName, tables, activeView, views) {
 // TODO: views are not required for this function. but as of now we are having a uuid dependency for views and tables data does not contain any uuid's.
 // TODO: Write a Proper and common utility for name/alias validation of table/column/view/metadata
   if (!viewName.length || viewName.length < 3) {
-    return { isValid: false, msg: "Please provide valid name for view" };
+    return { isValid: false, msg: i18n.t("metadata:VIEW_NAME_INVALID") };
   } else if (viewName.length > 255) {
     return {
       isValid: false,
-      msg: "Name should contain maximum of 255 characters",
+      msg: i18n.t("metadata:VIEW_NAME_MAX_LENGTH"),
     };
   } else if (viewName.startsWith(" ") || viewName.endsWith(" ")) {
-    return { isValid: false, msg: "View name cannot start or end with space" };
+    return { isValid: false, msg: i18n.t("metadata:VIEW_NAME_NO_SPACES") };
   } else if (!/^[A-Za-z0-9_ ]*$/.test(viewName)) {
-    return { isValid: false, msg: "Please provide valid name for view." };
+    return { isValid: false, msg: i18n.t("metadata:VIEW_NAME_INVALID") };
   }
   //check is name/alias is not already existing in tables/views
   let validation = {isValid: true, msg: ""};
@@ -62,7 +64,7 @@ export function validateViewName(viewName, tables, activeView, views) {
         if(value.uuid === activeView)
             validation = {isValid: true, msg: ""};
         else
-            validation = {isValid: false, msg: "View Name already exists"};
+            validation = {isValid: false, msg: i18n.t("metadata:VIEW_NAME_ALREADY_EXISTS")};
     }       
   }
   return validation;

@@ -1,3 +1,5 @@
+import i18n from '../../../../../i18n';
+
 export const emptyValidation = 'Please fill out this field.';
 export const radioButton = 'radio-button';
 export const radioEmptyValidtion = 'Please pick an item!';
@@ -7,19 +9,25 @@ export const securityValidations = (rule, value = '', edit) => {
 		if (!(value.length && /^\w(\*|\[|\]|\w|\.|'|\$|\(|\)|_|-| )*$/.test(value) && value.length <= 100)) {
 			return Promise.reject(
 				new Error(
-					"Please enter expression name (starts with alphanumerics/underscore(_) and contains these .$()[]'_-* characters) and should not be more than 100 characters"
+					i18n.t('metadata:INVALID_EXPRESSION_NAME')
 				)
 			);
 		}
 	} else if ([ 'Condition', 'Filter' ].includes(rule.field)) {
-		return Promise.reject(new Error(`Please enter ${rule.field} expression`));
+		return Promise.reject(
+			new Error(
+				rule.field === 'Condition'
+					? i18n.t('metadata:ENTER_CONDITION_EXPRESSION')
+					: i18n.t('metadata:ENTER_FILTER_EXPRESSION')
+			)
+		);
 	} else if (rule.field === 'Entity Names') {
 		if (!value) {
 			return Promise.reject(
 				new Error(
 					edit
-						? 'Please select entity name by clicking Add more...'
-						: 'Please select Table/Column/View to apply security'
+						? i18n.t('metadata:SELECT_ENTITY_ADD_MORE')
+						: i18n.t('metadata:SELECT_ENTITY_TO_APPLY_SECURITY_SHORT')
 				)
 			);
 		}

@@ -7,6 +7,7 @@ import { useEffect, useRef } from "react";
 import { useDrop } from 'react-dnd';
 // import ReportField from "./field"
 import { useDispatch, useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 
 import { capitalize, cloneDeep } from "lodash-es";
 import {
@@ -20,11 +21,13 @@ import { toTitleCase } from "../../../utils/text-utils";
 import TutorialInfo from "../../common/hi-tutorial";
 import HIIcon from "../../common/icons/hi-icons";
 import ReportField from "./field";
+import { getRtlPlacement, isRtlLanguage } from "../../../i18n/direction";
 
 const { Text } = Typography
 
 
 const FieldDropArea = props => {
+    const { t, i18n } = useTranslation();
     const dispatch = useDispatch()
     const fieldsLength = useRef(null)
     const scrollArrows = useRef(null)
@@ -41,7 +44,7 @@ const FieldDropArea = props => {
         let elem = document.querySelector(`#spaceElem-${fieldType}`)
         if (elem && scrollArrows.current) {
             if (fieldsLength.current < length) {
-                elem.scrollBy(elem.scrollWidth, 0);
+                elem.scrollBy(isRtlLanguage(i18n.language) ? -elem.scrollWidth : elem.scrollWidth, 0);
             }
             fieldsLength.current = length
             if (elem.scrollWidth > elem.offsetWidth) {
@@ -77,7 +80,8 @@ const FieldDropArea = props => {
     }
     const scrollBy = (value) => {
         let elem = document.querySelector(`#spaceElem-${fieldType}`)
-        elem.scrollBy(value, 0);
+        const delta = isRtlLanguage(i18n.language) ? -value : value;
+        elem.scrollBy(delta, 0);
     }
     const swapFields = () => {
         dispatch(swapCanvasField({ fieldIds: fields.map(field => field.id) }))
@@ -106,16 +110,16 @@ const FieldDropArea = props => {
     const menuItems = (
         <Menu selectedKeys={selectedKeys} className="hr-dropdown-menu" >
             <Menu.Item key="clear" onClick={clearShelf}  >
-                Clear
+                {t('common:CLEAR')}
             </Menu.Item>
             <Menu.Item key="custom" onClick={showEditor}  >
-                Custom Column
+                {t('reportTranslation:CUSTOM_COLUMN')}
             </Menu.Item>
             <Menu.Item key="showHidden" onClick={toggleHidden} data-testid={`show-hidden-${fieldType}s`}  >
-                Show Hidden {capitalize(fieldType)}s
+                {fieldType === "column" ? t('reportTranslation:SHOW_HIDDEN_COLUMNS') : t('reportTranslation:SHOW_HIDDEN_ROWS')}
             </Menu.Item>
             <Menu.Item key="swap" onClick={swapFields}  >
-                Swap
+                {t('reportTranslation:SWAP')}
             </Menu.Item>
         </Menu>
     )
@@ -129,7 +133,7 @@ const FieldDropArea = props => {
             <Dropdown
                 overlay={menuItems}
                 trigger={["click"]}
-                placement="bottomLeft">
+                placement={getRtlPlacement("bottomLeft", i18n.language)}>
                 <div className="field-heading" data-testid={`${fieldType}s-heading`}  >
                     <div className="canvas-fields-icon" >
                         <HIIcon name={`hi-${fieldType}s`} />
@@ -137,7 +141,7 @@ const FieldDropArea = props => {
                     <TutorialInfo elementKey={`hr-${fieldType}s-shelf`} >
                         {visible ? <div className="field-heading-label" >
                             <Text ellipsis={true} >
-                                {toTitleCase(fieldType)}s
+                                {fieldType === "column" ? t('reportTranslation:COLUMNS') : t('reportTranslation:ROWS')}
                             </Text>
                         </div> : null}
                     </TutorialInfo>

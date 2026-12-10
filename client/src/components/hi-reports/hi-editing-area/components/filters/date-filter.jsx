@@ -2,6 +2,7 @@
 import { FunctionOutlined } from "@ant-design/icons";
 import { Menu } from "antd";
 import { useDispatch } from "react-redux";
+import { useTranslation } from "react-i18next";
 import { updateAnchorDate, updateDatePart, updateFilter } from "../../../../../redux/actions/hreport.actions";
 import {
     addFilterValue,
@@ -28,11 +29,12 @@ const { SubMenu } = Menu
 const hideConditions = ["IS_NOT_NULL"];
 
 const DateFilter = props => {
+    const { t } = useTranslation();
     const dispatch = useDispatch()
 
     let {
         filter, dateFunctions, loadValues, values, isReadOnly, reportId, dashboardFilter, databaseFunctions,
-        abortFilterValues, setFilters, filterBGColor, filterListItemColor, filterListItemFontSize, isHCRFilter
+        abortFilterValues, setFilters, filterBGColor, filterListItemColor, filterListItemFontSize, isHCRFilter, triggerOnChangeOnMount = true
     } = props
     let { condition, datePart, dateValuesType, mapping, otherActiveMenu = "" } = filter
     let dataType = getFilterDataType(filter)
@@ -166,7 +168,7 @@ const DateFilter = props => {
             };
             fil = addFilterValue(fil, val);
             fil = { ...fil, dateValuesType: 'datePicker' };
-            props.onChange({ value: fil.values, filter: fil })
+            props.onChange({ value: fil.values, filter: fil, relativeChange: true });
         } else {
             dispatch(updateAnchorDate({ ...data, reportId }))
         }
@@ -198,20 +200,20 @@ const DateFilter = props => {
 
             >
                 {(!isReadOnly && !isHCRFilter) && valuesConditions.includes(condition) && <Menu.Item key="select" >
-                    <HITooltip title={"Select value from list"} overlayStyle={{ position: 'fixed', maxWidth: "100%" }}>
-                        Select
+                    <HITooltip title={t("reportTranslation:SELECT_VALUE_FROM_LIST")} overlayStyle={{ position: 'fixed', maxWidth: "100%" }}>
+                        {t("reportTranslation:SELECT")}
                     </HITooltip>
                 </Menu.Item>}
                 {!isDateValuesTypeSelect && <Menu.Item key="datePicker" >
-                    <HITooltip title={"Select date from Date Picker"} overlayStyle={{ position: 'fixed', maxWidth: "100%" }}>
-                        Date Picker
+                    <HITooltip title={t("reportTranslation:SELECT_DATE_FROM_PICKER")} overlayStyle={{ position: 'fixed', maxWidth: "100%" }}>
+                        {t("reportTranslation:DATE_PICKER")}
                     </HITooltip>
                 </Menu.Item>}
                 {(!isReadOnly && !isHCRFilter) && funcMap.includes(displayDateFunc) && <SubMenu
                     popupClassName="hr-date-func-list"
                     key="date-functions" title={
                         <span data-testid={`list-date-funcs-${filter.column}`} >
-                            <HITooltip title={"Date/DateTime/Time Functions"} overlayStyle={{ position: 'fixed', maxWidth: "100%" }}>
+                            <HITooltip title={t("reportTranslation:DATE_TIME_FUNCTIONS")} overlayStyle={{ position: 'fixed', maxWidth: "100%" }}>
                                 <FunctionOutlined />
                             </HITooltip>
                         </span>}>
@@ -231,7 +233,7 @@ const DateFilter = props => {
                 </SubMenu>}
                 {!isDateValuesTypeSelect && <Menu.Item key="relative-list" >
                     <span data-testid={`relative-list-${filter.column}`} >
-                        <HITooltip title={"Relative dates"} overlayStyle={{ position: 'fixed', maxWidth: "100%" }}>
+                        <HITooltip title={t("reportTranslation:RELATIVE_DATES")} overlayStyle={{ position: 'fixed', maxWidth: "100%" }}>
                             R
                         </HITooltip>
                     </span>
@@ -243,11 +245,11 @@ const DateFilter = props => {
             )}
             {((rangeConditions.indexOf(condition) > -1) && showDatePicker) && (
                 <DateRange condition={condition} filter={filter} onChange={onChange}
-                    displayDateFunc={displayDateFunc} valueDateFunc={valueDateFunc} format={filter?.format} />
+                    displayDateFunc={displayDateFunc} valueDateFunc={valueDateFunc} format={filter?.format} {...{ triggerOnChangeOnMount }} />
             )}
             {((equalConditions.indexOf(condition) > -1) && showDatePicker) && dateValuesType === "datePicker" && (
                 <DatePicker filter={filter} onChange={onChange}
-                    displayDateFunc={displayDateFunc} valueDateFunc={valueDateFunc} mode={props?.mode} format={filter?.format} />
+                                        displayDateFunc={displayDateFunc} valueDateFunc={valueDateFunc} mode={props?.mode} format={filter?.format} {...{ triggerOnChangeOnMount }} />
             )}
             <RelativeList
                 dateValuesType={dateValuesType}

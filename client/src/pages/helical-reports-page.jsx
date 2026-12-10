@@ -12,9 +12,10 @@ import { Modal, Typography } from "antd";
 import produce from "immer";
 import { cloneDeep, isEmpty, isEqual } from "lodash-es";
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { mirrorGridLayoutsForRtl } from "../i18n/direction";
 import { Responsive, WidthProvider } from "react-grid-layout";
 import { useDispatch, useSelector } from "react-redux";
-import { useHistory } from "react-router-dom";
 import { v4 as uuidv4 } from "uuid";
 import { HINavbar, HITabs } from "../components";
 import HIShortcuts from "../components/common/hi-shortcuts/HIShortcuts";
@@ -85,13 +86,13 @@ import {
   exportReport,
   getFieldDisplayName,
   modifyFilters,
-  updateHashFilterParameter,
 } from "../utils/utilities";
 import {
   getHreportSaveInputName,
   shouldUpdateHreportDocumentTitle,
   validateReportName,
 } from "./utils/helperMethods";
+import i18n from "../i18n";
 
 const { Text } = Typography;
 
@@ -108,8 +109,8 @@ const ResponsiveGridLayout = WidthProvider(Responsive);
 const isTestMode = process.env.NODE_ENV === "test";
 
 const HelicalReports = (props) => {
+  const { t, i18n } = useTranslation();
   const dispatch = useDispatch();
-  const history = useHistory();
   let { parameters = {} } = props;
   const paramsRef = useRef({});
   const fileInfoRef = useRef(props.file);
@@ -503,13 +504,13 @@ const HelicalReports = (props) => {
         handleURLExport(reportId, "xls")
       } else {
         if (["instant-bi-create", "instant-bi-open"].includes(props.mode)) {
-          let activeReport = reports.find((report) => report.id === reportId);
-          if (props.reportId) {
-            const instantReport = reports.find((report) => report.id === props.reportId);
-            if (instantReport) {
-              activeReport = instantReport;
-            }
-          }
+          // Prefer the Instant BI report when props.reportId matches; otherwise
+          // keep the generated/active report (props.reportId may be stale).
+          let activeReport =
+            (props.reportId &&
+              reports.find((report) => report.id === props.reportId)) ||
+            reports.find((report) => report.id === reportId) ||
+            reports.find((report) => report.id === activeReportId);
           if (activeReport) {
             let modifiedState = modifyFilters(activeReport, parameters);
             generateReport({ ...modifiedState, loadState: true, isPrintMode, user, mode: props.mode }, dispatch, getApi);
@@ -584,8 +585,15 @@ const HelicalReports = (props) => {
     );
   });
   const activeReport = reports.find((report) => report.id === reportId) || {};
-  let { reportInfo, reportData, id, activeDrillthroughId, properties, styles, stylesId } =
+  let { reportInfo, reportData, id, activeDrillthroughId, properties, styles, stylesId, editingPaneSeq } =
     activeReport;
+  // changeEditingPane (filter/viz FABs) bumps editingPaneSeq; hide Slash so EditingArea can show.
+  useEffect(() => {
+    if (showSlash && editingPaneSeq) {
+      setShowSlash(false);
+    }
+  }, [editingPaneSeq]);
+
   const isDrillThroughReport = checkIfDrillThrough(dispatch, id, activeDrillthroughId)
   const { cache } = properties || {};
   let isOpenMode = ["open", "instant-bi"].includes(props.mode);
@@ -790,7 +798,7 @@ const HelicalReports = (props) => {
   const onSave = () => {
     if (["instant-bi-create", "instant-bi-open", "dashboard-instant-filter"].includes(props.mode)) return;
     if (!reportData?.dataId) {
-      return Notify.warning({ message: "Please generate any report." });
+      return Notify.warning({ message: i18n.t("reportTranslation:PLEASE_GENERATE_REPORT") });
     }
     if (!activeReport.reportInfo.uuid) {
       setShowFb({
@@ -807,7 +815,7 @@ const HelicalReports = (props) => {
   const onSaveAs = () => {
     if (["instant-bi-create", "instant-bi-open", "dashboard-instant-filter"].includes(props.mode)) return;
     if (!reportData?.dataId) {
-      return Notify.warning({ message: "Please generate any report." });
+      return Notify.warning({ message: i18n.t("reportTranslation:PLEASE_GENERATE_REPORT") });
     }
     saveAs.current = true;
     replaceStylesAndStylesIdInActiveReport({ styles, stylesId, dispatch })
@@ -822,10 +830,10 @@ const HelicalReports = (props) => {
   const saveCallback = (dir, fileName) => {
     setShowFb(false);
     if (!dir || !fileName) {
-      return Notify.warning({ message: "Please select a directory to save" });
+      return Notify.warning({ message: i18n.t("reportTranslation:PLEASE_SELECT_DIRECTORY_TO_SAVE") });
     }
     if (dir?.type !== 'folder') { // 6708
-      return Notify.error({ message: "Please select a directory to save" });
+      return Notify.error({ message: i18n.t("reportTranslation:PLEASE_SELECT_DIRECTORY_TO_SAVE") });
     }
     let { path } = dir;
     let reportInfo = { location: path, reportName: fileName };
@@ -851,7 +859,7 @@ const HelicalReports = (props) => {
       if (tempReports.length > 3) {
         dispatch(setHReportEditLoading(false))
         return Notify.warning({
-          message: "You have reached the maximum number of tabs.",
+          message: i18n.t("reportTranslation:MAX_TABS_REACHED"),
           type: "Frontend",
         });
       }
@@ -860,7 +868,7 @@ const HelicalReports = (props) => {
     // if (reports.length > 4) {
     //   dispatch(setHReportEditLoading(false))
     //   return Notify.warning({
-    //     message: "You have reached the maximum number of tabs.",
+    //     message: i18n.t("reportTranslation:MAX_TABS_REACHED"),
     //     type: "Frontend",
     //   });
     // }
@@ -1078,7 +1086,8 @@ const HelicalReports = (props) => {
   const renderTaskbar = (reportId) => {
     props.renderTaskbar([
       {
-        title: "Filters",
+        key: "filters",
+        title: t("reportTranslation:FILTERS"),
         icon: <FunnelPlotOutlined />,
         callback: () => toggleToolsAreaShelf(dispatch),
       },
@@ -1089,26 +1098,28 @@ const HelicalReports = (props) => {
         callback: () => { },
       },
       {
-        title: "Export",
+        key: "export",
+        title: t("common:EXPORT"),
         icon: <ExportOutlined />,
         // callback: e=> toggleToolsAreaShelf(dispatch),
         dropdown: true,
         menu: getMenuOptions("hreport", (format) => ["pdf", "png", "pptx"].includes(format) ? handlePrintExport(format, reportId) : handleExport(reportId, format))
       },
       {
-        title: "Refresh",
+        key: "refresh",
+        title: t("common:REFRESH"),
         icon: <SyncOutlined />,
         // callback: e=> toggleToolsAreaShelf(dispatch),
         dropdown: true,
         menu: [
           {
-            title: "Cache",
+            title: t("reportTranslation:CACHE"),
             key: "cache",
             icon: <SyncOutlined />,
             callback: () => handleRefreshData(reportId),
           },
           {
-            title: "Current Report",
+            title: t("reportTranslation:CURRENT_REPORT"),
             key: "currentReport",
             icon: <ReloadOutlined />,
             callback: () => reloadCurrentReport(),
@@ -1117,6 +1128,15 @@ const HelicalReports = (props) => {
       },
     ]);
   };
+
+  const prevLanguageRef = useRef(i18n.language);
+  useEffect(() => {
+    if (prevLanguageRef.current === i18n.language) return;
+    prevLanguageRef.current = i18n.language;
+    if (reportId && typeof props.renderTaskbar === "function") {
+      renderTaskbar(reportId);
+    }
+  }, [i18n.language]);
 
   const addFilter = (data) => {
     if (typeof props.addFilter === "function") {
@@ -1275,19 +1295,6 @@ const HelicalReports = (props) => {
     activeReport.filters.map((fltr) => {
       parameters[getFieldDisplayName(fltr)] = fltr.values;
     });
-    if (props.mode === "open" && history?.replace) {
-      const hash = window.location.hash || "";
-      const queryIndex = hash.indexOf("?");
-      const searchParams = new URLSearchParams(
-        queryIndex >= 0 ? hash.slice(queryIndex + 1) : ""
-      );
-      if (searchParams.get("dir") && searchParams.get("file")) {
-        const nextHash = updateHashFilterParameter(hash, label, data);
-        if (hash !== nextHash) {
-          history.replace(nextHash.slice(1));
-        }
-      }
-    }
     setParametersReview(activeReport, { [label]: data });
   };
   const getApi = apiIntance => {
@@ -1298,7 +1305,7 @@ const HelicalReports = (props) => {
   }
   const handleShare = () => {
     if (!reportInfo?.location || !reportInfo?.uuid) {
-      Notify.warning({ message: "Please save the report!" });
+      Notify.warning({ message: i18n.t("reportTranslation:PLEASE_SAVE_REPORT") });
       return;
     }
     shareRef.current = true;
@@ -1317,9 +1324,13 @@ const HelicalReports = (props) => {
           let currentItem = savedLayout.current.find(
             (updatedItem) => updatedItem.i === item.i
           );
+          const isRtl = i18n.dir() === "rtl";
+          const canonicalX = isRtl
+            ? Math.max(0, Number(((gridProps?.cols?.lg || 100) - (currentItem.x + currentItem.w)).toFixed(4)))
+            : currentItem.x;
           return {
             ...item,
-            x: currentItem.x,
+            x: canonicalX,
             y: currentItem.y,
             h: currentItem.h,
             w: currentItem.w,
@@ -1343,10 +1354,10 @@ const HelicalReports = (props) => {
     const inputValue = getHreportSaveInputName(reportInfo);
     filebrowserConfig.footerForm.form = (
       <SaveItems
-        formHeading="Report file name"
+        formHeading={i18n.t("dashboard:REPORT_FILE_NAME")}
         onFormSumbit={saveCallback}
-        saveButtonText="Save"
-        cancelButtonText="Cancel"
+        saveButtonText={i18n.t("common:SAVE")}
+        cancelButtonText={i18n.t("common:CANCEL")}
         inputValue={inputValue}
         validateName={validateReportName}
       />
@@ -1366,8 +1377,16 @@ const HelicalReports = (props) => {
   if (!isOpenMode && !isDashboardMode && !isFilterMode) {
     // The chat preview renders its own report. The designer keeps the open tab while that preview report is active.
     if (props.reportId && (isInstantBICreateMode || isInstantBIOpenMode)) {
-      id = props.reportId;
-      reportId = props.reportId;
+      const instantReport = reports.find((report) => report.id === props.reportId);
+      if (instantReport) {
+        id = props.reportId;
+        reportId = props.reportId;
+      } else if (!(activeIsInstantReport && reportId)) {
+        id = activeReportId;
+        reportId = activeReportId;
+      } else {
+        id = reportId;
+      }
     } else if (!(activeIsInstantReport && reportId)) {
       id = activeReportId;
       reportId = activeReportId;
@@ -1376,8 +1395,11 @@ const HelicalReports = (props) => {
     }
   }
   if (!id && props.reportId && ["instant-bi-open", "instant-bi-create"].includes(props.mode)) {
-    id = props.reportId;
-    reportId = props.reportId;
+    const instantReport = reports.find((report) => report.id === props.reportId);
+    if (instantReport) {
+      id = props.reportId;
+      reportId = props.reportId;
+    }
   }
 
   if (!id) return null;
@@ -1403,7 +1425,7 @@ const HelicalReports = (props) => {
 
   let metadataChangeModal = (
     <Modal
-      title={'Open another metadata file?'}
+      title={t("metadata:OPEN_ANOTHER_FILE")}
       visible={metadataChangeModalVisible}
       onOk={handleMetadataModalOkClick}
       onCancel={() => {
@@ -1412,7 +1434,7 @@ const HelicalReports = (props) => {
       }}
     >
       <Text>
-        Are you sure you want to open another file? All your changes will be lost.
+        {t("reportTranslation:OPEN_ANOTHER_FILE_CONFIRMATION")}
       </Text>
     </Modal>
   )
@@ -1458,12 +1480,9 @@ const HelicalReports = (props) => {
   }
 
   function renderFilters(reportId) {
-    const otherProps = {}
-    if (isInstantBIOpenMode || props.openModeFilters) {
-      otherProps.mode = "open"
-    }
+    // Instant BI filter drawers are read-only, matching the Report Viewer pane.
     props.renderFilters(
-      <Filters reportId={reportId} getApi={getApi} {...otherProps} />
+      <Filters reportId={reportId} getApi={getApi} mode="open" />
     )
   }
 
@@ -1544,7 +1563,7 @@ const HelicalReports = (props) => {
             onResizeStart={() => {
               setResizing(true)
             }}
-            layouts={gridItems}
+            layouts={mirrorGridLayoutsForRtl(gridItems, gridProps.cols, i18n.dir() === "rtl")}
             className="layout hr-grid-layout"
             {...gridProps}
           >

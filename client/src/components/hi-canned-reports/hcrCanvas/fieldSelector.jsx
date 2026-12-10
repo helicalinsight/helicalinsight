@@ -1,5 +1,7 @@
 import { Input, Popover } from 'antd';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { getRtlPlacement } from '../../../i18n/direction';
 import CustomCascader from './customCascader';
 import "./custom-cascader.scss";
 import { cloneDeep } from 'lodash';
@@ -7,6 +9,7 @@ import { cloneDeep } from 'lodash';
 const { TextArea } = Input
 
 const FieldSelector = (props = {}) => {
+    const { i18n } = useTranslation();
     const { onChange = () => { }, options = [], value = "", placeholder = "", disabled = false, styles = {}, appendValue = true } = props || {}
     const [open, setOpen] = useState(false)
 
@@ -39,7 +42,7 @@ const FieldSelector = (props = {}) => {
             open={open}
             onOpenChange={(nOpen) => setOpen(nOpen)}
             showArrow={false}
-            placement="bottomLeft"
+            placement={getRtlPlacement("bottomLeft", i18n.language)}
             overlayClassName='ant-popover-bottom-left'
         >
             <TextArea rows={3} placeholder={placeholder} value={value} onChange={handleInputChange} disabled={disabled} style={styles} data-testid="hcr-properties-fieldSelector" />

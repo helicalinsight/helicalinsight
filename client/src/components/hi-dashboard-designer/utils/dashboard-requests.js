@@ -18,7 +18,11 @@ import { appendDesignerConstants, appendDesignerObjectConstants, checkForDefault
 import { replacePathsInJson } from "./recursive-functions";
 import { cloneDeep, isEmpty } from "lodash";
 import { openMetadata } from "../../hi-reports/utils/base";
-import createIBDashboardBridge, { DASHBOARD_CREATE_TILE } from "../../bridges/dashboard/dashboard-bridge";
+import createIBDashboardBridge, {
+  applyInstantDashboardGridSpacing,
+  DASHBOARD_CREATE_TILE,
+  withInstantDashboardGridSpacing,
+} from "../../bridges/dashboard/dashboard-bridge";
 import { getFieldDisplayName } from "../../../utils/utilities";
 
 
@@ -81,7 +85,18 @@ export const editTheDashboard = ({
                   filterComponents.forEach((filterComp) => {
                     if (filterComp.parameter && report.id === filterComp?.reportInfo?.hreportId) {
                       const { dashboardFilter = {} } = filterComp.parameter || {}
-                      const reportFilter = report.filters.find((fltr) => getFieldDisplayName(fltr) === dashboardFilter.columnName)
+                      // Saved instant filters can store the physical column name while
+                      // the report filter exposes a different display name. Fall back to
+                      // the column leaf so the uid is restored on open.
+                      const reportFilter = report.filters.find((fltr) => {
+                        if (getFieldDisplayName(fltr) === dashboardFilter.columnName) return true;
+                        const column = fltr?.column;
+                        const columnName = column && typeof column === "object"
+                          ? (column.name || column.id || "")
+                          : (column || "");
+                        const key = String(columnName || "").split(".").pop().toLowerCase();
+                        return Boolean(key) && key === String(dashboardFilter.columnName || "").toLowerCase();
+                      })
                       if (reportFilter) {
                         components = components.map((comp) => {
                           if (comp.id === filterComp.id) {
@@ -163,9 +178,17 @@ export const editTheDashboard = ({
           dashboardConfig.instantSubject = res.state.instantSubject
         }
 
-        dispatch(
-          storeDashboardConfig(dashboardConfig)
+        const hasInstantTiles = (dashboardConfig.gridItemsData || []).some((item) =>
+          ["instant", "instant.filter"].includes(item?.reportInfo?.kind)
+          || item?.compType === DASHBOARD_CREATE_TILE
         );
+        const nextConfig = (dashboardConfig.instantSubject || hasInstantTiles)
+          ? withInstantDashboardGridSpacing(dashboardConfig)
+          : dashboardConfig;
+        dispatch(storeDashboardConfig(nextConfig));
+        if (dashboardConfig.instantSubject || hasInstantTiles) {
+          applyInstantDashboardGridSpacing(dispatch);
+        }
       }
       // const { gridItemsData, layout } = convertGridItemsData(components);
       else if (typeof components === "object") {

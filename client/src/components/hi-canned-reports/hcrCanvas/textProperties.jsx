@@ -3,6 +3,7 @@ import {
   Divider,
   Tooltip
 } from "antd";
+import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import useHCRCascadeSelector from "../../../hooks/useHCRCascadeSelector";
 import { HCR_CROSSTAB_COLUMN_TOTAL_HEADER, HCR_CROSSTAB_ROW_TOTAL_HEADER } from "../hcr-constants";
@@ -21,6 +22,7 @@ export default function TextProperties({
   nodeConfig,
   groupOptions = []
 }) {
+  const { t } = useTranslation();
   const { InputFiled, Position, InputNumberFiled, Size, SelectField } =
     EditorPanels;
   const designerProperties = useSelector(
@@ -176,12 +178,12 @@ export default function TextProperties({
         className="node-property-collapse"
       >
         <Collapse.Panel
-          header={<span className="node-property-title">Typography</span>}
+          header={<span className="node-property-title">{t("cannedReports:TYPOGRAPHY")}</span>}
           key={"Typography"}
         >
           <div className="property-group-wrapper">
             <div className="property-label">
-              {getTooltipInfo({ label: "Content", tooltip: tooltip_content })}
+              {getTooltipInfo({ label: t("cannedReports:CONTENT"), tooltip: tooltip_content })}
             </div>
             <FieldSelector
               onChange={(valueObj = {}) => {
@@ -204,7 +206,7 @@ export default function TextProperties({
       </Collapse>
       <Collapse size={"small"} className="node-property-collapse">
         <Collapse.Panel
-          header={<span className="node-property-title">Borders</span>}
+          header={<span className="node-property-title">{t("cannedReports:BORDERS")}</span>}
           key={"borders"}
         >
           <NodeBorders
@@ -217,7 +219,7 @@ export default function TextProperties({
       </Collapse>
       <Collapse size={"small"} className="node-property-collapse">
         <Collapse.Panel
-          header={<span className="node-property-title">Padding</span>}
+          header={<span className="node-property-title">{t("cannedReports:PADDING")}</span>}
           key={"padding"}
         >
           <NodePadding
@@ -229,7 +231,7 @@ export default function TextProperties({
       </Collapse>
       <Collapse size={"small"} className="node-property-collapse">
         <Collapse.Panel
-          header={<span className="node-property-title">Alignment</span>}
+          header={<span className="node-property-title">{t("common:ALIGNMENT")}</span>}
           key={"alignment"}
         >
           <NodeAlignment
@@ -243,7 +245,7 @@ export default function TextProperties({
       </Collapse>
       <Collapse size={"small"} className="node-property-collapse">
         <Collapse.Panel
-          header={<span className="node-property-title">Text Field</span>}
+          header={<span className="node-property-title">{t("cannedReports:TEXT_FIELD")}</span>}
           key={"Text Field"}
         >
           <NodeTextField
@@ -264,7 +266,7 @@ export default function TextProperties({
       </Collapse>
       <Collapse size={"small"} className="node-property-collapse">
         <Collapse.Panel
-          header={<span className="node-property-title">Paragraph</span>}
+          header={<span className="node-property-title">{t("cannedReports:PARAGRAPH")}</span>}
           key={"paragraph"}
         >
           <TextParagraph
@@ -278,13 +280,13 @@ export default function TextProperties({
       </Collapse>
       <Collapse size={"small"} className="node-property-collapse">
         <Collapse.Panel
-          header={<span className="node-property-title">Properties</span>}
+          header={<span className="node-property-title">{t("common:PROPERTIES")}</span>}
           key={"Properties"}
         >
           <ElementProperties
             InputFiled={InputFiled}
             getLabel={getTooltipInfo}
-            component="Text"
+            component={t("cannedReports:TEXT")}
             properties={nodeValues.properties || []}
             componentId={nodeValues.id}
             onPropertyChange={(updatedProperties) => {

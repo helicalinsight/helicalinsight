@@ -1,3 +1,5 @@
+import i18n from '../../../i18n';
+
 /**
  * 
  * @param {name} metadata filename
@@ -5,13 +7,13 @@
  */
 export const validateMetadataName = (name) => {
     if(name.length < 3){
-        return 'Metadata name should be atleast 3 characters long'
+        return i18n.t('metadata:METADATA_NAME_MIN_LENGTH')
     }
     if(name.length > 60){
-        return 'Metadata name should not exceed 60 characters'
+        return i18n.t('metadata:METADATA_NAME_MAX_LENGTH')
     }
     if(!(/^\w[\w.\-&#+~]*/i).test(name)){
-        return 'Please provide valid Metadata name'
+        return i18n.t('metadata:METADATA_NAME_INVALID')
     }
     return false
 }

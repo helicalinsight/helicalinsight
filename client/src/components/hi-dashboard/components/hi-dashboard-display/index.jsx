@@ -75,9 +75,18 @@ const DashboardDisplay = (props) => {
   let parameters = {};
 
   // bug 4433 - start
+  // A shared dashboard filter broadcasts under its canonical name. Translate that
+  // value back to the tile's own report filter name before rendering.
+  const filterAliasMap = reportInfo?.filterAliasMap || {};
   listeners?.forEach((item) => {
-    if (dashboardVariables[item]) {
+    if (dashboardVariables[item] && !filterAliasMap[item]) {
       parameters[item] = dashboardVariables[item];
+    }
+  });
+  listeners?.forEach((item) => {
+    const target = filterAliasMap[item];
+    if (target && dashboardVariables[item]) {
+      parameters[target] = dashboardVariables[item];
     }
   });
   const allFilters = parameter?.dashboardFilter ? dashboardVariables : null

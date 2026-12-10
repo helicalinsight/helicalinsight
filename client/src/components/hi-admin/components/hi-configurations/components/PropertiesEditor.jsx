@@ -1,8 +1,10 @@
 import { Input, Button, Empty, Row, Col } from "antd";
 import { SaveOutlined } from "@ant-design/icons";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 const PropertiesEditor = ({ content, saving, onSave }) => {
+  const { t } = useTranslation();
   const [values, setValues] = useState(content || {});
 
   useEffect(() => {
@@ -12,7 +14,7 @@ const PropertiesEditor = ({ content, saving, onSave }) => {
   const entries = Object.keys(values || {});
 
   if (!entries.length) {
-    return <Empty description="No properties found in this file" />;
+    return <Empty description={t("admin:NO_PROPERTIES_FOUND")} />;
   }
 
   return (
@@ -45,7 +47,7 @@ const PropertiesEditor = ({ content, saving, onSave }) => {
           loading={saving}
           onClick={() => onSave(values)}
         >
-          Save
+          {t("common:SAVE")}
         </Button>
       </div>
     </div>

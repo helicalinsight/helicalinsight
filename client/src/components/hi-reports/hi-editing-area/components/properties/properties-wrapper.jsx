@@ -1,9 +1,11 @@
 import React, { useEffect } from 'react'
 import { useDispatch } from 'react-redux'
+import { useTranslation } from 'react-i18next'
 import notify from '../../../../hi-notifications/notify'
 import HrProperties from './properties'
 
 const HrPropertiesWrapper = (props) => {
+    const { t } = useTranslation()
     const { dataId, loading } = props
     const dispatch = useDispatch()
     let Notify = notify(dispatch)
@@ -13,7 +15,7 @@ const HrPropertiesWrapper = (props) => {
     }
     useEffect(() => {
         if (!dataId && !loading) {
-            Notify.warning({ type: "Frontend", message: "Please generate any report to view properties." })
+            Notify.warning({ type: "Frontend", message: t("reportTranslation:GENERATE_REPORT_FOR_PROPERTIES") })
         }
     }, [dataId, loading])
 

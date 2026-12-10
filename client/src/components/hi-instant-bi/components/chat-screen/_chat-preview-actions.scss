@@ -4,7 +4,7 @@ $chat-preview-action-icon-hover-color: #1890ff;
 
 @mixin chat-preview-action($right: 0, $bottom: 0) {
   position: absolute;
-  right: $right;
+  inset-inline-end: $right;
   bottom: $bottom;
   z-index: 10;
   width: $chat-preview-action-size;

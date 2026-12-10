@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import NodeTypography from "../nodeTypography";
 import NodePadding from "../nodePadding";
@@ -25,6 +26,7 @@ export default function CanvasPageStyles({
   saveButtonDisabled,
   displayStyleName = true
 }) {
+  const { t } = useTranslation();
   const activeTab =
     useSelector((state) =>
       state.cannedReports.present.hcrTabData.panes.find(
@@ -63,13 +65,13 @@ export default function CanvasPageStyles({
   const selectTypes = [
     {
       children: rotationType,
-      label: "Rotation",
+      label: t("cannedReports:ROTATION"),
       tooltip: tooltip_rotationType,
       key: "rotation",
     },
     {
       children: markUp,
-      label: "Mark Up",
+      label: t("cannedReports:MARK_UP"),
       tooltip: tooltip_markUp,
       key: "markUp",
       placement: "left",
@@ -78,12 +80,12 @@ export default function CanvasPageStyles({
 
   const checkOptions = [
     {
-      label: "Blank when null",
+      label: t("cannedReports:BLANK_WHEN_NULL"),
       tooltip: tooltip_blankWhenNull,
       key: "blankWhenNull",
     },
     {
-      label: "Default style",
+      label: t("cannedReports:DEFAULT_STYLE"),
       tooltip: tooltip_isDefaultStyle,
       key: "defaultStyle",
     },
@@ -134,12 +136,12 @@ export default function CanvasPageStyles({
         dispatch(hcrActions.setHcrCanvasPageStyles({ type: "add" }));
         Notify.success({
           type: "Frontend",
-          message: "Style added successfully.",
+          message: t("cannedReports:STYLE_ADDED_SUCCESSFULLY"),
         });
       } else {
         Notify.warning({
           type: "Frontend",
-          message: "Style name already used, please try other name.",
+          message: t("cannedReports:STYLE_NAME_ALREADY_USED"),
         });
       }
     }
@@ -152,7 +154,7 @@ export default function CanvasPageStyles({
       );
       Notify.success({
         type: "Frontend",
-        message: "Style deleted successfully.",
+        message: t("cannedReports:STYLE_DELETED_SUCCESSFULLY"),
       });
     }
     dispatch(hcrActions.setUpdateHcrCanvasPageStyles(false));
@@ -163,7 +165,7 @@ export default function CanvasPageStyles({
       dispatch(hcrActions.setHcrCanvasPageStyles({ type: "update" }));
       Notify.success({
         type: "Frontend",
-        message: "Style updated successfully.",
+        message: t("cannedReports:STYLE_UPDATED_SUCCESSFULLY"),
       });
     }
     dispatch(hcrActions.setUpdateHcrCanvasPageStyles(false));
@@ -233,7 +235,7 @@ export default function CanvasPageStyles({
   return (
     <>
       {!fromAdvanceComponent && <SelectField
-        label={getLabel({ label: "Select Styles", tooltip: tooltip_pageStyleSelectStyle })}
+        label={getLabel({ label: t("cannedReports:SELECT_STYLES"), tooltip: tooltip_pageStyleSelectStyle })}
         value={selectStyles}
         options={options.map((opt) => {
           return {
@@ -250,7 +252,7 @@ export default function CanvasPageStyles({
         }}
       />}
       {displayStyleName && <InputFiled
-        label={getLabel({ label: "Style Name", tooltip: tooltip_StyleName })}
+        label={getLabel({ label: t("cannedReports:STYLE_NAME"), tooltip: tooltip_StyleName })}
         value={nodeValues.styleName}
         onChange={(value) => {
           if (fromAdvanceComponent) {
@@ -312,7 +314,7 @@ export default function CanvasPageStyles({
         return (
           <div>
             <Checkbox
-              style={{ marginLeft: 0 }}
+              style={{ marginInlineStart: 0 }}
               onChange={(e) => {
                 onCheckboxChange(e.target.checked, ele.key);
               }}
@@ -324,7 +326,7 @@ export default function CanvasPageStyles({
         );
       })}
       <InputFiled
-        label={getLabel({ label: "Pattern", tooltip: tooltip_pattern })}
+        label={getLabel({ label: t("cannedReports:PATTERN"), tooltip: tooltip_pattern })}
         value={nodeValues.pattern}
         onChange={(value) => {
           if (fromAdvanceComponent) {
@@ -341,14 +343,14 @@ export default function CanvasPageStyles({
         }}
       />
       <Divider className="group-divider" />
-      <div className="property-group">Padding</div>
+      <div className="property-group">{t("cannedReports:PADDING")}</div>
       <NodePadding
         nodeValues={nodeValues}
         onPropertyChange={onPropertyChange}
         InputNumberFiled={InputNumberFiled}
       />
       <Divider className="group-divider" />
-      <div className="property-group">Borders</div>
+      <div className="property-group">{t("cannedReports:BORDERS")}</div>
       <NodeBorders
         nodeValues={nodeValues}
         onPropertyChange={onPropertyChange}
@@ -371,7 +373,7 @@ export default function CanvasPageStyles({
           }}
           clrVal={nodeValues.lineStyles.color}
           keyWord="color"
-          label={"Color"}
+          label={t("common:COLOR")}
         />
         <Divider className="group-divider" />
       </>
@@ -382,17 +384,17 @@ export default function CanvasPageStyles({
             type="link"
             onClick={onSave}
           >
-            Save
+            {t("common:SAVE")}
           </Button>
         </Space>
       )}
       {!fromAdvanceComponent && <Space>
         <Button disabled={!selectStyles} type="link" onClick={onDelete}>
-          Delete
+          {t("common:DELETE")}
         </Button>{" "}
         {/* del */}
         <Button disabled={!selectStyles} type="link" onClick={onUpdate}>
-          Update
+          {t("common:UPDATE")}
         </Button>{" "}
         {/* clr */}
         <Button
@@ -400,7 +402,7 @@ export default function CanvasPageStyles({
           type="link"
           onClick={onAdd}
         >
-          Add
+          {t("common:ADD")}
         </Button>{" "}
         {/* sav */}
       </Space>}

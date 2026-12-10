@@ -14,6 +14,7 @@ import { designerRedo, designerUndo, resetDesignerState, setToggleToolsAreaShelf
 import { TaskbarIcon } from "../../common/custom-icons/CustomIcon";
 import { handleFullScreenClick } from "../../hi-reports/hr-taskbar-items";
 import SlashIcon from "../../common/icons/slash-icon";
+import i18n from "../../../i18n";
 
 
 export const designerTaskbarItems = ({ isSaving, setRefresh, onSave, onSaveAs, dispatch, refs, designerPast, designerFuture, handleUndo, handleRedo, handleOpenJsonEditor = () => { }, slashOpen = false, onToggleSlash = () => { } }) => {
@@ -21,7 +22,7 @@ export const designerTaskbarItems = ({ isSaving, setRefresh, onSave, onSaveAs, d
   if (isSaving) {
     loadingItem = [
       {
-        tooltip: "Please wait while we save your dashboard. This may take a few moments.",
+        tooltip: i18n.t("dashboard:SAVING_DASHBOARD_WAIT"),
         icon: <LoadingOutlined />,
       },
     ];
@@ -33,7 +34,7 @@ export const designerTaskbarItems = ({ isSaving, setRefresh, onSave, onSaveAs, d
   return [
     ...loadingItem,
     {
-      tooltip: "Save",
+      tooltip: i18n.t("common:SAVE"),
       scLocation: "DD",
       scText: "S",
       id: "dd-save",
@@ -42,8 +43,8 @@ export const designerTaskbarItems = ({ isSaving, setRefresh, onSave, onSaveAs, d
         /*mt-05*/ icon: <SaveOutlined className="taskbar-icon" />,
       dropdown: [
         {
-          tooltip: "Save (Ctrl + S)",
-          name: "Save",
+          tooltip: i18n.t("dashboard:SAVE_SHORTCUT"),
+          name: i18n.t("common:SAVE"),
           icon: <SaveOutlined />,
           scText: "1",
           scLocation: "DD SAVE",
@@ -51,8 +52,8 @@ export const designerTaskbarItems = ({ isSaving, setRefresh, onSave, onSaveAs, d
           callBack: onSave,
         },
         {
-          tooltip: "Save As",
-          name: "Save As",
+          tooltip: i18n.t("common:SAVE_AS"),
+          name: i18n.t("common:SAVE_AS"),
           scText: "2",
           scLocation: "DD SAVE",
           ref: refs.saveAs,
@@ -73,7 +74,7 @@ export const designerTaskbarItems = ({ isSaving, setRefresh, onSave, onSaveAs, d
     //   // callBack: handlePreviewClick,
     // },
     {
-      tooltip: "Refresh",
+      tooltip: i18n.t("common:REFRESH"),
       tutorialKey: "hi-designer-refresh",
       scLocation: "DD",
       scText: "R",
@@ -87,7 +88,7 @@ export const designerTaskbarItems = ({ isSaving, setRefresh, onSave, onSaveAs, d
       },
     },
     {
-      tooltip: "Presentation Mode",
+      tooltip: i18n.t("dashboard:PRESENTATION_MODE"),
       tutorialKey: "hi-designer-presentation",
       scLocation: "DD",
       scText: "P",
@@ -107,7 +108,7 @@ export const designerTaskbarItems = ({ isSaving, setRefresh, onSave, onSaveAs, d
     //   ),
     // },
     {
-      tooltip: "Toggle Tool Shelf", // 5444 - fix
+      tooltip: i18n.t("dashboard:TOGGLE_TOOL_SHELF"), // 5444 - fix
       tutorialKey: "hi-designer-tool-shelf",
       shortcutText: "L",
       scText: "L",
@@ -118,7 +119,7 @@ export const designerTaskbarItems = ({ isSaving, setRefresh, onSave, onSaveAs, d
       },
     },
     {
-      tooltip: "Undo (Ctrl + Z)",
+      tooltip: i18n.t("dashboard:UNDO_SHORTCUT"),
       tutorialKey: "hi-designer-undo",
       dataTestId: "hi-undo-designer-onclick",
       shortcutText: "Z",
@@ -141,7 +142,7 @@ export const designerTaskbarItems = ({ isSaving, setRefresh, onSave, onSaveAs, d
       },
     },
     {
-      tooltip: "Redo (Ctrl + Y)",
+      tooltip: i18n.t("dashboard:REDO_SHORTCUT"),
       tutorialKey: "hi-designer-redo",
       dataTestId: "hi-redo-designer-onclick",
       shortcutText: "Y",
@@ -166,7 +167,7 @@ export const designerTaskbarItems = ({ isSaving, setRefresh, onSave, onSaveAs, d
       },
     },
     {
-      tooltip: "Settings",
+      tooltip: i18n.t("common:SETTINGS"),
       tutorialKey: "hi-designer-dashboard-settings",
       shortcutText: "I",
       scText: "I",
@@ -178,7 +179,7 @@ export const designerTaskbarItems = ({ isSaving, setRefresh, onSave, onSaveAs, d
       },
     },
     {
-      tooltip: "Dashboard Spec",
+      tooltip: i18n.t("dashboard:DASHBOARD_SPEC"),
       tutorialKey: "hi-designer-dashboard-spec",
       shortcutText: "J",
       scText: "J",

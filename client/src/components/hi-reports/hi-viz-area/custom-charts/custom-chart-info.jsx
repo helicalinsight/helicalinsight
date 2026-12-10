@@ -1,81 +1,83 @@
 import { CheckOutlined, CloseOutlined, CopyOutlined, InfoCircleOutlined } from '@ant-design/icons';
 import { Button, Drawer, message, Tooltip } from 'antd';
 import React, { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { copyToClipboard } from '../../../common/json-editor';
 import { reportInfo } from './utilities';
+import { getRtlPlacement } from "../../../../i18n/direction";
 
 const initialInfo = {
-    title: "",
+    titleKey: "",
     open: false,
     active: null,
 }
 
 const CustomChartInfo = () => {
-    // const { report: { reportData: { data = [] } } } = props
+    const { t } = useTranslation();
     const [info, setInfo] = React.useState(initialInfo)
     return (
         <div style={{ width: "100%" }} data-testid="custom-chart-info-container">
-            <h2>VF (Visualization Framework) Info</h2>
+            <h2>{t("reportTranslation:VF_INFO_TITLE")}</h2>
             <CustomDiv>
-                <h3>Overview</h3>
-                <p>VF is a tool in hreport that allows you to create custom charts, tables, and other visualizations. It provides access to all the visualization libraries available in hreport, as well as components that are not available in hreport.</p>
-                <p>VF can use the libraries and data present in the hreport. You can create a function to extract the desired visualization.</p>
+                <h3>{t("reportTranslation:VF_OVERVIEW_TITLE")}</h3>
+                <p>{t("reportTranslation:VF_OVERVIEW_P1")}</p>
+                <p>{t("reportTranslation:VF_OVERVIEW_P2")}</p>
             </CustomDiv>
             <CustomDiv>
-                <h3>Access Variables</h3>
-                <p>VF has access to the following variables:</p>
+                <h3>{t("reportTranslation:VF_ACCESS_VARS_TITLE")}</h3>
+                <p>{t("reportTranslation:VF_ACCESS_VARS_INTRO")}</p>
                 <ul>
-                     <li><b>data:</b> The current report's data.</li>
-                    <li><b>report:</b> The current active report which contains all the data about the current report. <InfoIcon onClick={() => { setInfo({ title: "Report Info", open: true, active: "report" }) }} /></li>
-                    <li><b>components:</b> This contains all the components that you can use. <InfoIcon onClick={() => { setInfo({ title: "Components Info", open: true, active: "components" }) }} /></li>
-                    <li><b>helperFunctions:</b> This contains helper functions to enhance chart creation. In below examples it is shown how you can utilise these helper functions. <InfoIcon onClick={() => { setInfo({ title: "Helper Functions Info", open: true, active: "helperFunctions" }) }} /></li>
+                    <li><b>data:</b> {t("reportTranslation:VF_VAR_DATA_DESC")}</li>
+                    <li><b>report:</b> {t("reportTranslation:VF_VAR_REPORT_DESC")} <InfoIcon title={t("reportTranslation:VF_CLICK_TO_SEE_DETAIL")} onClick={() => { setInfo({ titleKey: "reportTranslation:VF_REPORT_INFO_TITLE", open: true, active: "report" }) }} /></li>
+                    <li><b>components:</b> {t("reportTranslation:VF_VAR_COMPONENTS_DESC")} <InfoIcon title={t("reportTranslation:VF_CLICK_TO_SEE_DETAIL")} onClick={() => { setInfo({ titleKey: "reportTranslation:VF_COMPONENTS_INFO_TITLE", open: true, active: "components" }) }} /></li>
+                    <li><b>helperFunctions:</b> {t("reportTranslation:VF_VAR_HELPERS_DESC")} <InfoIcon title={t("reportTranslation:VF_CLICK_TO_SEE_DETAIL")} onClick={() => { setInfo({ titleKey: "reportTranslation:VF_HELPERS_INFO_TITLE", open: true, active: "helperFunctions" }) }} /></li>
                 </ul>
-                <p><code>data=&#123;data&#125;</code> passes the VF <code>data</code> variable to a component's <code>data</code> prop. The name before <code>=</code> is the prop; the value inside braces is the JavaScript variable. For example, <code>&lt;Line data=&#123;data&#125; /&gt;</code> gives the Line chart the report rows. In a config object, <code>data,</code> is shorthand for <code>data: data</code>.</p>
-                <p>Report-aware charts such as <code>Visualization</code> and <code>Point</code> read their axes from the report's Columns and Rows assignments. Low-level plots such as <code>Line</code>, <code>Bar</code>, and <code>Scatter</code> need explicit <code>xField</code> and <code>yField</code> values, and those names must match keys in each data row.</p>
+                <p>{t("reportTranslation:VF_DATA_PROP_EXPLANATION")}</p>
+                <p>{t("reportTranslation:VF_CHARTS_AXES_EXPLANATION")}</p>
             </CustomDiv>
             <CustomDiv>
-                <h3>Examples</h3>
-                <p>Below are some examples demonstrating how to use VF:</p>
+                <h3>{t("reportTranslation:VF_EXAMPLES_TITLE")}</h3>
+                <p>{t("reportTranslation:VF_EXAMPLES_INTRO")}</p>
                 <CustomDiv>
-                    <h4>Chart Example</h4>
-                    <p>This example creates a Line chart using the data present in the report.</p>
+                    <h4>{t("reportTranslation:VF_CHART_EXAMPLE_TITLE")}</h4>
+                    <p>{t("reportTranslation:VF_CHART_EXAMPLE_DESC")}</p>
                     <CodeExample title="Chart" code={moreChartExample} />
                 </CustomDiv>
                 <CustomDiv>
-                    <h4>Grid Chart Example</h4>
-                    <p>This example demonstrates how to use the Muze library for visualization.</p>
+                    <h4>{t("reportTranslation:VF_GRID_CHART_EXAMPLE_TITLE")}</h4>
+                    <p>{t("reportTranslation:VF_GRID_CHART_EXAMPLE_DESC")}</p>
                     <CodeExample title="Grid Chart" code={gridChartExample} />
                 </CustomDiv>
                 <CustomDiv>
-                    <h4>Table Example</h4>
-                    <p>This example shows how to create a custom table.</p>
-                    <p>Ant Design Table uses <code>dataSource</code> for its rows; <code>getTableColumns(report)</code> builds column definitions from report metadata.</p>
+                    <h4>{t("reportTranslation:VF_TABLE_EXAMPLE_TITLE")}</h4>
+                    <p>{t("reportTranslation:VF_TABLE_EXAMPLE_DESC")}</p>
+                    <p>{t("reportTranslation:VF_TABLE_EXAMPLE_DESC2")}</p>
                     <CodeExample title="Table" code={tableExample} />
                 </CustomDiv>
                 <CustomDiv>
-                    <h4>GridTable Example</h4>
-                    <p>This example demonstrates a Grid Table. This is a simple example of grid table.</p>
+                    <h4>{t("reportTranslation:VF_GRID_TABLE_EXAMPLE_TITLE")}</h4>
+                    <p>{t("reportTranslation:VF_GRID_TABLE_EXAMPLE_DESC")}</p>
                     <CodeExample title="GridTable" code={gridTableExample} />
-                    <p>If you want to customize grid table by adding data or fields, then you can use this example:</p>
+                    <p>{t("reportTranslation:VF_GRID_TABLE_CUSTOM_DESC")}</p>
                     <CodeExample title="GridTable Customization" code={gridTableCustomizationExample} />
                 </CustomDiv>
                 <CustomDiv>
-                    <h4>Maps Example</h4>
-                    <p>This example renders a point map using the geographic fields and properties configured in the report.</p>
+                    <h4>{t("reportTranslation:VF_MAPS_EXAMPLE_TITLE")}</h4>
+                    <p>{t("reportTranslation:VF_MAPS_EXAMPLE_DESC")}</p>
                     <CodeExample title="Maps" code={mapVariantExample} />
                 </CustomDiv>
                 <CustomDiv>
-                    <h4>Card Example</h4>
-                    <p>This example creates a KPI card using the report data.</p>
+                    <h4>{t("reportTranslation:VF_CARD_EXAMPLE_TITLE")}</h4>
+                    <p>{t("reportTranslation:VF_CARD_EXAMPLE_DESC")}</p>
                     <CodeExample title="Card" code={kpiCardExample} />
                 </CustomDiv>
             </CustomDiv>
             <CustomDiv>
-                <p><b>Note:</b> The above examples require correct fields to be added to the fields section of the report.</p>
+                <p><b>{t("common:NOTE")}:</b> {t("reportTranslation:VF_EXAMPLES_NOTE")}</p>
             </CustomDiv>
             <Drawer
-                title={info.title}
-                placement="right"
+                title={info.titleKey ? t(info.titleKey) : ""}
+                placement={getRtlPlacement("right")}
                 width="45%"
                 onClose={() => setInfo(initialInfo)}
                 visible={info.open}
@@ -87,7 +89,6 @@ const CustomChartInfo = () => {
                         {info.active === "report" ? <ReportInfo /> : null}
                         {info.active === "components" ? <ComponentsInfo /> : null}
                         {info.active === "helperFunctions" ? <HelperFunctionsInfo /> : null}
-                        {/* {info.active === "data" ? <DataInfo data={data} /> : null} */}
                     </div>
                 ) : null}
             </Drawer>
@@ -98,6 +99,7 @@ const CustomChartInfo = () => {
 export default CustomChartInfo
 
 const CodeExample = ({ title, code }) => {
+    const { t } = useTranslation();
     const [copied, setCopied] = useState(false);
     const copyTimerRef = useRef(null);
 
@@ -111,17 +113,17 @@ const CodeExample = ({ title, code }) => {
             clearTimeout(copyTimerRef.current);
             copyTimerRef.current = setTimeout(() => setCopied(false), 2500);
         } catch {
-            message.error(`Failed to copy ${title} example`);
+            message.error(t("reportTranslation:VF_COPY_EXAMPLE_FAILED", { title }));
         }
     };
 
     return (
         <div style={{ position: "relative" }}>
-            <Tooltip title={copied ? "Copied to clipboard" : `Copy ${title} example`}>
+            <Tooltip title={copied ? t("reportTranslation:VF_COPIED_TO_CLIPBOARD") : t("reportTranslation:VF_COPY_EXAMPLE", { title })}>
                 <Button
                     type="text"
                     size="small"
-                    aria-label={copied ? `${title} example copied` : `Copy ${title} example`}
+                    aria-label={copied ? t("reportTranslation:VF_COPIED_TO_CLIPBOARD") : t("reportTranslation:VF_COPY_EXAMPLE", { title })}
                     icon={copied ? <CheckOutlined /> : <CopyOutlined />}
                     onClick={handleCopy}
                     style={{
@@ -142,11 +144,12 @@ const CodeExample = ({ title, code }) => {
 };
 
 const ReportInfo = () => {
+    const { t } = useTranslation();
     return (
         <div>
-            <h3>Report</h3>
-            <p>Report is having all the data about the current active report , i.e id, marksList, metadata etc. </p>
-            <p>Below are the fields present in the report</p>
+            <h3>{t("reportTranslation:REPORT")}</h3>
+            <p>{t("reportTranslation:VF_REPORT_DRAWER_DESC")}</p>
+            <p>{t("reportTranslation:VF_REPORT_DRAWER_FIELDS")}</p>
             <ul>
                 {Object.keys(reportInfo).map((item, index) => {
                     return (
@@ -158,131 +161,92 @@ const ReportInfo = () => {
     )
 }
 
-const ComponentsInfo = () => (
-    <div>
-        <h2>Components</h2>
-        <p>Components is an instance containing all usable components within VF, including those from 'morechart', 'gridchart', 'pivot-table', 'antd components', and more.</p>
-        <p>These components from the HI application can be utilized to create custom charts. For example:</p>
-        <p>You can use the following components of</p>
-        <h3>Antd Components.</h3>
-        <ul>
-            <li>AutoComplete</li>
-            <li>Cascader</li>
-            <li>Checkbox</li>
-            <li>ColorPicker</li>
-            <li>DatePicker</li>
-            <li>Form</li>
-            <li>Input</li>
-            <li>InputNumber etc.</li>
-        </ul>
-        <h3>More Chart Components.</h3>
-        <ul>
-            <li>Bar</li>
-            <li>Line</li>
-            <li>Area</li>
-            <li>Pie</li>
-            <li>Heatmap</li>
-            <li>Radar etc.</li>
-        </ul>
-       
-        
-        <h3>Additional Ant Design Plots Components.</h3>
-       
-        <ul>
-            <li>Box, Bullet, Column, Funnel, Histogram, Liquid, Gauge</li>
-            <li>Progress, RingProgress, Rose, Chord, Scatter</li>
-            <li>TinyArea, TinyColumn, TinyLine, DualAxes, Waterfall</li>
-            <li>WordCloud, Sunburst, Stock, RadialBar, Sankey, Treemap</li>
-            <li>Violin, Venn, CirclePacking, Facet, Mix, MultiView, BidirectionalBar</li>
-        </ul>
-        <h3>Card Components.</h3>
-        <ul>
-            <li>KPI</li>
-            <li>Trend</li>
-            <li>Card</li>
-        </ul>
-       
-        <h3>HI Report-aware Components.</h3>
-        <ul>
-            <li>Charts: <code>Visualization</code>, <code>Point</code>, <code>WordCloudChart</code>, <code>Relation</code>, <code>CalendarHeatMap</code>, <code>AntProgress</code>, <code>StackedRose</code>, <code>Doughnut</code>, <code>Arc</code>, <code>WaterfallChart</code>, and <code>RadarChart</code>.</li>
-            <li>Maps: <code>Map</code>, which uses the report's selected map mark (point, line, or heatmap).</li>
-            <li>Tables: Ant Design <code>Table</code> and HI S2 <code>GridTable</code>.</li>
-        </ul>
-       
-       
-       
-      
-       
-        <p>Similarly, all other supported components are available through VF's <b>components</b> instance. For example:</p>
-        <code>const {'{'} Bar, Line, Area, AutoComplete, KPI, ...rest {'}'} = components</code>
-    </div>
-);
-
-const HelperFunctionsInfo = () => {
+const ComponentsInfo = () => {
+    const { t } = useTranslation();
     return (
         <div>
-            <h3>Helper Functions</h3>
-            <p>VF provides several helper functions to enhance chart creation:</p>
+            <h2>{t("reportTranslation:VF_COMPONENTS_TITLE")}</h2>
+            <p>{t("reportTranslation:VF_COMPONENTS_P1")}</p>
+            <p>{t("reportTranslation:VF_COMPONENTS_P2")}</p>
+            <p>{t("reportTranslation:VF_COMPONENTS_P3")}</p>
+            <h3>{t("reportTranslation:VF_ANTD_COMPONENTS_TITLE")}</h3>
             <ul>
-                <li><b>getTooltip:</b> This function applies default tooltips to the chart.</li>
-                This function takes 2 parameters for Chart and Grid Chart, <b>type</b> of the chart and <b>report</b> variable in the vf. You have to use this function in configuration of the component < br />
-                For Chart : <code>getTooltip("antd",report)</code><br />
-                For Grid Chart : <code>getTooltip("muze",report)</code><br />< br />
+                <li>AutoComplete</li>
+                <li>Cascader</li>
+                <li>Checkbox</li>
+                <li>ColorPicker</li>
+                <li>DatePicker</li>
+                <li>Form</li>
+                <li>Input</li>
+                <li>InputNumber</li>
+            </ul>
+            <h3>{t("reportTranslation:VF_MORE_CHART_COMPONENTS_TITLE")}</h3>
+            <ul>
+                <li>Bar</li>
+                <li>Line</li>
+                <li>Area</li>
+                <li>Pie</li>
+                <li>Heatmap</li>
+                <li>Radar</li>
+            </ul>
+            <h3>{t("reportTranslation:VF_ANTD_PLOTS_COMPONENTS_TITLE")}</h3>
+            <ul>
+                <li>Box, Bullet, Column, Funnel, Histogram, Liquid, Gauge</li>
+                <li>Progress, RingProgress, Rose, Chord, Scatter</li>
+                <li>TinyArea, TinyColumn, TinyLine, DualAxes, Waterfall</li>
+                <li>WordCloud, Sunburst, Stock, RadialBar, Sankey, Treemap</li>
+                <li>Violin, Venn, CirclePacking, Facet, Mix, MultiView, BidirectionalBar</li>
+            </ul>
+            <h3>{t("reportTranslation:VF_CARD_COMPONENTS_TITLE")}</h3>
+            <ul>
+                <li>KPI</li>
+                <li>Trend</li>
+                <li>Card</li>
+            </ul>
+            <h3>{t("reportTranslation:VF_REPORT_AWARE_COMPONENTS_TITLE")}</h3>
+            <ul>
+                <li><code>Visualization</code>, <code>Point</code>, <code>WordCloudChart</code>, <code>Relation</code>, <code>CalendarHeatMap</code>, <code>AntProgress</code>, <code>StackedRose</code>, <code>Doughnut</code>, <code>Arc</code>, <code>WaterfallChart</code>, <code>RadarChart</code></li>
+                <li><code>Map</code></li>
+                <li><code>Table</code>, <code>GridTable</code></li>
+            </ul>
+            <p>{t("reportTranslation:VF_COMPONENTS_OUTRO")}</p>
+            <code>const {'{'} Bar, Line, Area, AutoComplete, KPI, ...rest {'}'} = components</code>
+        </div>
+    );
+};
 
-                <li><b>getPropertiesConfig:</b> This function applies properties to the charts.</li>
-                This function also takes 2 parameters, <b>type</b> of the chart and <b>report</b> variable in the vf. For Grid chart it requires  2 extra parameter. you have to use this function in configuration of the component < br />
-                For Chart : <code>getPropertiesConfig("antd", report)</code><br />
-                For Grid Chart : <code>getPropertiesConfig("muze",report,"bar",{'{canvasRef}'})</code><br /><br />
+const HelperFunctionsInfo = () => {
+    const { t } = useTranslation();
+    return (
+        <div>
+            <h3>{t("reportTranslation:VF_HELPER_FUNCTIONS_TITLE")}</h3>
+            <p>{t("reportTranslation:VF_HELPER_FUNCTIONS_INTRO")}</p>
+            <ul>
+                <li><b>getTooltip:</b> {t("reportTranslation:VF_HELPER_GET_TOOLTIP_DESC")}</li>
+                <code>getTooltip("antd", report)</code> / <code>getTooltip("muze", report)</code><br /><br />
 
-                <li><b>enableInteractivity:</b> This function enables interactivity in the VF.</li>
-                This function also takes 2 parameters, <b>type</b> of the chart and <b>report</b> variable in the vf. For Grid chart it requires  1 extra parameter with some extra variables. For Chart, you have to use this function in configuration of the component and for Grid Chart you have to use this in the Function Body< br />
-                For Chart : <code>enableInteractivity("antd", report)</code><br />
-                For Grid Chart : <code>
-                    const otherProps = {'{dataModel: carsDm, canvasRef}'} <br />
-                    enableInteractivity("muze", report, otherProps)
-                </code><br /><br />
+                <li><b>getPropertiesConfig:</b> {t("reportTranslation:VF_HELPER_GET_PROPS_DESC")}</li>
+                <code>getPropertiesConfig("antd", report)</code> / <code>getPropertiesConfig("muze", report, "bar", {'{canvasRef}'})</code><br /><br />
 
-                <li><b>getGridChartLabels:</b> This function enables mark's label field for grid chart in the VF.</li>
-                This function is use to get the labels for Grid chart, it require 1 parameter , i.e report, and will plot labels for Grid Chart VF if label field is present in marks. You need to use this function in The Component under layers.
+                <li><b>enableInteractivity:</b> {t("reportTranslation:VF_HELPER_INTERACTIVITY_DESC")}</li>
+                <code>enableInteractivity("antd", report)</code> / <code>enableInteractivity("muze", report, otherProps)</code><br /><br />
+
+                <li><b>getGridChartLabels:</b> {t("reportTranslation:VF_HELPER_GRID_LABELS_DESC")}</li>
                 <code>getGridChartLabels(report)</code><br /><br />
 
-                <li><b>getGridChartConfig:</b> This function creates the Muze data model for grid charts from the report fields and data.</li>
-                It returns a promise that resolves to the data model. See the Grid Chart Example for usage.<br /><br />
-                <li><b>getGridChartSortConfig:</b> This function is for Grid chart VF only, it gets you the configuration required for generating Grid Chart.</li>
-                This function retruns a promise containing configuration for Grid Chart and you can use this in function body.It accepts  3 parameters, <b>report</b>, <b>data</b> and <b>schema</b>(this is optional, and should be used when you are providng static data to the vf).< br />
-                <code>getGridChartSortConfig(report,data).then((dm) {'=>' + 'console.log(dm)'}).catch(e {'=>'} console.log(e))</code>
-                <br />
-                <b>Note:</b> <code>getGridChartSortConfig</code> is not exposed in <code>helperFunctions</code>; use the exposed <code>getGridChartConfig(report, data)</code> helper to create the grid chart data model.<br /><br />
+                <li><b>getGridChartConfig:</b> {t("reportTranslation:VF_HELPER_GRID_CONFIG_DESC")}</li>
+                <code>getGridChartConfig(report, data)</code><br /><br />
 
-                <li><b>getTableColumns:</b> This function gets you the columns and rows of the report for table visualization in VF.</li>
-                This function is used to retrive the columns and rows of the report and can only be used to Table VF reoprts.It requires only one parameter. Then you have to use this variable in the Component's configuration< br />
-                <code>const columns = getTableColumns(report)</code>
-                <br /><br />
+                <li><b>getTableColumns:</b> {t("reportTranslation:VF_HELPER_TABLE_COLS_DESC")}</li>
+                <code>const columns = getTableColumns(report)</code><br /><br />
 
-
-                <li><b>changePageSize:</b> This function is used in the vf table report , it controls the page size. The usage example is given in the examples info for table.</li>
-                <br /><br />
-
-                <b>Note:</b> All The functions usage examples are give in the examples section of the VF info.
+                <li><b>changePageSize:</b> {t("reportTranslation:VF_HELPER_PAGE_SIZE_DESC")}</li>
             </ul>
         </div>
     )
 }
 
-// const DataInfo = ({ data }) => {
-//     return (
-//         <div>
-//             <h3>Data:</h3>
-//             <p>Below is the data present in the report.</p>
-//             <code>
-//                 {JSON.stringify(data, null, 40)}
-//             </code>
-//         </div>
-//     )
-// }
-
-
-const InfoIcon = ({ onClick = () => { }, title = "Click to see in detail" }) => {
+const InfoIcon = ({ onClick = () => { }, title }) => {
     return (
         <Tooltip title={title}>
             <span className="custom-chart-info-icon" onClick={onClick}>

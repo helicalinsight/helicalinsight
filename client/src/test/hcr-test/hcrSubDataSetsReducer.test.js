@@ -51,7 +51,7 @@ const setNodes = (payload) => ({
   payload,
 });
 
-describe("hcrReducer HCR_DIAGRAM_NODES_DATA sub dataset cleanup", () => {
+describe("hcrReducer HCR_DIAGRAM_NODES_DATA subdataset preservation", () => {
   it("keeps the existing array payload behaviour without touching sub data sets", () => {
     const state = createState({
       nodes: [makeNode("table-1", "advancedTable", "query-1")],
@@ -84,7 +84,7 @@ describe("hcrReducer HCR_DIAGRAM_NODES_DATA sub dataset cleanup", () => {
     expect(getSubDataSetIds(nextState)).toEqual(["query-1"]);
   });
 
-  it("clears all sub data sets when deleteAction is set and no nodes remain", () => {
+  it("preserves sub data sets when deleteAction removes all nodes", () => {
     const state = createState({
       nodes: [makeNode("table-1", "advancedTable", "query-1")],
       subDataSets: [
@@ -99,10 +99,10 @@ describe("hcrReducer HCR_DIAGRAM_NODES_DATA sub dataset cleanup", () => {
     );
 
     expect(getNodeIds(nextState)).toEqual([]);
-    expect(getSubDataSetIds(nextState)).toEqual([]);
+    expect(getSubDataSetIds(nextState)).toEqual(["query-1", "EMPTY_table-1"]);
   });
 
-  it("keeps only sub data sets referenced by remaining advanced components", () => {
+  it("preserves referenced and unreferenced sub data sets after canvas deletion", () => {
     const state = createState({
       nodes: [
         makeNode("table-1", "advancedTable", "query-1"),
@@ -128,10 +128,15 @@ describe("hcrReducer HCR_DIAGRAM_NODES_DATA sub dataset cleanup", () => {
       }),
     );
 
-    expect(getSubDataSetIds(nextState)).toEqual(["query-1", "query-2"]);
+    expect(getSubDataSetIds(nextState)).toEqual([
+      "query-1",
+      "query-2",
+      "query-3",
+      "EMPTY-table-1",
+    ]);
   });
 
-  it("clears all sub data sets when deleteAction is set and no advanced components remain", () => {
+  it("preserves sub data sets when no advanced components remain", () => {
     const state = createState({
       nodes: [makeNode("table-1", "advancedTable", "query-1")],
       subDataSets: [makeSubDataSet("query-1")],
@@ -146,12 +151,12 @@ describe("hcrReducer HCR_DIAGRAM_NODES_DATA sub dataset cleanup", () => {
     );
 
     expect(getNodeIds(nextState)).toEqual(["text-1"]);
-    expect(getSubDataSetIds(nextState)).toEqual([]);
+    expect(getSubDataSetIds(nextState)).toEqual(["query-1"]);
   });
 });
 
-describe("hcrReducer HCR_DELETE_NODE sub dataset cleanup", () => {
-  it("removes the sub data set owned by a deleted advanced table", () => {
+describe("hcrReducer HCR_DELETE_NODE subdataset preservation", () => {
+  it("preserves the sub data set owned by a deleted advanced table", () => {
     const state = createState({
       nodes: [
         makeNode("table-1", "advancedTable", "query-1"),
@@ -166,10 +171,10 @@ describe("hcrReducer HCR_DELETE_NODE sub dataset cleanup", () => {
     });
 
     expect(getNodeIds(nextState)).toEqual(["table-2"]);
-    expect(getSubDataSetIds(nextState)).toEqual(["query-2"]);
+    expect(getSubDataSetIds(nextState)).toEqual(["query-1", "query-2"]);
   });
 
-  it("removes the sub data set owned by a deleted crosstab", () => {
+  it("preserves sub data sets when a crosstab is deleted", () => {
     const state = createState({
       nodes: [makeNode("ct-1", "crosstabv2", "query-1")],
       subDataSets: [
@@ -184,7 +189,7 @@ describe("hcrReducer HCR_DELETE_NODE sub dataset cleanup", () => {
     });
 
     expect(getNodeIds(nextState)).toEqual([]);
-    expect(getSubDataSetIds(nextState)).toEqual(["query-2"]);
+    expect(getSubDataSetIds(nextState)).toEqual(["query-1", "query-2"]);
   });
 
   it("does not remove sub data sets when the deleted node is not an advanced component", () => {
@@ -227,8 +232,8 @@ describe("hcrReducer HCR_DELETE_NODE sub dataset cleanup", () => {
   });
 });
 
-describe("hcrReducer HCR_DELETE_NODES sub dataset cleanup", () => {
-  it("removes sub data sets owned by every deleted advanced component", () => {
+describe("hcrReducer HCR_DELETE_NODES subdataset preservation", () => {
+  it("preserves sub data sets owned by deleted advanced components", () => {
     const state = createState({
       nodes: [
         makeNode("table-1", "advancedTable", "query-1"),
@@ -248,7 +253,11 @@ describe("hcrReducer HCR_DELETE_NODES sub dataset cleanup", () => {
     });
 
     expect(getNodeIds(nextState)).toEqual(["table-2"]);
-    expect(getSubDataSetIds(nextState)).toEqual(["query-3"]);
+    expect(getSubDataSetIds(nextState)).toEqual([
+      "query-1",
+      "query-2",
+      "query-3",
+    ]);
   });
 
   it("does not remove sub data sets for deleted non-advanced nodes", () => {

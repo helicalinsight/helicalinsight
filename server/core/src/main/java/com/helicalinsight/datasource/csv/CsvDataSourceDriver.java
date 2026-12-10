@@ -10,7 +10,6 @@ import com.helicalinsight.datasource.GsonUtility;
 import com.helicalinsight.datasource.IDriver;
 import com.helicalinsight.datasource.JDBCDriver;
 import com.helicalinsight.datasource.managed.IJdbcDao;
-import com.helicalinsight.datasource.managed.JdbcDaoImpl;
 import com.helicalinsight.efw.ApplicationProperties;
 import com.helicalinsight.efw.exceptions.EfwServiceException;
 import com.helicalinsight.efw.framework.utils.ApplicationContextAccessor;
@@ -92,11 +91,12 @@ public class CsvDataSourceDriver implements IDriver {
         String query = getQuery(dataMapTagContent, requestParameterJson);
 
         IJdbcDao jdbcDao = ApplicationContextAccessor.getBean(IJdbcDao.class);
-        if (requestParameterJson.has("maxRows") && (jdbcDao instanceof JdbcDaoImpl)) {
-            ((JdbcDaoImpl) jdbcDao).setLimit(requestParameterJson.get("maxRows").getAsInt());
+        Integer maxRows = null;
+        if (requestParameterJson.has("maxRows")) {
+            maxRows = requestParameterJson.get("maxRows").getAsInt();
             query = GsonUtility.optStringValue(requestParameterJson,"processedLimitQuery", query);
         }
-        return jdbcDao.query(jdbcConnection, query);
+        return jdbcDao.query(jdbcConnection, query, maxRows);
 
 	}
 }

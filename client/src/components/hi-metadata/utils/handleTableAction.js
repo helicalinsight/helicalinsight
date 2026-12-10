@@ -5,6 +5,7 @@ import { uuid } from '../../../utils/uuid'
 import notify from '../../hi-notifications/notify'
 import { handleDSTableCheck, handleTableExpand, updateTablesWithColumns } from './index'
 import { genrateUniqueName } from './utils'
+import i18n from '../../../i18n'
 
 export const handleColumnsAliasChange = ({tables, tableKey, changedColumns, record, updatedAlias}) => {
     console.log({tables, tableKey, changedColumns: cloneDeep(changedColumns), record, updatedAlias})
@@ -51,7 +52,7 @@ export const handleTableAction = ({ action, record, dataSource, value, tables, d
         if (action === 'updateAlias') { // alias for table
             if (!value || value.length < 3) {
                 dispatch && notify(dispatch).error({
-                    message: 'invalid alias name',
+                    message: i18n.t('metadata:INVALID_ALIAS_NAME'),
                     type: 'validation'
                 })
                 return false
@@ -306,7 +307,7 @@ export const handleTableAction = ({ action, record, dataSource, value, tables, d
         else if (action === 'updateAlias') {
             if (!value || value.length < 3) {
                 dispatch && notify(dispatch).error({
-                    message: 'invalid alias name',
+                    message: i18n.t('metadata:INVALID_ALIAS_NAME'),
                     type: 'validation'
                 })
                 return false

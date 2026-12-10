@@ -12,6 +12,7 @@ import {
     createFilter,
     loadIntialReport,
     loadMetadata,
+    loadReportData,
     loadReportFilters,
     removeFieldFromCanvas,
     resetReportCanvas,
@@ -27,6 +28,7 @@ import {
     updateFilter,
     updateFilterAlias,
     updateOrderBy,
+    updateReportFile,
     updateReportProperty,
     updateSelectedType,
     updateSubVizType,
@@ -39,6 +41,7 @@ import {
     openMetadata
 } from '../../hi-reports/utils/base';
 import { getTableTree } from '../../hi-reports/utils/utilities';
+import i18n from '../../../i18n';
 import { checkReportsAvailable, exploredSemanticPayload, getReportById, getUserState } from './utils';
 import { resolveHreportSelectedType } from './viz-type-map';
 import {
@@ -262,12 +265,19 @@ export const dispatchExploredChartTitle = (dispatch, currentTitle, exploredTitle
     return title;
 };
 
+const buildAccessErrorReportData = (message) => ({
+    invalid: true,
+    message,
+    data: [],
+    loading: false,
+});
+
 function createHReportBridge(props = {}) {
     const {
         reportModel = {},
         reportId: hReportId = null,
         reportMetadata = null,
-        dispatch,
+        dispatch: rawDispatch,
         onComplete = () => { },
         onError = () => { },
         eventUpdater = () => { },
@@ -279,7 +289,21 @@ function createHReportBridge(props = {}) {
         semanticDetails = null,
         // Passed by Slash when a chart is drawn onto a report. The Instant BI chat chart does not pass it.
         setChartTitle = false,
+        // One Explore run (including the async report fetch) shares this id so
+        // redux-undo stores the whole run as a single undo/redo step.
+        undoGroup = null,
     } = props;
+
+    const dispatch = undoGroup
+        ? (action) => {
+            if (typeof action === "function") return rawDispatch(action);
+            if (!action || typeof action !== "object") return rawDispatch(action);
+            return rawDispatch({
+                ...action,
+                meta: { ...(action.meta || {}), undoGroup },
+            });
+        }
+        : rawDispatch;
 
     let reportId = hReportId ? hReportId : uuidv4(),
         metadataInfo = {},
@@ -314,11 +338,39 @@ function createHReportBridge(props = {}) {
         chartTitle = reportData.chartTitle || "";
     }
 
+    function markReportLoading() {
+        // Show LoadingBar on the main canvas as soon as the tab exists, before fields and fetch finish.
+        dispatch(setHReportLoading({ reportId, loading: true, undoRedoAction: true }));
+    }
+
+    // Slash Fast/Think names the report tab from an explicit title or the query on semanticDetails.
+    function resolvedReportTabName() {
+        const title = String(
+            reportName
+            || (semanticDetails && semanticDetails.userInput)
+            || ""
+        ).trim();
+        return title.slice(0, 80);
+    }
+
+    function renameActiveReportTab(nextName) {
+        if (!nextName) return;
+        const report = getReportById(dispatch, reportId) || {};
+        dispatch(updateReportFile({
+            location: report.reportInfo?.location,
+            uuid: report.reportInfo?.uuid,
+            reportName: nextName,
+            mode: report.mode,
+        }));
+    }
+
     function registerReport() {
         // Explore replaces the open report tab. Clear the previous chart before drawing the new one.
         if (reuseActiveReport) {
             dispatch(changeReport({ id: reportId }));
+            renameActiveReportTab(resolvedReportTabName());
             dispatch(resetReportCanvas({ reportId }));
+            markReportLoading();
             return;
         }
         const available = checkReportsAvailable(dispatch);
@@ -327,14 +379,18 @@ function createHReportBridge(props = {}) {
         } else {
             addReport();
         }
+        if (visibleReportTab) {
+            markReportLoading();
+        }
     }
 
     function reportRegistration() {
+        const tabName = resolvedReportTabName();
         return {
             reportId,
             isInstantReport: !visibleReportTab,
             undoRedoAction: true,
-            ...(visibleReportTab && reportName ? { reportName } : {}),
+            ...(visibleReportTab && tabName ? { reportName: tabName } : {}),
         };
     }
 
@@ -376,38 +432,128 @@ function createHReportBridge(props = {}) {
     }
 
     function getColumnByAlias(columns, alias) {
-        return columns.find((column) => column.alias === alias);
+        const wanted = String(alias ?? "").trim().toLowerCase();
+        if (!wanted) return undefined;
+        return columns.find((column) => (
+            String(column.alias ?? "").trim().toLowerCase() === wanted
+        ));
     }
 
     function getColumnById(columns, id) {
-        return columns.find(({ column }) => column.id === id);
+        if (id === undefined || id === null || id === "") return undefined;
+        const wanted = String(id);
+        return columns.find(({ column, columnId, key }) => (
+            [column?.id, column?.columnId, columnId, key]
+                .some((candidate) => candidate !== undefined && String(candidate) === wanted)
+        ));
+    }
+
+    function getColumnByName(columns, name) {
+        if (!isString(name)) return undefined;
+        const text = name.trim();
+        if (!text) return undefined;
+        // Report models may use schema-qualified names such as
+        // database.schema.table.column while metadata exposes table.column
+        // or a bare alias, so match the last segment as well.
+        const alias = text.split(".").pop();
+        return getColumnByAlias(columns, alias) || getColumnByAlias(columns, text);
     }
 
     function getColumnFromMetadataTables(tables, field) {
-        if (field.custom) {
+        if (field?.custom) {
             return {
                 alias: field.alias,
                 column: field.column,
                 genre: "custom-formula"
             }
         }
-        let columnToAdd = null;
         const flattenColumns = getSimplifiedColumns(tables);
-        if (isObject(field)) {
-            if (field?.id) {
-                columnToAdd = getColumnById(flattenColumns, field.id)
-            }
-            if (!columnToAdd) {
-                if (field?.name) {
-                    const cAlias = field.name.split('.')?.pop();
-                    columnToAdd = getColumnByAlias(flattenColumns, cAlias);
-                }
-            }
+        const idCandidates = isObject(field)
+            ? [field?.id, field?.column?.id, field?.columnID]
+            : [];
+        for (const id of idCandidates) {
+            const column = getColumnById(flattenColumns, id);
+            if (column) return column;
         }
-        if (!columnToAdd) {
-            columnToAdd = getColumnByAlias(flattenColumns, field) || {};
+        const nameCandidates = isObject(field)
+            ? [
+                field?.name,
+                field?.column?.name,
+                isString(field?.column) ? field.column : "",
+            ]
+            : [field];
+        for (const name of nameCandidates) {
+            const column = getColumnByName(flattenColumns, name);
+            if (column) return column;
         }
-        return columnToAdd;
+        // Do not build a field from an empty placeholder. A column that the
+        // user's metadata does not expose is treated as an access error below.
+        return null;
+    }
+
+    // Filters are not always shaped like canvas fields: date/time filters can
+    // carry columnID/column.id, a dotted column name, or only an alias.
+    function getFilterColumnFromMetadataTables(tables, filterField) {
+        if (!filterField) return null;
+        const flattenColumns = getSimplifiedColumns(tables);
+        const idCandidates = [
+            filterField.columnID,
+            filterField.columnId,
+            filterField.id,
+            filterField.column?.id,
+        ];
+        for (const id of idCandidates) {
+            const column = getColumnById(flattenColumns, id);
+            if (column) return column;
+        }
+        const nameCandidates = [
+            filterField.column?.name,
+            filterField.name,
+            isString(filterField.column) ? filterField.column : "",
+            filterField.alias,
+            filterField.label,
+        ];
+        for (const name of nameCandidates) {
+            const column = getColumnByName(flattenColumns, name);
+            if (column) return column;
+        }
+        return null;
+    }
+
+    function getRequestedTableName(field) {
+        if (!isObject(field)) return "";
+        if (isString(field.tableName) && field.tableName) return field.tableName;
+        if (isString(field.table) && field.table) return field.table;
+        if (isObject(field.table)) {
+            return String(field.table.name || field.table.alias || "");
+        }
+        const qualified = isString(field.column) ? field.column : field.column?.name;
+        if (!isString(qualified)) return "";
+        const parts = qualified.split(".").filter(Boolean);
+        return parts.length > 1 ? parts[parts.length - 2] : "";
+    }
+
+    function isMetadataTablePresent(tables, tableName) {
+        const wanted = String(tableName || "").trim().toLowerCase();
+        if (!wanted) return true;
+        return tables.some((table) => (
+            [table?.name, table?.alias, table?.tableName, table?.key, table?.id]
+                .some((candidate) => (
+                    String(candidate ?? "").trim().toLowerCase() === wanted
+                ))
+        ));
+    }
+
+    function getRequestedFieldLabel(field) {
+        if (isString(field)) return field;
+        const columnName = typeof field?.column === "string" ? field.column : "";
+        return String(
+            field?.alias
+            || field?.column?.name
+            || columnName
+            || field?.name
+            || ""
+        ).trim();
     }
 
     const DUAL_AXIS_VIZ = new Set(["bar", "line", "area", "point", "tick"]);
@@ -496,6 +642,27 @@ function createHReportBridge(props = {}) {
     function removeFieldFromReport(fieldId) {
         const field = getFieldById(fieldId);
         dispatch(removeFieldFromCanvas({ field, undoRedoAction: true }))
+    }
+
+    function getUnresolvedFieldLabels(fields, tables) {
+        return fields
+            .filter((field) => !getColumnFromMetadataTables(tables, field))
+            .map(getRequestedFieldLabel);
+    }
+
+    function getUnresolvedFilterLabels(filterFields, tables) {
+        return filterFields
+            .filter((filterField) => {
+                if (filterField?.custom) return false;
+                if (getFilterColumnFromMetadataTables(tables, filterField)) return false;
+                // Only a filter that points at a table the user cannot see is an
+                // access error. Date/time filters that the model expresses with a
+                // different id/name shape are skipped by addFilters, not treated
+                // as a restricted table.
+                const tableName = getRequestedTableName(filterField);
+                return Boolean(tableName) && !isMetadataTablePresent(tables, tableName);
+            })
+            .map(getRequestedFieldLabel);
     }
 
     function addFieldsToReport(fields, tables, addedAs) {
@@ -592,10 +759,9 @@ function createHReportBridge(props = {}) {
     }
 
     function addFilters(tables = []) {
-        const flattenColumns = getSimplifiedColumns(tables);
         filters.forEach((filterField) => {
             const { condition } = filterField || {}
-            const filterColumn = getColumnById(flattenColumns, filterField.id)
+            const filterColumn = getFilterColumnFromMetadataTables(tables, filterField)
             const filterId = uuidv4();
             if (filterColumn && !filterField.custom) {
                 if (filterField.databaseFunction) {
@@ -604,7 +770,14 @@ function createHReportBridge(props = {}) {
                     dispatch(createFilter({ ...field, uid: filterId, reportId, active: false, undoRedoAction: true }));
                     removeFieldFromReport(filterId)
                 } else {
-                    dispatch(createFilter({ ...filterColumn, uid: filterId, columnID: filterField.id, from: "metadata", active: false, undoRedoAction: true }))
+                    dispatch(createFilter({
+                        ...filterColumn,
+                        uid: filterId,
+                        columnID: filterColumn.column?.id ?? filterColumn.columnId ?? filterField.id,
+                        from: "metadata",
+                        active: false,
+                        undoRedoAction: true,
+                    }))
                 }
                 const filter = getFilterById(filterId);
                 if (filter.datePart) {
@@ -724,11 +897,19 @@ function createHReportBridge(props = {}) {
             dispatchExploredChartTitle(dispatch, title, title.value);
         }
         const user = getUserState(dispatch);
-        generateReport({ ...titledReport, user }, dispatch, onReportGenSuccess, () => {
+        const fetchResult = generateReport({ ...titledReport, user }, dispatch, onReportGenSuccess, () => {
             if (titledReport !== currentReport && title) {
                 dispatchExploredChartTitle(dispatch, title, title.value);
             }
         });
+        if (fetchResult?.then) {
+            fetchResult.then((success) => {
+                if (success !== false) return;
+                const failedReport = getCurrentReport() || {};
+                const backendMessage = failedReport?.reportData?.message || "";
+                onError(backendMessage ? { error: { message: backendMessage } } : { error: true });
+            }).catch(() => onError({ error: true }));
+        }
     }
 
     function getCurrentReport() {
@@ -848,8 +1029,36 @@ function createHReportBridge(props = {}) {
         return;
     }
 
+    function showTableAccessError() {
+        const message = i18n.t("instantBi:TABLE_COLUMN_NOT_AVAILABLE");
+        // Keep the tab usable and show the access reason on the canvas instead
+        // of firing a fetch that the backend will reject.
+        dispatch(loadReportData({
+            ...getCurrentReport(),
+            id: reportId,
+            reportData: buildAccessErrorReportData(message),
+            loadState: true,
+            undoRedoAction: true,
+        }));
+        dispatch(setHReportLoading({ reportId, loading: false, undoRedoAction: true }));
+        onError({ error: { message } });
+    }
+
     function updateReportVizDetails(metadata) {
         const metadataTables = getMetadataTables(metadata);
+        // Check every requested field before touching the canvas, so a report
+        // is either fully built or shows the access message with no leftovers.
+        const unresolvedFields = [
+            ...(columns.length ? getUnresolvedFieldLabels(columns, metadataTables) : []),
+            ...(rows.length ? getUnresolvedFieldLabels(rows, metadataTables) : []),
+            ...(isEmpty(interactions) && filters.length
+                ? getUnresolvedFilterLabels(filters, metadataTables)
+                : []),
+        ];
+        if (unresolvedFields.length) {
+            showTableAccessError();
+            return;
+        }
         if (columns.length) {
             addColumns(metadataTables);
         }

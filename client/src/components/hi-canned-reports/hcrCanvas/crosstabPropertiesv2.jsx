@@ -10,6 +10,7 @@ import {
   Tooltip,
 } from "antd";
 import React, { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { hcrActions } from "../../../redux/actions";
 import { hcrCrosstabMeasuresAggregateFns, hcrDSQuery } from "../hcr-constants";
@@ -22,6 +23,7 @@ import { cloneDeep, isEmpty, isEqual } from "lodash";
 import { useFieldSelection } from "../../../hooks/useHCRFieldsSelection";
 import ElementProperties from "./elementProperties";
 import notify from "../../hi-notifications/notify";
+import { getRtlPlacement } from "../../../i18n/direction";
 const { getHcrPropertyTooltipInfo } = hcrCanvasPaneHelperMethods;
 
 const normalizeTotalPosition = (position) => {
@@ -34,6 +36,7 @@ const CrosstabPropertiesV2 = ({
   nodeConfig,
   onNodeConfigChange = () => { },
 }) => {
+  const { t, i18n } = useTranslation();
   const { InputFiled, InputNumberFiled, SelectField } = EditorPanels;
 
   const {
@@ -290,10 +293,14 @@ const CrosstabPropertiesV2 = ({
   const handleQueryChange = (value) => {
     if (value === mainQuery) {
       return Notify.warning({
-        message: "This Dataset is currently used as main dataset. Please assign a separate dataset for Crosstab.",
+        message: t("cannedReports:DATASET_USED_AS_MAIN_FOR_CROSSTAB"),
       });
     }
-    onPropertyChange({ key: "selectedQueryID", value });
+    const selectedSubDataSet = subDataSets.find((ds) => ds.id === value);
+    const otherProperties = selectedSubDataSet
+      ? { selectedFields: selectedSubDataSet.selectedFields || [] }
+      : {};
+    onPropertyChange({ key: "selectedQueryID", value }, otherProperties);
   }
 
   const handleApply = () => {
@@ -388,7 +395,7 @@ const CrosstabPropertiesV2 = ({
                     value: { ...measuresAggregateMap, [measure]: value },
                   })
                 }
-                placeholder="Please select aggregate Fn"
+                placeholder={t("cannedReports:PLEASE_SELECT_AGGREGATE_FN")}
                 disabled={isSelectionDisabled}
               />
             </div>
@@ -401,23 +408,21 @@ const CrosstabPropertiesV2 = ({
   const renderTooltipContent = () => {
     return (
       <div>
-        <span>To Generate Crosstab, follow these steps :</span>
+        <span>{t("cannedReports:GENERATE_CROSSTAB_STEPS_HEADER")}</span>
         <br />
         <span>
-          Select Query {"->"} Select Fields {"->"} Select Columns {"->"} Select
-          Rows {"->"} Select Measures {"->"} Click on Apply
+          {t("cannedReports:GENERATE_CROSSTAB_STEPS")}
         </span>
         <br />
-        <b>Note: </b>
+        <b>{t("cannedReports:NOTE")}: </b>
         <span>
-          Columns, Row and Measure fields are required to enable the Apply
-          Button.
+          {t("cannedReports:GENERATE_CROSSTAB_APPLY_NOTE")}
         </span>
       </div>
     );
   };
 
-  const querySelectMenu = getHCRAdvanceComponentQueryMenu(activeTab, selectedQueryID)
+  const querySelectMenu = getHCRAdvanceComponentQueryMenu(activeTab)
 
   return (
     <React.Fragment>
@@ -429,8 +434,8 @@ const CrosstabPropertiesV2 = ({
         <Collapse.Panel
           header={
             <span className="node-property-title">
-              Cross Tab
-              <Tooltip placement="left" title={renderTooltipContent()}>
+              {t("cannedReports:CROSS_TAB")}
+              <Tooltip placement={getRtlPlacement("left", i18n.language)} title={renderTooltipContent()}>
                 <InfoCircleOutlined className="ant-property-info-icon" />
               </Tooltip>
             </span>
@@ -440,7 +445,7 @@ const CrosstabPropertiesV2 = ({
           <div>
             <div className="property-label">
               {getHcrPropertyTooltipInfo({
-                label: "Query",
+                label: t("cannedReports:QUERY"),
                 tooltip: tooltip_query,
               })}
             </div>
@@ -454,7 +459,7 @@ const CrosstabPropertiesV2 = ({
               // width={"100%"}
               style={{ width: "100%" }}
               onChange={(value) => handleQueryChange(value)}
-              placeholder="Please select query"
+              placeholder={t("cannedReports:PLEASE_SELECT_QUERY")}
               allowClear={selectedQueryID ? true : false}
               disabled={isSelectionDisabled}
             />
@@ -462,7 +467,7 @@ const CrosstabPropertiesV2 = ({
           <div>
             <div className="property-label">
               {getHcrPropertyTooltipInfo({
-                label: "Select Fields",
+                label: t("cannedReports:SELECT_FIELDS"),
                 tooltip: tooltip_selectFields,
               })}
             </div>
@@ -512,7 +517,7 @@ const CrosstabPropertiesV2 = ({
           <div>
             <div className="property-label">
               {getHcrPropertyTooltipInfo({
-                label: "Select Columns",
+                label: t("cannedReports:SELECT_COLUMNS"),
                 tooltip: tooltip_selectColumns,
               })}
             </div>
@@ -558,7 +563,7 @@ const CrosstabPropertiesV2 = ({
           <div>
             <div className="property-label">
               {getHcrPropertyTooltipInfo({
-                label: "Select Rows",
+                label: t("cannedReports:SELECT_ROWS"),
                 tooltip: tooltip_selectRows,
               })}
             </div>
@@ -616,7 +621,7 @@ const CrosstabPropertiesV2 = ({
           <div>
             <div className="property-label">
               {getHcrPropertyTooltipInfo({
-                label: "Select Measures",
+                label: t("cannedReports:SELECT_MEASURES"),
                 tooltip: tooltip_selectMeasures,
               })}
             </div>
@@ -670,8 +675,8 @@ const CrosstabPropertiesV2 = ({
               <div>
                 <Divider className="group-divider" />
                 <div>
-                  <Tooltip title="Change measures layout to Horizontal/Vertical.">
-                    <div className="property-label">Measures Layout</div>
+                  <Tooltip title={t("cannedReports:MEASURES_LAYOUT_TOOLTIP")}>
+                    <div className="property-label">{t("cannedReports:MEASURES_LAYOUT")}</div>
                   </Tooltip>
                   <Select
                     value={nodeValues.measuresLayout}
@@ -683,14 +688,14 @@ const CrosstabPropertiesV2 = ({
                     })}
                     style={{ width: "100%" }}
                     onChange={(value) => { onPropertyChange({ key: "measuresLayout", value }) }}
-                    placeholder="Select Measure Layout"
+                    placeholder={t("cannedReports:SELECT_MEASURE_LAYOUT")}
                     disabled={isSelectionDisabled}
                   />
                 </div>
                 <div>
-                  <Tooltip title="If true, every measure's label will be added in column (if measures layout is horizontal)/row (if measures layout is vertical) headers.">
+                  <Tooltip title={t("cannedReports:MEASURE_LABELS_COL_HEADERS_TOOLTIP")}>
                     <div className="parameter-label">
-                      Measure Labels In Column Headers
+                      {t("cannedReports:MEASURE_LABELS_IN_COLUMN_HEADERS")}
                     </div>
                   </Tooltip>
                   <Switch
@@ -702,9 +707,9 @@ const CrosstabPropertiesV2 = ({
                   />
                 </div>
                 <div>
-                  <Tooltip title="If true, every measure's label will be added in column (if measures layout is horizontal)/row (if measures layout is vertical) totals headers.">
+                  <Tooltip title={t("cannedReports:MEASURE_LABELS_COL_TOTALS_HEADERS_TOOLTIP")}>
                     <div className="parameter-label">
-                      Measure Labels in Column Totals Headers
+                      {t("cannedReports:MEASURE_LABELS_IN_COLUMN_TOTALS_HEADERS")}
                     </div>
                   </Tooltip>
                   <Switch
@@ -723,8 +728,8 @@ const CrosstabPropertiesV2 = ({
             selectedMeasures?.length ? (
               <div>
                 <div>
-                  <Tooltip title="If true, the grand totals of rows and columns are shown.">
-                    <div className="parameter-label">Grand Totals</div>
+                  <Tooltip title={t("cannedReports:GRAND_TOTALS_TOOLTIP")}>
+                    <div className="parameter-label">{t("cannedReports:GRAND_TOTALS")}</div>
                   </Tooltip>
                   <Switch
                     checked={nodeValues.enableGrandTotals}
@@ -735,12 +740,12 @@ const CrosstabPropertiesV2 = ({
                   />
                 </div>
                 <div>
-                  <div className="property-label">Grand Total Position</div>
+                  <div className="property-label">{t("cannedReports:GRAND_TOTAL_POSITION")}</div>
                   <Select
                     value={nodeValues.grandTotalPosition}
                     options={[
-                      { label: "Start", value: "START" },
-                      { label: "End", value: "END" }
+                      { label: t("common:START"), value: "START" },
+                      { label: t("common:END"), value: "END" }
                     ]}
                     style={{ width: "100%" }}
                     onChange={(value) => { onPropertyChange({ key: "grandTotalPosition", value }) }}
@@ -748,8 +753,8 @@ const CrosstabPropertiesV2 = ({
                   />
                 </div>
                 <div>
-                  <Tooltip title="If true, the sub totals of rows and columns are shown.">
-                    <div className="parameter-label">Sub Totals</div>
+                  <Tooltip title={t("cannedReports:SUB_TOTALS_TOOLTIP")}>
+                    <div className="parameter-label">{t("cannedReports:SUB_TOTALS")}</div>
                   </Tooltip>
                   <Switch
                     checked={nodeValues.enableSubTotals}
@@ -760,12 +765,12 @@ const CrosstabPropertiesV2 = ({
                   />
                 </div>
                 <div>
-                  <div className="property-label">Sub Total Position</div>
+                  <div className="property-label">{t("cannedReports:SUB_TOTAL_POSITION")}</div>
                   <Select
                     value={nodeValues.subTotalPosition}
                     options={[
-                      { label: "Start", value: "START" },
-                      { label: "End", value: "END" }
+                      { label: t("common:START"), value: "START" },
+                      { label: t("common:END"), value: "END" }
                     ]}
                     style={{ width: "100%" }}
                     onChange={(value) => { onPropertyChange({ key: "subTotalPosition", value }) }}
@@ -781,7 +786,7 @@ const CrosstabPropertiesV2 = ({
               <Divider className="group-divider" />
               <div className="property-label-12">
                 {getHcrPropertyTooltipInfo({
-                  label: "Measure Aggregate Functions",
+                  label: t("cannedReports:MEASURE_AGGREGATE_FUNCTIONS"),
                   tooltip: tooltip_measureAggregateFunctions,
                 })}
               </div>
@@ -793,7 +798,7 @@ const CrosstabPropertiesV2 = ({
             label={
               <div className="property-label">
                 {getHcrPropertyTooltipInfo({
-                  label: "Column Break Offset",
+                  label: t("cannedReports:COLUMN_BREAK_OFFSET"),
                   tooltip: tooltip_repeatColumnBreakOffset,
                 })}
               </div>
@@ -828,7 +833,7 @@ const CrosstabPropertiesV2 = ({
           />
 
           <Checkbox
-            style={{ marginLeft: 0 }}
+            style={{ marginInlineStart: 0 }}
             onChange={(e) => {
               onCheckboxChange(e.target.checked, "repeatColumnHeaders");
             }}
@@ -836,14 +841,14 @@ const CrosstabPropertiesV2 = ({
           >
             <div className="property-label">
               {getHcrPropertyTooltipInfo({
-                label: "Repeat Column Headers",
+                label: t("cannedReports:REPEAT_COLUMN_HEADERS"),
                 tooltip: tooltip_repeatColumnHeaders,
               })}
             </div>
           </Checkbox>
           <br />
           <Checkbox
-            style={{ marginLeft: 0 }}
+            style={{ marginInlineStart: 0 }}
             onChange={(e) => {
               onCheckboxChange(e.target.checked, "repeatRowHeaders");
             }}
@@ -851,7 +856,7 @@ const CrosstabPropertiesV2 = ({
           >
             <div className="property-label">
               {getHcrPropertyTooltipInfo({
-                label: "Repeat Row Headers",
+                label: t("cannedReports:REPEAT_ROW_HEADERS"),
                 tooltip: tooltip_repeatRowHeaders,
               })}
             </div>
@@ -862,7 +867,7 @@ const CrosstabPropertiesV2 = ({
         {/* crosstab properties */}
         <Collapse size={"small"} className="node-property-collapse">
           <Collapse.Panel
-            header={<span className="node-property-title">Borders</span>}
+            header={<span className="node-property-title">{t("cannedReports:BORDERS")}</span>}
             key={"borders"}
           >
             <NodeBorders
@@ -875,7 +880,7 @@ const CrosstabPropertiesV2 = ({
         </Collapse>
         <Collapse size={"small"} className="node-property-collapse">
           <Collapse.Panel
-            header={<span className="node-property-title">Padding</span>}
+            header={<span className="node-property-title">{t("cannedReports:PADDING")}</span>}
             key={"padding"}
           >
             <NodePadding
@@ -935,13 +940,13 @@ const CrosstabPropertiesV2 = ({
       </Collapse>
       <Collapse size={"small"} className="node-property-collapse">
         <Collapse.Panel
-          header={<span className="node-property-title">Properties</span>}
+          header={<span className="node-property-title">{t("common:PROPERTIES")}</span>}
           key={"Properties"}
         >
           <ElementProperties
             InputFiled={InputFiled}
             getLabel={getHcrPropertyTooltipInfo}
-            component="Crosstab"
+            component={t("cannedReports:CROSSTAB")}
             properties={nodeValues.properties || []}
             componentId={nodeValues.id}
             onPropertyChange={(updatedProperties) => {
@@ -957,7 +962,7 @@ const CrosstabPropertiesV2 = ({
           type="link"
           onClick={handleApply}
         >
-          Apply
+          {t("common:APPLY")}
         </Button>{" "}
       </Space>
     </React.Fragment>

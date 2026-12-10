@@ -1,0 +1,23 @@
+{
+  "SOMETHING_WENT_WRONG": "出现错误",
+  "RELOAD_PAGE": "重新加载页面",
+  "BACK_HOME": "返回首页",
+  "ERROR_403_TITLE": "403",
+  "ERROR_403_SUBTITLE": "抱歉，您无权访问此页面。",
+  "ERROR_404_TITLE": "404",
+  "ERROR_404_SUBTITLE": "抱歉，您访问的页面不存在。",
+  "ERROR_500_TITLE": "500",
+  "ERROR_500_SUBTITLE": "抱歉，服务器出现错误。",
+  "GO_HOME": "返回首页",
+  "SUCCESS_TITLE": "处理已成功完成",
+  "SUCCESS_SUBTITLE": "操作已成功执行",
+  "INFO_TITLE": "您的操作已执行",
+  "WARNING_TITLE": "您的操作存在一些问题。",
+  "ERROR_403_LONG_SUBTITLE": "抱歉，您不具备访问此应用程序所需的授权。",
+  "TECH_ERROR_TITLE": "出现技术故障！",
+  "TECH_ERROR_SUBTITLE": "请稍后再访问。",
+  "INVALID_STATUS": "请重新检查您发送的状态码。",
+  "INVALID_URL": "此 URL 无效",
+  "GO_TO_HOMEPAGE": "前往首页",
+  "ACCESS_DENIED_SUBTITLE": "拒绝访问。您没有足够的权限访问所请求的资源。"
+}

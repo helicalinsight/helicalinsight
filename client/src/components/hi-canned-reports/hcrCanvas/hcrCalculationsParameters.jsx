@@ -3,11 +3,13 @@ import { DownOutlined } from "@ant-design/icons";
 import { useDrag } from "react-dnd";
 import { useSelector } from "react-redux";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { hcrDSParameter } from "../hcr-constants";
 import { getCalcParamsNode } from "../hcrHelperMethods";
 import {tooltipDescriptions} from "../hcr-constants"
 
 const CalculationParametersItem = ({ variable }) => {
+    const { t } = useTranslation();
     const canvasMargin = useSelector(state =>
         state.cannedReports.present.hcrTabData.panes.find(
             pane => pane.key === state.cannedReports.present.hcrTabData.activeKey
@@ -22,7 +24,9 @@ const CalculationParametersItem = ({ variable }) => {
         }),
     }), [canvasMargin]);
 
-    const description = tooltipDescriptions[variable.name] || "No description available.";
+    const description = tooltipDescriptions[variable.name]
+        ? t(`cannedReports:TOOLTIP_${variable.name.toUpperCase()}`)
+        : t("cannedReports:NO_DESCRIPTION_AVAILABLE");
 
     return (
         <div ref={drag} style={{ fontSize: 12 }}>
@@ -52,6 +56,7 @@ const getCalculationsParamsMenu = ({ modifiedBuiltVariables }) => {
 }
 
 const CalculationsParameters = ({ modifiedBuiltVariables, setModifiedBuiltVariables }) => {
+    const { t } = useTranslation();
     const HCR = useSelector(state => state.cannedReports.present?.hCROldConfigurations?.HCR?.HCR || {});
     const { builtInVariables } = HCR.designerProperties?.variables || {};
     const canvasProperties = useSelector(state => state.cannedReports.present.hcrTabData.panes.find(pane => pane.key === state.cannedReports.present.hcrTabData.activeKey)?.canvasProperties || {});
@@ -93,7 +98,7 @@ const CalculationsParameters = ({ modifiedBuiltVariables, setModifiedBuiltVariab
         trigger={['click']}
         overlay={getCalculationsParamsMenu({ modifiedBuiltVariables })}
     >
-        <Space style={{ fontSize: 12 }}>Calculations / Parameters <DownOutlined /></Space>
+        <Space style={{ fontSize: 12 }}>{t("cannedReports:CALCULATIONS_PARAMETERS")} <DownOutlined /></Space>
     </Dropdown>
 
 }

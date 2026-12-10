@@ -37,8 +37,8 @@ $container-padding: 10px;
 				font-size: 17px;
 			}
 			.actions-col {
-				padding-right: 10px;
-				padding-left: 10px;
+				padding-inline-end: 10px;
+				padding-inline-start: 10px;
 			}
 			.table-actions {
 				justify-content: space-around;
@@ -53,7 +53,7 @@ $container-padding: 10px;
 	.fb-btn {
 		position: absolute;
 		top: 1%;
-		right: 0.5%;
+		inset-inline-end: 0.5%;
 	}
 }
 
@@ -62,7 +62,7 @@ $container-padding: 10px;
 	
 	height: 100%;
 	overflow: auto;
-	.ant-card-body {
+	> .ant-card-body {
 		padding: 0 !important;
 	}
 	.hi-management-container {
@@ -88,11 +88,11 @@ $container-padding: 10px;
 
 		.site-form-in-drawer-wrapper {
 			position: absolute;
-			right: 0px;
+			inset-inline-end: 0px;
 			bottom: 0px;
 			width: 100%;
 			padding: 10px 16px;
-			text-align: right;
+			text-align: end;
 			background: #fff;
 			border-top: 1px solid #e9e9e9;
 		}
@@ -140,16 +140,16 @@ $container-padding: 10px;
 			padding: 30px;
 		}
 		.switch-container {
-			padding-left: 20px;
+			padding-inline-start: 20px;
 		}
 		.advanced-item {
-			margin-right: 10px;
+			margin-inline-end: 10px;
 			width: 100px;
 			background-color: blueviolet;
 		}
 
 		.more-options {
-			text-align: right;
+			text-align: end;
 			cursor: pointer;
 			color: $hi-blue;
 		}

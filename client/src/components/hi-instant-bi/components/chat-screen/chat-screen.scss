@@ -48,7 +48,10 @@
 
       .ant-input-group-addon {
         font-size: 12px;
-        border-radius: 0 15px 15px 0;
+        border-start-start-radius: 0;
+        border-end-start-radius: 0;
+        border-start-end-radius: 15px;
+        border-end-end-radius: 15px;
       }
     }
 
@@ -127,7 +130,7 @@
         display: inline-block;
         width: 1px;
         height: 1em;
-        margin-left: 1px;
+        margin-inline-start: 1px;
         background: currentColor;
         animation: ib-typing-blink 0.8s step-end infinite;
         vertical-align: text-bottom;
@@ -178,11 +181,20 @@
         }
       }
 
+      // Wraps the shared .ib-response-error template inside the chat bubble.
+      &__chat-error {
+        width: 100%;
+        min-width: 0;
+      }
+
       &__chat-message {
         // background-color: #ddebed;
         border: 1px solid #ddebed;
         color: #3e4557;
-        border-radius: 0px 15px 15px 15px;
+        border-start-start-radius: 0px;
+        border-start-end-radius: 15px;
+        border-end-start-radius: 15px;
+        border-end-end-radius: 15px;
         // box-shadow: 0px 4px 22px 0px rgba(0, 0, 0, 0.05) inset;
         word-break: break-word;
         font-size: 10px;
@@ -226,7 +238,10 @@
         }
 
         &-user {
-          border-radius: 15px 0px 15px 15px;
+          border-start-start-radius: 15px;
+          border-start-end-radius: 0px;
+          border-end-start-radius: 15px;
+          border-end-end-radius: 15px;
           // background: rgba(109, 118, 141, 0.2);
           justify-content: end;
           box-shadow: none;
@@ -273,37 +288,6 @@
             &--preview-error {
               height: auto;
               min-height: 0;
-            }
-
-            .ib-response-error {
-              padding: 6px 10px;
-              font-size: 10px;
-              line-height: 15px;
-              color: #595959;
-              background: #fafafa;
-              border: 1px solid #e8e8e8;
-              border-radius: 8px;
-              width: 100%;
-              box-sizing: border-box;
-
-              &__details-link {
-                border: none;
-                background: none;
-                padding: 0;
-                font-size: inherit;
-                line-height: inherit;
-                color: #1890ff;
-                cursor: pointer;
-                text-decoration: underline;
-              }
-
-              &__details {
-                margin-top: 6px;
-                padding-top: 6px;
-                border-top: 1px solid #e8e8e8;
-                white-space: pre-wrap;
-                word-break: break-word;
-              }
             }
 
             .chart-wrapper--message {
@@ -361,7 +345,7 @@
             .radio-btn-container {
               position: absolute;
               top: 2px;
-              right: 4px;
+              inset-inline-end: 4px;
               display: flex;
               align-items: center;
 
@@ -376,11 +360,13 @@
               }
 
               .radio-btn-item:first-child {
-                border-radius: 8px 0 0 8px;
+                border-start-start-radius: 8px;
+                border-end-start-radius: 8px;
               }
 
               .radio-btn-item:last-child {
-                border-radius: 0 8px 8px 0;
+                border-start-end-radius: 8px;
+                border-end-end-radius: 8px;
               }
             }
 
@@ -547,13 +533,13 @@
 
             ul {
               list-style-type: disc;
-              margin-left: 16px;
+              margin-inline-start: 16px;
               margin-bottom: 4px;
             }
 
             ol {
               list-style-type: decimal;
-              margin-left: 16px;
+              margin-inline-start: 16px;
               margin-bottom: 4px;
             }
 
@@ -632,7 +618,7 @@
             td {
               border: 1px solid #d0d7de;
               padding: 0.25rem 0.5rem;
-              text-align: left;
+              text-align: start;
             }
 
             tbody tr:nth-child(even) {
@@ -663,7 +649,7 @@
       // background-color: #fff;
       display: flex;
       position: absolute;
-      left: 5px;
+      inset-inline-start: 5px;
       top: -19px;
       align-items: center;
       cursor: pointer;
@@ -711,7 +697,7 @@
 .icon-tabs-container {
   position: absolute;
   top: 2px;
-  right: 4px;
+  inset-inline-end: 4px;
   display: flex;
   align-items: center;
   gap: 1.5px;
@@ -727,7 +713,7 @@
 .icon-tabs-container-preview {
   position: relative;
   top: 2px;
-  right: 4px;
+  inset-inline-end: 4px;
   display: flex;
   align-items: center;
   gap: 1.5px;
@@ -819,7 +805,7 @@
 .sql-copy-btn {
   position: absolute;
   top: 8px;
-  right: 20px;
+  inset-inline-end: 20px;
   z-index: 10;
   cursor: pointer;
   font-size: 12px;
@@ -878,6 +864,40 @@
   }
 }
 
+// Shared "something went wrong" template used by charts and chat answers.
+// Lives at the top level so both contexts get the same look without a
+// context-specific wrapper.
+.ib-response-error {
+  padding: 6px 10px;
+  font-size: 10px;
+  line-height: 15px;
+  color: #595959;
+  background: #fafafa;
+  border: 1px solid #e8e8e8;
+  border-radius: 8px;
+  width: 100%;
+  box-sizing: border-box;
+
+  &__details-link {
+    border: none;
+    background: none;
+    padding: 0;
+    font-size: inherit;
+    line-height: inherit;
+    color: #1890ff;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+
+  &__details {
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px solid #e8e8e8;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+}
+
 .message-container__data-insight {
   margin-top: 12px;
   padding-top: 12px;
@@ -900,13 +920,13 @@
 
 .message-container__data-insight-body {
   position: relative;
-  padding-right: 22px;
+  padding-inline-end: 22px;
 }
 
 .message-container__data-insight-info-icon {
   position: absolute;
   top: 0;
-  right: 0;
+  inset-inline-end: 0;
   cursor: pointer;
   font-size: 10px;
   visibility: hidden;
@@ -1084,7 +1104,7 @@
   display: inline-block;
   width: 1px;
   height: 1em;
-  margin-left: 1px;
+  margin-inline-start: 1px;
   background: currentColor;
   animation: ib-typing-blink 0.8s step-end infinite;
   vertical-align: text-bottom;
@@ -1122,7 +1142,7 @@
   width: 100%;
   min-width: 0;
   margin: 0;
-  padding-right: 56px; // room for hover toolbar icons
+  padding-inline-end: 56px; // room for hover toolbar icons
 
   >p:first-child {
     margin-top: 0;
@@ -1136,7 +1156,7 @@
 .ib-think-plan__toolbar {
   position: absolute;
   top: 0;
-  right: 0;
+  inset-inline-end: 0;
   z-index: 2;
   display: flex;
   align-items: center;
@@ -1164,7 +1184,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin-left: auto;
+  margin-inline-start: auto;
   flex-shrink: 0;
   opacity: 0;
   visibility: hidden;
@@ -1229,7 +1249,7 @@
 
 .ib-think-step {
   position: relative;
-  padding-left: 18px;
+  padding-inline-start: 18px;
   min-width: 0;
   max-width: 100%;
   box-sizing: border-box;
@@ -1239,7 +1259,7 @@
   &::before {
     content: "";
     position: absolute;
-    left: 7px;
+    inset-inline-start: 7px;
     top: 10px;
     bottom: 0;
     width: 1px;
@@ -1278,10 +1298,11 @@
   min-width: 0;
   border: none;
   background: transparent;
-  padding: 1px 2px 1px 0;
+  padding-block: 1px;
+  padding-inline: 0 2px;
   margin: 0;
   cursor: pointer;
-  text-align: left;
+  text-align: start;
   color: inherit;
   position: relative;
   z-index: 1;
@@ -1311,7 +1332,7 @@
 
 .ib-think-step__rail-node {
   position: absolute;
-  left: -14px;
+  inset-inline-start: -14px;
   top: 6px;
   width: 7px;
   height: 7px;
@@ -1359,7 +1380,7 @@
   line-height: 1.25;
   word-break: break-word;
   overflow-wrap: anywhere;
-  padding-right: 4px;
+  padding-inline-end: 4px;
 }
 
 .ib-think-step.is-collapsed {
@@ -1380,7 +1401,8 @@
   position: relative;
   z-index: 1;
   margin: 0;
-  padding: 2px 12px 0 0;
+  padding-block: 2px 0;
+  padding-inline: 0 12px;
   width: 100%;
   max-width: 100%;
   min-width: 0;
@@ -1442,7 +1464,7 @@
   width: 100%;
   max-width: 100%;
   box-sizing: border-box;
-  padding-right: 14px;
+  padding-inline-end: 14px;
   overflow-wrap: anywhere;
   word-break: break-word;
 
@@ -1517,7 +1539,7 @@
 .ib-working-tab__body {
   max-height: min(60vh, 480px);
   overflow: auto;
-  padding-right: 4px;
+  padding-inline-end: 4px;
   box-sizing: border-box;
 }
 

@@ -1,0 +1,14 @@
+{
+  "CONFIRM_TITLE": "تأكيد",
+  "DELETE_TITLE": "تأكيد الحذف",
+  "SAVE_TITLE": "حفظ",
+  "CANCEL": "إلغاء",
+  "OK": "موافق",
+  "YES": "نعم",
+  "NO": "لا",
+  "CLOSE": "إغلاق",
+  "UNSAVED_CHANGES_MESSAGE": "هل أنت متأكد أنك تريد المغادرة؟ قد تُفقد التغييرات غير المحفوظة.",
+  "DOWNLOADING_TITLE": "جارٍ التنزيل",
+  "PASTE_JSON_TITLE": "لصق JSON",
+  "LOAD": "تحميل"
+}

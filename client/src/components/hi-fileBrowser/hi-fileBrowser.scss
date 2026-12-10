@@ -6,7 +6,7 @@
 
 .share-final-modal {
 	top: 15% !important;
-	left: 22%;
+	inset-inline-start: 22%;
 	position: fixed;
 }
 
@@ -64,7 +64,7 @@
 	.cube-icon {
 		width: 12px !important;
 		height: 12px !important;
-		margin-right: 8px;
+		margin-inline-end: 8px;
 	}
 }
 .fileBrowser-drawer.compact {
@@ -209,7 +209,7 @@
 		justify-content: space-around;
 	}
 	.ant-checkbox-wrapper + .ant-checkbox-wrapper {
-		margin-left: 0;
+		margin-inline-start: 0;
 	}
 }
 .filebrowser-header {
@@ -226,13 +226,13 @@
 	background-color: #fff;
 	border-radius: 4px;
 	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-	left: 0px;
+	inset-inline-start: 0px;
 	list-style-type: none;
 	margin: 0;
 	outline: none;
 	padding: 0;
 	position: absolute;
-	text-align: left;
+	text-align: start;
 	top: 0px;
 	overflow: hidden;
 	-webkit-box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
@@ -257,7 +257,7 @@
 		.cube-icon {
 			height: 12px !important;
 			width: 12px !important;
-			margin-right: 8px;
+			margin-inline-end: 8px;
 		}
 	}
 }

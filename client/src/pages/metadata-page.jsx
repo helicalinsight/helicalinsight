@@ -11,8 +11,10 @@ import HILayout from "../layouts/hi-layout";
 import MetadataLayout from "../layouts/metadata-layout";
 import { appActions, fileBrowserActions, metadataActions } from "../redux/actions";
 import { Modal } from "antd";
+import { useTranslation } from "react-i18next";
 import { mapTablesColumnsWithUniqueKey } from "../components/hi-metadata/components/editor/security/securityHelperMethods";
 import { handleExpressionTabColDelete } from "../components/hi-metadata/components/editor/security/validatedTable/constants";
+import i18n from "../i18n";
 
 function hasClass(el, className) {
     if (el.classList)
@@ -37,6 +39,7 @@ function removeClass(el, className) {
 }
 
 const HIMetadataPageComponent = ({ urlObj }) => {
+    const { t } = useTranslation();
     const store = useStore()
     const dispatch = useDispatch()
     const saveDetails = useSelector(state => state.metadata.present.saveDetails, isEqual)
@@ -144,13 +147,13 @@ const HIMetadataPageComponent = ({ urlObj }) => {
     function validateViewsForMultiConnections({ isSaveAction = true }) {
         if (isMultiConnection && views.length) {
             return Modal.confirm({
-                title: "Save Metadata",
+                title: t("metadata:SAVE_METADATA"),
                 content: <div>
-                    Views are not supported with multiple connections means that views cannot be used when there are multiple connections to the database.
+                    {t("metadata:MULTI_CONNECTION_VIEWS_UNSUPPORTED")}
                     <br />
-                    If you are editing the metadata consider removing the view.
+                    {t("metadata:MULTI_CONNECTION_REMOVE_VIEW")}
                     <br /> <br />
-                    Newly created views will be deleted.
+                    {t("metadata:MULTI_CONNECTION_NEW_VIEWS_DELETED")}
                     <br />
                 </div>,
                 onOk: () => { isSaveAction ? onSave() : onSaveAs() },
@@ -178,14 +181,14 @@ const HIMetadataPageComponent = ({ urlObj }) => {
             // One or more joins are empty.
             notify(dispatch).error({
                 type: "Validation",
-                message: 'One or more joins are empty.',
+                message: t("metadata:ONE_OR_MORE_JOINS_EMPTY"),
             })
             return
         }
         if (invalidJoins) {
             notify(dispatch).error({
                 type: "Validation",
-                message: 'Joins contains some invalid tables or invalid columns.',
+                message: t("metadata:JOINS_INVALID_TABLES_OR_COLUMNS"),
             })
             return
         }
@@ -197,7 +200,7 @@ const HIMetadataPageComponent = ({ urlObj }) => {
         if (invalidSecurities) {
             notify(dispatch).error({
                 type: "Validation",
-                message: 'Security contains some invalid expressions.',
+                message: t("metadata:SECURITY_INVALID_EXPRESSIONS"),
             })
             return
         }
@@ -205,7 +208,7 @@ const HIMetadataPageComponent = ({ urlObj }) => {
         if (!checkTablesAvailability({ tables })) {
             notify(dispatch).error({
                 type: "Validation",
-                message: 'Please add atleast one table to metadata panel',
+                message: t("metadata:ADD_ATLEAST_ONE_TABLE"),
             })
             return
         }
@@ -213,7 +216,7 @@ const HIMetadataPageComponent = ({ urlObj }) => {
         if (!CheckTablesToHaveAtleastOneTableOrView({ tables })) {
             notify(dispatch).error({
                 type: "Validation",
-                message: 'Please have atleast one table or view along with duplicate table(s) in the metadata',
+                message: t("metadata:ATLEAST_ONE_TABLE_OR_VIEW_WITH_DUPLICATE"),
             })
             return
         }
@@ -254,14 +257,14 @@ const HIMetadataPageComponent = ({ urlObj }) => {
             // One or more joins are empty.
             notify(dispatch).error({
                 type: "Validation",
-                message: 'One or more joins are empty.',
+                message: t("metadata:ONE_OR_MORE_JOINS_EMPTY"),
             })
             return
         }
         if (invalidJoins) {
             notify(dispatch).error({
                 type: "Validation",
-                message: 'Joins contains some invalid tables or invalid columns.',
+                message: t("metadata:JOINS_INVALID_TABLES_OR_COLUMNS"),
             })
             return
         }
@@ -272,14 +275,14 @@ const HIMetadataPageComponent = ({ urlObj }) => {
         if (invalidSecurities) {
             notify(dispatch).error({
                 type: "Validation",
-                message: 'Security contains some invalid expressions.',
+                message: t("metadata:SECURITY_INVALID_EXPRESSIONS"),
             })
             return
         }
         if (!checkTablesAvailability({ tables })) {
             notify(dispatch).error({
                 type: "Validation",
-                message: 'Please add atleast one table to metadata panel',
+                message: t("metadata:ADD_ATLEAST_ONE_TABLE"),
             })
             return
         }
@@ -287,7 +290,7 @@ const HIMetadataPageComponent = ({ urlObj }) => {
         if (!CheckTablesToHaveAtleastOneTableOrView({ tables })) {
             notify(dispatch).error({
                 type: "Validation",
-                message: 'Please have atleast one table or view along with duplicate table(s) in the metadata',
+                message: t("metadata:ATLEAST_ONE_TABLE_OR_VIEW_WITH_DUPLICATE"),
             })
             return
         }
@@ -314,7 +317,7 @@ const HIMetadataPageComponent = ({ urlObj }) => {
     }
     const handleShare = () => {
         if (!saveDetails.location || !saveDetails.uuid) {
-            Notify.warning({ message: "Please save the metadata to a valid location!!!" });
+            Notify.warning({ message: i18n.t("metadata:SAVE_METADATA_VALID_LOCATION") });
             return;
         }
         shareRef.current = true;
@@ -325,32 +328,32 @@ const HIMetadataPageComponent = ({ urlObj }) => {
         taskBarItems = [
             {
                 icon: <LoadingOutlined />,
-                tooltip: "Please wait while we save your metadata. This may take a few moments.",
+                tooltip: i18n.t("metadata:SAVING_METADATA_WAIT"),
             }
         ]
     }
     taskBarItems = [
         ...taskBarItems,
         {
-            tooltip: 'Save', icon: <SaveOutlined />, dropdown: [
-                { tooltip: 'Save', name: 'Save', icon: <SaveOutlined />, callBack: () => validateViewsForMultiConnections({ isSaveAction: true }) },
-                { tooltip: 'Save As', name: 'Save As', icon: <SaveFilled />, callBack: () => validateViewsForMultiConnections({ isSaveAction: false }) }
+            tooltip: i18n.t("common:SAVE"), icon: <SaveOutlined />, dropdown: [
+                { tooltip: i18n.t("common:SAVE"), name: i18n.t("common:SAVE"), icon: <SaveOutlined />, callBack: () => validateViewsForMultiConnections({ isSaveAction: true }) },
+                { tooltip: i18n.t("common:SAVE_AS"), name: i18n.t("common:SAVE_AS"), icon: <SaveFilled />, callBack: () => validateViewsForMultiConnections({ isSaveAction: false }) }
             ]
         },
         {
-            tooltip: "Share",
+            tooltip: i18n.t("common:SHARE"),
             icon: <HIIcon name="hi-share" testId='shareIconForShare' />,
             callBack: handleShare,
         },
         {
-            tooltip: "Undo",
+            tooltip: i18n.t("common:UNDO"),
             icon: <UndoOutlined style={canUndo.length ? {} : { cursor: "not-allowed", opacity: 0.5 }} />,
             callBack: () => {
                 if (canUndo) dispatch(metadataActions.metadataUndo());
             },
         },
         {
-            tooltip: "Redo",
+            tooltip: i18n.t("common:REDO"),
             icon: <RedoOutlined style={canRedo.length ? {} : { cursor: "not-allowed", opacity: 0.5 }} />,
             callBack: () => {
                 if (canRedo) dispatch(metadataActions.metadataRedo())

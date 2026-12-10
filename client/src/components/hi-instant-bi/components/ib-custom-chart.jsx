@@ -6,6 +6,7 @@ import Muze, { Canvas, Layer } from "@chartshq/react-muze/components";
 import * as MuzeConfig from "@chartshq/react-muze/configurations";
 import * as AntdComponents from "antd";
 import React, { createContext, useContext, useLayoutEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { generateElement } from "react-live";
 import { useDispatch } from "react-redux";
 import { getPreviewStyles } from "../../hi-reports/hi-viz-area/utils/utillities";
@@ -109,10 +110,11 @@ export const IB_CHART_RENDER_ERROR = "Something went wrong. Please try again.";
 export const IB_VF_TEMPLATE_ERROR = IB_CHART_RENDER_ERROR;
 
 export const IbResponseError = ({ details = "", className = "" }) => {
+  const { t } = useTranslation();
   const [showDetails, setShowDetails] = useState(false);
   return (
     <div className={`ib-response-error ${className}`.trim()} data-testid="ib-vf-template-error">
-      <span>{IB_CHART_RENDER_ERROR}</span>
+      <span>{t("instantBi:CHART_RENDER_ERROR")}</span>
       {details ? (
         <>
           {" "}
@@ -121,7 +123,7 @@ export const IbResponseError = ({ details = "", className = "" }) => {
             className="ib-response-error__details-link"
             onClick={() => setShowDetails((v) => !v)}
           >
-            {showDetails ? "Hide Details" : "View Details"}
+            {showDetails ? t("instantBi:HIDE_DETAILS") : t("instantBi:VIEW_DETAILS")}
           </button>
         </>
       ) : null}

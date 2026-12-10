@@ -1,0 +1,14 @@
+{
+  "CONFIRM_TITLE": "Confirm",
+  "DELETE_TITLE": "Delete Confirmation",
+  "SAVE_TITLE": "Save",
+  "CANCEL": "Cancel",
+  "OK": "OK",
+  "YES": "Yes",
+  "NO": "No",
+  "CLOSE": "Close",
+  "UNSAVED_CHANGES_MESSAGE": "Are you sure you want to leave? Unsaved changes may be lost.",
+  "DOWNLOADING_TITLE": "Downloading",
+  "PASTE_JSON_TITLE": "Paste JSON",
+  "LOAD": "Load"
+}

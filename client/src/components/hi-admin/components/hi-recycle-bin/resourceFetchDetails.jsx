@@ -1,15 +1,18 @@
 import { Divider, Drawer, Table, Tooltip, Typography } from "antd";
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useDispatch } from "react-redux";
 import admin from "../../../../base/requests/admin.request";
 import { CheckOutlined, CloseOutlined } from '@ant-design/icons';
 import { VList } from "virtuallist-antd";
 import { handleFetchDetailsDataSource } from "./helperMethods";
 import CustomSkeletonFilebrowser from "../../../common/custom-icons/CustomSkeletons/filebrowser/CustomSkeletonFilebrowser";
+import { getRtlPlacement } from "../../../../i18n/direction";
 
 const { Paragraph } = Typography;
 
 const RecycleBinResourceDetails = ({ visible, onCloseDrawer, recyclebinItemRows = [] }) => {
+    const { t } = useTranslation();
     const [resourceDetails, setResourceDetails] = useState([]);
     // const [resourcesData, setResourcesData] = useState([]);
     // const [usersData, setUsersData] = useState([]);
@@ -39,7 +42,7 @@ const RecycleBinResourceDetails = ({ visible, onCloseDrawer, recyclebinItemRows 
 
     const Columns = [
         {
-            title: 'Resource Name',
+            title: t("admin:RESOURCE_NAME"),
             dataIndex: 'resourceName',
             key: 'resourceName',
             render: (resourceName) => (
@@ -64,7 +67,7 @@ const RecycleBinResourceDetails = ({ visible, onCloseDrawer, recyclebinItemRows 
     const expandedRowRender = (record) => {
         const resourcesColumns = [
             {
-                title: "Name",
+                title: t("common:NAME"),
                 id: "name",
                 dataIndex: "name",
                 // width: 100,
@@ -82,7 +85,7 @@ const RecycleBinResourceDetails = ({ visible, onCloseDrawer, recyclebinItemRows 
                 ),
             },
             {
-                title: "Path",
+                title: t("admin:PATH"),
                 id: "path",
                 className: "table-ellipsis",
                 dataIndex: "path",
@@ -101,7 +104,7 @@ const RecycleBinResourceDetails = ({ visible, onCloseDrawer, recyclebinItemRows 
                 ),
             },
             {
-                title: "Deleted",
+                title: t("admin:DELETED"),
                 id: "deleted",
                 dataIndex: "deleted",
                 // width: 70,
@@ -116,7 +119,7 @@ const RecycleBinResourceDetails = ({ visible, onCloseDrawer, recyclebinItemRows 
                 ),
             },
             {
-                title: "Type",
+                title: t("common:TYPE"),
                 id: "type",
                 dataIndex: "type",
                 // width: 90,
@@ -124,14 +127,14 @@ const RecycleBinResourceDetails = ({ visible, onCloseDrawer, recyclebinItemRows 
                     <Tooltip
                         placement="topLeft"
                         overlayClassName="z-index-100000"
-                        title={"resources"}
+                        title={t("admin:RESOURCES")}
                     >
-                        {"resources"}
+                        {t("admin:RESOURCES")}
                     </Tooltip>
                 ),
             },
             {
-                title: "Resource Id",
+                title: t("admin:RESOURCE_ID"),
                 id: "resourceId",
                 dataIndex: "resourceId",
                 // width: 90,
@@ -148,7 +151,7 @@ const RecycleBinResourceDetails = ({ visible, onCloseDrawer, recyclebinItemRows 
         ];
         const datasourcesColumns = [
             {
-                title: "Name",
+                title: t("common:NAME"),
                 id: "name",
                 dataIndex: "name",
                 // width: 100,
@@ -166,7 +169,7 @@ const RecycleBinResourceDetails = ({ visible, onCloseDrawer, recyclebinItemRows 
                 ),
             },
             {
-                title: "Type",
+                title: t("common:TYPE"),
                 id: "type",
                 dataIndex: "type",
                 // width: 60,
@@ -181,7 +184,7 @@ const RecycleBinResourceDetails = ({ visible, onCloseDrawer, recyclebinItemRows 
                 ),
             },
             {
-                title: "Deleted",
+                title: t("admin:DELETED"),
                 id: "deleted",
                 dataIndex: "deleted",
                 // width: 70,
@@ -196,7 +199,7 @@ const RecycleBinResourceDetails = ({ visible, onCloseDrawer, recyclebinItemRows 
                 ),
             },
             {
-                title: "Connection Id",
+                title: t("admin:CONNECTION_ID"),
                 id: "connectionId",
                 dataIndex: "connectionId",
                 // width: 110,
@@ -211,7 +214,7 @@ const RecycleBinResourceDetails = ({ visible, onCloseDrawer, recyclebinItemRows 
                 ),
             },
             {
-                title: "Directory",
+                title: t("admin:DIRECTORY"),
                 id: "directory",
                 dataIndex: "directory",
                 // width: 90,
@@ -228,7 +231,7 @@ const RecycleBinResourceDetails = ({ visible, onCloseDrawer, recyclebinItemRows 
         ];
         const usersColumns = [
             {
-                title: "Name",
+                title: t("common:NAME"),
                 id: "name",
                 dataIndex: "name",
                 // width: 100,
@@ -246,7 +249,7 @@ const RecycleBinResourceDetails = ({ visible, onCloseDrawer, recyclebinItemRows 
                 ),
             },
             {
-                title: "Id",
+                title: t("admin:ID"),
                 id: "id",
                 dataIndex: "id",
                 // width: 50,
@@ -261,7 +264,7 @@ const RecycleBinResourceDetails = ({ visible, onCloseDrawer, recyclebinItemRows 
                 ),
             },
             {
-                title: "Deleted",
+                title: t("admin:DELETED"),
                 id: "deleted",
                 dataIndex: "deleted",
                 // width: 70,
@@ -276,7 +279,7 @@ const RecycleBinResourceDetails = ({ visible, onCloseDrawer, recyclebinItemRows 
                 ),
             },
             {
-                title: "Type",
+                title: t("common:TYPE"),
                 id: "type",
                 dataIndex: "type",
                 // width: 90,
@@ -284,9 +287,9 @@ const RecycleBinResourceDetails = ({ visible, onCloseDrawer, recyclebinItemRows 
                     <Tooltip
                         placement="topLeft"
                         overlayClassName="z-index-100000"
-                        title={"users"}
+                        title={t("admin:USERS")}
                     >
-                        {"users"}
+                        {t("admin:USERS")}
                     </Tooltip>
                 ),
             },
@@ -309,8 +312,8 @@ const RecycleBinResourceDetails = ({ visible, onCloseDrawer, recyclebinItemRows 
 
     return (
         <Drawer
-            title={`Associated Details`}
-            placement="right"
+            title={t("admin:ASSOCIATED_DETAILS")}
+            placement={getRtlPlacement("right")}
             size="large"
             onClose={onCloseDrawer}
             visible={visible}

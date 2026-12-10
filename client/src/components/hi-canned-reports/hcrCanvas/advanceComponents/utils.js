@@ -1,4 +1,5 @@
 import { isEmpty } from "lodash";
+import i18n from "../../../../i18n";
 import { hcrContextMenuTypes, hcrDSQuery, hcrTableBandsLabels, hcrTableBandsTypes } from "../../hcr-constants";
 import { checkIfBandIsDeleted } from "../../hcrHelperMethods";
 import { getAvailableBands, isGroupBand, makeCellId } from "../hcrCanvasPaneHelperMethods";
@@ -244,27 +245,27 @@ const getTableOutlinedata = (tableNode = {}) => {
 const getHCRTableContextMenu = (data = {}) => {
     const { menuType, bandType, row_deleted = false, cell_deleted = false, copiedNodes = [] } = data || {}
     const columnItems = [
-        { key: "create_col_at_beginning", label: "Create Column At The Beginning" },
-        { key: "create_col_at_end", label: "Create Column At The End", className: "group-end" },
+        { key: "create_col_at_beginning", label: i18n.t("cannedReports:CREATE_COLUMN_AT_BEGINNING") },
+        { key: "create_col_at_end", label: i18n.t("cannedReports:CREATE_COLUMN_AT_END"), className: "group-end" },
     ]
     const cellColumnItems = [
-        { key: "create_col_after", label: "Create Column After" },
-        { key: "create_col_before", label: "Create Column Before", },
+        { key: "create_col_after", label: i18n.t("cannedReports:CREATE_COLUMN_AFTER") },
+        { key: "create_col_before", label: i18n.t("cannedReports:CREATE_COLUMN_BEFORE"), },
     ]
     const selectItems = [
-        { key: "select_all_cells", label: "Select All Cells" },
-        { key: "select_all_nodes", label: "Select All Elements", className: "group-end" },
+        { key: "select_all_cells", label: i18n.t("cannedReports:SELECT_ALL_CELLS") },
+        { key: "select_all_nodes", label: i18n.t("cannedReports:SELECT_ALL_ELEMENTS"), className: "group-end" },
     ]
     const undoRedoItems = [
-        { key: "undo", label: "Undo" },
-        { key: "redo", label: "Redo", className: !copiedNodes?.length ? "" : "group-end" },
+        { key: "undo", label: i18n.t("common:UNDO") },
+        { key: "redo", label: i18n.t("common:REDO"), className: !copiedNodes?.length ? "" : "group-end" },
     ]
 
     switch (menuType) {
         case hcrContextMenuTypes.BAND:
             return [
                 ...columnItems,
-                (bandType !== hcrTableBandsTypes.COLUMN_DATA && { key: !row_deleted ? "delete_row" : "create_row", label: !row_deleted ? "Delete Row" : "Create Row" }),
+                (bandType !== hcrTableBandsTypes.COLUMN_DATA && { key: !row_deleted ? "delete_row" : "create_row", label: !row_deleted ? i18n.t("cannedReports:DELETE_ROW") : i18n.t("cannedReports:CREATE_ROW") }),
                 ...selectItems,
                 ...undoRedoItems
             ].filter(Boolean)
@@ -273,18 +274,18 @@ const getHCRTableContextMenu = (data = {}) => {
             return [
                 ...cellColumnItems,
                 ...columnItems,
-                { key: "delete_column", label: "Delete Column" },
-                { key: !cell_deleted ? "delete_cell" : "create_cell", label: !cell_deleted ? "Delete Cell" : "Create Cell" },
+                { key: "delete_column", label: i18n.t("cannedReports:DELETE_COLUMN") },
+                { key: !cell_deleted ? "delete_cell" : "create_cell", label: !cell_deleted ? i18n.t("cannedReports:DELETE_CELL") : i18n.t("cannedReports:CREATE_CELL") },
                 ...selectItems,
                 ...undoRedoItems,
-                ...(copiedNodes?.length && !cell_deleted ? [{ key: "paste_node", label: "Paste" }] : [])
+                ...(copiedNodes?.length && !cell_deleted ? [{ key: "paste_node", label: i18n.t("common:PASTE") }] : [])
             ]
             break;
         case hcrContextMenuTypes.NODE:
             return [
-                { key: "cut_node", label: "Cut" },
-                { key: "copy_node", label: "Copy" },
-                { key: "delete_node", label: "Delete", className: "group-end" },
+                { key: "cut_node", label: i18n.t("common:CUT") },
+                { key: "copy_node", label: i18n.t("common:COPY") },
+                { key: "delete_node", label: i18n.t("common:DELETE"), className: "group-end" },
                 ...undoRedoItems
             ]
             break;
@@ -297,22 +298,22 @@ const getHCRCrosstabContextMenu = (data = {}) => {
     const { menuType, copiedNodes = [] } = data || {}
 
     const undoRedoItems = [
-        { key: "undo", label: "Undo" },
-        { key: "redo", label: "Redo", className: !copiedNodes?.length ? "" : "group-end" },
+        { key: "undo", label: i18n.t("common:UNDO") },
+        { key: "redo", label: i18n.t("common:REDO"), className: !copiedNodes?.length ? "" : "group-end" },
     ]
 
     switch (menuType) {
         case hcrContextMenuTypes.CELL:
             return [
                 ...undoRedoItems,
-                ...(copiedNodes?.length ? [{ key: "paste_node", label: "Paste" }] : [])
+                ...(copiedNodes?.length ? [{ key: "paste_node", label: i18n.t("common:PASTE") }] : [])
             ]
             break;
         case hcrContextMenuTypes.NODE:
             return [
-                { key: "cut_node", label: "Cut" },
-                { key: "copy_node", label: "Copy" },
-                { key: "delete_node", label: "Delete", className: "group-end" },
+                { key: "cut_node", label: i18n.t("common:CUT") },
+                { key: "copy_node", label: i18n.t("common:COPY") },
+                { key: "delete_node", label: i18n.t("common:DELETE"), className: "group-end" },
                 ...undoRedoItems,
             ]
             break;
@@ -328,22 +329,22 @@ const getOutlineDSContextMenu = (data = {}) => {
     switch (menuType) {
         case "parameters": {
             return [
-                { key: "create_parameter", label: "Create Parameter" }
+                { key: "create_parameter", label: i18n.t("cannedReports:CREATE_PARAMETER") }
             ];
         }
         case "parameters-item": {
             return [
-                { key: "delete_parameter_item", label: "Delete" }
+                { key: "delete_parameter_item", label: i18n.t("common:DELETE") }
             ];
         }
         case "fields": {
             return [
-                { key: "create_field", label: "Create Field" }
+                { key: "create_field", label: i18n.t("cannedReports:CREATE_FIELD") }
             ];
         }
         case "fields-item": {
             return [
-                { key: "delete_fields_item", label: "Delete" }
+                { key: "delete_fields_item", label: i18n.t("common:DELETE") }
             ]
         }
         case "variables": {
@@ -354,38 +355,38 @@ const getOutlineDSContextMenu = (data = {}) => {
         }
         case "calculations": {
             return [
-                { key: "create_calculation", label: "Create Calculation" }
+                { key: "create_calculation", label: i18n.t("cannedReports:CREATE_CALCULATION") }
             ];
         }
         case "calculations-item": {
             return [
-                { key: "delete_calculation_item", label: "Delete" }
+                { key: "delete_calculation_item", label: i18n.t("common:DELETE") }
             ];
         }
         case "groups": {
             return [
-                { key: "create_group", label: "Create Group" }
+                { key: "create_group", label: i18n.t("cannedReports:CREATE_GROUP") }
             ];
         }
         case "groups-item": {
             return [
-                { key: "delete_group_item", label: "Delete" }
+                { key: "delete_group_item", label: i18n.t("common:DELETE") }
             ];
         }
         case "table-styles": {
             return [
-                { key: "create_style", label: "Create Style" }
+                { key: "create_style", label: i18n.t("cannedReports:CREATE_STYLE") }
             ];
         }
         case "table-style-item": {
             return [
-                { key: "delete_style_item", label: "Delete" },
-                { key: "create_conditional_style", label: "Create Conditional Style" }
+                { key: "delete_style_item", label: i18n.t("common:DELETE") },
+                { key: "create_conditional_style", label: i18n.t("cannedReports:CREATE_CONDITIONAL_STYLE") }
             ];
         }
         case "table-conditional-style-item": {
             return [
-                { key: "delete_conditional_style_item", label: "Delete" }
+                { key: "delete_conditional_style_item", label: i18n.t("common:DELETE") }
             ];
         }
         default:
@@ -495,7 +496,7 @@ const getDatasetOutlineData = (subDataSetOptions = [], componentData = {}, selec
 
     return [
         {
-            title: "Parameters",
+            title: i18n.t("cannedReports:PARAMETERS"),
             key: "parameters",
             children: parameters,
             selectable: false,
@@ -504,7 +505,7 @@ const getDatasetOutlineData = (subDataSetOptions = [], componentData = {}, selec
             componentData
         },
         {
-            title: "Fields",
+            title: i18n.t("cannedReports:FIELDS"),
             key: "fields",
             children: fields,
             selectable: false,
@@ -513,7 +514,7 @@ const getDatasetOutlineData = (subDataSetOptions = [], componentData = {}, selec
             componentData,
         },
         {
-            title: "Variables",
+            title: i18n.t("cannedReports:VARIABLES"),
             key: "variables",
             children: variables,
             selectable: false,
@@ -522,7 +523,7 @@ const getDatasetOutlineData = (subDataSetOptions = [], componentData = {}, selec
             componentData
         },
         {
-            title: "Calculations",
+            title: i18n.t("cannedReports:CALCULATIONS"),
             key: "calculations",
             children: calculations,
             selectable: false,
@@ -531,7 +532,7 @@ const getDatasetOutlineData = (subDataSetOptions = [], componentData = {}, selec
             componentData
         },
         {
-            title: "Groups",
+            title: i18n.t("cannedReports:GROUPS"),
             key: "groups",
             children: groups,
             selectable: false,
@@ -628,19 +629,19 @@ export const getCrosstabOutlineData = (crosstab = {}) => {
 
     return [
         {
-            title: "Row Groups",
+            title: i18n.t("cannedReports:ROW_GROUPS"),
             key: "row_groups",
             children: getGroupsChildren(rowGroups),
             selectable: false
         },
         {
-            title: "Column Groups",
+            title: i18n.t("cannedReports:COLUMN_GROUPS"),
             key: "column_groups",
             children: getGroupsChildren(columnGroups),
             selectable: false
         },
         {
-            title: "Measures",
+            title: i18n.t("cannedReports:MEASURES"),
             key: "measures",
             children: measures.map((m) => getItem(m, true, "crosstab-measure-item")),
             selectable: false
@@ -654,7 +655,7 @@ const getHcrTableOutlineData = (selectedNode = {}, subDataSetOptions, selectedSu
     const isTable = category === "advancedTable",
         isCrosstab = category === "crosstabv2";
 
-    const title = isTable ? "Table" : isCrosstab ? "Crosstab" : "";
+    const title = isTable ? i18n.t("cannedReports:TABLE") : isCrosstab ? i18n.t("cannedReports:CROSSTAB") : "";
     const selectedKey = isTable ? "table" : isCrosstab ? "crosstab" : "";
     let selectedNodeData = []
     if (isTable) {
@@ -666,16 +667,16 @@ const getHcrTableOutlineData = (selectedNode = {}, subDataSetOptions, selectedSu
 
     return [
         {
-            title: "Styles",
+            title: i18n.t("cannedReports:STYLES"),
             key: "styles",
             children: getStylesOutline(tableStyles, selectedNode),
             selectable: false,
             dsContextMenu: true,
             menuType: "table-styles",
-            tooltip: "Apply styles to control the formatting and appearance of table elements such as headers, detail cells, footers, fonts, colors, borders, and alignment."
+            tooltip: i18n.t("cannedReports:TABLE_STYLES_TOOLTIP")
         },
         {
-            title: `Dataset ${name ? "(" + name + ")" : ""}`,
+            title: `${i18n.t("cannedReports:DATASET")} ${name ? "(" + name + ")" : ""}`,
             key: "dataset",
             children: getDatasetOutlineData(subDataSetOptions, selectedNode, selectedSubDataSet),
             selectable: false,
@@ -694,16 +695,16 @@ const getHcrTableOutlineData = (selectedNode = {}, subDataSetOptions, selectedSu
 const getDsAndStylesOutlineData = ({ data, name, tableStyles, subDataSetOptions, selectedSubDataSet }) => {
     return [
         {
-            title: "Styles",
+            title: i18n.t("cannedReports:STYLES"),
             key: "styles",
             children: getStylesOutline(tableStyles, data),
             selectable: false,
             dsContextMenu: true,
             menuType: "table-styles",
-            tooltip: "Apply styles to control the formatting and appearance of table elements such as headers, detail cells, footers, fonts, colors, borders, and alignment."
+            tooltip: i18n.t("cannedReports:TABLE_STYLES_TOOLTIP")
         },
         {
-            title: `Dataset ${name ? "(" + name + ")" : ""}`,
+            title: `${i18n.t("cannedReports:DATASET")} ${name ? "(" + name + ")" : ""}`,
             key: "dataset",
             children: getDatasetOutlineData(subDataSetOptions, data, selectedSubDataSet),
             selectable: false,
@@ -717,7 +718,7 @@ const getOutlineTreeData = ({ currentComponentData = {}, subDataSetOptions = [],
     const isTable = category === "advancedTable",
         isCrosstab = category === "crosstabv2";
 
-    const title = isTable ? "Table" : isCrosstab ? "Crosstab" : "Outline";
+    const title = isTable ? i18n.t("cannedReports:TABLE") : isCrosstab ? i18n.t("cannedReports:CROSSTAB") : i18n.t("cannedReports:OUTLINE");
     const selectedKey = isTable ? "table" : isCrosstab ? "crosstabv2" : "";
     let selectedNodeData = []
     if (isTable) {
@@ -819,8 +820,8 @@ const getParentKeys = (data, targetKey) => {
 
 const getOutlinePanelTitle = (category) => {
     return {
-        advancedTable: "Table Outline",
-        crosstabv2: "Crosstab Outline",
+        advancedTable: i18n.t("cannedReports:TABLE_OUTLINE"),
+        crosstabv2: i18n.t("cannedReports:CROSSTAB_OUTLINE"),
     }[category]
 }
 

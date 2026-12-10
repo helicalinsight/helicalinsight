@@ -276,6 +276,160 @@ const getQuestionHistory = (questionsHistory = [], dashboardItem = {}) => {
   return questionsHistory.find((q) => q.chat_seq_id === chatSeqId) || {};
 }
 
+// A filter column can be written as "table.column", "schema.table.column" or just
+// "column". The last segment is what the report filter exposes as its column name.
+const normalizeColumnKey = (value) => {
+  if (value && typeof value === "object") {
+    return normalizeColumnKey(value.name || value.id || value.column || "");
+  }
+  const text = String(value || "").trim();
+  if (!text) return "";
+  return text.split(".").pop().toLowerCase();
+};
+
+const filterColumnKey = (filter = {}) =>
+  normalizeColumnKey(
+    filter?.column?.name || filter?.column?.id || filter?.column || ""
+  );
+
+const getReportModelFilters = (reportModel = {}) => {
+  const dataModel = reportModel?.data_model || reportModel || {};
+  const filters = Array.isArray(dataModel.filters) ? dataModel.filters : [];
+  return filters.filter((filter) => filter && typeof filter === "object");
+};
+
+// Match a report-model filter against the dashboard slicer model using every
+// name either side exposes: physical column leaf, alias, or label.
+const filterMatchesModel = (filter = {}, model = {}) => {
+  const wanted = [model.column, model.alias, model.label, model.title]
+    .map(normalizeColumnKey)
+    .filter(Boolean);
+  if (!wanted.length) return false;
+  const names = [
+    filter?.column?.name,
+    filter?.column?.id,
+    filter?.alias,
+    filter?.label,
+  ]
+    .map(normalizeColumnKey)
+    .filter(Boolean);
+  return wanted.some((name) => names.includes(name));
+};
+
+// A tile shares a slicer when the physical column matches, regardless of the
+// display name its report filter happens to use.
+const filterMatchesShared = (filter = {}, shared = {}) => {
+  const key = shared.columnKey;
+  if (!key) return false;
+  const names = [
+    filter?.column?.name,
+    filter?.column?.id,
+    filter?.alias,
+    filter?.label,
+  ].map(normalizeColumnKey);
+  return names.includes(key);
+};
+
+const hasSingleClauseExpression = (reportModel = {}) => {
+  const expression = String(
+    reportModel?.data_model?.customFilterExpression
+    || reportModel?.customFilterExpression
+    || ""
+  );
+  const placeholders = expression.match(/\$\{\d+\}/g) || [];
+  return placeholders.length <= 1;
+};
+
+const findSourceReportModel = ({ model = {}, instantItems = [], steps = [] } = {}) => {
+  const sourceItem = instantItems.find(
+    (item) =>
+      item?.component_id === model?.sourceItemId
+      || item?.itemId === model?.sourceItemId
+  );
+  if (!sourceItem) return { sourceItem: null, reportModel: {} };
+  const { reportModel } = matchStepReportModel({ item: sourceItem, steps });
+  return { sourceItem, reportModel: reportModel || {} };
+};
+
+// Resolve one canonical dashboard filter per physical date column. Duplicate
+// instant.filter items (the same column emitted more than once by the model)
+// collapse into the first one, which is what the canvas renders.
+const resolveSharedFilters = ({
+  items = [],
+  instantItems = [],
+  steps = [],
+  questionsHistory = [],
+  reports = [],
+} = {}) => {
+  const filterItems = items.filter(
+    (item) => String(item?.kind || "").toLowerCase() === "instant.filter"
+  );
+  const resolved = [];
+  const seen = new Set();
+
+  filterItems.forEach((item) => {
+    const { sourceItem, reportModel } = findSourceReportModel({
+      model: item,
+      instantItems,
+      steps,
+    });
+    const modelFilters = getReportModelFilters(reportModel);
+    const modelFilter = modelFilters.find((filter) => filterMatchesModel(filter, item));
+    const columnKey = filterColumnKey(modelFilter) || normalizeColumnKey(item.column);
+    const key = columnKey || normalizeColumnKey(item.alias || item.label || item.title);
+    const uniqueKey = key || `__filter_${resolved.length}`;
+    if (seen.has(uniqueKey)) return;
+    seen.add(uniqueKey);
+
+    const questionHistory = sourceItem
+      ? getQuestionHistory(questionsHistory, sourceItem)
+      : {};
+    const report = reports.find(
+      (entry) =>
+        entry?.id === questionHistory?.hreportId
+        || entry?.id === questionHistory?.chat_response?.hreportId
+    );
+    const reportFilter = (report?.filters || []).find(
+      (filter) =>
+        (columnKey && filterColumnKey(filter) === columnKey)
+        || filterMatchesModel(filter, item)
+    );
+
+    const canonicalName = String(
+      (reportFilter && getFieldDisplayName(reportFilter))
+      || (modelFilter && getFieldDisplayName(modelFilter))
+      || item.alias
+      || item.label
+      || item.title
+      || columnKey
+    ).trim();
+
+    resolved.push({
+      key,
+      columnKey: columnKey || key,
+      canonicalName: canonicalName || columnKey,
+      model: item,
+    });
+  });
+
+  return resolved;
+};
+
+// Only bind tiles whose filter expression has a single clause. Multi-clause
+// reports (for example YoY with "clause OR clause") must keep their own filters.
+const findSharedFilterForReportModel = (reportModel = {}, sharedFilters = []) => {
+  if (!sharedFilters.length || !hasSingleClauseExpression(reportModel)) {
+    return null;
+  }
+  const filters = getReportModelFilters(reportModel);
+  for (const shared of sharedFilters) {
+    const matching = filters.filter((filter) => filterMatchesShared(filter, shared));
+    if (matching.length === 1) return shared;
+    if (matching.length > 1) return null;
+  }
+  return null;
+};
+
 export const createDashboardCreateItem = ({ dashboardItem = {}, reportModel = {}, theme, questionsHistory = [], subject } = {}) => {
   const id = getDashboardItemId(dashboardItem);
   const {
@@ -393,10 +547,13 @@ export const createDashboardOtherItem = ({ dashboardItem = {}, theme } = {}) => 
 };
 
 
-export const createDashboardFilterItem = ({ dashboardItem = {}, theme, instantItems = [], questionsHistory = [], index, reports = [], subject } = {}) => {
+export const createDashboardFilterItem = ({ dashboardItem = {}, theme, instantItems = [], questionsHistory = [], index, reports = [], subject, sharedFilter = null } = {}) => {
   const id = `item-${dashboardItem?.component_id || dashboardItem?.itemId || nextItemId()}`;
   const model = dashboardItem || {};
   const { sourceItemId } = model || {};
+  const columnKey = sharedFilter?.columnKey || normalizeColumnKey(model.column);
+  const canonicalName = sharedFilter?.canonicalName
+    || String(model.alias || model.label || model.title || columnKey || "").trim();
 
   if (sourceItemId) {
     const sourceItem = instantItems.find((item) => item.component_id === sourceItemId);
@@ -459,15 +616,34 @@ export const createDashboardFilterItem = ({ dashboardItem = {}, theme, instantIt
 
 
       const report = reports.find((report) => report.id === hreportId) || {};
-      const filter = report?.filters?.find((fltr) => [model.column, model.alias, model.label].includes(getFieldDisplayName(fltr)));
-      if (filter) {
+      const filter = report?.filters?.find(
+        (fltr) =>
+          [model.column, model.alias, model.label, canonicalName].includes(getFieldDisplayName(fltr))
+          || (columnKey && filterColumnKey(fltr) === columnKey)
+      );
+      const columnName = canonicalName
+        || (filter ? getFieldDisplayName(filter) : "")
+        || columnKey;
+      // Keep the tile usable even before the report is loaded. DashboardInstantFilter
+      // resolves the uid from the loaded report and dashboard-requests re-binds it
+      // when a saved dashboard is opened.
+      if (columnName || filter) {
         gridItem.parameter = {
           dashboardFilter: {
-            columnName: getFieldDisplayName(filter),
-            uid: filter.uid,
+            columnName: columnName || getFieldDisplayName(filter),
+            uid: filter?.uid,
           },
         }
-        gridItem.listeners = [getFieldDisplayName(filter)]
+        gridItem.listeners = [columnName || getFieldDisplayName(filter)]
+      }
+      if (columnKey || canonicalName) {
+        gridItem.reportInfo = {
+          ...gridItem.reportInfo,
+          sharedFilter: {
+            column: columnKey || "",
+            name: columnName || "",
+          },
+        }
       }
 
       const headerCfg = gridItem.gridItemConfig.find((entry) => entry.key === "header");
@@ -521,6 +697,16 @@ export const assembleInstantDashboardCreateConfig = ({ dashboardModel = {}, step
   };
   const items = Array.isArray(dashboardModel.items) ? dashboardModel.items : [];
   const instantItems = items.filter((item) => item.kind === "instant");
+  const sharedFilters = resolveSharedFilters({
+    items,
+    instantItems,
+    steps,
+    questionsHistory,
+    reports,
+  });
+  // Keep only the first instant.filter for each physical column. Extra copies
+  // would draw the same date filter twice on the canvas.
+  const keptFilterItems = new Set(sharedFilters.map((shared) => shared.model));
   const otherItems = items.filter((item) => item?.kind !== "instant");
   let cursor = 0;
   [...instantItems, ...otherItems].forEach((dashboardItem = {}, index) => {
@@ -529,7 +715,18 @@ export const assembleInstantDashboardCreateConfig = ({ dashboardModel = {}, step
       const { reportModel } = matchStepReportModel({ item: dashboardItem, steps, cursor });
       cursor += 1;
       if (reportModel && Object.keys(reportModel).length) {
-        pushBuilt(createDashboardCreateItem({ dashboardItem, reportModel, theme, questionsHistory, reports, subject }));
+        const built = createDashboardCreateItem({ dashboardItem, reportModel, theme, questionsHistory, reports, subject });
+        const sharedFilter = findSharedFilterForReportModel(reportModel, sharedFilters);
+        if (sharedFilter && built.gridItem) {
+          built.gridItem.reportInfo = {
+            ...built.gridItem.reportInfo,
+            sharedFilter: {
+              column: sharedFilter.columnKey,
+              name: sharedFilter.canonicalName,
+            },
+          };
+        }
+        pushBuilt(built);
       } else {
         pushBuilt(createDashboardTextItem({ dashboardItem, theme }));
       }
@@ -540,7 +737,9 @@ export const assembleInstantDashboardCreateConfig = ({ dashboardModel = {}, step
       return
     }
     if (kind === "instant.filter") {
-      const filterGridItem = createDashboardFilterItem({ dashboardItem, theme, instantItems, questionsHistory, index, reports, subject });
+      if (!keptFilterItems.has(dashboardItem)) return;
+      const sharedFilter = sharedFilters.find((shared) => shared.model === dashboardItem);
+      const filterGridItem = createDashboardFilterItem({ dashboardItem, theme, instantItems, questionsHistory, index, reports, subject, sharedFilter });
       pushBuilt(filterGridItem);
       pushBuilt({
         gridItem: {

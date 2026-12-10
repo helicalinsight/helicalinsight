@@ -1,5 +1,6 @@
 import ShortCutText from "../../common/hi-shortcuts/hi-shortcuts";
 import { sortingFunctionForContextMenu, addItem } from "./common-functions";
+import i18n from "../../../i18n";
 
 export const freeFloatFilterDefaultSettings = {
   key: "filterComponentSettings",
@@ -237,47 +238,39 @@ export const initialConfig = ({ reportName = "", compType, id }) => {
   return config;
 };
 
-const dashboardLevelLiquidJs = [
-  "You can access the following variables in any  text or code",
-  " input field :-",
-
-  "1. user -  (actualUserName , email , name , profile , roles , organization).",
-
-  "2. filter's name will give the value of the filter.",
-
-  "Examples  :- ",
-
-  " •  {{user.name}}  gives the value of ", "the user's name.",
-
-  " •  {{filter's name}} will give the value ", "of the respective filter.",
-
-  " •  {{user.roles | join }} will give all the roles with spaces between them.",
-  " • setVariable , you can use this function in js editor, it will allow you to change the variable value, i.e setVariable('filter's name',['filter value'])"
+const getDashboardLevelLiquidJs = () => [
+  i18n.t("dashboard:LIQUID_INTRO"),
+  i18n.t("dashboard:LIQUID_DASHBOARD_USER"),
+  i18n.t("dashboard:LIQUID_DASHBOARD_FILTER"),
+  i18n.t("dashboard:LIQUID_EXAMPLES"),
+  i18n.t("dashboard:LIQUID_EX_USER_NAME"),
+  i18n.t("dashboard:LIQUID_EX_FILTER_NAME"),
+  i18n.t("dashboard:LIQUID_EX_USER_ROLES"),
+  i18n.t("dashboard:LIQUID_EX_SET_VARIABLE"),
 ];
 
-const reportLevelLiquidjs = [
-  "You can access the following variables in any  text or code input field :-",
-  "1. report  -   ( name,id)",
-  "2. user -  (actualUserName ,email ,name ,profile ,roles ,organization)",
-  "3. filter's name will give the value of the filter",
-  "Examples:-  1. {{user.name}}  gives the value of the user's name.",
-  "2. {{filter's name}} will give the value of the respective filter",
-  "3. {{user.roles | join }} will give all the user's roles with spaces between them",
-  "4. {{report.id}} gives the id of the report"
-  // "5. setVariable , you can use this function in js editor, it will allow you to change the variable value, i.e setVariable('booking_platform',['Agent'])"
+const getReportLevelLiquidjs = () => [
+  i18n.t("dashboard:LIQUID_INTRO"),
+  i18n.t("dashboard:LIQUID_REPORT_1"),
+  i18n.t("dashboard:LIQUID_REPORT_2"),
+  i18n.t("dashboard:LIQUID_REPORT_3"),
+  i18n.t("dashboard:LIQUID_REPORT_EX_1"),
+  i18n.t("dashboard:LIQUID_REPORT_EX_2"),
+  i18n.t("dashboard:LIQUID_REPORT_EX_3"),
+  i18n.t("dashboard:LIQUID_REPORT_EX_4"),
 ];
 
-const dropdownLevelLiquidjs = [
-  "You can access the following variables in any  text or code input field :-",
-  "1. report  -   ( name,id)",
-  "2. user -  (actualUserName ,email ,name ,profile ,roles ,organization)",
-  "3. filter's name will give the value of the filter",
-  "Examples:-  1. {{user.name}}  gives the value of the user's name.",
-  "2. {{filter's name}} will give the value of the respective filter",
-  "3. {{user.roles | join }} will give all the user's roles with spaces between them",
-  "4. {{report.id}} gives the id of the report",
-  "5. setVariable , you can use this function in js editor, it will allow you to change the variable value, i.e setVariable('filter's name',['filter value'])",
-  "6. getAllVariables , you can use this function in js editor, it will allow you to get all the variables in scope, i.e getAllVariables()"
+const getDropdownLevelLiquidjs = () => [
+  i18n.t("dashboard:LIQUID_INTRO"),
+  i18n.t("dashboard:LIQUID_REPORT_1"),
+  i18n.t("dashboard:LIQUID_REPORT_2"),
+  i18n.t("dashboard:LIQUID_REPORT_3"),
+  i18n.t("dashboard:LIQUID_REPORT_EX_1"),
+  i18n.t("dashboard:LIQUID_REPORT_EX_2"),
+  i18n.t("dashboard:LIQUID_REPORT_EX_3"),
+  i18n.t("dashboard:LIQUID_REPORT_EX_4"),
+  i18n.t("dashboard:LIQUID_DROPDOWN_EX_5"),
+  i18n.t("dashboard:LIQUID_DROPDOWN_EX_6"),
 ];
 
 export const getLabelForDashboardGroup = ({ text, label }) => {
@@ -293,41 +286,41 @@ export const getGroup = ({ type, compType, dispatch }) => {
     case "gridItem":
       let group = [
         {
-          label: getLabelForDashboardGroup({ label: "Header", text: "H" }),
+          label: getLabelForDashboardGroup({ label: i18n.t("dashboard:HEADER"), text: "H" }),
           key: "header",
           shortcuts: [["h"]],
         },
         {
-          label: getLabelForDashboardGroup({ label: "Shadow", text: "W" }),
+          label: getLabelForDashboardGroup({ label: i18n.t("dashboard:SHADOW"), text: "W" }),
           key: "shadow",
           shortcuts: [["w"]],
         },
         {
-          label: getLabelForDashboardGroup({ label: "Background", text: "B" }),
+          label: getLabelForDashboardGroup({ label: i18n.t("dashboard:BACKGROUND"), text: "B" }),
           key: "background",
           shortcuts: [["b"]],
         },
         {
-          label: getLabelForDashboardGroup({ label: "Border", text: "O" }),
+          label: getLabelForDashboardGroup({ label: i18n.t("dashboard:BORDER"), text: "O" }),
           key: "border",
           shortcuts: [["o"]],
         },
         {
-          label: "Advance",
+          label: i18n.t("dashboard:ADVANCE"),
           key: "advanced",
           children: [
             {
-              label: getLabelForDashboardGroup({ label: "HTML", text: "M" }),
+              label: getLabelForDashboardGroup({ label: i18n.t("dashboard:HTML"), text: "M" }),
               key: "html",
               shortcuts: [["m"]],
             },
             {
-              label: getLabelForDashboardGroup({ label: "CSS", text: "C" }),
+              label: getLabelForDashboardGroup({ label: i18n.t("dashboard:CSS"), text: "C" }),
               key: "css",
               shortcuts: [["c"]],
             },
             {
-              label: getLabelForDashboardGroup({ label: "JS", text: "J" }),
+              label: getLabelForDashboardGroup({ label: i18n.t("dashboard:JS"), text: "J" }),
               key: "javascript",
               shortcuts: [["j"]],
             },
@@ -336,7 +329,7 @@ export const getGroup = ({ type, compType, dispatch }) => {
         ...(compType === "text" || compType === "image" || compType === "tab" || compType === "select-dropdown"
           ? [
             {
-              label: getLabelForDashboardGroup({ label: "Edit", text: "4" }),
+              label: getLabelForDashboardGroup({ label: i18n.t("common:EDIT"), text: "4" }),
               key: "edit",
               shortcuts: [["4"]],
             },
@@ -346,7 +339,7 @@ export const getGroup = ({ type, compType, dispatch }) => {
           ? [
             {
               label: getLabelForDashboardGroup({
-                label: "Settings",
+                label: i18n.t("common:SETTINGS"),
                 text: "3",
               }),
               key: "griditemsettings",
@@ -357,24 +350,24 @@ export const getGroup = ({ type, compType, dispatch }) => {
         ...(compType === "grouped-component" || compType === "tab"
           ? [
             {
-              label: "Grid Settings",
+              label: i18n.t("dashboard:GRID_SETTINGS"),
               key: "gridsettings",
               children: [
                 {
-                  label: getLabelForDashboardGroup({ label: "Grid", text: "G" }),
+                  label: getLabelForDashboardGroup({ label: i18n.t("dashboard:GRID"), text: "G" }),
                   key: "grid",
                   shortcuts: [["g"]],
                 },
                 {
                   label: getLabelForDashboardGroup({
-                    label: "Breakpoints",
+                    label: i18n.t("dashboard:BREAKPOINTS"),
                     text: "K",
                   }),
                   key: "breakpoints",
                   shortcuts: [["k"]],
                 },
                 {
-                  label: getLabelForDashboardGroup({ label: "Columns", text: "U" }),
+                  label: getLabelForDashboardGroup({ label: i18n.t("dashboard:COLUMNS"), text: "U" }),
                   key: "columns",
                   shortcuts: [["u"]],
                 },
@@ -384,7 +377,7 @@ export const getGroup = ({ type, compType, dispatch }) => {
           ]
           : []),
         {
-          label: getLabelForDashboardGroup({ label: "Alignment", text: "5" }),
+          label: getLabelForDashboardGroup({ label: i18n.t("dashboard:ALIGNMENT"), text: "5" }),
           key: "alignment",
           shortcuts: [["5"]],
         },
@@ -393,27 +386,27 @@ export const getGroup = ({ type, compType, dispatch }) => {
     case "grid":
       let gridGroup = [
         {
-          label: getLabelForDashboardGroup({ label: "Header", text: "H" }),
+          label: getLabelForDashboardGroup({ label: i18n.t("dashboard:HEADER"), text: "H" }),
           key: "header",
           shortcuts: [["h"]],
         },
         {
-          label: getLabelForDashboardGroup({ label: "Shadow", text: "W" }),
+          label: getLabelForDashboardGroup({ label: i18n.t("dashboard:SHADOW"), text: "W" }),
           key: "shadow",
           shortcuts: [["w"]],
         },
         {
-          label: getLabelForDashboardGroup({ label: "Background", text: "B" }),
+          label: getLabelForDashboardGroup({ label: i18n.t("dashboard:BACKGROUND"), text: "B" }),
           key: "background",
           shortcuts: [["b"]],
         },
         {
-          label: getLabelForDashboardGroup({ label: "Border", text: "O" }),
+          label: getLabelForDashboardGroup({ label: i18n.t("dashboard:BORDER"), text: "O" }),
           key: "border",
           shortcuts: [["o"]],
         },
         {
-          label: getLabelForDashboardGroup({ label: "Filters", text: "P" }),
+          label: getLabelForDashboardGroup({ label: i18n.t("dashboard:FILTERS"), text: "P" }),
           key: "parameters",
           shortcuts: [["p"]],
         },
@@ -423,35 +416,35 @@ export const getGroup = ({ type, compType, dispatch }) => {
           //   text: "9",
           // }),
           // shortcuts: [["9"]],
-          label: "Grid Settings",
+          label: i18n.t("dashboard:GRID_SETTINGS"),
           key: "gridsettings",
           children: [
             {
               label: getLabelForDashboardGroup({
-                label: "Breakpoints",
+                label: i18n.t("dashboard:BREAKPOINTS"),
                 text: "K",
               }),
               key: "breakpoints",
               shortcuts: [["k"]],
             },
             {
-              label: getLabelForDashboardGroup({ label: "Columns", text: "U" }),
+              label: getLabelForDashboardGroup({ label: i18n.t("dashboard:COLUMNS"), text: "U" }),
               key: "columns",
               shortcuts: [["u"]],
             },
             {
-              label: getLabelForDashboardGroup({ label: "Grid", text: "G" }),
+              label: getLabelForDashboardGroup({ label: i18n.t("dashboard:GRID"), text: "G" }),
               key: "grid",
               shortcuts: [["g"]],
             },
           ],
         },
         {
-          label: "Add",
+          label: i18n.t("common:ADD"),
           key: "add",
           children: [
             {
-              label: getLabelForDashboardGroup({ label: "Image", text: "1" }),
+              label: getLabelForDashboardGroup({ label: i18n.t("dashboard:IMAGE"), text: "1" }),
               key: "image",
               onClick: () => {
                 addItem({ dispatch, compType: "image" });
@@ -459,7 +452,7 @@ export const getGroup = ({ type, compType, dispatch }) => {
               shortcuts: [["1"]],
             },
             {
-              label: getLabelForDashboardGroup({ label: "Text", text: "2" }),
+              label: getLabelForDashboardGroup({ label: i18n.t("dashboard:TEXT"), text: "2" }),
               key: "text",
               onClick: () => {
                 addItem({ dispatch, compType: "text" });
@@ -467,7 +460,7 @@ export const getGroup = ({ type, compType, dispatch }) => {
               shortcuts: [["2"]],
             },
             {
-              label: getLabelForDashboardGroup({ label: "Tab", text: "3" }),
+              label: getLabelForDashboardGroup({ label: i18n.t("dashboard:TAB"), text: "3" }),
               key: "tab",
               onClick: () => {
                 addItem({ dispatch, compType: "tab" });
@@ -475,7 +468,7 @@ export const getGroup = ({ type, compType, dispatch }) => {
               shortcuts: [["3"]],
             },
             {
-              label: getLabelForDashboardGroup({ label: "HTML", text: "4" }),
+              label: getLabelForDashboardGroup({ label: i18n.t("dashboard:HTML"), text: "4" }),
               key: "html-component",
               onClick: () => {
                 addItem({ dispatch, compType: "html-component" });
@@ -483,7 +476,7 @@ export const getGroup = ({ type, compType, dispatch }) => {
               shortcuts: [["4"]],
             },
             {
-              label: getLabelForDashboardGroup({ label: "Dropdown", text: "5" }),
+              label: getLabelForDashboardGroup({ label: i18n.t("dashboard:DROPDOWN"), text: "5" }),
               key: "select-dropdown",
               onClick: () => {
                 addItem({ dispatch, compType: "select-dropdown" });
@@ -493,21 +486,21 @@ export const getGroup = ({ type, compType, dispatch }) => {
           ],
         },
         {
-          label: "Advance",
+          label: i18n.t("dashboard:ADVANCE"),
           key: "advanced",
           children: [
             {
-              label: getLabelForDashboardGroup({ label: "HTML", text: "M" }),
+              label: getLabelForDashboardGroup({ label: i18n.t("dashboard:HTML"), text: "M" }),
               key: "html",
               shortcuts: [["m"]],
             },
             {
-              label: getLabelForDashboardGroup({ label: "CSS", text: "C" }),
+              label: getLabelForDashboardGroup({ label: i18n.t("dashboard:CSS"), text: "C" }),
               key: "css",
               shortcuts: [["c"]],
             },
             {
-              label: getLabelForDashboardGroup({ label: "JS", text: "J" }),
+              label: getLabelForDashboardGroup({ label: i18n.t("dashboard:JS"), text: "J" }),
               key: "javascript",
               shortcuts: [["j"]],
             },
@@ -522,6 +515,9 @@ export const getGroup = ({ type, compType, dispatch }) => {
 
 export const getInfoItems = ({ type, compType }) => {
   let infoItems = [];
+  const dashboardLevelLiquidJs = getDashboardLevelLiquidJs();
+  const reportLevelLiquidjs = getReportLevelLiquidjs();
+  const dropdownLevelLiquidjs = getDropdownLevelLiquidjs();
   const reportOrDropdownLevelLiquidjs = compType === "select-dropdown"
     ? dropdownLevelLiquidjs
     : reportLevelLiquidjs;
@@ -531,45 +527,45 @@ export const getInfoItems = ({ type, compType }) => {
         {
           key: "alignment",
           infos: [
-            "Define grid attributes, it take inputs in grid unit not in pixel.",
-            "For example if columns is 12 then top,left and width take values from 1 to 12.",
-            "No overlay",
+            i18n.t("dashboard:INFO_ALIGNMENT_1"),
+            i18n.t("dashboard:INFO_ALIGNMENT_2"),
+            i18n.t("dashboard:INFO_ALIGNMENT_3"),
           ],
         },
         {
           key: "background",
           infos: [
-            "The background property sets the background of grid-item.",
+            i18n.t("dashboard:INFO_GRID_ITEM_BACKGROUND"),
             ...reportLevelLiquidjs,
           ],
         },
         {
           key: "border",
-          infos: ["Set the styles of grid-item's border"],
+          infos: [i18n.t("dashboard:INFO_GRID_ITEM_BORDER")],
         },
         {
           key: "header",
-          infos: ["Set the header of grid-item", ...reportLevelLiquidjs],
+          infos: [i18n.t("dashboard:INFO_GRID_ITEM_HEADER"), ...reportLevelLiquidjs],
         },
         {
           key: "shadow",
-          infos: ["Set the shadow of grid-item"],
+          infos: [i18n.t("dashboard:INFO_GRID_ITEM_SHADOW")],
         },
         {
           key: "css",
-          infos: ["Apply css on grid-item", ...reportLevelLiquidjs],
+          infos: [i18n.t("dashboard:INFO_GRID_ITEM_CSS"), ...reportLevelLiquidjs],
         },
         {
           key: "html",
-          infos: ["Apply html on grid-item", ...dropdownLevelLiquidjs],
+          infos: [i18n.t("dashboard:INFO_GRID_ITEM_HTML"), ...dropdownLevelLiquidjs],
         },
         {
           key: "javascript",
-          infos: ["Apply javascript on grid-item", ...(compType === "html-component" ? dropdownLevelLiquidjs : reportLevelLiquidjs)],
+          infos: [i18n.t("dashboard:INFO_GRID_ITEM_JS"), ...(compType === "html-component" ? dropdownLevelLiquidjs : reportLevelLiquidjs)],
         },
         {
           key: "edit",
-          infos: ["Set image/text properties", ...reportOrDropdownLevelLiquidjs],
+          infos: [i18n.t("dashboard:INFO_GRID_ITEM_EDIT"), ...reportOrDropdownLevelLiquidjs],
         },
       ];
       return infoItems;
@@ -578,58 +574,58 @@ export const getInfoItems = ({ type, compType }) => {
         {
           key: "breakpoints",
           infos: [
-            "Breakpoints - breakpoints are pixel values.",
-            "When a dashboard reaches those pixel values, a transformation occurs so that the website offers an optimal user experience.",
+            i18n.t("dashboard:INFO_BREAKPOINTS_1"),
+            i18n.t("dashboard:INFO_BREAKPOINTS_2"),
           ],
         },
         {
           key: "columns",
           infos: [
-            "Grid columns - The screens will be divided among how many columns.",
+            i18n.t("dashboard:INFO_COLUMNS"),
           ],
         },
         {
           key: "grid",
-          infos: ["Grid - Configure the grid"],
+          infos: [i18n.t("dashboard:INFO_GRID")],
         },
 
         {
           key: "filters",
           infos: [
-            "This is a filter pane.",
-            "All the filters/parameters will be added in this pane.",
+            i18n.t("dashboard:INFO_FILTERS_1"),
+            i18n.t("dashboard:INFO_FILTERS_2"),
           ],
         },
         {
           key: "background",
           infos: [
-            "The background property sets the background of dashboard.",
+            i18n.t("dashboard:INFO_DASHBOARD_BACKGROUND"),
             ...dashboardLevelLiquidJs,
           ],
         },
         {
           key: "border",
-          infos: ["Set the styles of dashboard's border"],
+          infos: [i18n.t("dashboard:INFO_DASHBOARD_BORDER")],
         },
         {
           key: "header",
-          infos: ["Set the header of dashboard", ...dashboardLevelLiquidJs],
+          infos: [i18n.t("dashboard:INFO_DASHBOARD_HEADER"), ...dashboardLevelLiquidJs],
         },
         {
           key: "shadow",
-          infos: ["Set the shadow of dashboard"],
+          infos: [i18n.t("dashboard:INFO_DASHBOARD_SHADOW")],
         },
         {
           key: "css",
-          infos: ["Apply css on dashboard", ...dashboardLevelLiquidJs],
+          infos: [i18n.t("dashboard:INFO_DASHBOARD_CSS"), ...dashboardLevelLiquidJs],
         },
         {
           key: "html",
-          infos: ["Apply html on dashboard", ...dashboardLevelLiquidJs],
+          infos: [i18n.t("dashboard:INFO_DASHBOARD_HTML"), ...dashboardLevelLiquidJs],
         },
         {
           key: "javascript",
-          infos: ["Apply javascript on dashboard", ...dashboardLevelLiquidJs],
+          infos: [i18n.t("dashboard:INFO_DASHBOARD_JS"), ...dashboardLevelLiquidJs],
         },
       ];
       return infoItems;
@@ -645,19 +641,19 @@ export const getInfoPanelItems = ({ type, gridItemId }) => {
       infoPanelItems = [
         {
           key: "html",
-          info: "Component id :  hi-grid",
+          info: i18n.t("dashboard:COMPONENT_ID_INFO", { id: "hi-grid" }),
           copyable: { text: "#hi-grid" },
           strong: true,
         },
         {
           key: "css",
-          info: "Component id :  hi-grid",
+          info: i18n.t("dashboard:COMPONENT_ID_INFO", { id: "hi-grid" }),
           copyable: { text: "#hi-grid" },
           strong: true,
         },
         {
           key: "javascript",
-          info: "Component id :  hi-grid",
+          info: i18n.t("dashboard:COMPONENT_ID_INFO", { id: "hi-grid" }),
           copyable: { text: "#hi-grid" },
           strong: true,
         },
@@ -667,19 +663,19 @@ export const getInfoPanelItems = ({ type, gridItemId }) => {
       infoPanelItems = [
         {
           key: "html",
-          info: `Component id :  ${gridItemId}`,
+          info: i18n.t("dashboard:COMPONENT_ID_INFO", { id: gridItemId }),
           copyable: { text: `#${gridItemId}` },
           strong: true,
         },
         {
           key: "css",
-          info: `Component id :  ${gridItemId}`,
+          info: i18n.t("dashboard:COMPONENT_ID_INFO", { id: gridItemId }),
           copyable: { text: `#${gridItemId}` },
           strong: true,
         },
         {
           key: "javascript",
-          info: `Component id :  ${gridItemId}`,
+          info: i18n.t("dashboard:COMPONENT_ID_INFO", { id: gridItemId }),
           copyable: { text: `#${gridItemId}` },
           strong: true,
         },

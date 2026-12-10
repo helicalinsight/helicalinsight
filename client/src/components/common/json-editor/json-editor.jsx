@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Button } from "antd";
+import { useTranslation } from "react-i18next";
 import Editor from "@monaco-editor/react";
 import { EditorLoadingView } from "../editor-loading-view";
 import "./json-editor.scss";
@@ -10,8 +11,10 @@ export function PasteJsonModal({
   onChange,
   onClose,
   onLoad,
-  placeholder = "Paste a metadata JSON here...",
+  placeholder,
 }) {
+  const { t } = useTranslation();
+
   if (!open) {
     return null;
   }
@@ -23,7 +26,7 @@ export function PasteJsonModal({
     >
       <div className="me-modal-card">
         <div className="me-modal-head">
-          <h3>Paste JSON</h3>
+          <h3>{t("Modals:PASTE_JSON_TITLE")}</h3>
           <button type="button" className="me-modal-close" onClick={onClose}>
             &times;
           </button>
@@ -31,13 +34,13 @@ export function PasteJsonModal({
         <textarea
           id="me-paste-area"
           value={value}
-          placeholder={placeholder}
+          placeholder={placeholder ?? t("settings:PASTE_METADATA_JSON_PLACEHOLDER")}
           onChange={(e) => onChange(e.target.value)}
         />
         <div className="me-modal-foot">
-          <Button onClick={onClose}>Cancel</Button>
+          <Button onClick={onClose}>{t("Modals:CANCEL")}</Button>
           <Button type="primary" onClick={onLoad}>
-            Load
+            {t("Modals:LOAD")}
           </Button>
         </div>
       </div>
@@ -127,7 +130,7 @@ export function JsonEditorShell({
   onPasteTextChange,
   onPasteClose,
   onPasteLoad,
-  pastePlaceholder = "Paste a metadata JSON here...",
+  pastePlaceholder,
   children,
 }) {
   return (

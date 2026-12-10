@@ -1,19 +1,25 @@
 import { CaretRightOutlined } from "@ant-design/icons";
 import { Modal, Row, Typography } from "antd";
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import notify from "../../../hi-notifications/notify";
 import InstantBITooltip from "../../instant-bi-tooltip-title";
 import { cleanSQL, getInstantBIAgentSubject } from "../../utils/common-utils";
-import { loadChartDataInsight } from "../../utils/instant-bi-requests";
+import {
+  activeHreportSnapshot,
+  applyReportModelToActiveHreport,
+  buildSemanticDetails,
+  loadChartDataInsight,
+} from "../../utils/instant-bi-requests";
 import { IbResponseError } from "../ib-custom-chart";
 import InstantChartView from "./chart-view";
 import ChatTabs from "./chat-tabs";
 import { getSharedChatTabsShell } from "./chat-tabs-shared";
 import { buildSqlDetailsFallback, cleanText, collapsedQuestionLead, thinkStepSequenceId } from "./think-plan-helpers";
-import { useSlashExploreOnActiveTab } from "../../slash/slash-mode";
+import { useSlashExploreOnActiveTab, useSlashMode } from "../../slash/slash-mode";
 
 const { Text } = Typography;
 
@@ -74,6 +80,7 @@ const ThinkStepCard = ({
   renderChartOnly = false,
   dashboardMode = false
 }) => {
+  const { t } = useTranslation();
   const index = item.index || 0;
   const question = item.question || "";
   const fullChatResponse = item.fullChatResponse
@@ -104,7 +111,7 @@ const ThinkStepCard = ({
   const tokenUsage = fullChatResponse?.token_usage || {};
   const chartSettings = vizDetails?.settings || {};
   const hasMessage = Boolean(insight || question);
-  const stepHeading = item.title || question || `Question ${index}`;
+  const stepHeading = item.title || question || t("instantBi:QUESTION_NUMBER", { index });
   const stepChatSeqId = thinkStepSequenceId({
     chatSeqId: item.chat_seq_id || item.chatSeqId,
     parentSeqId: planChatSequenceId,
@@ -121,6 +128,7 @@ const ThinkStepCard = ({
   const dataInsightApiRef = useRef(null);
   const dataInsightAbortedRef = useRef(false);
   const previewHydratedRef = useRef(false);
+  const slashMode = useSlashMode();
   const exploreOnActiveTab = useSlashExploreOnActiveTab();
   const Notify = notify(dispatch);
 
@@ -169,6 +177,55 @@ const ThinkStepCard = ({
     } catch (_err) { /* ignore */ }
   };
 
+  const stepReportModel = item.report_model
+    || item.reportModel
+    || fullChatResponse?.report_model
+    || {};
+
+  // Same as Fast Slash expand: opening a step draws its chart on the active Helical Report tab.
+  const handleStepToggle = () => {
+    const next = !expanded;
+    if (next && slashMode && exploreOnActiveTab && dispatch) {
+      const openStepOnActiveTab = () => {
+        applyReportModelToActiveHreport({
+          dispatch,
+          reportModel: stepReportModel,
+          semanticDetails: buildSemanticDetails({
+            vizDetails,
+            reportModel: stepReportModel,
+            fullChatResponse,
+            insight,
+            chatId: activeReport?.activeChatID,
+            chatSequenceId: stepChatSeqId,
+            userInput: question,
+            agent: getInstantBIAgentSubject(activeReport),
+          }),
+        });
+        setExpanded(true);
+      };
+      const { isEmpty } = activeHreportSnapshot(dispatch);
+      if (isEmpty) {
+        openStepOnActiveTab();
+        return;
+      }
+      Modal.confirm({
+        title: t("instantBi:REPLACE_CANVAS_TITLE", {
+          defaultValue: "Replace the current visualization?",
+        }),
+        content: t("instantBi:REPLACE_CANVAS_MESSAGE", {
+          defaultValue:
+            "The canvas already shows a visualization. Selecting this response will replace it. If you do not want to replace it, select the New Tab option to view the response separately. Do you want to continue?",
+        }),
+        okText: t("common:YES", { defaultValue: "Yes" }),
+        cancelText: t("common:NO", { defaultValue: "No" }),
+        onOk: openStepOnActiveTab,
+        onCancel: () => { },
+      });
+      return;
+    }
+    setExpanded(next);
+  };
+
   const handleAbortDataInsight = () => {
     dataInsightAbortedRef.current = true;
     dataInsightApiRef.current?.abort();
@@ -183,7 +240,7 @@ const ThinkStepCard = ({
     if (!reportId || !activeChatID || !stepChatSeqId) {
       Notify?.error?.({
         type: "Frontend",
-        message: "Unable to explain this chart: chat sequence is missing.",
+        message: t("instantBi:UNABLE_TO_EXPLAIN_CHART_MISSING_SEQ"),
       });
       return;
     }
@@ -238,7 +295,7 @@ const ThinkStepCard = ({
       workingLines: item.vizActivityTrail || [],
       workingActive: isLoadingViz,
       workingQuestion: question,
-      workingFallback: "No workings recorded for this response.",
+      workingFallback: t("instantBi:NO_WORKINGS_RECORDED_RESPONSE"),
     }),
     showWorkingTab: false,
     vizDetails,
@@ -266,12 +323,12 @@ const ThinkStepCard = ({
     activeReport,
     isPreviewLoading: isLoadingViz,
     previewActivityTrail: item.vizActivityTrail || (
-      isLoadingViz ? ["Preparing visualization from report model…"] : []
+      isLoadingViz ? [t("instantBi:PREPARING_VIZ_FROM_REPORT_MODEL")] : []
     ),
     previewPlaceholder: !isStreaming && (item.vizError || !hasReportModel) ? (
       <IbResponseError details={stepErrorDetails(item)} />
     ) : hasReportModel ? (
-      <Text type="secondary">Open Preview to load this chart.</Text>
+      <Text type="secondary">{t("instantBi:OPEN_PREVIEW_TO_LOAD_CHART")}</Text>
     ) : null,
     onPreviewActivate: () => {
       if (!question || isStreaming || isLoadingViz || hasViz || !hasReportModel) return;
@@ -279,13 +336,14 @@ const ThinkStepCard = ({
     },
   };
 
-  const renderChart = (
+  // Slash opens charts from Open reports in tabs. Per-step Preview/Explore/SQL icons are not used.
+  const renderChart = slashMode ? null : (
     <div className="chart-container chart-container--with-tabs ib-think-step__tabs">
       <Row justify="end" className="instant-chart-tabs-row">
         <ChatTabs {...tabsProps} dashboardMode={dashboardMode} />
       </Row>
       <Modal
-        title="Preview"
+        title={t("common:PREVIEW")}
         visible={isMaximized && hasViz}
         onCancel={() => setIsMaximized(false)}
         width="95%"
@@ -306,7 +364,7 @@ const ThinkStepCard = ({
         />
       </Modal>
     </div>
-  )
+  );
 
   if (renderChartOnly) {
     return renderChart
@@ -322,9 +380,9 @@ const ThinkStepCard = ({
         <button
           type="button"
           className="ib-think-step__toggle"
-          onClick={() => setExpanded((value) => !value)}
+          onClick={handleStepToggle}
           aria-expanded={expanded}
-          aria-label={expanded ? "Collapse step" : "Expand step"}
+          aria-label={expanded ? t("instantBi:COLLAPSE_STEP") : t("instantBi:EXPAND_STEP")}
           data-testid={`ib-think-step-toggle-${index}`}
         >
           {collapsedQuestion && !isOpenMode ? (
@@ -342,7 +400,7 @@ const ThinkStepCard = ({
           )}
         </button>
         <InstantBITooltip
-          title={expanded ? "Hide details" : "See details"}
+          title={expanded ? t("instantBi:HIDE_DETAILS") : t("instantBi:SEE_DETAILS")}
           placement="topRight"
           mouseEnterDelay={0}
           mouseLeaveDelay={0}
@@ -351,8 +409,8 @@ const ThinkStepCard = ({
           <button
             type="button"
             className="ib-think-step__handle"
-            onClick={() => setExpanded((value) => !value)}
-            aria-label={expanded ? "Hide details" : "See details"}
+            onClick={handleStepToggle}
+            aria-label={expanded ? t("instantBi:HIDE_DETAILS") : t("instantBi:SEE_DETAILS")}
             data-testid={`ib-think-step-caret-${index}`}
           >
             <CaretRightOutlined

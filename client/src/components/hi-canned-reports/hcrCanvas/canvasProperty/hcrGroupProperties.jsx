@@ -1,6 +1,7 @@
 import { Button, Checkbox, Input, Space, Switch } from "antd";
 import { isEmpty } from "lodash";
 import { useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import useHCRCascadeSelector from "../../../../hooks/useHCRCascadeSelector";
 import { hcrActions } from "../../../../redux/actions";
@@ -9,6 +10,7 @@ import FieldSelector from "../fieldSelector";
 
 
 export default function CanvasGroupProperties(props = {}) {
+    const { t } = useTranslation();
     const {
         SelectField,
         dispatch,
@@ -56,43 +58,43 @@ export default function CanvasGroupProperties(props = {}) {
     const Notify = notify(dispatch);
 
     const inputNumTypes = [{
-        label: 'Minimum height to start new page',
+        label: t('cannedReports:MIN_HEIGHT_TO_START_NEW_PAGE'),
         key: 'minHeightToStartNewPage',
         tooltip: tooltip_minHeightToStartNewPage
     }, {
-        label: 'Minimum records to start from top',
+        label: t('cannedReports:MIN_RECORDS_TO_START_FROM_TOP'),
         key: 'minRecordsToStartFromTop',
         tooltip: tooltip_minDetailsToStartFromTop
     }];
 
     const checkOptions = [
         {
-            label: 'Reprint header on each page',
+            label: t('cannedReports:REPRINT_HEADER_ON_EACH_PAGE'),
             key: 'reprintHeaderOnEachPage',
             tooltip: tooltip_reprintHeaderOnEachPage
         },
         {
-            label: 'Keep together',
+            label: t('cannedReports:KEEP_TOGETHER'),
             key: 'keepTogether',
             tooltip: tooltip_keepTogether
         },
         {
-            label: 'Start new column',
+            label: t('cannedReports:START_NEW_COLUMN'),
             key: 'startNewColumn',
             tooltip: tooltip_startNewColumn
         },
         {
-            label: 'Start new page',
+            label: t('cannedReports:START_NEW_PAGE'),
             key: 'startNewPage',
             tooltip: tooltip_startNewPage
         },
         {
-            label: 'Reset page number',
+            label: t('cannedReports:RESET_PAGE_NUMBER'),
             key: 'resetPageNumber',
             tooltip: tooltip_resetPageNumber
         },
         {
-            label: 'Prevent orphan footer',
+            label: t('cannedReports:PREVENT_ORPHAN_FOOTER'),
             key: 'preventOrphanFooter',
             tooltip: tooltip_preventOrphanFooter
         },
@@ -132,12 +134,12 @@ export default function CanvasGroupProperties(props = {}) {
             return;
         }
         dispatch(hcrActions.deleteGroup());
-        Notify.success({ message: 'Group deleted successfully.' });
+        Notify.success({ message: t('cannedReports:GROUP_DELETED_SUCCESSFULLY') });
     }
 
     function onSave() {
         dispatch(hcrActions.setHcrCanvasGroupProperties({ type: "save" }))
-        Notify.success({ message: "Group saved successfully" });
+        Notify.success({ message: t("cannedReports:GROUP_SAVED_SUCCESSFULLY") });
     }
 
     function onClear() {
@@ -155,7 +157,7 @@ export default function CanvasGroupProperties(props = {}) {
     return <>
         <div className="common-group">
             {!fromAdvanceComp && <SelectField
-                label={<div className="property-label">{getLabel({ label: "Select Group", tooltip: tooltip_groupPropertiesSelectGroup })}</div>}
+                label={<div className="property-label">{getLabel({ label: t("cannedReports:SELECT_GROUP"), tooltip: tooltip_groupPropertiesSelectGroup })}</div>}
                 value={reqOpt.name}
                 options={(options || []).map(item => {
                     return {
@@ -169,16 +171,16 @@ export default function CanvasGroupProperties(props = {}) {
                 }}
             />}
             {!fromAdvanceComp && <Space style={{ width: 150, alignItems: 'flex-end' }}>
-                <div className="parameter-label">{getLabel({ label: "Edit", tooltip: tooltip_groupPropertiesEditGroup })}</div>
+                <div className="parameter-label">{getLabel({ label: t("common:EDIT"), tooltip: tooltip_groupPropertiesEditGroup })}</div>
                 <Switch disabled={!selectGroup} checked={defaultGroupProps.isChecked} onChange={(value) => {
                     handlePropertyChange('isChecked', value)
                 }} />
             </Space>}
             {
                 [
-                    { key: 'id', disable: true, label: 'Id', tooltip: tooltip_groupPropertiesGroupId },
-                    { key: 'name', label: 'Name', disable: !defaultGroupProps.isChecked, tooltip: tooltip_groupPropertiesGroupName, placement: "left" },
-                    { key: 'expression', label: 'Expression', disable: !defaultGroupProps.isChecked, tooltip: tooltip_groupPropertiesGroupExpression, expressionEditor: true }
+                    { key: 'id', disable: true, label: t('cannedReports:ID'), tooltip: tooltip_groupPropertiesGroupId },
+                    { key: 'name', label: t('common:NAME'), disable: !defaultGroupProps.isChecked, tooltip: tooltip_groupPropertiesGroupName, placement: "left" },
+                    { key: 'expression', label: t('cannedReports:EXPRESSION'), disable: !defaultGroupProps.isChecked, tooltip: tooltip_groupPropertiesGroupExpression, expressionEditor: true }
                 ].map(item => {
                     return <div>
                         <div className="property-label">{getLabel({ label: item.label, tooltip: item.tooltip, placement: item.placement || "topLeft" })}</div>
@@ -196,7 +198,7 @@ export default function CanvasGroupProperties(props = {}) {
                                         if (isNameUnique) {
                                             handlePropertyChange(item.key, value)
                                         } else {
-                                            Notify.warning({ message: 'Group name is already exist. Please provide a different name.' });
+                                            Notify.warning({ message: t('cannedReports:GROUP_NAME_ALREADY_EXISTS') });
                                         }
                                     }}
                                     value={defaultGroupProps[item.key] ? (item.key === 'id' ? `gp${defaultGroupProps[item.key]}` : defaultGroupProps[item.key]) : ''}
@@ -220,7 +222,7 @@ export default function CanvasGroupProperties(props = {}) {
                                         if (isNameUnique) {
                                             handlePropertyChange(item.key, e.target.value)
                                         } else {
-                                            Notify.warning({ message: 'Group name is already exist. Please provide a different name.' });
+                                            Notify.warning({ message: t('cannedReports:GROUP_NAME_ALREADY_EXISTS') });
                                         }
                                     }} />
                         }
@@ -239,7 +241,7 @@ export default function CanvasGroupProperties(props = {}) {
                         onChange={(e) => {
                             handlePropertyChange(ele.key, e.target.value)
                         }}
-                        placeholder="Input a number"
+                        placeholder={t("cannedReports:INPUT_A_NUMBER")}
                         maxLength={16}
                     />
                 </div>
@@ -255,7 +257,7 @@ export default function CanvasGroupProperties(props = {}) {
         </div>
         {checkOptions.map(ele => {
             return <div>
-                <Checkbox disabled={!selectGroup} style={{ marginLeft: 0 }} onChange={(e) => { onChange(e.target.checked, ele.key) }} checked={defaultGroupProps[ele.key]}>
+                <Checkbox disabled={!selectGroup} style={{ marginInlineStart: 0 }} onChange={(e) => { onChange(e.target.checked, ele.key) }} checked={defaultGroupProps[ele.key]}>
                     {getLabel({ label: ele.label, tooltip: ele.tooltip })}
                 </Checkbox>
             </div>
@@ -264,11 +266,11 @@ export default function CanvasGroupProperties(props = {}) {
             {
                 !fromAdvanceComp &&
                 <>
-                    <Button type="link" onClick={onClear}>Clear</Button>
-                    <Button type="link" onClick={onSave}>Save</Button>
+                    <Button type="link" onClick={onClear}>{t("common:CLEAR")}</Button>
+                    <Button type="link" onClick={onSave}>{t("common:SAVE")}</Button>
                 </>
             }
-            <Button disabled={!selectGroup} type="link" onClick={onDelete}>Delete</Button>
+            <Button disabled={!selectGroup} type="link" onClick={onDelete}>{t("common:DELETE")}</Button>
         </Space>
     </>
 }

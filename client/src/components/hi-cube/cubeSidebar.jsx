@@ -1,5 +1,6 @@
 import { Col, Layout, Row, Button, Modal, Typography } from "antd";
 import React, { useEffect,useRef,useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { roleTypes } from "../../app/constants";
 import { EditOutlined } from '@ant-design/icons';
@@ -26,6 +27,7 @@ const parseMetadataRecord = (record) => {
 };
 
 export function CubeSidebar({ urlObj = {}, ...props }) {
+    const { t } = useTranslation();
     const { applicationSettingsData, toggleSidebar } = useSelector(
         (state) => state.app
     );
@@ -154,7 +156,7 @@ export function CubeSidebar({ urlObj = {}, ...props }) {
                     // merge: true,
                     icon: <CustomIcon name="Cube" />,
                     id: 'use',
-                    name: "Use This Metadata",
+                    name: t("cube:USE_THIS_METADATA"),
                     types: ["file"],
                     extensions: ["metadata"],
                     disabled: false,
@@ -259,7 +261,7 @@ export function CubeSidebar({ urlObj = {}, ...props }) {
             onDoubleClick={onFbDoubleClick}
         />}
          <Modal
-            title="Open another metadata file?"
+            title={t("cube:OPEN_ANOTHER_METADATA_TITLE")}
             open={metadataChangeModalVisible}
             onOk={handleMetadataModalOkClick}
             onCancel={() => {
@@ -270,7 +272,7 @@ export function CubeSidebar({ urlObj = {}, ...props }) {
             }}
         >
             <Text>
-                Are you sure you want to open another metadata file? This will discard any unsaved changes on the cube page.
+                {t("cube:OPEN_ANOTHER_METADATA_CONFIRM")}
             </Text>
         </Modal>
     </Sider>

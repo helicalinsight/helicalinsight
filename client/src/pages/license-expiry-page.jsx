@@ -1,22 +1,28 @@
-const HILicenseExpiredPage = () => (
-  <div className="license-expired-page">
-    <p className="error-message">Oops!</p>
-    <p>
-      <img src="images/hi-license-expired/pencil.png" />
-    </p>
-    <p className="error-message">An error has occurred. Please see your system administrator</p>
-    <a
-      href="https://www.helicalinsight.com/contact-us/"
-      target="_blank"
-      className="renew-now-button"
-    >
-      RENEW LICENSE
-    </a>
-    <p className="license-error">
-      Your license file consists of invalid data or is expired. Please contact your system
-      administrator
-    </p>
-  </div>
-);
+import React from "react";
+import { useTranslation } from "react-i18next";
+
+const HILicenseExpiredPage = () => {
+  const { t } = useTranslation();
+  return (
+    <div className="license-expired-page">
+      <p className="error-message">{t("hitrenslation:OOPS")}</p>
+      <p>
+        <img src="images/hi-license-expired/pencil.png" alt="" />
+      </p>
+      <p className="error-message">{t("hitrenslation:ADMIN_ERROR_OCCURRED")}</p>
+      <a
+        href="https://www.helicalinsight.com/contact-us/"
+        target="_blank"
+        rel="noreferrer"
+        className="renew-now-button"
+      >
+        {t("hitrenslation:RENEW_LICENSE")}
+      </a>
+      <p className="license-error">
+        {t("hitrenslation:LICENSE_INVALID_OR_EXPIRED")}
+      </p>
+    </div>
+  );
+};
 
 export { HILicenseExpiredPage };

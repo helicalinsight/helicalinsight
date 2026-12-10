@@ -47,7 +47,7 @@
 
 .hi-overview .hi-overview-border-right {
   border: none;
-  border-right: 1px solid #ddd;
+  border-inline-end: 1px solid #ddd;
 }
 
 .hi-overview .hi-overview-no-border {
@@ -135,7 +135,7 @@
 
 .hi-overview .hi-logger .hi-logger-stats {
   font-weight: 500;
-  padding-right: 10px;
+  padding-inline-end: 10px;
   font-size: 30px;
 }
 

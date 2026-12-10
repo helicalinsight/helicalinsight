@@ -1,13 +1,15 @@
 import { Pagination } from "antd";
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import i18n from "../../../i18n";
 
 const DEFAULT_PAGE_SIZE = 10;
 const PAGE_SIZE_OPTIONS = ["10", "20", "50", "100"];
 
 const generateMarkdownTable = (tableData = []) => {
-  if (!tableData.length) return "No data available";
+  if (!tableData.length) return i18n.t("instantBi:NO_DATA_AVAILABLE");
   const headers = Object.keys(tableData[0]);
   const rows = [
     `| ${headers.join(" | ")} |`,
@@ -20,6 +22,7 @@ const generateMarkdownTable = (tableData = []) => {
 };
 
 const CommonMarkdownTable = ({ data = [], pageSize: initialPageSize = DEFAULT_PAGE_SIZE }) => {
+  const { t } = useTranslation();
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(initialPageSize);
   const tableData = Array.isArray(data) ? data : [];
@@ -35,7 +38,7 @@ const CommonMarkdownTable = ({ data = [], pageSize: initialPageSize = DEFAULT_PA
   }, [tableData, currentPage, pageSize]);
 
   if (!total) {
-    return <div className="ib-data-table__empty">No data available</div>;
+    return <div className="ib-data-table__empty">{t("instantBi:NO_DATA_AVAILABLE")}</div>;
   }
 
   return (

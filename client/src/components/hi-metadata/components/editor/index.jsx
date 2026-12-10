@@ -4,6 +4,7 @@ import {
 } from '@ant-design/icons';
 import { Empty, Layout, Menu, Spin } from 'antd';
 import React, { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 // import Info from './info'
 import { isEqual } from 'lodash-es';
 import { useDispatch, useSelector } from "react-redux";
@@ -20,6 +21,7 @@ const SaveActions = React.lazy(() => import('./saveActions/index'))
 const { Sider } = Layout;
 const antIcon = <LoadingOutlined style={{ fontSize: 24 }} spin />;
 function Editor({ handleShare }) {
+    const { t } = useTranslation();
     const activeEditorTab = useSelector(state => state.metadata.present.activeEditorTab)
     const dataSource = useSelector(state => state.metadata.present.dataSource)
     // const activeEditorTab = 'saveActions'
@@ -68,7 +70,7 @@ function Editor({ handleShare }) {
                                 <TutorialInfo elementKey='hi-metadata-editor-info'>
                                     <div>
                                         <div><InfoCircleOutlined /></div>
-                                        <div className='hi-metadata-sider-menu-title sider-menu-info-icon'>Info</div>
+                                        <div className='hi-metadata-sider-menu-title sider-menu-info-icon'>{t('common:INFO')}</div>
                                     </div>
                                 </TutorialInfo>
                             }
@@ -78,7 +80,7 @@ function Editor({ handleShare }) {
                             <TutorialInfo elementKey='hi-metadata-editor-joins'>
                                 <div>
                                     <div><LinkOutlined /></div>
-                                    <div className='hi-metadata-sider-menu-title sider-menu-joins-icon'>Joins</div>
+                                    <div className='hi-metadata-sider-menu-title sider-menu-joins-icon'>{t('metadata:JOINS')}</div>
                                 </div>
                             </TutorialInfo>
                         }>
@@ -87,7 +89,7 @@ function Editor({ handleShare }) {
                             <TutorialInfo elementKey='hi-metadata-editor-joins'>
                                 <div>
                                     <div><LinkOutlined /></div>
-                                    <div className='hi-metadata-sider-menu-title sider-menu-joins-icon'>Joins</div>
+                                    <div className='hi-metadata-sider-menu-title sider-menu-joins-icon'>{t('metadata:JOINS')}</div>
                                 </div>
                             </TutorialInfo>
                         }>
@@ -96,7 +98,7 @@ function Editor({ handleShare }) {
                             <TutorialInfo elementKey='hi-metadata-editor-views'>
                                 <div>
                                     <div><EyeOutlined /></div>
-                                    <div className='hi-metadata-sider-menu-title sider-menu-joins-icon'>Views</div>
+                                    <div className='hi-metadata-sider-menu-title sider-menu-joins-icon'>{t('metadata:VIEWS')}</div>
                                 </div>
                             </TutorialInfo>
                         }>
@@ -105,7 +107,7 @@ function Editor({ handleShare }) {
                             <TutorialInfo elementKey='hi-metadata-editor-security'>
                                 <div>
                                     <div><SecurityScanOutlined /></div>
-                                    <div className='hi-metadata-sider-menu-title sider-menu-security-icon'>Security</div>
+                                    <div className='hi-metadata-sider-menu-title sider-menu-security-icon'>{t('metadata:SECURITY')}</div>
                                 </div>
                             </TutorialInfo>
                         }>
@@ -123,7 +125,7 @@ function Editor({ handleShare }) {
                                 'views': <Views />,
                                 'security': <Security />,
                                 'saveActions': <SaveActions handleShare={handleShare} />
-                            }[activeEditorTab] || <div>in other tabs</div>
+                            }[activeEditorTab] || <div>{t('metadata:IN_OTHER_TABS')}</div>
                         }
                     </React.Suspense>
 

@@ -1,4 +1,5 @@
 import { FieldTimeOutlined, ReloadOutlined, SyncOutlined } from "@ant-design/icons";
+import i18n from "../../i18n";
 import { fetchInstantBIReportAPI } from "./utils/instant-bi-requests";
 
 const getInstantBIOpenTaskbarItems = ({ dispatch, file, reportId, setFileInfo, onCacheRefresh = () => { } }) => [
@@ -9,12 +10,12 @@ const getInstantBIOpenTaskbarItems = ({ dispatch, file, reportId, setFileInfo, o
     callback: () => { },
   },
   {
-    title: "Refresh",
+    title: i18n.t("common:REFRESH"),
     icon: <SyncOutlined />,
     dropdown: true,
     menu: [
       {
-        title: "Cache",
+        title: i18n.t("instantBi:CACHE"),
         key: "cache",
         icon: <SyncOutlined />,
         callback: () => {
@@ -22,7 +23,7 @@ const getInstantBIOpenTaskbarItems = ({ dispatch, file, reportId, setFileInfo, o
         },
       },
       {
-        title: "Current Report",
+        title: i18n.t("instantBi:CURRENT_REPORT"),
         key: "currentReport",
         icon: <ReloadOutlined />,
         callback: () =>

@@ -329,4 +329,25 @@ describe('DashboardTileTabs', () => {
         });
         expect(mockChartViewProps.current.extraProps.parameters).toEqual({ Country: ['Japan'] });
     });
+
+    test('maps the shared dashboard filter name onto the tile filter name', () => {
+        const store = createLiveMockStore({
+            dashboardVariables: { Year: ['2026-01-01'], travel_date: ['stale'] },
+            enableApplyButton: false,
+        });
+        renderTile(store, {
+            listeners: ['travel_date', 'Year'],
+            parameter: { dashboardFilter: { columnName: 'Year' } },
+            reportInfo: {
+                ...tileReportInfo,
+                filterAliasMap: { Year: 'travel_date' },
+            },
+        });
+
+        // "Year" is the dashboard filter name; the tile's own report filter is
+        // called "travel_date". The alias map must win over the stale value.
+        expect(mockChartViewProps.current.extraProps.parameters).toEqual({
+            travel_date: ['2026-01-01'],
+        });
+    });
 });

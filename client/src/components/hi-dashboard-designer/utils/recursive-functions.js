@@ -144,6 +144,15 @@ export const changeIsDraggableInLayout = (data, id, layout) => {
   };
 };
 
+const getFilterColumnKey = (filter = {}) => {
+  const column = filter?.column;
+  const value = column && typeof column === "object"
+    ? (column.name || column.id || "")
+    : (column || "");
+  const text = String(value || "").trim();
+  return text ? text.split(".").pop().toLowerCase() : "";
+};
+
 export const injectFiltersListAndListenersToGridItem = ({
   data,
   filtersList,
@@ -161,6 +170,27 @@ export const injectFiltersListAndListenersToGridItem = ({
         autogen_alias: item.autogen_alias,
       }));
       item.listeners = filtersList.map((item) => getFieldDisplayName(item));
+
+      // A dashboard instant filter broadcasts under a canonical name. Tiles whose
+      // report filter uses a different display name still need to listen to that
+      // canonical name; the alias map translates it back at render time.
+      const sharedFilter = item.reportInfo?.sharedFilter;
+      if (sharedFilter?.name && sharedFilter?.column) {
+        const matching = filtersList.filter(
+          (filter) => getFilterColumnKey(filter) === sharedFilter.column
+        );
+        if (matching.length === 1) {
+          const target = getFieldDisplayName(matching[0]);
+          item.listeners = Array.from(new Set([...item.listeners, sharedFilter.name]));
+          item.reportInfo = {
+            ...item.reportInfo,
+            filterAliasMap: {
+              ...(item.reportInfo?.filterAliasMap || {}),
+              [sharedFilter.name]: target,
+            },
+          };
+        }
+      }
       item.reportId = reportId;
     } else if (item.children && item.children.length) {
       item.children = injectFiltersListAndListenersToGridItem({

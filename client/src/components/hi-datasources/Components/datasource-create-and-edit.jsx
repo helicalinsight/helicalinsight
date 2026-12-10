@@ -5,6 +5,7 @@ import DataSourceAdvancedFiles from "./datasource-advanced-files";
 import DataSourceDefaultFiles from "./datasource-default-files";
 import DataSourceJNDIFiles from "./datasource-jndi-files";
 import { useState, useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { v4 as uuidv4 } from "uuid";
 import { Button, Input, Form, Row, Col, Select, Tooltip, Skeleton, Tabs, Modal } from "antd";
@@ -36,6 +37,7 @@ const extractConfigFilePath = (url) => {
 }
 
 const DataSourceCreateAndEdit = (props) => {
+  const { t } = useTranslation();
   const { editable, activeKey } = props;
 
   const [url, setUrl] = useState("");
@@ -129,7 +131,7 @@ const DataSourceCreateAndEdit = (props) => {
 
     Notify.warning({
       type: "Network Call",
-      message: `Uploading File ${fileUploaded.name}`,
+      message: t("datasource:UPLOADING_FILE", { fileName: fileUploaded.name }),
     });
 
     formData.append("destination", "");
@@ -149,7 +151,7 @@ const DataSourceCreateAndEdit = (props) => {
 
         Notify.success({
           type: "Network Call",
-          message: `Uploaded File : ${fileUploaded.name}`,
+          message: t("datasource:UPLOADED_FILE", { fileName: fileUploaded.name }),
         });
       },
       (e) => {
@@ -303,7 +305,7 @@ const DataSourceCreateAndEdit = (props) => {
         <TabPane
           tab={
             <span>
-              Configuration Editor
+              {t("datasource:CONFIGURATION_EDITOR")}
               <TooltipDrawer confType={"config"} />
             </span>
           }
@@ -314,7 +316,7 @@ const DataSourceCreateAndEdit = (props) => {
         <TabPane
           tab={
             <span>
-              Groovy Editor
+              {t("datasource:GROOVY_EDITOR")}
               <TooltipDrawer confType={"groovy"} />
             </span>
           }
@@ -792,9 +794,9 @@ const DataSourceCreateAndEdit = (props) => {
   const confirmSubmit = (values) => {
     if (!editable && buttonTypes?.type === "save" && clickedDSUrls?.length > 1) {
       Modal.confirm({
-        title: 'Do you confirm all the details are correct and you want to submit?',
-        okText: 'Yes',
-        cancelText: 'No',
+        title: t("datasource:CONFIRM_SUBMIT_DETAILS"),
+        okText: t("common:YES"),
+        cancelText: t("common:NO"),
         onOk: () => {
           handleFormSubmit(values);
         },
@@ -838,23 +840,23 @@ const DataSourceCreateAndEdit = (props) => {
                 name="driver"
                 data-testid="hi-datasource-driver"
                 label={[
-                  "Driver",
-                  <Tooltip title="Select driver for the database. Note : Multiple drivers may be available for a specific data source. Please choose the appropriate driver for your connection.">
+                  t("datasource:DRIVER"),
+                  <Tooltip title={t("datasource:DRIVER_TOOLTIP")}>
                     <QuestionCircleOutlined
-                      style={{ marginLeft: "5px", fontSize: "10px" }}
+                      style={{ marginInlineStart: "5px", fontSize: "10px" }}
                     />
                   </Tooltip>
                   ,
                 ]}
                 rules={[
-                  { required: true, message: "Please select the driver" },
+                  { required: true, message: t("datasource:PLEASE_SELECT_DRIVER") },
                 ]}
               >
                 <Select
                   // value={driver}
                   showSearch
                   onChange={(value) => handleDiverChange(value)}
-                  placeholder="Please select the driver"
+                  placeholder={t("datasource:PLEASE_SELECT_DRIVER")}
                   optionFilterProp="children"
                   filterOption={(input, option) =>
                     option.children
@@ -878,10 +880,10 @@ const DataSourceCreateAndEdit = (props) => {
                     name="collection"
                     initialValue={`${selectedDriverInfo.parameters.collection}`}
                     label={[
-                      "Collection",
-                      <Tooltip title="Collection/Database name for Databases like Mongo">
+                      t("datasource:COLLECTION"),
+                      <Tooltip title={t("datasource:COLLECTION_TOOLTIP")}>
                         <QuestionCircleOutlined
-                          style={{ marginLeft: "5px", fontSize: "10px" }}
+                          style={{ marginInlineStart: "5px", fontSize: "10px" }}
                         />
                       </Tooltip>,
                     ]}
@@ -895,10 +897,10 @@ const DataSourceCreateAndEdit = (props) => {
                 <Col span={12}>
                   <Form.Item
                     label={[
-                      "URL",
-                      <Tooltip title="The generated JDBC URL for connecting to the database having driver, host, port etc. Note : Once url is selected it can not be changed.">
+                      t("datasource:URL"),
+                      <Tooltip title={t("datasource:URL_TOOLTIP")}>
                         <QuestionCircleOutlined
-                          style={{ marginLeft: "5px", fontSize: "10px" }}
+                          style={{ marginInlineStart: "5px", fontSize: "10px" }}
                         />
                       </Tooltip>,
                     ]}
@@ -914,7 +916,7 @@ const DataSourceCreateAndEdit = (props) => {
                             const valueIndex = clickedDSUrls.indexOf(value);
                             setSelectedURLIndex(valueIndex);
                           }}
-                          placeholder="Select URL"
+                          placeholder={t("datasource:SELECT_URL")}
                         >
                           {clickedDSUrls.map((url) => (
                             <Option key={url} value={url}>
@@ -930,10 +932,10 @@ const DataSourceCreateAndEdit = (props) => {
                 <Col span={12}>
                   <Form.Item
                     label={[
-                      "Other Options",
-                      <Tooltip title="Please provide properties if other configurations are required. Eg: ?ssl=true">
+                      t("datasource:OTHER_OPTIONS"),
+                      <Tooltip title={t("datasource:OTHER_OPTIONS_TOOLTIP")}>
                         <QuestionCircleOutlined
-                          style={{ marginLeft: "5px", fontSize: "10px" }}
+                          style={{ marginInlineStart: "5px", fontSize: "10px" }}
                         />
                       </Tooltip>,
                     ]}
@@ -956,10 +958,10 @@ const DataSourceCreateAndEdit = (props) => {
             <Form.Item
               data-testid="hi-datasource-provider"
               label={[
-                "Datasource",
-                <Tooltip title="Please select a datasource provider. Default is Tomcat. Note : Once datasource is selected it can not be changed.">
+                t("datasource:DATASOURCE"),
+                <Tooltip title={t("datasource:DATASOURCE_PROVIDER_TOOLTIP")}>
                   <QuestionCircleOutlined
-                    style={{ marginLeft: "5px", fontSize: "10px" }}
+                    style={{ marginInlineStart: "5px", fontSize: "10px" }}
                   />
                 </Tooltip>,
               ]}
@@ -972,19 +974,19 @@ const DataSourceCreateAndEdit = (props) => {
                 onChange={(value) => setDataSourceProvider(value)}
               >
                 <Option key="tomcat" value="tomcat">
-                  Tomcat Datasource
+                  {t("datasource:TOMCAT_DATASOURCE")}
                 </Option>
                 <Option key="noSql" value="noSql">
-                  NoSql Datasource
+                  {t("datasource:NOSQL_DATASOURCE")}
                 </Option>
                 <Option key="none" value="none">
-                  Adhoc Jdbc Connection
+                  {t("datasource:ADHOC_JDBC_CONNECTION")}
                 </Option>
                 <Option key="hikari" value="hikari">
-                  Hikari Datasource
+                  {t("datasource:HIKARI_DATASOURCE")}
                 </Option>
                 <Option key="jndi" value="jndi">
-                  JNDI Datasource
+                  {t("datasource:JNDI_DATASOURCE")}
                 </Option>
               </Select>
             </Form.Item>
@@ -1003,7 +1005,7 @@ const DataSourceCreateAndEdit = (props) => {
                 "File Config",
                 <Tooltip title="Please upload your configuration file here">
                   <QuestionCircleOutlined
-                    style={{ marginLeft: "5px", fontSize: "10px" }}
+                    style={{ marginInlineStart: "5px", fontSize: "10px" }}
                   />
                 </Tooltip>,
               ]}
@@ -1041,14 +1043,14 @@ const DataSourceCreateAndEdit = (props) => {
     checkIfGroovyPlain(clickedActiveDatabaseData);
   return (
     <>
-      <Col span={24} style={{ textAlign: "right" }}>
+      <Col span={24} style={{ textAlign: "end" }}>
         {!!!isGroovy && (
           <Button
             type="text"
             style={{ color: advancedSettingsClick ? "#1890ff" : "#000000" }}
             onClick={handleAdvancedSettingClick}
           >
-            Advanced
+            {t("datasource:ADVANCED")}
           </Button>
         )}
       </Col>

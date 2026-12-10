@@ -1,14 +1,17 @@
 import { Drawer, Table } from "antd";
+import { useTranslation } from "react-i18next";
+import { getRtlPlacement } from "../../../../i18n/direction";
 
 const MoreRecycleBinInfo = ({ visible, moreInfo = [], onCloseDrawer }) => {
+    const { t } = useTranslation();
     const moreInfoColumns = [
         {
-            title: "Key",
+            title: t("common:KEY"),
             id: "recycleBinKey",
             dataIndex: "recycleBinKey",
         },
         {
-            title: "Value",
+            title: t("common:VALUE"),
             id: "recycleBinValue",
             dataIndex: "recycleBinValue",
             render: (text, record) => {
@@ -20,13 +23,13 @@ const MoreRecycleBinInfo = ({ visible, moreInfo = [], onCloseDrawer }) => {
 
     const dataInfo = moreInfo?.find(ele => ele.recycleBinKey === 'Data');
     const nameInfo = dataInfo?.children.find(ele => ele.recycleBinKey === 'Name');
-    const title =`${nameInfo?.recycleBinValue} Details`;
+    const title = t("admin:ITEM_DETAILS", { name: nameInfo?.recycleBinValue });
 
     return (
         <Drawer
             destroyOnClose={true}
             title={title}
-            placement="right"
+            placement={getRtlPlacement("right")}
             size="large"
             onClose={onCloseDrawer}
             visible={visible}

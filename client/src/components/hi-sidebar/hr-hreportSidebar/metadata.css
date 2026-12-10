@@ -4,7 +4,7 @@
 }
 
 .hr-metadata-container .hr-md-expand-icons {
-  float: left;
+  float: inline-start;
 }
 
 .hr-metadata-container .hr-md-search {

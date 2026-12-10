@@ -95,6 +95,55 @@ public class HCRHelperTest {
 		assertEquals(hcrJsonData, prepareFormDataForHCRParameters);
 	}
 
+	@Test
+	public void ut_a2b_runtimeDateReplacesSavedParameterValue() {
+		JsonObject hcrJsonData = savedDateParameter("date_1", "2013-01-01");
+		JsonObject urlParameters = new JsonObject();
+		JsonArray runtime = new JsonArray();
+		runtime.add("2020-05-05");
+		urlParameters.add("date_1", runtime);
+
+		JsonObject result = HCRHelper.prepareFormDataForHCRParameters(urlParameters, hcrJsonData);
+		JsonObject parameter = result.getAsJsonObject("designerProperties").getAsJsonArray("parameters").get(0)
+				.getAsJsonObject();
+
+		assertEquals("2020-05-05", parameter.get("value").getAsString());
+		assertEquals("2020-05-05", parameter.get("defaultExpression").getAsString());
+		assertEquals("2020-05-05", result.getAsJsonObject("connectionDetails").get("date_1").getAsString());
+	}
+
+	@Test
+	public void ut_a2c_emptyRuntimeListKeepsSavedParameterValue() {
+		JsonObject hcrJsonData = savedDateParameter("date_1", "2013-01-01");
+		JsonObject urlParameters = new JsonObject();
+		urlParameters.add("date_1", new JsonArray());
+
+		JsonObject result = HCRHelper.prepareFormDataForHCRParameters(urlParameters, hcrJsonData);
+		JsonObject parameter = result.getAsJsonObject("designerProperties").getAsJsonArray("parameters").get(0)
+				.getAsJsonObject();
+
+		assertEquals("2013-01-01", parameter.get("value").getAsString());
+		assertEquals("2013-01-01", result.getAsJsonObject("connectionDetails").get("date_1").getAsString());
+	}
+
+	private static JsonObject savedDateParameter(String name, String savedValue) {
+		JsonObject connectionDetails = new JsonObject();
+		connectionDetails.addProperty(name, savedValue);
+		JsonObject item = new JsonObject();
+		item.addProperty("name", name);
+		item.addProperty("className", "java.lang.String");
+		item.addProperty("value", savedValue);
+		item.addProperty("defaultExpression", savedValue);
+		JsonArray parameters = new JsonArray();
+		parameters.add(item);
+		JsonObject designerProperties = new JsonObject();
+		designerProperties.add("parameters", parameters);
+		JsonObject form = new JsonObject();
+		form.add("connectionDetails", connectionDetails);
+		form.add("designerProperties", designerProperties);
+		return form;
+	}
+
 	@Test(expected = HCRException.class)
 	public void ut_a3_test_provideJasperPrint() {
 		HCRHelper hcrHelper = new HCRHelper();

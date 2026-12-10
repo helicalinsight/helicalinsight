@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useSelector, useDispatch } from "react-redux";
 import { VList } from "virtuallist-antd";
 import {
@@ -17,6 +18,7 @@ import { updateScheduledList } from "../../../../redux/actions/admin.actions";
 import notify from "../../../hi-notifications/notify";
 import moment from "moment";
 import "./hi-scheduling.scss";
+import { getRtlPlacement } from "../../../../i18n/direction";
 
 import {
   InfoCircleOutlined,
@@ -48,41 +50,38 @@ import {
 
 let tableVirtualProps = {};
 
-const content = (
-  <p className="scheduling-alert">
-    Deleting a scheduled job is temporary.The job may be rescheduled on application
-    restart/reload/redeploy etc, if EndDate is greater than current date. To permanently delete the job, please use the "Delete" button next to "Schedule Expired".
-  </p>
-);
-
 const icons = {
   pause: <PauseOutlined />,
   resume: <ForwardOutlined />,
-  start: <CaretRightOutlined />,
+  start: <CaretRightOutlined className="hi-no-rtl-flip" />,
   shutdown: <DownOutlined />,
   refresh: <SyncOutlined />,
-};
-
-const typeFilters = [
-  { text: "Helical Report", value: "hr" },
-  { text: "Dashboard", value: "efwdd" },
-  { text: "Other", value: "hwf" },
-  { text: "Canned Report", value: "hcr" },
-  { text: "Report", value: "efw" },
-];
-
-const scheduleTypes = {
-  hr: "Helical Report",
-  efwdd: "Dashboard",
-  efw: "Report",
-  hwf: "Other",
-  hcr: "Canned Report",
-  system: "System",
 };
 
 const dateFormat = "DD/MM/YYYY hh:mm A";
 
 const HIScheduling = ({ apiRef, handleAbort }) => {
+  const { t, i18n } = useTranslation();
+  const content = (
+    <p className="scheduling-alert">
+      {t("admin:DELETE_SCHEDULE_TEMPORARY_ALERT")}
+    </p>
+  );
+  const typeFilters = [
+    { text: t("admin:HELICAL_REPORT"), value: "hr" },
+    { text: t("admin:DASHBOARD"), value: "efwdd" },
+    { text: t("admin:OTHER"), value: "hwf" },
+    { text: t("admin:CANNED_REPORT"), value: "hcr" },
+    { text: t("admin:REPORT"), value: "efw" },
+  ];
+  const scheduleTypes = {
+    hr: t("admin:HELICAL_REPORT"),
+    efwdd: t("admin:DASHBOARD"),
+    efw: t("admin:REPORT"),
+    hwf: t("admin:OTHER"),
+    hcr: t("admin:CANNED_REPORT"),
+    system: t("admin:SYSTEM"),
+  };
   const schedulingData = useSelector((store) => store.admin.schedulingList);
   const { organization } =
     useSelector((store) => store.app?.applicationSettingsData?.userData?.user) || {};
@@ -317,13 +316,13 @@ const HIScheduling = ({ apiRef, handleAbort }) => {
           title={
             <PopconfirmBody
               intent="delete"
-              description={"Are you sure you want to delete this Schedule job Permanently?"}
+              description={t("admin:CONFIRM_DELETE_SCHEDULE_PERMANENTLY")}
             />
           }
           placement="left"
           onConfirm={() => onDeleteSingleTask(record)}
         >
-          <Tooltip title="Delete Permanently" placement="right">
+          <Tooltip title={t("admin:DELETE_PERMANENTLY")} placement="right">
             <Button
               type="text"
               icon={<DeleteOutlined />}
@@ -336,10 +335,10 @@ const HIScheduling = ({ apiRef, handleAbort }) => {
     return schedulingList.length >= 1 ? (
       <div style={{ display: "flex", flexWrap: "wrap" }}>
         {record.triggerState === "PAUSED" ? (
-          <Tooltip title="Resume this job" placement="left">
+          <Tooltip title={t("admin:RESUME_THIS_JOB")} placement={getRtlPlacement("left", i18n.language)}>
             <Button
               type="text"
-              icon={<CaretRightOutlined />}
+              icon={<CaretRightOutlined className="hi-no-rtl-flip" />}
               onClick={() => {
                 setclickedRowId(record.jobId);
                 onResumeSingleTask(record);
@@ -347,7 +346,7 @@ const HIScheduling = ({ apiRef, handleAbort }) => {
             />
           </Tooltip>
         ) : (
-          <Tooltip title="Pause this job" placement="left">
+          <Tooltip title={t("admin:PAUSE_THIS_JOB")} placement={getRtlPlacement("left", i18n.language)}>
             <Button
               type="text"
               icon={<PauseOutlined />}
@@ -360,7 +359,7 @@ const HIScheduling = ({ apiRef, handleAbort }) => {
           </Tooltip>
         )}
 
-        <Tooltip title="Execute this job">
+        <Tooltip title={t("admin:EXECUTE_THIS_JOB")}>
           <Button
             type="text"
             icon={<ReloadOutlined />}
@@ -370,12 +369,12 @@ const HIScheduling = ({ apiRef, handleAbort }) => {
 
         <Popconfirm
           title={
-            <PopconfirmBody width="300px" intent="delete" description={"Deleting a scheduled job is temporary"} />
+            <PopconfirmBody width="300px" intent="delete" description={t("admin:DELETE_JOB_TEMPORARY_DESC")} />
           }
           placement="left"
           onConfirm={() => onDeleteSingleTask(record)}
         >
-          <Tooltip title="Delete this job" placement="right">
+          <Tooltip title={t("admin:DELETE_THIS_JOB")} placement="right">
             <Button
               type="text"
               icon={<DeleteOutlined />}
@@ -389,14 +388,14 @@ const HIScheduling = ({ apiRef, handleAbort }) => {
 
   const schedulingDataColumns = [
     {
-      title: "Sl No",
+      title: t("admin:S_NO"),
       dataIndex: "slno",
       width: 70,
       className: "table-ellipsis",
       sorter: (a, z) => a.slno - z.slno,
     },
     {
-      title: "Type",
+      title: t("common:TYPE"),
       dataIndex: "type",
       className: "table-ellipsis",
       width: 150,
@@ -411,7 +410,7 @@ const HIScheduling = ({ apiRef, handleAbort }) => {
         : {}),
     },
     {
-      title: showSystemSchedules ? "Name" : "Job Id",
+      title: showSystemSchedules ? t("common:NAME") : t("admin:JOB_ID"),
       dataIndex: "jobId",
       className: "table-ellipsis",
       width: showSystemSchedules ? 240 : 160,
@@ -446,7 +445,7 @@ const HIScheduling = ({ apiRef, handleAbort }) => {
     ...(!showSystemSchedules
       ? [
           {
-            title: "Actions",
+            title: t("common:ACTIONS"),
             className: "table-ellipsis",
             render: (_, record) => {
               if (isSystemScheduleRecord(record)) {
@@ -457,7 +456,7 @@ const HIScheduling = ({ apiRef, handleAbort }) => {
               }
               return (
                 <>
-                  <span className="expired"> Schedule Expired </span>
+                  <span className="expired"> {t("admin:SCHEDULE_EXPIRED")} </span>
                   {renderUserActions(record)}
                 </>
               );
@@ -466,7 +465,7 @@ const HIScheduling = ({ apiRef, handleAbort }) => {
         ]
       : []),
     {
-      title: "Days of Week",
+      title: t("admin:DAYS_OF_WEEK"),
       dataIndex: "daysofWeek",
       className: "table-ellipsis",
       render: (text, record) => {
@@ -484,7 +483,7 @@ const HIScheduling = ({ apiRef, handleAbort }) => {
       },
     },
     {
-      title: "Email Recipients",
+      title: t("admin:EMAIL_RECIPIENTS"),
       dataIndex: "emailRecipients",
       className: "table-ellipsis scheduling-email-recipients",
       render: (text) => (
@@ -494,14 +493,14 @@ const HIScheduling = ({ apiRef, handleAbort }) => {
       ),
     },
     {
-      title: showSystemSchedules ? "Actions" : "Schedule Details",
+      title: showSystemSchedules ? t("common:ACTIONS") : t("admin:SCHEDULE_DETAILS"),
       className: "table-ellipsis",
       render: (_, record) => {
         if (showSystemSchedules || isSystemScheduleRecord(record)) {
           if (!record.inMemoryStatus && record.expired) {
             return (
               <>
-                <span className="expired"> Schedule Expired </span>
+                <span className="expired"> {t("admin:SCHEDULE_EXPIRED")} </span>
                 <SystemScheduleRowActions
                   record={record}
                   loading={deleteLoading}
@@ -525,9 +524,9 @@ const HIScheduling = ({ apiRef, handleAbort }) => {
           );
         }
         return (
-          <Tooltip data-testid="hi-scheduling-more-info" title="More Info">
+          <Tooltip data-testid="hi-scheduling-more-info" title={t("admin:MORE_INFO")}>
             <Button type="link" onClick={() => onClickMoreInfo(record)}>
-              More Info
+              {t("admin:MORE_INFO")}
             </Button>
           </Tooltip>
         );
@@ -550,7 +549,7 @@ const HIScheduling = ({ apiRef, handleAbort }) => {
         <Row justify="center" align="middle">
           <Col span={5}>
             <Button data-testid="pause-all" type="text" icon={icons.pause} onClick={() => onPauseAll()}>
-              Pause All
+              {t("admin:PAUSE_ALL")}
             </Button>
           </Col>
           <Col span={5}>
@@ -560,7 +559,7 @@ const HIScheduling = ({ apiRef, handleAbort }) => {
               icon={icons.resume}
               onClick={() => onResumeAll()}
             >
-              Resume All
+              {t("admin:RESUME_ALL")}
             </Button>
           </Col>
           <Col span={4}>
@@ -570,7 +569,7 @@ const HIScheduling = ({ apiRef, handleAbort }) => {
               icon={icons.start}
               onClick={() => schedulingActions({ action: "start" })}
             >
-              Start
+              {t("common:START")}
             </Button>
           </Col>
           <Col span={5}>
@@ -580,18 +579,18 @@ const HIScheduling = ({ apiRef, handleAbort }) => {
               icon={icons.shutdown}
               onClick={() => schedulingActions({ action: "shutdown" })}
             >
-              Shutdown
+              {t("admin:SHUTDOWN")}
             </Button>
           </Col>
           <Col span={4}>
-            <Tooltip title="Click on refresh button to see the updated data">
+            <Tooltip title={t("admin:CLICK_REFRESH_UPDATED_DATA")}>
               <Button
                 data-testid="refresh"
                 type="text"
                 icon={icons.refresh}
                 onClick={() => fetchSchedulingDetails(true)}
               >
-                Refresh
+                {t("common:REFRESH")}
               </Button>
             </Tooltip>
           </Col>
@@ -610,7 +609,7 @@ const HIScheduling = ({ apiRef, handleAbort }) => {
             <Col span={isSuperAdmin ? 8 : 4}>
               <Row align="middle" gutter={12}>
                 <Col className="scheduling-title">
-                  <span data-testid="hi-scheduling-text">Schedule</span>
+                  <span data-testid="hi-scheduling-text">{t("common:SCHEDULE")}</span>
                 </Col>
                 <Col>
                   <Popover

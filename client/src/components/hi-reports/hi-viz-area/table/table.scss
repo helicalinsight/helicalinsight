@@ -37,14 +37,14 @@ $font-size: 12px;
   .ant-pagination {
     position: relative;
     z-index: 5;
-    left: -30px; // added below two properties to solve the hreport pin issue 6256
+    inset-inline-start: -30px; // added below two properties to solve the hreport pin issue 6256
     top: -8px;
   }
 
   .hreport-table-hide-icon {
     position: absolute;
     top: 10px;
-    right: 2px;
+    inset-inline-end: 2px;
     cursor: pointer;
     z-index: 99;
   }
@@ -63,14 +63,14 @@ $font-size: 12px;
 .hi-table-summary-total {
   position: absolute;
   top: 10px;
-  left: 16px;
+  inset-inline-start: 16px;
   font-weight: bold;
 }
 
 .hi-table-summary-grand-total {
   position: absolute;
   top: 45px;
-  left: 16px;
+  inset-inline-start: 16px;
   font-weight: bold;
 }
 

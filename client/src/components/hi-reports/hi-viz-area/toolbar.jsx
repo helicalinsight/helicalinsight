@@ -1,4 +1,5 @@
 import { useSelector, useDispatch } from "react-redux";
+import { useTranslation } from "react-i18next";
 import {
   CaretLeftOutlined,
   CaretRightOutlined,
@@ -19,6 +20,7 @@ import {
 } from "../../../redux/actions/hreport.actions";
 import { fetchReport, generateReport, setActiveReport } from "../utils/base";
 const Toolbar = (props) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   let { reportId } = props;
   const reports = useSelector((state) => state.hreport.present.reports);
@@ -189,7 +191,7 @@ const Toolbar = (props) => {
     <>
       <Space align="baseline" className="toolbar-container">
         {(selectedType === "GridChart" && !hideSelection) && (
-          <Tooltip placement = "left" title={"Select  multiple values"}>
+          <Tooltip placement = "left" title={t("reportTranslation:SELECT_MULTIPLE_VALUES")}>
             <span
               style={{ opacity: selectable ? "1" : "0.5" }}
               onClick={() =>
@@ -202,7 +204,7 @@ const Toolbar = (props) => {
         )}
         {drillDown && drillDownList.length ? (
           <>
-            <Tooltip placement='topLeft' title={"Go back one drill down step"}> {/*6229*/}
+            <Tooltip placement='topLeft' title={t("reportTranslation:DRILL_DOWN_BACK")}> {/*6229*/}
               <span
                 style={{ opacity: !prevDrillDown ? "1" : "0.5" }}
                 onClick={() => handleDrillDown(-1)}
@@ -210,7 +212,7 @@ const Toolbar = (props) => {
                 <ArrowLeftOutlined />
               </span>
             </Tooltip>
-            <Tooltip placement='topLeft' title={"Go forward one drill down step "}>  {/*6229*/}
+            <Tooltip placement='topLeft' title={t("reportTranslation:DRILL_DOWN_FORWARD")}>  {/*6229*/}
               <span
                 style={{ opacity: !nextDrillDown ? "1" : "0.5" }}
                 onClick={() => handleDrillDown(1)}
@@ -218,7 +220,7 @@ const Toolbar = (props) => {
                 <ArrowRightOutlined />
               </span>
             </Tooltip>
-            <Tooltip placement='topLeft' title={"Reset drill down report to initial state"}>  {/*6229*/}
+            <Tooltip placement='topLeft' title={t("reportTranslation:DRILL_DOWN_RESET")}>  {/*6229*/}
               <span
                 style={{ opacity: !resetDrilldown ? "1" : "0.5" }}
                 onClick={() => handleDrillDown(0)}
@@ -230,7 +232,7 @@ const Toolbar = (props) => {
         ) : null}
         {drillThroughList.length > 1 ? (
           <>
-            <Tooltip title={"Go back one drill through step"}>
+            <Tooltip title={t("reportTranslation:DRILL_THROUGH_BACK")}>
               <span
                 data-testid="drill-through-prev-btn"
                 style={{ opacity: hidePrev ? "0.5" : "1", cursor: "pointer" }}
@@ -239,7 +241,7 @@ const Toolbar = (props) => {
                 <CaretLeftOutlined />
               </span>
             </Tooltip>
-            <Tooltip title={"Go forward one drill through step"}>
+            <Tooltip title={t("reportTranslation:DRILL_THROUGH_FORWARD")}>
               <span
                 data-testid="drill-through-next-btn"
                 style={{ opacity: hideNext ? "0.5" : "1", cursor: "pointer" }}
@@ -248,7 +250,7 @@ const Toolbar = (props) => {
                 <CaretRightOutlined />
               </span>
             </Tooltip>
-            <Tooltip title={"Reset drill through report to initial state"}>
+            <Tooltip title={t("reportTranslation:DRILL_THROUGH_RESET")}>
               <span
                 style={{ opacity: hideReset ? "0.5" : "1", cursor: "pointer" }}
                 onClick={() => hideReset ? null : drillReport(0)}
@@ -257,7 +259,7 @@ const Toolbar = (props) => {
               </span>
             </Tooltip>
             {showDrillthroughMoreIcons && !["edit"].includes(mode) ?
-              <Tooltip title={"Maximize report"}>
+              <Tooltip title={t("reportTranslation:MAXIMIZE_REPORT")}>
                 <span
                   style={{ cursor: "pointer" }}
                   onClick={handleMaximizeReport}

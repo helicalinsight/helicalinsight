@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { EditOutlined, TableOutlined, SyncOutlined } from '@ant-design/icons';
 import { Row, Col, Switch as Toggler, Skeleton, Button, Space, Tabs, Tooltip } from "antd";
 import { HIFileBrowser } from "../../../../../hi-fileBrowser/hi-fileBrowser";
@@ -18,6 +19,7 @@ import { handleDumpRefreshList } from "./helperMethods";
 const tabList = ["Cube", "Metadata"];
 
 export function DiceStorage({ handleAbort, apiRef }) {
+    const { t } = useTranslation();
     const dispatch = useDispatch();
     const tabName = useSelector((store) => store.admin.diceStorage.tabName);
     const diceStorageTableData = useSelector((store) => store.admin.diceStorage.diceStorageTableData);
@@ -50,10 +52,10 @@ export function DiceStorage({ handleAbort, apiRef }) {
                     <Col span={24} >
                         <div className="dice-storage-layout">
                             <Tabs data-testid="dice-storage-tabs" className="dice-storage-tabs" defaultActiveKey="1" size='small' onChange={(val) => { dispatch(setDiceStorageTabName(val)) }}>
-                                <Tabs.TabPane tab="Metadata" key="metadata">
+                                <Tabs.TabPane tab={t("admin:METADATA")} key="metadata">
                                     <TableContent loading={loading} setLoading={setLoading} handleAbort={handleAbort} apiRef={apiRef} tabName={tabName} diceStorageTableData={diceStorageTableData} />
                                 </Tabs.TabPane>
-                                <Tabs.TabPane tab="Cube" key="cube">
+                                <Tabs.TabPane tab={t("admin:CUBE")} key="cube">
                                     <TableContent loading={loading} setLoading={setLoading} handleAbort={handleAbort} apiRef={apiRef} tabName={tabName} diceStorageTableData={diceStorageTableData} />
                                 </Tabs.TabPane>
                             </Tabs>
@@ -65,8 +67,8 @@ export function DiceStorage({ handleAbort, apiRef }) {
                                         dispatch(fileBrowserActions.setShowFileBrowser(true));
                                         // dispatch(fileBrowserActions.setGlobalFbVisibility(false));
                                         // setFilebrowserFor(fbFor)
-                                    }}>Select {tabName[0].toUpperCase() + tabName.slice(1)}</Button>
-                                    <Tooltip title="Refresh">
+                                    }}>{tabName === "metadata" ? t("admin:SELECT_METADATA") : t("admin:SELECT_CUBE")}</Button>
+                                    <Tooltip title={t("common:REFRESH")}>
                                         <Button data-testid="dice-storage-refresh" icon={<SyncOutlined />} onClick={() => { setLoading(true); handleDumpRefreshList({ dispatch, fetchMetadataDumpList, setLoading, apiRef }) }} />
                                     </Tooltip>
                                 </Space>
@@ -113,7 +115,7 @@ export function DiceStorage({ handleAbort, apiRef }) {
                     </Col>
                 ) : (
                     <Col span={24} data-testid="dice-storage-text" className="alert-info">
-                        DICE storage requires DICE Engine to be in enabled state.
+                        {t("admin:DICE_STORAGE_REQUIRES_ENGINE")}
                     </Col>
                 )
             }

@@ -12,6 +12,7 @@ import { useEffect, useRef, useState } from "react";
 import { getFloatingType } from "../../../utils/filter-utils";
 import { customFieldDataTypeList, dateTypes, orderBySubMenuOptions } from "../utils/constants";
 import { useSelector } from 'react-redux';
+import { useTranslation } from "react-i18next";
 const { SubMenu } = Menu;
 
 const { Text } = Typography;
@@ -45,6 +46,7 @@ const CustomColumnChip = ({
     columnType,
     onFilterChange = () => { }
 }) => {
+    const { t } = useTranslation();
     const [editing, setEditing] = useState(false);
     const [dropdown, setDropdown] = useState(null)
 
@@ -226,7 +228,7 @@ const CustomColumnChip = ({
             className="hi-field-menu"
             onClick={handleMenuClick}
         >
-            <SubMenu key="aggregate" title={"Aggregate"}>
+            <SubMenu key="aggregate" title={t("reportTranslation:AGGREGATE")}>
                 {functionsList.aggregate.map((func) => {
                     const item = func.value;
                     return (
@@ -240,19 +242,19 @@ const CustomColumnChip = ({
                 })}
             </SubMenu>
             <Menu.Item key="functions">
-                Functions
+                {t("reportTranslation:FUNCTIONS")}
             </Menu.Item>
             <Menu.Item key="group-by">
-                Group by
+                {t("reportTranslation:GROUP_BY")}
             </Menu.Item>
-            <SubMenu key="order-by" title={"Order By"} className="group-start">
+            <SubMenu key="order-by" title={t("reportTranslation:ORDER_BY")} className="group-start">
                 {orderBySubMenuOptions.map(({ value, label }) => {
                     return (
                         <Menu.Item
                             className="aggregation-item"
                             key={value}
                         >
-                            {label}
+                            {t(`reportTranslation:ORDER_${value.toUpperCase()}`, label)}
                         </Menu.Item>
                     );
                 })}
@@ -268,7 +270,7 @@ const CustomColumnChip = ({
             onDoubleClick={startEdit}
             style={{ color: "#fff" }}
         >
-            {displayName || "Custom column"}
+            {displayName || t("reportTranslation:CUSTOM_COLUMN")}
         </Text>
     )
 
@@ -299,7 +301,7 @@ const CustomColumnChip = ({
                     trigger={["click"]}
                     placement="bottomLeft"
                 >
-                    <Tooltip title="Change data type">{datatypeIconNode}</Tooltip>
+                    <Tooltip title={t("reportTranslation:CHANGE_DATA_TYPE")}>{datatypeIconNode}</Tooltip>
                 </Dropdown>
             ) : datatypeIconNode)}
             className="custom-column-chip"
@@ -317,7 +319,7 @@ const CustomColumnChip = ({
                 <Input
                     ref={renameInput}
                     value={draft}
-                    placeholder="Custom column"
+                    placeholder={t("reportTranslation:CUSTOM_COLUMN")}
                     data-testid="hr-custom-column-rename-input"
                     onChange={(e) => setDraft(e.target.value)}
                     onKeyDown={handleAliasing}
@@ -327,7 +329,7 @@ const CustomColumnChip = ({
                     bordered={false}
                 />
             ) : (
-                <Tooltip title={tooltip || displayName || "Custom column"}>
+                <Tooltip title={tooltip || displayName || t("reportTranslation:CUSTOM_COLUMN")}>
                     {textToRender}
                 </Tooltip>
             )}

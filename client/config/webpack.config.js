@@ -122,6 +122,9 @@ module.exports = function (webpackEnv) {
           // https://github.com/facebook/create-react-app/issues/2677
           ident: 'postcss',
           plugins: () => [
+            // Auto-generates [dir="rtl"] mirror overrides for app styles
+            // (node_modules excluded). LTR output is left untouched.
+            require('./postcss-rtl-override')(),
             require('postcss-flexbugs-fixes'),
             require('postcss-preset-env')({
               autoprefixer: {

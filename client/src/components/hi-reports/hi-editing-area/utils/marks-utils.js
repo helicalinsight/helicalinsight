@@ -10,6 +10,7 @@ import { markTypes } from "../../utils/constants";
 import { checkIfCardViz } from "../../../../utils/utilities";
 import { applicableVizForColumnsAndRowsMap } from "./constants";
 import { getCanvasFieldDataType, getFloatingType } from "../../../../utils/filter-utils";
+import i18n from "../../../../i18n";
 
 const handleAdd = (data, dispatch) => {
     let { mark, markType, field } = data
@@ -101,7 +102,7 @@ export const dropIntoParams = (data, dispatch) => {
     //     hiddenIncludeInResultSet = false
     // }
     if (!isPresentInFields && !isPresentInFilters) {
-        return Notify.warning({ message: "Dragged field is not present in fields or filters" });
+        return Notify.warning({ message: i18n.t("reportTranslation:DRAGGED_FIELD_NOT_PRESENT") });
     }
     let addedAs = field.addedAs
     let payload = { table, column, addedAs, filterId, drillThroughId, hidden }

@@ -2,6 +2,7 @@ import { CopyOutlined, FolderOpenOutlined, InfoCircleFilled, InfoCircleOutlined 
 import { Button, Checkbox, Col, Collapse, Divider, Form, Input, Popover, Row, Select, Tooltip, Typography } from "antd";
 import moment from "moment";
 import React, { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import ReactQuill from "react-quill";
 import { useDispatch, useSelector } from "react-redux";
 import requests from "../../../base/requests";
@@ -60,6 +61,7 @@ const formats = [
 ];
 
 const EmailOptions = (props) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const Notify = notify(dispatch);
   const {
@@ -164,7 +166,7 @@ const EmailOptions = (props) => {
         <Divider style={{ margin: '4px 0' }} />
         {filteredFormats?.length ? <Row justify="center">
           <Button type="link" onClick={handleSelectAll}>
-            {allSelected ? "Deselect All" : "Select All"}
+            {allSelected ? t("users:DESELECT_ALL") : t("common:SELECT_ALL")}
           </Button>
         </Row> : null}
       </>
@@ -191,10 +193,10 @@ const EmailOptions = (props) => {
       }}
     >
       <Form.Item
-        label="Formats"
+        label={t("users:FORMATS")}
         name="formats"
         rules={[
-          { required: true, message: "Please select at least one format" },
+          { required: true, message: t("users:SELECT_AT_LEAST_ONE_FORMAT") },
         ]}
       >
         <Select
@@ -217,10 +219,10 @@ const EmailOptions = (props) => {
       </Form.Item>
       <Form.Item
         label={[
-          "To",
-          <Tooltip title="To send an email to multiple recipients, separate their email addresses with a semicolon. You can also use predefined variables like org, user, and date in this context. e.g : ${user}.email">
+          t("common:TO"),
+          <Tooltip title={t("users:EMAIL_TO_TOOLTIP")}>
             <InfoCircleOutlined
-              style={{ marginLeft: 5, fontSize: 10, cursor: "pointer" }}
+              style={{ marginInlineStart: 5, fontSize: 10, cursor: "pointer" }}
             />
           </Tooltip>,
         ]}
@@ -228,23 +230,16 @@ const EmailOptions = (props) => {
         name="to"
         rules={[
           { required: true },
-          // {
-          //   validator: (_, value) => {
-          //     return emailValidatorRegex.test(value)
-          //       ? Promise.resolve()
-          //       : Promise.reject("Please enter valid email ID!");
-          //   },
-          // },
         ]}
       >
         <Input />
       </Form.Item>
       <Form.Item
         label={[
-          "Subject",
-          <Tooltip title="You can create a dynamic subject line by incorporating predefined variables such as report, date, parameters, user, and org details. Ensure that the subject line does not exceed 255 characters. E.g: ${reportName} on ${date:yyyy-MM-dd}.">
+          t("users:EMAIL_SUBJECT"),
+          <Tooltip title={t("users:EMAIL_SUBJECT_TOOLTIP")}>
             <InfoCircleOutlined
-              style={{ marginLeft: 1, fontSize: 10, cursor: "pointer" }}
+              style={{ marginInlineStart: 1, fontSize: 10, cursor: "pointer" }}
             />
           </Tooltip>
         ]}
@@ -252,11 +247,11 @@ const EmailOptions = (props) => {
         rules={[
           {
             required: true,
-            message: "Please enter valid subject.",
+            message: t("users:ENTER_VALID_SUBJECT"),
           },
           {
             max: 255,
-            message: "Please ensure that the subject must not exceed 255 characters.",
+            message: t("users:SUBJECT_MAX_LENGTH"),
           },
         ]}
       >
@@ -264,8 +259,8 @@ const EmailOptions = (props) => {
       </Form.Item>
       <Form.Item
         label={
-          <span style={{ paddingLeft: "12px" }}>
-            Body
+          <span style={{ paddingInlineStart: "12px" }}>
+            {t("users:EMAIL_BODY")}
             <EmailTemplatingOptions {...{ form }} />
           </span>
         }
@@ -275,14 +270,14 @@ const EmailOptions = (props) => {
         <ReactQuill
           modules={{ toolbar: toolbarOptions }}
           formats={formats}
-          placeholder={"Enter text..."}
+          placeholder={t("users:ENTER_TEXT_PLACEHOLDER")}
         />
       </Form.Item>
       {
         formFor && formFor === "scheduling" && (
           <>
             <Form.Item
-              label="Report"
+              label={t("users:REPORT")}
               rules={[{ required: true }]}
               name="reportName"
               style={{ marginTop: 20 }}
@@ -299,7 +294,7 @@ const EmailOptions = (props) => {
                     }}
                     icon={<FolderOpenOutlined />}
                   >
-                    Browse
+                    {t("users:BROWSE")}
                   </Button>
                 }
               />
@@ -309,10 +304,10 @@ const EmailOptions = (props) => {
                 type: "Save",
                 form: (
                   <SaveItems
-                    formHeading="Schedule report name"
+                    formHeading={t("users:SCHEDULE_REPORT_NAME")}
                     onFormSumbit={saveFile}
-                    saveButtonText="Save"
-                    cancelButtonText="Cancel"
+                    saveButtonText={t("common:SAVE")}
+                    cancelButtonText={t("common:CANCEL")}
                     inputValue={title}
                   />
                 ),
@@ -328,6 +323,7 @@ const EmailOptions = (props) => {
 export { EmailOptions };
 
 const EmailTemplatingOptions = ({ form }) => {
+  const { t } = useTranslation();
   const [open, setOpen] = useState();
   const [copied, setCopied] = useState(false);
   const handleOpenChange = (newOpen) => {
@@ -346,11 +342,11 @@ const EmailTemplatingOptions = ({ form }) => {
     editor.insertText(range.index, " " + value);
   };
 
-  const examplesTooltip = (examples = [], heading = "Available Date Formats") => {
+  const examplesTooltip = (examples = [], heading = t("users:AVAILABLE_DATE_FORMATS")) => {
     if (!examples.length) return null
     return (
       <>
-        <h5 style={{ marginLeft: '4px', color: '#fff' }}>{heading}:</h5>
+        <h5 style={{ marginInlineStart: '4px', color: '#fff' }}>{heading}:</h5>
         <ul className="hi-email-templating-examples">
           {examples.map((example, index) => (
             <li key={index}>
@@ -365,14 +361,15 @@ const EmailTemplatingOptions = ({ form }) => {
 
   const renderParameters = () => {
     let data = {
-      user: { variables: [{ name: '${user}.name', tooltip: "Represents the user's name." }, { name: '${user}.email', tooltip: "Contains the user's email address." }, { name: '${user}.id', tooltip: "Holds the user's unique identifier." }, { name: '${user}.enabled', tooltip: "Indicates whether the user is enabled." }, { name: '${user}.isExternalUser', tooltip: "Specifies if the user is an external user." }] },
-      org: { variables: [{ name: '${org}.name', tooltip: "Represents the organization's name." }, { name: '${org}.id', tooltip: "Contains the organization's unique identifier." }] },
-      profile: { variables: [{ name: '${profile}.name', tooltip: "Represents all the profile's name in comma seperated values. e.g: 'department','country','area'" }, { name: '${profile}.id', tooltip: "Contains the profile's unique identifier. e.g: 1,2,3" }, { name: '${profile}.value', tooltip: "Holds the profile's value. e.g: 'Sales','India','APAC'. Access specific profile value of a single profile. e.g: ${profile['country']}.value = 'India','USA'" }] },
-      role: { variables: [{ name: '${role}.name', tooltip: "Represents the role's name. e.g: 'ROLE_ADMIN','ROLE_USER'" }, { name: '${role}.id', tooltip: "Contains the role's unique identifier. e.g: 1,2" }] },
-      'file metadata': { variables: [{ name: '${reportDir}', tooltip: "Represents the directory of the current resource where the report is stored. e.g: Sample/Reports/" }, { name: '${reportName}', tooltip: "Contains the name of the report. e.g: Client wise Tours and expense" }, { name: '${reportTitle}', tooltip: "Contains the title of the report. e.g: Client wise Tours and expense" }, { name: '${reportNameWithExtension}', tooltip: "Holds the report name along with its file extension. e.g: sales_report.hr" }, { name: '${reportPath}', tooltip: "Provides the resource path to access the report. e.g: Client_wise_Tours_and_expense" }, { name: '${reportUrl}', tooltip: "Provides the resource URL to access the report. e.g: Sample/Reports/Client_wise_Tours_and_expense.hr" }] },
-      'parameter details': { variables: [{ name: '${filter name}', tooltip: "Specifies the filter values in a comma separated value. e.g: ${travel_type} = Agent" }], examples: ["${mode}", "${booking_platform}", "${travel_cost}"], heading: "Report parameter examples" },
+      user: { label: t("common:USER"), variables: [{ name: '${user}.name', tooltip: t("users:VAR_USER_NAME_TOOLTIP") }, { name: '${user}.email', tooltip: t("users:VAR_USER_EMAIL_TOOLTIP") }, { name: '${user}.id', tooltip: t("users:VAR_USER_ID_TOOLTIP") }, { name: '${user}.enabled', tooltip: t("users:VAR_USER_ENABLED_TOOLTIP") }, { name: '${user}.isExternalUser', tooltip: t("users:VAR_USER_EXTERNAL_TOOLTIP") }] },
+      org: { label: t("common:ORGANIZATION"), variables: [{ name: '${org}.name', tooltip: t("users:VAR_ORG_NAME_TOOLTIP") }, { name: '${org}.id', tooltip: t("users:VAR_ORG_ID_TOOLTIP") }] },
+      profile: { label: t("users:PROFILE_LABEL"), variables: [{ name: '${profile}.name', tooltip: t("users:VAR_PROFILE_NAME_TOOLTIP") }, { name: '${profile}.id', tooltip: t("users:VAR_PROFILE_ID_TOOLTIP") }, { name: '${profile}.value', tooltip: t("users:VAR_PROFILE_VALUE_TOOLTIP") }] },
+      role: { label: t("common:ROLE"), variables: [{ name: '${role}.name', tooltip: t("users:VAR_ROLE_NAME_TOOLTIP") }, { name: '${role}.id', tooltip: t("users:VAR_ROLE_ID_TOOLTIP") }] },
+      'file metadata': { label: t("users:FILE_METADATA"), variables: [{ name: '${reportDir}', tooltip: t("users:VAR_REPORT_DIR_TOOLTIP") }, { name: '${reportName}', tooltip: t("users:VAR_REPORT_NAME_TOOLTIP") }, { name: '${reportTitle}', tooltip: t("users:VAR_REPORT_TITLE_TOOLTIP") }, { name: '${reportNameWithExtension}', tooltip: t("users:VAR_REPORT_NAME_EXT_TOOLTIP") }, { name: '${reportPath}', tooltip: t("users:VAR_REPORT_PATH_TOOLTIP") }, { name: '${reportUrl}', tooltip: t("users:VAR_REPORT_URL_TOOLTIP") }] },
+      'parameter details': { label: t("users:PARAMETER_DETAILS"), variables: [{ name: '${filter name}', tooltip: t("users:VAR_FILTER_NAME_TOOLTIP") }], examples: ["${mode}", "${booking_platform}", "${travel_cost}"], heading: t("users:REPORT_PARAM_EXAMPLES") },
       'system variables': {
-        variables: [{ name: '${date:yyyy-MM-dd}', tooltip: "Displays the current date in the format yyyy-MM-dd." }, { name: '${baseURL}', tooltip: "Represents the base URL of the application. e.g: https://app.helicalinsight.com/hiee/" }, { name: '${deepURL}', tooltip: "Contains the deep link URL for specific content or functionality within the website or application. e.g: https://app.helicalinsight.com/hi-ee/#/report-viewer?dir=Sample/Reports&file=Client_wise_Tours_and_expense.hr&mode=open" }], examples: [
+        label: t("users:SYSTEM_VARIABLES"),
+        variables: [{ name: '${date:yyyy-MM-dd}', tooltip: t("users:VAR_DATE_TOOLTIP") }, { name: '${baseURL}', tooltip: t("users:VAR_BASE_URL_TOOLTIP") }, { name: '${deepURL}', tooltip: t("users:VAR_DEEP_URL_TOOLTIP") }], examples: [
           "yyyy - MM - dd: 2024 - 11 - 20(ISO - style date)",
           "dd / MM / yyyy: 20 / 11 / 2024(European style)",
           "MM - dd - yyyy: 11 - 20 - 2024(US style)",
@@ -391,7 +388,7 @@ const EmailTemplatingOptions = ({ form }) => {
           return <Row key={key} style={{ marginBottom: "10px" }}>
             <Col span={24} style={{ display: "flex" }}>
               <span style={{ minWidth: "145px" }}><strong>
-                {key + ":"} {data[key]?.examples ? <HITooltip placement="topLeft" title={examplesTooltip(data[key]?.examples, data[key]?.heading)}> <InfoCircleFilled style={{ cursor: 'pointer' }} /></HITooltip> : null}&nbsp;
+                {data[key].label + ":"} {data[key]?.examples ? <HITooltip placement="topLeft" title={examplesTooltip(data[key]?.examples, data[key]?.heading)}> <InfoCircleFilled style={{ cursor: 'pointer' }} /></HITooltip> : null}&nbsp;
                 &nbsp;&nbsp;</strong></span>
               <div style={{ display: "flex", flexWrap: "wrap" }}>{data[key].variables.map((value, index) => {
                 return <div className='md-view-parameter' key={index}>
@@ -411,8 +408,8 @@ const EmailTemplatingOptions = ({ form }) => {
         })}
         <div>
           <span>
-            <strong>Note: </strong>
-            If a profile/role attributes is not visible on the preview screen, please logout and login, as newly added profiles/roles are not available to the current user until re-login.
+            <strong>{t("users:NOTE_LABEL")}: </strong>
+            {t("users:PROFILE_ROLE_RELOGIN_NOTE")}
           </span>
         </div>
       </Col>
@@ -447,10 +444,10 @@ Helical Insight`;
 
   const PanelHeader = (
     <div style={{ display: "flex", justifyContent: "space-between" }}>
-      <span>For Example</span>
+      <span>{t("users:FOR_EXAMPLE")}</span>
       <div>
-        {copied && <span style={{ marginRight: "10px", color: "#40a9ff" }}>Copied!</span>}
-        <Tooltip title="Click to copy the default example">
+        {copied && <span style={{ marginInlineEnd: "10px", color: "#40a9ff" }}>{t("common:COPIED")}!</span>}
+        <Tooltip title={t("users:CLICK_TO_COPY_EXAMPLE")}>
           <CopyOutlined
             onClick={(e) => {
               copyToClipboard(emailTemplate);
@@ -465,8 +462,7 @@ Helical Insight`;
   )
   const popOverContent = (
     <Col span={24} className='hi-email-templating font-size-12'>
-      <p style={{ wordBreak: "keep-all" }}>You can construct your email body using the below listed predefined
-        variables.<br></br> Double click on the variables to add it to the email body</p>
+      <p style={{ wordBreak: "keep-all" }}>{t("users:EMAIL_TEMPLATING_HELP_LINE1")}<br></br> {t("users:EMAIL_TEMPLATING_HELP_LINE2")}</p>
       <hr></hr>
       <Row>
         {renderParameters()}
@@ -493,7 +489,7 @@ Helical Insight`;
     >
       <InfoCircleOutlined
         style={{
-          marginLeft: 5, fontSize: 10, cursor: "pointer"
+          marginInlineStart: 5, fontSize: 10, cursor: "pointer"
         }}
       />
     </Popover>

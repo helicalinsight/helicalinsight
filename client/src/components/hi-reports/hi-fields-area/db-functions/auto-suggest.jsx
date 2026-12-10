@@ -1,5 +1,6 @@
 
 import React,{useEffect,useRef} from 'react';
+import { useTranslation } from 'react-i18next';
 import Autosuggest from 'react-autosuggest';
 import { useDrop } from 'react-dnd';
 import { NumberOutlined, CalendarOutlined, FileTextOutlined,CheckOutlined} from "@ant-design/icons";
@@ -147,6 +148,7 @@ const renderSuggestion = (suggestion) => {
 
 
 const AutoSuggestComponent = props => {
+  const { t } = useTranslation();
   let focused = useRef(false)
   useEffect(() => { 
     if(!focused.current){
@@ -181,7 +183,7 @@ const AutoSuggestComponent = props => {
   }
   let inValid = validate(functionsDefinition)
   const inputProps = {
-    placeholder: "search for functions",
+    placeholder: t("reportTranslation:SEARCH_FOR_FUNCTIONS"),
     value: functionsDefinition,
     style: { width: inputWidth },
     onChange: onChange,
@@ -226,7 +228,7 @@ const AutoSuggestComponent = props => {
             className={funcToolip.argIndex === i ? "arg-bold" : ""} > {i !== 0 && <span>,</span>} {param.name} </span>)
         } )
       </span>}
-      {inValid  && <div className="err-msg" > this defination is invalid </div> }
+      {inValid  && <div className="err-msg" > {t("reportTranslation:INVALID_DEFINITION")} </div> }
     </div>
   )
 }

@@ -1,5 +1,6 @@
 import { AutoComplete, Button, Input, Space, Tooltip } from 'antd';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import { v4 as uuidv4 } from "uuid";
 import notify from '../../hi-notifications/notify';
@@ -7,6 +8,7 @@ import HCRExportPropertiesDrawer from './canvasProperty/hcrExportPropertiesDrawe
 
 
 const ElementProperties = (props = {}) => {
+    const { t } = useTranslation();
     const {
         properties = [],
         getLabel = () => { },
@@ -57,7 +59,7 @@ const ElementProperties = (props = {}) => {
         onPropertyChange([...properties, newProp]);
         Notify.success({
             type: "Frontend",
-            message: "Property added successfully.",
+            message: t("cannedReports:PROPERTY_ADDED_SUCCESSFULLY"),
         });
         setNewProperty(initialPropertyValue);
     };
@@ -88,12 +90,12 @@ const ElementProperties = (props = {}) => {
         onPropertyChange(filteredProperties);
         Notify.success({
             type: "Frontend",
-            message: "Property deleted successfully.",
+            message: t("cannedReports:PROPERTY_DELETED_SUCCESSFULLY"),
         });
     }
 
-    const getPropertyLabel = (label) => {
-        return <div className="property-label">{getLabel({ label, tooltip: label === "Property" ? tooltip_propertyName : tooltip_propertyValue })}</div>
+    const getPropertyLabel = (label, tooltip) => {
+        return <div className="property-label">{getLabel({ label, tooltip })}</div>
     }
 
     const getOptions = (value) => {
@@ -128,7 +130,7 @@ const ElementProperties = (props = {}) => {
     return (
         <div data-testid="hcr-components-properties-container">
             <div data-testid="hcr-components-properties-key-container">
-                {getPropertyLabel("Property")}
+                {getPropertyLabel(t("cannedReports:PROPERTY"), tooltip_propertyName)}
                 <AutoComplete
                     popupMatchSelectWidth={252}
                     style={{ width: 255 }}
@@ -151,7 +153,7 @@ const ElementProperties = (props = {}) => {
             </div>
 
             <div data-testid="hcr-components-properties-value-container">
-                {getPropertyLabel("Value")}
+                {getPropertyLabel(t("common:VALUE"), tooltip_propertyValue)}
                 <Input
                     size="middle"
                     value={newProperty.value}
@@ -170,20 +172,20 @@ const ElementProperties = (props = {}) => {
                     disabled={!newProperty.key || !newProperty.value}
                     data-testid="hcr-components-properties-add-button"
                 >
-                    Add
+                    {t("common:ADD")}
                 </Button>
             </Space>
 
             {properties?.length ?
                 <div className="property-label" style={{ cursor: 'pointer' }} onClick={() => setDrawerVisible(true)}>
-                    {properties.length} {properties.length === 1 ? "property" : "properties"} configured (click to edit)
+                    {t("cannedReports:PROPERTIES_CONFIGURED_CLICK_TO_EDIT", { count: properties.length })}
                 </div>
                 :
                 null
             }
 
             <HCRExportPropertiesDrawer
-                title={`${component} Properties`}
+                title={t("cannedReports:COMPONENT_PROPERTIES", { component })}
                 visible={drawerVisible}
                 onClose={handleDrawerClose}
                 data={properties}
@@ -191,7 +193,7 @@ const ElementProperties = (props = {}) => {
                 onEditProperty={handleEditProperty}
                 onDeleteProperty={handleDeleteProperty}
                 showSystemDefined={false}
-                labelPanelOne={`${component} Properties`}
+                labelPanelOne={t("cannedReports:COMPONENT_PROPERTIES", { component })}
                 {...{ InputFiled }}
             />
 

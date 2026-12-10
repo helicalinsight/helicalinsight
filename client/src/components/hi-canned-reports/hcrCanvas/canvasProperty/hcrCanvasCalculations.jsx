@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import { hcrActions } from "../../../../redux/actions";
 import { Button, Space } from "antd";
@@ -24,6 +25,7 @@ export default function CanvasCalculations({
     fields = [],
     calculationsFromAdvanceComp = []
 }) {
+    const { t } = useTranslation();
     const activeTab = useSelector(state => state.cannedReports.present.hcrTabData.panes.find(pane => pane.key === state.cannedReports.present.hcrTabData.activeKey)) || {};
     const { getCascaderOptions } = useHCRCascadeSelector({ node: {}, fields, calculations: calculationsFromAdvanceComp })
     const cascaderOptions = getCascaderOptions()
@@ -37,38 +39,38 @@ export default function CanvasCalculations({
     const categoryClassNames = getCategoryClassNames(classNames);
 
     const selectTypes = [{
-        title: "Class Name",
+        title: t("cannedReports:CLASS_NAME"),
         options: categoryClassNames,
         key: 'className',
         tooltip: tooltip_varClassName,
         isRequired: true,
         type: "expressionEditor"
     }, {
-        title: "Calculation",
+        title: t("cannedReports:CALCULATION"),
         options: calculationOptions,
         key: 'calculation',
         tooltip: tooltip_varCalculation,
         isRequired: true,
         placement: 'left'
     }, {
-        title: "Reset Type",
+        title: t("cannedReports:RESET_TYPE"),
         options: resetType,
         key: "resetType",
         tooltip: tooltip_varResetType,
         isRequired: true,
     }, {
-        title: "Reset Group",
+        title: t("cannedReports:RESET_GROUP"),
         options: fromAdvanceComp ? groupOptions : groupProperties.options,
         key: 'resetGroup',
         tooltip: tooltip_varResetGroup,
         placement: 'left'
     }, {
-        title: "Increment",
+        title: t("cannedReports:INCREMENT"),
         options: incrementType,
         key: 'increment',
         tooltip: tooltip_varIncrement
     }, {
-        title: "increment Group",
+        title: t("cannedReports:INCREMENT_GROUP"),
         options: fromAdvanceComp ? groupOptions : groupProperties.options,
         key: 'incrementGroup',
         tooltip: tooltip_varIncrementGroup,
@@ -76,34 +78,34 @@ export default function CanvasCalculations({
     }];
 
     const inputTypes = [{
-        label: "Expression",
+        label: t("cannedReports:EXPRESSION"),
         key: 'expression',
         tooltip: tooltip_varExpression,
         isRequired: true,
         expressionEditor: true
     }, {
-        label: "Initial Value Expression",
+        label: t("cannedReports:INITIAL_VALUE_EXPRESSION"),
         key: 'initialValueExp',
         tooltip: tooltip_varInitialValueExpression,
         expressionEditor: true
     }, {
-        label: "Increment Factory ClassName",
+        label: t("cannedReports:INCREMENT_FACTORY_CLASSNAME"),
         key: 'incrementFactoryClassName',
         tooltip: tooltip_varIncrementFactoryClassName
     }];
 
     function onSave() {
         if (keyValuePairs.name?.includes('"') || keyValuePairs.name?.includes("'")) {
-            Notify.warning({ message: 'Variable name is not valid, Please rectify it' });
+            Notify.warning({ message: t("cannedReports:VARIABLE_NAME_INVALID") });
         } else if (keyValuePairs.name && keyValuePairs.className && keyValuePairs.calculation && keyValuePairs.resetType && keyValuePairs.expression) {
             if (typeof saveCB === 'function' && fromAdvanceComp) {
                 saveCB(keyValuePairs);
                 return;
             }
             dispatch(hcrActions.setHcrCanvasCalculations({ saveOption: true }));
-            Notify.success({ message: 'Variable updated succesfully' });
+            Notify.success({ message: t("cannedReports:VARIABLE_UPDATED_SUCCESSFULLY") });
         } else {
-            Notify.warning({ message: 'Please fill up all the mandatory fields' });
+            Notify.warning({ message: t("cannedReports:PLEASE_FILL_MANDATORY_FIELDS") });
         }
     }
 
@@ -122,7 +124,7 @@ export default function CanvasCalculations({
 
     return <>
         {!fromAdvanceComp && <SelectField
-            label={<div className={`property-label`}>{getLabel({ label: "Select Calculation", tooltip: tooltip_selectCalcutations })}</div>}
+            label={<div className={`property-label`}>{getLabel({ label: t("cannedReports:SELECT_CALCULATION"), tooltip: tooltip_selectCalcutations })}</div>}
             value={selectCalculation}
             options={options.map(opt => {
                 return {
@@ -136,7 +138,7 @@ export default function CanvasCalculations({
             }}
         />}
         <InputFiled
-            label={getLabel({ label: 'Name', tooltip: tooltip_Name, isRequired: true })}
+            label={getLabel({ label: t('common:NAME'), tooltip: tooltip_Name, isRequired: true })}
             value={keyValuePairs.name || ''}
             onChange={(value) => {
                 dispatch(hcrActions.setHcrCanvasCalculations({ isKeyValuePair: true, key: 'name', value }))
@@ -217,9 +219,9 @@ export default function CanvasCalculations({
             />
         })}
         <Space>
-            <Button type="link" onClick={onClear}>Clear</Button>
-            <Button type="link" onClick={onSave}>Save</Button>
-            <Button disabled={fromAdvanceComp ? isEmpty(editValues) : !selectCalculation} type="link" onClick={onDelete}>Delete</Button>
+            <Button type="link" onClick={onClear}>{t("common:CLEAR")}</Button>
+            <Button type="link" onClick={onSave}>{t("common:SAVE")}</Button>
+            <Button disabled={fromAdvanceComp ? isEmpty(editValues) : !selectCalculation} type="link" onClick={onDelete}>{t("common:DELETE")}</Button>
         </Space>
     </>
 }

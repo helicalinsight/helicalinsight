@@ -1,15 +1,16 @@
+import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import { hcrActions } from "../../../../redux/actions";
 import { getMargin } from "../../hcrHelperMethods";
 
-const directions = [
-    { label: 'Top', key: 'top' },
-    { label: 'Bottom', key: 'bottom' },
-    { label: 'Left', key: 'left' },
-    { label: 'Right', key: 'right' }
-];
-
 export default function CanvasMargin({ InputNumberFiled, dispatch, getLabel }) {
+    const { t } = useTranslation();
+    const directions = [
+        { label: t('common:TOP'), key: 'top' },
+        { label: t('common:BOTTOM'), key: 'bottom' },
+        { label: t('common:LEFT'), key: 'left' },
+        { label: t('common:RIGHT'), key: 'right' }
+    ];
     const activeTab = useSelector(state => state.cannedReports.present.hcrTabData.panes.find(pane => pane.key === state.cannedReports.present.hcrTabData.activeKey)) || {};
     const { canvasProperties } = activeTab;
     const { margin } = canvasProperties;

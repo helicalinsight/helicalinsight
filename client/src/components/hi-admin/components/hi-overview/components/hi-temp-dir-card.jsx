@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Row,
   Col,
@@ -30,7 +31,9 @@ import LoadingBar from "../../../../common/components/hi-loading-bar";
 import PopconfirmBody from "../../../../common/components/Hi-Popconfirm";
 import formatDate from "../../../../common/components/formatDate";
 import CustomSkeletonCard from "../../../../common/custom-icons/CustomSkeletons/CustomSkeletoncard";
+import { getRtlPlacement } from "../../../../../i18n/direction";
 const HITempDirCard = ({ handleAbort, apiRef }) => {
+  const { t } = useTranslation();
   const tempData = useSelector((state) => state.admin?.tempData);
   const isFetched = useSelector((state) => state.admin?.isFetched?.tempData);
   const [visible, setVisible] = useState(false);
@@ -42,7 +45,7 @@ const HITempDirCard = ({ handleAbort, apiRef }) => {
     ? tempData?.tempFileArray.reduce((total, obj) => obj.fileSize + total, 0)
     : undefined;
 
-  const tempTooltip = <span>No. of temporary files</span>;
+  const tempTooltip = <span>{t("admin:NO_OF_TEMP_FILES")}</span>;
   const Notify = notify(dispatch);
 
   useEffect(() => {
@@ -98,7 +101,7 @@ const HITempDirCard = ({ handleAbort, apiRef }) => {
 
   const columns = [
     {
-      title: () => <Tooltip title="File Name">File Name</Tooltip>,
+      title: () => <Tooltip title={t("admin:FILE_NAME")}>{t("admin:FILE_NAME")}</Tooltip>,
       dataIndex: "fileName",
       className: "sorter-no-tooltip table-ellipsis",
       render: (path) => (
@@ -108,7 +111,7 @@ const HITempDirCard = ({ handleAbort, apiRef }) => {
       ),
     },
     {
-      title: () => <Tooltip title="Size">Size</Tooltip>,
+      title: () => <Tooltip title={t("common:SIZE")}>{t("common:SIZE")}</Tooltip>,
       dataIndex: "fileSize",
       className: "sorter-no-tooltip table-ellipsis",
       render: (path) => (
@@ -118,7 +121,7 @@ const HITempDirCard = ({ handleAbort, apiRef }) => {
       ),
     },
     {
-      title: () => <Tooltip title="Created At">Created At</Tooltip>,
+      title: () => <Tooltip title={t("admin:CREATED_AT")}>{t("admin:CREATED_AT")}</Tooltip>,
       dataIndex: "lastModified",
       className: "sorter-no-tooltip table-ellipsis",
       render: (path) => (
@@ -160,7 +163,7 @@ const HITempDirCard = ({ handleAbort, apiRef }) => {
       ) : (
         <Card
           size="small"
-          title={<div data-testid="hi-temp-directory-title">Temp Directory</div>}
+          title={<div data-testid="hi-temp-directory-title">{t("admin:TEMP_DIRECTORY")}</div>}
           className="hi-overview hi-overview-border-box"
           hoverable={isFetched}
           extra={
@@ -170,7 +173,7 @@ const HITempDirCard = ({ handleAbort, apiRef }) => {
 
                   title={
                     <span className="tooltip-refresh">
-                      View temp resources/files
+                      {t("admin:VIEW_TEMP_FILES")}
                     </span>
                   }
                   placement="left"
@@ -186,10 +189,10 @@ const HITempDirCard = ({ handleAbort, apiRef }) => {
                   data-testid="hi-temp-dir-card-drawer-title"
                   title={
                     <span className="hi-drawer-title">
-                      Application Temp Files
+                      {t("admin:APPLICATION_TEMP_FILES")}
                     </span>
                   }
-                  placement="right"
+                  placement={getRtlPlacement("right")}
                   width={"60%"}
                   className="my-drawer"
                   onClose={onClose}
@@ -215,16 +218,16 @@ const HITempDirCard = ({ handleAbort, apiRef }) => {
                           >
                             {!selectedTempFiles.length
                               ? tempData?.tempFileArray?.length
-                                ? "Delete All"
-                                : `Delete Selected (${selectedTempFiles.length})`
-                              : `Delete Selected (${selectedTempFiles.length})`}
+                                ? t("admin:DELETE_ALL")
+                                : t("admin:DELETE_SELECTED_COUNT", { count: selectedTempFiles.length })
+                              : t("admin:DELETE_SELECTED_COUNT", { count: selectedTempFiles.length })}
                           </Button>
                         </Popconfirm>
                         : <Button
                           disabled={disabledButtonCheck}
 
                         >
-                          {`Delete Selected (${selectedTempFiles.length})`}
+                          {t("admin:DELETE_SELECTED_COUNT", { count: selectedTempFiles.length })}
                         </Button>}</>
                   }
                 >
@@ -254,7 +257,7 @@ const HITempDirCard = ({ handleAbort, apiRef }) => {
                 <Tooltip
                   title={
                     <span className="tooltip-refresh">
-                      Delete all temp resources older than 24hrs
+                      {t("admin:DELETE_TEMP_FILES_OLDER_24H")}
                     </span>
                   }
                   placement="left"
@@ -276,7 +279,7 @@ const HITempDirCard = ({ handleAbort, apiRef }) => {
               </Col>
               <Col>
                 <Tooltip
-                  title={<span className="tooltip-refresh">Refresh</span>}
+                  title={<span className="tooltip-refresh">{t("common:REFRESH")}</span>}
                   placement="left"
                 >
                   <SyncOutlined
@@ -303,7 +306,7 @@ const HITempDirCard = ({ handleAbort, apiRef }) => {
             <Row className="hi-overview-antdrow" justify="space-between">
               <Col span={20}>
                 <p data-testid="hi-temp-dir-card-total" className="hi-overview-main-heading">
-                  Total temporary file(s)
+                  {t("admin:TOTAL_TEMP_FILES")}
                 </p>
               </Col>
               <Col>

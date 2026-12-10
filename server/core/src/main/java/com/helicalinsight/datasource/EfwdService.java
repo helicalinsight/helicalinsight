@@ -2,7 +2,6 @@ package com.helicalinsight.datasource;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
-import com.helicalinsight.datasource.managed.JdbcServiceImpl;
 import com.helicalinsight.callback.CallBack;
 import com.helicalinsight.datasource.managed.IJdbcService;
 import com.helicalinsight.efw.ApplicationProperties;
@@ -55,7 +54,7 @@ public class EfwdService implements IEfwdService {
                               @NotNull String dataMapTagContent, @NotNull ApplicationProperties applicationProperties) {
 
         QueryContext context = prepareQueryContext(httpRequestJson, connectionDetails, dataMapTagContent, applicationProperties);
-        JsonObject result = this.jdbcService.execute(context.connectionsFilePath, context.connectionId, context.sqlQuery);
+        JsonObject result = this.jdbcService.execute(context.connectionsFilePath, context.connectionId, context.sqlQuery, limit);
         if (logger.isDebugEnabled()) {
             logger.debug("The query has been successfully executed on the data source with the " + "given data map id");
         }
@@ -127,11 +126,8 @@ public class EfwdService implements IEfwdService {
         	sqlQuery= this.efwdQueryProcessor.getQuery2(dataMapFromEfwd,
         			new Gson().fromJson(httpRequestJson, JsonObject.class));        	
         String connectionsFilePath = JsonUtils.getGlobalConnectionsPath();
-        if (limit != null && (jdbcService instanceof JdbcServiceImpl)) {
-            ((JdbcServiceImpl) jdbcService).setLimit(limit);
-            if (processedLimitQuery != null) {
-                sqlQuery = processedLimitQuery;
-            }
+        if (limit != null && processedLimitQuery != null) {
+            sqlQuery = processedLimitQuery;
         }
         return new QueryContext(connectionId, connectionsFilePath, sqlQuery);
     }

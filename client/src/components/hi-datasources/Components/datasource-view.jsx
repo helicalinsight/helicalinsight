@@ -2,6 +2,7 @@ import requests from "../../../base/requests";
 import { ShareFinalModal } from "../../hi-fileBrowser/components";
 import notify from "../../hi-notifications/notify";
 import { useEffect, useRef, useState } from "react";
+import { useTranslation, Trans } from "react-i18next";
 import { fileBrowserActions } from "../../../redux/actions";
 import { updateMetadataState, appActions } from "../../../redux/actions";
 import { useDispatch, useSelector } from "react-redux";
@@ -44,11 +45,28 @@ import {calculateSerialNumber} from '../../../utils/table-utils';
 
 const getDeleteMessage = (deleteType, clickedRecordData) => {
   if (deleteType === "cascade") {
-    return <div>All the associated files with <strong>{clickedRecordData.name}</strong> will be deleted. Are you sure?</div>
+    return (
+      <div>
+        <Trans
+          i18nKey="datasource:CONFIRM_DELETE_CASCADE"
+          values={{ name: clickedRecordData.name }}
+          components={{ strong: <strong /> }}
+        />
+      </div>
+    );
   }
-  return <div>Are you sure you want to delete <strong>{clickedRecordData.name}</strong> datasource?</div>
-}
+  return (
+    <div>
+      <Trans
+        i18nKey="datasource:CONFIRM_DELETE_DATASOURCE"
+        values={{ name: clickedRecordData.name }}
+        components={{ strong: <strong /> }}
+      />
+    </div>
+  );
+};
 const DeleteConnection = (props) => {
+  const { t } = useTranslation();
   const { clickedRecordData, permissionLevel, record, setViewData, viewData } =
     props;
   const buttonRef = useRef();
@@ -125,7 +143,7 @@ const DeleteConnection = (props) => {
           }}
           placement="left"
         >
-          <Tooltip title="Delete" >
+          <Tooltip title={t("common:DELETE")} >
             <Button
               type="text"
               ref={buttonRef}
@@ -142,7 +160,7 @@ const DeleteConnection = (props) => {
         //   overlay={menu}
         //   trigger={["click"]}
         // >
-        <Tooltip title="Delete" >
+        <Tooltip title={t("common:DELETE")} >
           <Button
             disabled={permissionLevel < 4 ? true : false}
             type="text"
@@ -162,6 +180,7 @@ const DeleteConnection = (props) => {
 };
 
 const DataSourceView = () => {
+  const { t } = useTranslation();
   const [pageSize, setPageSize] = useState(10);
   const viewData = useSelector((store) => store.datasource.viewData);
   const isShareVisible = useSelector(
@@ -285,8 +304,16 @@ const DataSourceView = () => {
     }) => (
       <div style={{ padding: 8 }}>
         <Input
-          placeholder={`Search ${dataIndex === "orgName" ? "organization" : dataIndex
-            }`}
+          placeholder={t("datasource:SEARCH_COLUMN", {
+            column:
+              dataIndex === "orgName"
+                ? t("common:ORGANIZATION")
+                : dataIndex === "name"
+                ? t("common:NAME")
+                : dataIndex === "conn.id"
+                ? t("datasource:CONN_ID")
+                : dataIndex,
+          })}
           value={selectedKeys[0]}
           onChange={(e) =>
             setSelectedKeys(e.target.value ? [e.target.value] : [])
@@ -302,7 +329,7 @@ const DataSourceView = () => {
             size="small"
             style={{ width: 90 }}
           >
-            Search
+            {t("common:SEARCH")}
           </Button>
           <Button
             onClick={() => {
@@ -312,7 +339,7 @@ const DataSourceView = () => {
             size="small"
             style={{ width: 90 }}
           >
-            Reset
+            {t("common:RESET")}
           </Button>
         </Space>
       </div>
@@ -353,13 +380,13 @@ const DataSourceView = () => {
 
   const columns = [
     {
-      title: "S No",
+      title: t("datasource:S_NO"),
       key: "sno",
       width: 60,
       render: (value, item, index) => calculateSerialNumber(page, pageSize, index),
     },
     {
-      title: "Name",
+      title: t("common:NAME"),
       key: "Name",
       width: 150,
       dataIndex: "name",
@@ -383,7 +410,7 @@ const DataSourceView = () => {
       ),
     },
     {
-      title: "Conn.Id",
+      title: t("datasource:CONN_ID"),
       key: "Conn.Id",
       // dataIndex:"conn.id",
       width: 120,
@@ -401,7 +428,7 @@ const DataSourceView = () => {
       checkIfGroovyPlain(clickedActiveDatabaseData || {})
       ? [
         {
-          title: "Dir",
+          title: t("datasource:DIR"),
           key: "Dir",
           width: 100,
           ellipsis: true,
@@ -415,19 +442,19 @@ const DataSourceView = () => {
       : []),
     ,
     {
-      title: "Actions",
+      title: t("common:ACTIONS"),
       key: "Actions",
       // width: "50%",
       render: (text, record) => {
         const { permissionLevel } = record;
         return permissionLevel ? (
           <>
-            <Tooltip title="Test">
+            <Tooltip title={t("common:TEST")}>
               <Button loading={isTestServiceProcessing.loading && isTestServiceProcessing.id === record.data.id} type="text" onClick={() => handleQuickTest(record)}>
-                Test
+                {t("common:TEST")}
               </Button>
             </Tooltip>
-            <Tooltip title="Edit">
+            <Tooltip title={t("common:EDIT")}>
               <Button
                 type="text"
                 disabled={permissionLevel < 3 ? true : false}
@@ -435,7 +462,7 @@ const DataSourceView = () => {
                 onClick={() => handleEdit(record)}
               />
             </Tooltip>
-            <Tooltip title="Delete">
+            <Tooltip title={t("common:DELETE")}>
               <DeleteConnection
                 permissionLevel={permissionLevel}
                 clickedRecordData={clickedRecordData}
@@ -444,7 +471,7 @@ const DataSourceView = () => {
                 record={record}
               />
             </Tooltip>
-            <Tooltip title="Share">
+            <Tooltip title={t("common:SHARE")}>
               <Button
                 type="text"
                 disabled={permissionLevel < 5 ? true : false}
@@ -452,7 +479,7 @@ const DataSourceView = () => {
                 icon={<ShareAltOutlined />}
               />
             </Tooltip>
-            <Tooltip title="Create Metadata">
+            <Tooltip title={t("datasource:CREATE_METADATA")}>
               <Button
                 type="text"
                 icon={<InsertRowBelowOutlined />}

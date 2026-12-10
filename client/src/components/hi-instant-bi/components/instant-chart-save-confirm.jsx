@@ -1,8 +1,11 @@
 import React, { useEffect, useState } from "react";
 import { Button, Input, Modal, Typography } from "antd";
+import { useTranslation } from "react-i18next";
+import i18n from "../../../i18n";
 import { namesByItemIdFromDrafts } from "../utils/save-instant-dashboard";
 
 export const InstantChartSaveConfirmBody = ({ location, drafts, namesRef }) => {
+  const { t } = useTranslation();
   const [showNames, setShowNames] = useState(false);
   const [rows, setRows] = useState(drafts || []);
 
@@ -25,15 +28,15 @@ export const InstantChartSaveConfirmBody = ({ location, drafts, namesRef }) => {
   return (
     <div style={{ padding: "8px 6px 0" }}>
       <Typography.Paragraph style={{ marginBottom: 8 }}>
-        {`${(drafts || []).length} reports are being saved in the provided location.`}
+        {t("instantBi:REPORTS_SAVING_IN_LOCATION", { count: (drafts || []).length })}
       </Typography.Paragraph>
       {location ? (
         <Typography.Text type="secondary" style={{ display: "block", marginBottom: 8 }}>
           {location}
         </Typography.Text>
       ) : null}
-      <Button type="link" style={{ paddingLeft: 0 }} onClick={() => setShowNames((value) => !value)}>
-        {showNames ? "Hide names" : "Show names"}
+      <Button type="link" style={{ paddingInlineStart: 0 }} onClick={() => setShowNames((value) => !value)}>
+        {showNames ? t("instantBi:HIDE_NAMES") : t("instantBi:SHOW_NAMES")}
       </Button>
       {showNames ? (
         <div style={{ maxHeight: 240, overflowY: "auto", marginTop: 4 }}>
@@ -42,7 +45,7 @@ export const InstantChartSaveConfirmBody = ({ location, drafts, namesRef }) => {
               key={row.id}
               value={row.name}
               style={{ marginBottom: 8 }}
-              placeholder={`Report ${index + 1}`}
+              placeholder={t("instantBi:REPORT_PLACEHOLDER", { index: index + 1 })}
               onChange={(event) => updateName(row.id, event.target.value)}
             />
           ))}
@@ -60,12 +63,12 @@ export const confirmInstantInlineChartSaves = ({ location, drafts = [] }) =>
     }
     const namesRef = { current: drafts };
     Modal.confirm({
-      title: `${drafts.length} reports are being saved in the provided location`,
+      title: i18n.t("instantBi:REPORTS_SAVING_IN_LOCATION_TITLE", { count: drafts.length }),
       icon: <></>,
       closable: true,
       width: 520,
-      okText: "Save",
-      cancelText: "Cancel",
+      okText: i18n.t("common:SAVE"),
+      cancelText: i18n.t("common:CANCEL"),
       bodyStyle: { padding: "14px 10px" },
       content: (
         <InstantChartSaveConfirmBody

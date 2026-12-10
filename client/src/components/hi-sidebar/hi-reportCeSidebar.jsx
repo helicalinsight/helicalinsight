@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import { Collapse, Space, Button, Skeleton } from "antd";
 import { PlusOutlined, CaretRightOutlined } from "@ant-design/icons";
 import { v4 as uuidv4 } from "uuid";
@@ -123,6 +124,7 @@ export const handleAddParameters = (e, dispatch, parametersData) => {
 };
 
 const HIReportCeSidebar = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const dataSourceData = useSelector((store) => store.reportCe.dataSourceData);
   const parametersData = useSelector((store) => store.reportCe.parametersData);
@@ -245,7 +247,7 @@ const HIReportCeSidebar = () => {
           >
             <Panel
               header={[
-                <span className="report-title">Data Source</span>,
+                <span className="report-title">{t('reportTranslation:DATA_SOURCE')}</span>,
                 <span className="add-icon">
                   <PlusOutlined
                     onClick={(e) =>
@@ -259,7 +261,7 @@ const HIReportCeSidebar = () => {
               <DataSources />
             </Panel>
             <Panel
-              header={[<span className="report-title">Dashboard Layout</span>]}
+              header={[<span className="report-title">{t('reportTranslation:DASHBOARD_LAYOUT')}</span>]}
               key="2"
             >
               <Space>
@@ -269,7 +271,7 @@ const HIReportCeSidebar = () => {
             </Panel>
             <Panel
               header={[
-                <span className="report-title">Parameter</span>,
+                <span className="report-title">{t('reportTranslation:PARAMETER')}</span>,
                 <span>
                   <PlusOutlined
                     className="add-icon"
@@ -285,7 +287,7 @@ const HIReportCeSidebar = () => {
             </Panel>
             <Panel
               header={[
-                <span className="report-title">Report</span>,
+                <span className="report-title">{t('reportTranslation:REPORT')}</span>,
                 <span>
                   <PlusOutlined
                     className="add-icon"
@@ -298,7 +300,7 @@ const HIReportCeSidebar = () => {
               <Report />
             </Panel>
           </Collapse>
-          <Button onClick={handleEdit}>Edit</Button>
+          <Button onClick={handleEdit}>{t('common:EDIT')}</Button>
         </>
       ) : (
         <Skeleton />

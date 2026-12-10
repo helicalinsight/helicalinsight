@@ -18,6 +18,8 @@ import notify from '../../../../../hi-notifications/notify';
 import constants from '../../../../../../constants';
 import { mapTablesColumnsWithUniqueKey } from '../securityHelperMethods';
 import PopconfirmBody from '../../../../../common/components/Hi-Popconfirm';
+import i18n from '../../../../../../i18n';
+import { getRtlPlacement } from '../../../../../../i18n/direction';
 
 const { Paragraph } = Typography;
 
@@ -46,7 +48,7 @@ export const deleteAllConfirm = ({
 		return newExpandedKeys;
 	});
 	dispatch(metadataSecurityDeleteSelectedAll(deletedExps));
-	selectedKeys.length && message.success('Expressions deleted successfully.');
+	selectedKeys.length && message.success(i18n.t('metadata:EXPRESSIONS_DELETED_SUCCESSFULLY'));
 	setSelectedKeys([]);
 };
 
@@ -77,7 +79,7 @@ const deleteConfirm = ({
 	// message.success('Expression deleted successfully.');
 	notify(dispatch).success({
 		type: 'Network Call',
-		message: 'Expression Deleted Successfully.'
+		message: i18n.t('metadata:EXPRESSION_DELETED_SUCCESSFULLY')
 	});
 };
 
@@ -103,11 +105,27 @@ export const handleExpressionTabColDelete = ({mappedTablesColumns, record }) => 
 	})
 }
 
-export const columns = ({ tables, getSecurityTableData, mode }) => {
+export const columns = ({ tables, getSecurityTableData, mode, t = i18n.t.bind(i18n) }) => {
+	const columnTitleMap = {
+		'Expression Name': t('metadata:EXPRESSION_NAME'),
+		'Entity Names': t('metadata:ENTITY_NAMES'),
+		'Expression Type': t('metadata:EXPRESSION_TYPE'),
+		'Access Type': t('metadata:ACCESS_TYPE'),
+		'Execution Type': t('metadata:EXECUTION_TYPE')
+	};
+	const tooltipHeaderMap = {
+		'Table Name': t('metadata:TABLE_NAME'),
+		'Column Name': t('metadata:COLUMN_NAME'),
+		Alias: t('metadata:ALIAS'),
+		Datasource: t('metadata:DATASOURCE'),
+		Id: t('metadata:ID'),
+		Original: t('metadata:ORIGINAL')
+	};
 	let columnsData = [ Table.SELECTION_COLUMN ];
 	[ 'Expression Name', 'Entity Names', 'Expression Type', 'Access Type', 'Execution Type' ].forEach((ele) => {
+		const translatedTitle = columnTitleMap[ele] || ele;
 		columnsData.push({
-			title: () => <Tooltip mouseEnterDelay={constants.mouseEnterDelay} title={ele}>{ele}</Tooltip>,
+			title: () => <Tooltip mouseEnterDelay={constants.mouseEnterDelay} title={translatedTitle}>{translatedTitle}</Tooltip>,
 			dataIndex: ele,
 			key: ele,
 			className: 'table-ellipsis',
@@ -146,10 +164,10 @@ export const columns = ({ tables, getSecurityTableData, mode }) => {
 							title={ele === 'Entity Names' ?  <table className='security-validate-tooltip-table'>
 							<tbody>
 								 <tr>
-								 {tooltipItems.map(tooltipItem => <th>{tooltipItem}</th>)}
+								 {tooltipItems.map(tooltipItem => <th key={tooltipItem}>{tooltipHeaderMap[tooltipItem] || tooltipItem}</th>)}
 								</tr>
 								{record.tooltipInfo?.map(tooltipInfoObj => <tr key={tooltipInfoObj?.key}>
-									{tooltipItems.map(tooltipItem => <td key={tooltipInfoObj?.key}>{tooltipInfoObj[tooltipItem === 'Table Name' ? (record['Expression Type'] === 'column' ? 'Table' : 'Name') : (tooltipItem === 'Column Name' ? 'Name' : tooltipItem)] || (tooltipItem === 'Original' ? tooltipInfoObj['Name'] : '')}</td>)}
+									{tooltipItems.map(tooltipItem => <td key={`${tooltipInfoObj?.key}_${tooltipItem}`}>{tooltipInfoObj[tooltipItem === 'Table Name' ? (record['Expression Type'] === 'column' ? 'Table' : 'Name') : (tooltipItem === 'Column Name' ? 'Name' : tooltipItem)] || (tooltipItem === 'Original' ? tooltipInfoObj['Name'] : '')}</td>)}
 								</tr>)}
 							</tbody>
 						</table> :  name}
@@ -163,7 +181,7 @@ export const columns = ({ tables, getSecurityTableData, mode }) => {
 						{isTabColDelete && (
 							<Tooltip
 								placement="top"
-								title="The following table/column is not included in the metadata panel, Please include it or discard this expression."
+								title={t('metadata:INVALID_EXPRESSION_ENTITY_TOOLTIP')}
 							>
 								<QuestionCircleOutlined />
 							</Tooltip>
@@ -174,7 +192,7 @@ export const columns = ({ tables, getSecurityTableData, mode }) => {
 		});
 	});
 	columnsData.push({
-		title: () => <Tooltip mouseEnterDelay={constants.mouseEnterDelay} title="Actions">Actions</Tooltip>, //'Actions',
+		title: () => <Tooltip mouseEnterDelay={constants.mouseEnterDelay} title={t('common:ACTIONS')}>{t('common:ACTIONS')}</Tooltip>, //'Actions',
 		dataIndex: 'Actions',
 		key: 'Actions',
 		width: 100,
@@ -194,7 +212,8 @@ export const validatedTableData = ({
 	filterbyData = [],
 	setSelectedKeys,
 	dispatch,
-	edit, isValidatedTableShow, isApplyDisabled, tables, mode
+	edit, isValidatedTableShow, isApplyDisabled, tables, mode,
+	t = i18n.t.bind(i18n)
 }) => {
 	// return [];
 	let data = [];
@@ -258,7 +277,7 @@ export const validatedTableData = ({
 							className="table-action"
 						/>
 						<Popconfirm
-						 title ={<PopconfirmBody intent="delete" description={"Are you sure you want to delete security expression? You cannot undo the action."} />}
+						 title ={<PopconfirmBody intent="delete" description={t('metadata:CONFIRM_DELETE_EXPRESSION')} />}
 							onConfirm={() =>
 								deleteConfirm({
 									ele,
@@ -269,9 +288,9 @@ export const validatedTableData = ({
 									setExpandedKeys
 								})}
 							onCancel={deleteCancel}
-							okText="Ok"
-							cancelText="Cancel"
-							placement='left'
+							okText={t('common:OK')}
+							cancelText={t('common:CANCEL')}
+							placement={getRtlPlacement('left', i18n.language)}
 						>
 							<DeleteOutlined className="table-action" />
 						</Popconfirm>

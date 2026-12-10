@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useDispatch } from "react-redux";
 import {
   List,
@@ -110,6 +111,7 @@ const FileTypeIcon = ({ fileName, fileType }) => (
 );
 
 const HIConfigurations = ({ apiRef }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const Notify = notify(dispatch);
 
@@ -149,8 +151,8 @@ const HIConfigurations = ({ apiRef }) => {
       (error) => {
         setListLoading(false);
         Notify.error({
-          type: "Configurations",
-          message: error?.message || "Failed to load configuration files",
+          type: t("admin:CONFIGURATIONS"),
+          message: error?.message || t("admin:FAILED_TO_LOAD_CONFIG_FILES"),
         });
       }
     );
@@ -253,8 +255,8 @@ const HIConfigurations = ({ apiRef }) => {
           (error) => {
             setReadLoading(false);
             Notify.error({
-              type: "Configurations",
-              message: error?.message || `Failed to read ${fileMeta.name}`,
+              type: t("admin:CONFIGURATIONS"),
+              message: error?.message || t("admin:FAILED_TO_READ_FILE", { name: fileMeta.name }),
             });
           }
         );
@@ -274,8 +276,8 @@ const HIConfigurations = ({ apiRef }) => {
         payload = editorTextToSaveContent(type, content);
       } catch (error) {
         Notify.error({
-          type: "Configurations",
-          message: error?.message || "Invalid editor content",
+          type: t("admin:CONFIGURATIONS"),
+          message: error?.message || t("admin:INVALID_EDITOR_CONTENT"),
         });
         return;
       }
@@ -292,8 +294,8 @@ const HIConfigurations = ({ apiRef }) => {
       (res) => {
         setSaving(false);
         Notify.success({
-          type: "Configurations",
-          message: res?.message || "File Saved Successfully",
+          type: t("admin:CONFIGURATIONS"),
+          message: res?.message || t("admin:FILE_SAVED_SUCCESS"),
         });
         if (typeof content === "string") {
           setRawContent(content);
@@ -309,8 +311,8 @@ const HIConfigurations = ({ apiRef }) => {
       (error) => {
         setSaving(false);
         Notify.error({
-          type: "Configurations",
-          message: error?.message || "Failed to save file",
+          type: t("admin:CONFIGURATIONS"),
+          message: error?.message || t("admin:FAILED_TO_SAVE_FILE"),
         });
       }
     );
@@ -385,7 +387,7 @@ const HIConfigurations = ({ apiRef }) => {
 
   const renderEditor = () => {
     if (!selectedFile) {
-      return <Empty description="Select a configuration file to edit" />;
+      return <Empty description={t("admin:SELECT_CONFIG_FILE_TO_EDIT")} />;
     }
     if (readLoading) {
       return (
@@ -396,7 +398,7 @@ const HIConfigurations = ({ apiRef }) => {
     }
 
     if (!filePayload) {
-      return <Empty description="Unable to load file content" />;
+      return <Empty description={t("admin:UNABLE_TO_LOAD_FILE_CONTENT")} />;
     }
 
     if (forceRawEditor) {
@@ -443,7 +445,7 @@ const HIConfigurations = ({ apiRef }) => {
       editorUi?.title ||
       selectedFile?.title ||
       selectedFile?.name ||
-      "Editor"
+      t("admin:EDITOR")
   );
 
   const editorDescription =
@@ -471,17 +473,17 @@ const HIConfigurations = ({ apiRef }) => {
               allowClear
               autoFocus
               size="small"
-              placeholder="Search file"
+              placeholder={t("admin:SEARCH_FILE")}
               value={fileFilter}
               onChange={(event) => setFileFilter(event.target.value)}
               className="hi-config-file-search-inline"
               prefix={<SearchOutlined />}
             />
           ) : (
-            <Title level={5}>Search file</Title>
+            <Title level={5}>{t("admin:SEARCH_FILE")}</Title>
           )}
           <Space size={4} className="hi-config-file-panel-actions">
-            <Tooltip title={searchOpen ? "Hide search" : "Search files"}>
+            <Tooltip title={searchOpen ? t("admin:HIDE_SEARCH") : t("admin:SEARCH_FILES")}>
               <Button
                 icon={searchOpen ? <CloseOutlined /> : <SearchOutlined />}
                 size="small"
@@ -497,7 +499,7 @@ const HIConfigurations = ({ apiRef }) => {
                 }}
               />
             </Tooltip>
-            <Tooltip title="Refresh">
+            <Tooltip title={t("common:REFRESH")}>
               <Button
                 icon={<SyncOutlined spin={listLoading} />}
                 onClick={() => {
@@ -564,7 +566,7 @@ const HIConfigurations = ({ apiRef }) => {
               ))}
             </Collapse>
           ) : (
-            <Empty description="No configuration files found" image={Empty.PRESENTED_IMAGE_SIMPLE} />
+            <Empty description={t("admin:NO_CONFIG_FILES_FOUND")} image={Empty.PRESENTED_IMAGE_SIMPLE} />
           )}
         </Spin>
       </ResizePanel>
@@ -603,7 +605,7 @@ const HIConfigurations = ({ apiRef }) => {
                 setForceRawEditor((prev) => !prev);
               }}
             >
-              {forceRawEditor ? "See form" : "Edit"}
+              {forceRawEditor ? t("admin:SEE_FORM") : t("common:EDIT")}
             </Button>
           ) : null}
         </div>

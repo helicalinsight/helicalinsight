@@ -1,5 +1,6 @@
 import { InfoCircleOutlined } from "@ant-design/icons";
 import { Collapse, Tooltip } from "antd";
+import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import CanvasCalculations from "./hcrCanvasCalculations";
 import CanvasMargin from "./hcrCanvasMargin";
@@ -11,8 +12,10 @@ import CanvasPageStyles from "./hcrPageStyles";
 import CanvasExportProperties from "./hcrCanvasExportProperties";
 import { getLabel } from "../hcrCanvasPaneHelperMethods";
 import JRXMLProperties from "./hcrJRXMLProperties";
+import { getRtlPlacement } from "../../../../i18n/direction";
 
 export default function HCRCanvasProperty({ EditorPanels }) {
+  const { t, i18n } = useTranslation();
   const { InputFiled, Position, InputNumberFiled, Size, SelectField } =
     EditorPanels;
   const designerProperties = useSelector(
@@ -67,10 +70,16 @@ export default function HCRCanvasProperty({ EditorPanels }) {
 
     return (
       <div className="tooltip-container">
-        page width : {displayWidth}px, page height : {displayHeight}px, page
-        margins top : {marginTop}px, bottom : {marginBottom}px, left :{" "}
-        {marginLeft}px, right : {marginRight}px, editable page width :{" "}
-        {editableW}px, editable page height : {editableH}px
+        {t("cannedReports:PAGE_SETUP_DIMENSIONS_TOOLTIP", {
+          width: displayWidth,
+          height: displayHeight,
+          top: marginTop,
+          bottom: marginBottom,
+          left: marginLeft,
+          right: marginRight,
+          editableW,
+          editableH,
+        })}
       </div>
     );
   };
@@ -81,8 +90,8 @@ export default function HCRCanvasProperty({ EditorPanels }) {
         <Collapse.Panel
           header={
             <span className="canvas-property-title">
-              Page Setup
-              <Tooltip placement="left" title={renderTooltipContent()}>
+              {t("cannedReports:PAGE_SETUP")}
+              <Tooltip placement={getRtlPlacement("left", i18n.language)} title={renderTooltipContent()}>
                 <InfoCircleOutlined />
               </Tooltip>
             </span>
@@ -100,7 +109,7 @@ export default function HCRCanvasProperty({ EditorPanels }) {
       </Collapse>
       <Collapse size={"small"} className="canvas-property-collapse">
         <Collapse.Panel
-          header={<span className="canvas-property-title">Margin</span>}
+          header={<span className="canvas-property-title">{t("cannedReports:MARGIN")}</span>}
           key={"margin"}
         >
           <CanvasMargin
@@ -113,7 +122,7 @@ export default function HCRCanvasProperty({ EditorPanels }) {
       <Collapse size={"small"} className="canvas-property-collapse">
         <Collapse.Panel
           header={
-            <span className="canvas-property-title">Page Properties</span>
+            <span className="canvas-property-title">{t("cannedReports:PAGE_PROPERTIES")}</span>
           }
           key={"pageProperties"}
         >
@@ -129,7 +138,7 @@ export default function HCRCanvasProperty({ EditorPanels }) {
       </Collapse>
       <Collapse size={"small"} className="canvas-property-collapse">
         <Collapse.Panel
-          header={<span className="canvas-property-title">Calculations</span>}
+          header={<span className="canvas-property-title">{t("cannedReports:CALCULATIONS")}</span>}
           key={"calculations"}
         >
           <CanvasCalculations
@@ -147,7 +156,7 @@ export default function HCRCanvasProperty({ EditorPanels }) {
       <Collapse size={"small"} className="canvas-property-collapse">
         <Collapse.Panel
           header={
-            <span className="canvas-property-title">Preview Parameters</span>
+            <span className="canvas-property-title">{t("cannedReports:PREVIEW_PARAMETERS")}</span>
           }
           key={"previewParameters"}
         >
@@ -162,7 +171,7 @@ export default function HCRCanvasProperty({ EditorPanels }) {
       <Collapse size={"small"} className="canvas-property-collapse">
         <Collapse.Panel
           header={
-            <span className="canvas-property-title">Group Properties</span>
+            <span className="canvas-property-title">{t("cannedReports:GROUP_PROPERTIES")}</span>
           }
           key={"previewParameters"}
         >
@@ -176,7 +185,7 @@ export default function HCRCanvasProperty({ EditorPanels }) {
       </Collapse>
       <Collapse size={"small"} className="canvas-property-collapse">
         <Collapse.Panel
-          header={<span className="canvas-property-title">Page Styles</span>}
+          header={<span className="canvas-property-title">{t("cannedReports:PAGE_STYLES")}</span>}
           key={"pageStyles"}
         >
           <CanvasPageStyles
@@ -191,7 +200,7 @@ export default function HCRCanvasProperty({ EditorPanels }) {
       <Collapse size={"small"} className="canvas-property-collapse">
         <Collapse.Panel
           header={
-            <span className="canvas-property-title">Report Properties</span>
+            <span className="canvas-property-title">{t("cannedReports:REPORT_PROPERTIES")}</span>
           }
           key={"exportProperties"}
         >
@@ -207,7 +216,7 @@ export default function HCRCanvasProperty({ EditorPanels }) {
       <Collapse size={"small"} className="canvas-property-collapse">
         <Collapse.Panel
           header={
-            <span className="canvas-property-title">Miscellaneous</span>
+            <span className="canvas-property-title">{t("cannedReports:MISCELLANEOUS")}</span>
           }
           key={"jrxml"}
         >

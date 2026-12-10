@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Button, Col, Row, Skeleton, Table, Input, Tooltip, Typography } from "antd";
 import { VList } from "virtuallist-antd";
 import hotkeys from 'hotkeys-js';
@@ -36,6 +37,7 @@ const { Text } = Typography
 let env = process.env.NODE_ENV;
 
 const MetadataArea = (props) => {
+  const { t } = useTranslation();
   const [, setParentHeight] = useState(450);
   const handleResize = () => {
     const parent = document.querySelector(".hr-sidebar");
@@ -148,19 +150,19 @@ const MetadataArea = (props) => {
   vc = env === "test" ? {} : vc;
   // console.log(matadataTablesList);
   return (
-    <ErrorFallback {...props} errTemplate="There is some error in Metadata" >
+    <ErrorFallback {...props} errTemplate={t('reportTranslation:ERROR_IN_METADATA')} >
       <div className="hr-metadata-container">
         {!isInstantBI && <Input.Group>
           <Input
             disabled={isCubeLikeModule ? !Object.keys(metadata).length : !metadata}
             className="hr-md-search"
             value={searchText}
-            placeholder="search tables or columns"
+            placeholder={t('reportTranslation:SEARCH_TABLES_OR_COLUMNS')}
             onChange={onSearch}
           />
           <TutorialInfo elementKey="hr-metadata">
             <ShortCutText text="C" scLocation="HR" isButton={true}>
-              <Tooltip title="Connect to Metadata">
+              <Tooltip title={t('reportTranslation:CONNECT_TO_METADATA')}>
                 <Button
                   data-testid="connect-to-metadata"
                   icon={<TableOutlined />}

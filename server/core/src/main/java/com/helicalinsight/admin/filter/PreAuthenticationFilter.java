@@ -151,6 +151,10 @@ public class PreAuthenticationFilter extends UsernamePasswordAuthenticationFilte
         }
         String parameter = getExtraParameter();
         String requestParameter = request.getParameter(parameter);
+        if ((requestParameter == null || requestParameter.isEmpty())
+                && request.getParameterMap().containsKey("organization")) {
+            requestParameter = request.getParameter("organization");
+        }
         String extraInput = requestParameter == null ? "" : requestParameter;
         String combinedUsername;
         String extParam = extraInput.trim();

@@ -1,9 +1,11 @@
+import i18n from "../../../../i18n";
+
 function searchAndReplace(search,replace) {
     // Get all of the document components (e.g. body, header, etc.)
    // Prompt the user to enter the search string and the replacement string
 if(process.env.NODE_ENV !== "test"){
-var searchString = prompt("Enter the search string:");
-var replaceString = prompt("Enter the replace string:");
+var searchString = prompt(i18n.t("settings:ENTER_SEARCH_STRING"));
+var replaceString = prompt(i18n.t("settings:ENTER_REPLACE_STRING"));
 }
 if(process.env.NODE_ENV === "test"){
     searchString=search

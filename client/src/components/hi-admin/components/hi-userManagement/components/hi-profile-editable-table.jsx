@@ -1,4 +1,5 @@
 import React, { useContext, useState, useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { DeleteOutlined, EditOutlined } from "@ant-design/icons";
 import {
   Table,
@@ -46,6 +47,7 @@ const EditableCell = ({
   handleSave,
   ...restProps
 }) => {
+  const { t } = useTranslation();
   const [editing, setEditing] = useState(false);
   const inputRef = useRef(null);
   const form = useContext(EditableContext);
@@ -83,14 +85,13 @@ const EditableCell = ({
           rules={[
             {
               required: true,
-              message:
-                "Profile name can only use A-Z, a-z, @, 0-9, . and _ and cannot have spaces",
+              message: t("admin:PROFILE_NAME_ALLOWED_CHARS"),
             },
             ({ getFieldValue }) => ({
               validator(_, value) {
                 if (value && getFieldValue("name").length < 3) {
                   return Promise.reject(
-                    new Error("Profile name at least three characters long")
+                    new Error(t("admin:PROFILE_NAME_MIN_LENGTH"))
                   );
                 }
                 if (
@@ -100,9 +101,7 @@ const EditableCell = ({
                   !value.match(/^[a-zA-Z0-9@,._\s]+$/)
                 ) {
                   return Promise.reject(
-                    new Error(
-                      "Profile name can only use A-Z, a-z, @, 0-9, . and _ and can have spaces"
-                    )
+                    new Error(t("admin:PROFILE_NAME_ALLOWED_CHARS"))
                   );
                 }
 
@@ -122,16 +121,13 @@ const EditableCell = ({
           rules={[
             {
               required: true,
-              message:
-                "Profile value can only use A-Z, a-z, @, 0-9,  . and _ and cannot have spaces",
+              message: t("admin:PROFILE_VALUE_ALLOWED_CHARS"),
             },
             () => ({
               validator(_, value) {
                 if (value && !value.match(/^[a-zA-Z0-9@`',._\s]+$/)) {
                   return Promise.reject(
-                    new Error(
-                      "Profile value can only use A-Z, a-z, @, 0-9, .,`,' and _ and can have spaces"
-                    )
+                    new Error(t("admin:PROFILE_VALUE_ALLOWED_CHARS"))
                   );
                 }
 
@@ -148,7 +144,7 @@ const EditableCell = ({
         className="editable-cell-value-wrap"
 
         style={{
-          paddingRight: 24,
+          paddingInlineEnd: 24,
         }}
         onClick={toggleEdit}
       >
@@ -161,6 +157,7 @@ const EditableCell = ({
 };
 
 const HIProfileTable = () => {
+  const { t } = useTranslation();
   const userData = useSelector((state) => state.admin.userData);
   const editUser = useSelector((state) => state.admin.editUser);
   const { userId } = editUser;
@@ -208,12 +205,12 @@ const HIProfileTable = () => {
 
   const columns = [
     {
-      title: "S No",
+      title: t("admin:S_NO"),
       dataIndex: "slno",
       className: "table-ellipsis",
     },
     {
-      title: "Name",
+      title: t("common:NAME"),
       dataIndex: "name",
       maxWidth: "300px",
       editable: true,
@@ -237,7 +234,7 @@ const HIProfileTable = () => {
       ),
     },
     {
-      title: "Value",
+      title: t("common:VALUE"),
       dataIndex: "value",
       editable: true,
       maxWidth: "415px",
@@ -261,7 +258,7 @@ const HIProfileTable = () => {
       ),
     },
     {
-      title: "Actions",
+      title: t("common:ACTIONS"),
       dataIndex: "actions",
       render: (_, record) =>
         profileData.length > 0 ? (
@@ -314,7 +311,7 @@ const HIProfileTable = () => {
     selections: [
       {
         key: "add",
-        text: "Add Profile",
+        text: t("admin:ADD_PROFILE"),
         onSelect: () => {
           dispatch(
             updateVisibleDrawers({

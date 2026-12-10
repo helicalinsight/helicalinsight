@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Row, Col, Button, Tooltip, Typography, Card } from "antd";
 import { useDispatch } from "react-redux";
 import requests from "../../../../../base/requests";
@@ -15,6 +16,7 @@ import { SyncOutlined } from "@ant-design/icons";
 const { Text } = Typography;
 
 const HIReloadConfigurationCard = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const Notify = notify(dispatch);
   const [isLoading, setIsLoading] = useState({
@@ -74,12 +76,12 @@ const HIReloadConfigurationCard = () => {
       data-testid="hi-reload-config-card-title"
       size="small"
       hoverable={true}
-      title="Reload Configurations"
+      title={t("admin:RELOAD_CONFIGURATIONS")}
       className="hi-overview-border-box"
     >
       <Row className="hi-overview-padding-3" justify="center" gutter={[16, 8]}>
         <Col md={8} lg={8} xl={8}>
-          <Tooltip placement="left" title="Reload settings.xml changes">
+          <Tooltip placement="left" title={t("admin:RELOAD_SETTINGS_XML_TOOLTIP")}>
             <Button
               data-testid="hi-reload-config-card-buttonOne"
               onClick={() => {
@@ -91,13 +93,13 @@ const HIReloadConfigurationCard = () => {
               icon={<SyncOutlined style={{ height: 14 }} spin={isLoading.reloadApp} />}
             >
               <Text data-testid="hi-reload-config-card-textOne" className="hi-ellipses" ellipsis="true">
-                Application
+                {t("admin:APPLICATION")}
               </Text>
             </Button>
           </Tooltip>
         </Col>
         <Col md={8} lg={8} xl={8}>
-          <Tooltip placement="top" title="Reload validation.xml changes">
+          <Tooltip placement="top" title={t("admin:RELOAD_VALIDATION_XML_TOOLTIP")}>
             <Button
               data-testid="hi-reload-config-card-buttonTwo"
               ellipses="true"
@@ -110,13 +112,13 @@ const HIReloadConfigurationCard = () => {
               icon={<SyncOutlined style={{ height: 14 }} spin={isLoading.reloadValid} />}
             >
               <Text data-testid="hi-reload-config-card-textTwo" className="hi-ellipses" ellipsis="true">
-                Validation
+                {t("admin:VALIDATION")}
               </Text>
             </Button>
           </Tooltip>
         </Col>
         <Col md={8} lg={8} xl={8}>
-          <Tooltip placement="topLeft" title="Reload cache.xml changes"> {/* bug 6122 */}
+          <Tooltip placement="topLeft" title={t("admin:RELOAD_CACHE_XML_TOOLTIP")}> {/* bug 6122 */}
             <Button
               data-testid="hi-reload-config-card-buttonThree"
               className="hi-reload-configs-button"
@@ -128,7 +130,7 @@ const HIReloadConfigurationCard = () => {
               icon={<SyncOutlined style={{ height: 14 }} spin={isLoading.reloadCache} />}
             >
               <Text data-testid="hi-reload-config-card-textThree" className="hi-ellipses" ellipsis="true">
-                Cache
+                {t("admin:CACHE_LABEL")}
               </Text>
             </Button>
           </Tooltip>

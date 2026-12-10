@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { Row, Col, Typography, Button, Skeleton, Tooltip, List } from "antd";
 import { useSelector, useDispatch } from "react-redux";
 import {
@@ -13,6 +14,7 @@ import { fetchMetadataAdministration } from "../utils/fetch-metadata-administrat
 const { Title, Text } = Typography;
 
 const HIMetaDataAdministration = () => {
+  const { t } = useTranslation();
   const isFetched = useSelector(
     (state) => state.admin.isFetched.metadataAdministration
   );
@@ -53,14 +55,14 @@ const HIMetaDataAdministration = () => {
     <Skeleton active loading={!isFetched} paragraph={{ rows: 13 }}>
       <Row justify="center">
         <Col>
-          <Title level={4}>Metadata Administration</Title>
+          <Title level={4}>{t("admin:METADATA_ADMINISTRATION")}</Title>
         </Col>
         <Col className="hi-height-70vh" span={24}>
           <Row gutter={[8, 8]} className="hi-height-100 hi-overflow">
             <Col sm={24} lg={12} className="hi-height-100">
               <Row align="top" className="hi-height-100">
                 <Col className="hi-height-30" span={24}>
-                  <Text strong>Default local service provider</Text>
+                  <Text strong>{t("admin:DEFAULT_LOCAL_SERVICE_PROVIDER")}</Text>
                   {/* <div className="hi-height-100 padding-left-15">
                   <AutoSizer>
                     {({ height, width }) => (
@@ -101,7 +103,7 @@ const HIMetaDataAdministration = () => {
                   />
                 </Col>
                 <Col className="hi-height-30" span={24}>
-                  <Text strong>Service providers</Text>
+                  <Text strong>{t("admin:SERVICE_PROVIDERS")}</Text>
                   {/* <div className="hi-height-100 padding-left-15">
                   <AutoSizer>
                     {({ height, width }) => (
@@ -142,7 +144,7 @@ const HIMetaDataAdministration = () => {
                   />
                 </Col>
                 <Col className="hi-height-30" span={24}>
-                  <Text strong>Identity providers</Text>
+                  <Text strong>{t("admin:IDENTITY_PROVIDERS")}</Text>
                   {/* <div className="hi-height-100  padding-left-15">
                   <AutoSizer>
                     {({ height, width }) => (
@@ -185,7 +187,7 @@ const HIMetaDataAdministration = () => {
               </Row>
             </Col>
             <Col sm={24} md={12}>
-              <Text strong>Metadata providers</Text>
+              <Text strong>{t("admin:METADATA_PROVIDERS")}</Text>
               {/* <div className="hi-height-90 padding-left-15">
               <AutoSizer>
                 {({ height, width }) => (
@@ -227,11 +229,11 @@ const HIMetaDataAdministration = () => {
                   fetchMetadataAdministration(true, isFetched, dispatch);
                 }}
               >
-                Refresh metadata
+                {t("admin:REFRESH_METADATA")}
               </Button>
             </Col>
             <Col>
-              <Tooltip title="Generate new service provider metadata">
+              <Tooltip title={t("admin:GENERATE_SP_METADATA_TOOLTIP")}>
                 <Button
                   onClick={() => {
                     dispatch(
@@ -242,7 +244,7 @@ const HIMetaDataAdministration = () => {
                     );
                   }}
                 >
-                  Generate metadata
+                  {t("admin:GENERATE_METADATA")}
                 </Button>
               </Tooltip>
             </Col>

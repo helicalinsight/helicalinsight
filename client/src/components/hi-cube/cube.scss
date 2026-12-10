@@ -27,13 +27,13 @@
 .hi-cube-sider {
 	height: 100%;
 	background-color: transparent;
-	border-right: 1px solid #eee;
+	border-inline-end: 1px solid #eee;
 	// text-align: center;
 	padding-top: 6px;
 	.ant-layout-sider-children {
-		padding-left: 0.7%;
+		padding-inline-start: 0.7%;
 		.hr-metadata-container {
-			border-left: 1px solid lightgrey;
+			border-inline-start: 1px solid lightgrey;
 		}
 	}
 	.cube-sidebar {
@@ -55,7 +55,7 @@
 				color: #{$hi-blue};
 			}
 			.border-right-none {
-				border-right: none;
+				border-inline-end: none;
 			}
 			.font-bold {
 				font-weight: bold;
@@ -83,7 +83,7 @@
 						}
 						.ant-table-expanded-row {
 							.ant-table-cell {
-								padding-left: 26%;
+								padding-inline-start: 26%;
 							}
 						}
 						.column-drag {
@@ -142,7 +142,7 @@
 			gap: 4px;
 		}
 		.cube-info-icon {
-			margin-left: 2px;
+			margin-inline-start: 2px;
 			font-size: 12px;
 			color: rgba(0, 0, 0, 0.45);
 		}
@@ -176,7 +176,8 @@
 			}
 		}
 		.cube-domain-description-bar--agent.cube-domain-description-bar--metric-only {
-			padding: 2px 16px 2px 8px;
+			padding-block: 2px;
+			padding-inline: 8px 16px;
 			gap: 0;
 			.cube-add-metric-field {
 				margin-top: 0;
@@ -188,7 +189,7 @@
 			align-items: flex-start;
 			overflow: visible;
 			gap: 12px 16px;
-			padding-right: 16px;
+			padding-inline-end: 16px;
 
 			.cube-agent-name-field,
 			.cube-domain-description-field:not(.cube-description-field):not(.cube-topic-field):not(.cube-add-metric-field),
@@ -238,13 +239,13 @@
 			.cube-add-metric-field {
 				flex: 0 0 auto;
 				align-self: flex-start;
-				margin-left: auto;
+				margin-inline-start: auto;
 				margin-top: 24px;
 				display: flex;
 				align-items: center;
 				justify-content: center;
 				padding-bottom: 0;
-				padding-right: 4px;
+				padding-inline-end: 4px;
 				min-width: 50px;
 			}
 			.cube-add-metric-action {
@@ -340,7 +341,7 @@
 				margin-bottom: 0;
 				display: flex;
 				.ant-input {
-					left: 4%;
+					inset-inline-start: 4%;
 				}
 			}
 		}
@@ -399,7 +400,8 @@
 				align-items: center;
 				justify-content: space-between;
 				gap: 8px;
-				padding: 4px 6px 4px 2px;
+				padding-block: 4px;
+				padding-inline: 2px 6px;
 
 				.business-view-entry-title.row-title {
 					flex: 1;
@@ -449,7 +451,8 @@
 			}
 
 			.business-view-entry-fields {
-				padding: 2px 6px 8px 2px;
+				padding-block: 2px 8px;
+				padding-inline: 2px 6px;
 			}
 		}
 		.business-view-node {
@@ -892,7 +895,7 @@
 
 			&--domain,
 			&--topic {
-				margin-right: 2px;
+				margin-inline-end: 2px;
 			}
 		}
 
@@ -928,7 +931,7 @@
 				align-items: center;
 				justify-content: center;
 				color: $hi-blue;
-				margin-left: 4px;
+				margin-inline-start: 4px;
 				font-size: 14px;
 				line-height: 1;
 				width: 16px;
@@ -946,10 +949,9 @@
 			}
 
 			.ant-typography-edit-content {
-				left: 0 !important;
+				inset-inline-start: 0 !important;
 				margin-top: 0 !important;
 				margin-bottom: 0 !important;
-				inset-inline-start: 0;
 				position: relative;
 				width: 240px;
 				min-width: 240px;
@@ -958,11 +960,12 @@
 				z-index: 2;
 
 				.ant-input {
-					left: 0 !important;
+					inset-inline-start: 0 !important;
 					width: 240px !important;
 					min-width: 240px !important;
 					min-height: 48px !important;
-					padding: 6px 28px 6px 8px !important;
+					padding-block: 6px !important;
+					padding-inline: 8px 28px !important;
 					font-size: 13px !important;
 					line-height: 1.4 !important;
 					resize: none;
@@ -970,7 +973,6 @@
 
 				.ant-typography-edit-content-confirm {
 					inset-inline-end: 6px !important;
-					right: 6px !important;
 					bottom: 8px;
 					top: auto;
 					font-size: 13px;
@@ -1031,7 +1033,7 @@
 			align-items: center;
 			gap: 2px;
 			flex-shrink: 0;
-			margin-left: 4px;
+			margin-inline-start: 4px;
 		}
 
 		.business-view-action-btn {
@@ -1063,9 +1065,11 @@
 
 		.business-view-agent-topics {
 			position: relative;
-			margin: 0 4px 2px 14px;
-			padding: 0 0 2px 12px;
-			border-left: 1px solid #ebebeb;
+			margin-block: 0 2px;
+			margin-inline: 14px 4px;
+			padding-block: 0 2px;
+			padding-inline: 12px 0;
+			border-inline-start: 1px solid #ebebeb;
 
 			.business-view-agent-topics-empty {
 				margin: 0;
@@ -1117,11 +1121,12 @@
 		}
 
 		.business-view-agent-topic-caret {
-			margin-left: 0;
+			margin-inline-start: 0;
 		}
 
 		.business-view-agent-topic-fields {
-			padding: 0 0 2px 8px;
+			padding-block: 0 2px;
+			padding-inline: 8px 0;
 
 			.business-view-agent-topic-fields-empty {
 				margin: 0;
@@ -1199,7 +1204,7 @@
 			}
 
 			.business-view-agent-topic-hierarchy-children {
-				padding-left: 16px;
+				padding-inline-start: 16px;
 			}
 		}
 
@@ -1410,7 +1415,7 @@
 .cube-agent-format-arrow {
 	font-size: 10px;
 	color: #999;
-	margin-left: 2px;
+	margin-inline-start: 2px;
 }
 
 .cube-agent-format-submenu,
@@ -1468,7 +1473,8 @@
 
 	.ant-dropdown-menu-submenu-title,
 	.ant-menu-submenu-title {
-		padding: 2px 28px 2px 10px !important;
+		padding-block: 2px !important;
+		padding-inline: 10px 28px !important;
 		line-height: 22px !important;
 		height: auto !important;
 		margin: 0 !important;
@@ -1489,13 +1495,13 @@
 
 	.ant-menu-submenu-arrow,
 	.ant-dropdown-menu-submenu-arrow {
-		right: 10px !important;
+		inset-inline-end: 10px !important;
 		font-size: 10px;
 	}
 
 	.cube-fields-menu-hierarchy-item > .ant-dropdown-menu-submenu-title,
 	.cube-fields-menu-hierarchy-item > .ant-menu-submenu-title {
-		padding-right: 28px !important;
+		padding-inline-end: 28px !important;
 	}
 
 	.cube-fields-menu-action-row {
@@ -1523,7 +1529,8 @@
 	}
 
 	.ant-menu-item-group-list .ant-menu-item {
-		padding: 1px 10px 1px 18px !important;
+		padding-block: 1px !important;
+		padding-inline: 18px 10px !important;
 	}
 
 	.cube-agent-menu-group-label {
@@ -1565,9 +1572,10 @@
 	}
 
 	.cube-field-agent-role-tree-children {
-		margin-left: 4px;
-		padding: 1px 0 0 6px;
-		border-left: 1px solid #ebebeb;
+		margin-inline-start: 4px;
+		padding-block: 1px 0;
+		padding-inline: 6px 0;
+		border-inline-start: 1px solid #ebebeb;
 	}
 
 	.cube-field-agent-role-tree-item {
@@ -1811,9 +1819,10 @@
 	}
 
 	.cube-field-ai-context-tree-children {
-		margin-left: 4px;
-		padding: 2px 0 0 6px;
-		border-left: 1px solid #ebebeb;
+		margin-inline-start: 4px;
+		padding-block: 2px 0;
+		padding-inline: 6px 0;
+		border-inline-start: 1px solid #ebebeb;
 	}
 
 	.cube-semantic-type-select {
@@ -1913,6 +1922,7 @@
 .cube-agent-text-resize-handle {
 	position: absolute;
 	right: 10px;
+	left: auto;
 	bottom: 10px;
 	width: 14px;
 	height: 14px;
@@ -1923,10 +1933,12 @@
 		content: "";
 		position: absolute;
 		right: 1px;
+		left: auto;
 		bottom: 1px;
 		width: 8px;
 		height: 8px;
 		border-right: 1px solid #8c8c8c;
+		border-left: 0;
 		border-bottom: 1px solid #8c8c8c;
 	}
 }
@@ -1950,6 +1962,18 @@
 			.cube-agent-text-resize-handle--leftward
 		) {
 		right: 28px;
+	}
+}
+
+html[dir="rtl"] .cube-agent-text-submenu-panel--has-clear {
+	.cube-agent-text-resize-handle--upward:not(
+			.cube-agent-text-resize-handle--leftward
+		) {
+		right: 10px;
+	}
+
+	.cube-agent-text-resize-handle--upward.cube-agent-text-resize-handle--leftward {
+		left: 28px;
 	}
 }
 

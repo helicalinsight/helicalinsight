@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { useSelector, useDispatch } from "react-redux";
+import { useTranslation } from "react-i18next";
 import {
   convertToBase64,
   getPermissionLevelsText,
@@ -34,6 +35,7 @@ const { Option } = Select;
 const { TabPane } = Tabs;
 
 const ShareTable = (props) => {
+  const { t } = useTranslation();
   const {
     columnValues,
     dataSource,
@@ -42,12 +44,24 @@ const ShareTable = (props) => {
     modifyShareData,
   } = props;
 
+  const getColumnLabel = (col) => {
+    const columnMap = {
+      User: t("common:USER"),
+      Role: t("common:ROLE"),
+      Name: t("common:NAME"),
+      Organization: t("common:ORGANIZATION"),
+      Description: t("common:DESCRIPTION"),
+      "Permission Level": t("fileBrowser:PERMISSION_LEVEL"),
+    };
+    return columnMap[col] || col;
+  };
+
   const HeaderRow = ({ columns }) => (
     <Row style={{ padding: "0 8px" }}>
       <Col span={3}></Col>
       {columns.map((column, i) => (
         <Col span={7} key={`header${column}${i}`}>
-          {column}
+          {getColumnLabel(column)}
         </Col>
       ))}
     </Row>
@@ -103,12 +117,12 @@ const ShareTable = (props) => {
               rules={[
                 {
                   required: true,
-                  message: "Please choose permission level",
+                  message: t("fileBrowser:CHOOSE_PERMISSION_LEVEL"),
                 },
               ]}
             >
               <Select
-                placeholder="Choose..."
+                placeholder={t("fileBrowser:CHOOSE_PLACEHOLDER")}
                 style={{ width: 120 }}
                 onChange={(id) => onPermissionChange(item.id, Number(id))}
               >
@@ -197,6 +211,7 @@ const ShareData = (props) => {
 };
 
 const ShareModalTabs = (props) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const { modifyShareData, shareOptions, fbRequests } = props;
   const user = useSelector((state) => state.app.applicationSettingsData.userData.user);
@@ -205,16 +220,19 @@ const ShareModalTabs = (props) => {
   const [tabs, setTabs] = useState([
     {
       tab: "Users",
+      labelKey: "common:USERS",
       key: "1",
       columns: ["User", "Organization", "Permission Level"],
     },
     {
       tab: "Roles",
+      labelKey: "common:ROLES",
       key: "2",
       columns: ["Role", "Organization", "Permission Level"],
     },
     {
       tab: "Organizations",
+      labelKey: "fileBrowser:ORGANIZATIONS",
       key: "3",
       columns: ["Name", "Description", "Permission Level"],
     },
@@ -255,7 +273,7 @@ const ShareModalTabs = (props) => {
   return (
     <Tabs defaultActiveKey={tabs[0].key} onChange={onTabChange}>
       {tabs.map((tablEle) => (
-        <TabPane tab={tablEle.tab} key={tablEle.key}>
+        <TabPane tab={tablEle.labelKey ? t(tablEle.labelKey) : tablEle.tab} key={tablEle.key}>
           <ShareData
             columns={tableColumns}
             activeTab={activeTab}
@@ -270,6 +288,7 @@ const ShareModalTabs = (props) => {
 };
 
 const ShareModalNew = ({ applicationSettingsData, isShareVisible, clickedRecord, ...props }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const Notify = notify(dispatch);
   const fbRequests = requests.filebrowser(dispatch, applicationSettingsData.settings);
@@ -332,9 +351,9 @@ const ShareModalNew = ({ applicationSettingsData, isShareVisible, clickedRecord,
   };
   const onShare = () => {
     let shareSuccessMessage = {
-      "folder": "The selected folder privileges are updated successfully.",
-      "file": "The selected file privileges are updated successfully.",
-      "datasource": "The selected dataSource privileges are updated successfully."
+      "folder": t("fileBrowser:FOLDER_PRIVILEGES_UPDATED"),
+      "file": t("fileBrowser:FILE_PRIVILEGES_UPDATED"),
+      "datasource": t("fileBrowser:DATASOURCE_PRIVILEGES_UPDATED")
     }
     let options = { ...props.shareOptions };
     const newlyShared = buildObj("new");
@@ -349,7 +368,7 @@ const ShareModalNew = ({ applicationSettingsData, isShareVisible, clickedRecord,
     if (!cond) {
       console.log("error")
       Notify.error({
-        message: "Please select the checkbox to share or revoke",
+        message: t("fileBrowser:SELECT_CHECKBOX_SHARE_REVOKE"),
         type: "Network Call",
       });
     }
@@ -475,10 +494,11 @@ const ShareModalNew = ({ applicationSettingsData, isShareVisible, clickedRecord,
     <Modal
       centered={true}
       bodyStyle={{ padding: "8px 24px" }}
-      title={"Share Options"}
+      title={t("fileBrowser:SHARE_OPTIONS")}
       visible={isShareVisible}
       onOk={onShare}
-      okText={"Share"}
+      okText={t("fileBrowser:SHARE")}
+      cancelText={t("common:CANCEL")}
       onCancel={handleCancel}
       width={800}
       destroyOnClose={true}

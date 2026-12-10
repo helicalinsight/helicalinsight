@@ -11,6 +11,7 @@ import {
 import { Menu, Switch, Tooltip } from "antd";
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import ErrorFallback from "../../../errorBoundry/ErrorFallback";
 import { changeEditingPane, setShowAllVizualizations } from "../../../redux/actions/hreport.actions";
 import ShortCutText from "../../common/hi-shortcuts/hi-shortcuts";
@@ -28,11 +29,11 @@ import "./editing.scss";
 import { previousStateInstance } from "./utils/filter-utils";
 import VizListNew from "./components/viz-items/viz-list-new";
 
-let editingOptions = [
+const getEditingOptions = (t) => [
   {
     id: "1",
     elementKey: "hr-viz",
-    display: "Visualization",
+    display: t("reportTranslation:VISUALIZATION"),
     icon: <AreaChartOutlined />,
     scText: "V",
     scLocation: "HR"
@@ -40,7 +41,7 @@ let editingOptions = [
   {
     id: "2",
     elementKey: "hr-filters",
-    display: "Filters",
+    display: t("reportTranslation:FILTERS"),
     icon: <FunnelPlotOutlined />,
     scText: "F",
     scLocation: "HR"
@@ -48,7 +49,7 @@ let editingOptions = [
   {
     id: "3",
     elementKey: "hr-editor",
-    display: "Operations",
+    display: t("reportTranslation:OPERATIONS"),
     icon: <EditOutlined />,
     scText: "O",
     scLocation: "HR"
@@ -56,7 +57,7 @@ let editingOptions = [
   {
     id: "4",
     elementKey: "hr-sql",
-    display: "Sql",
+    display: t("reportTranslation:SQL"),
     icon: <ConsoleSqlOutlined />,
     scText: "Q",
     scLocation: "HR"
@@ -64,7 +65,7 @@ let editingOptions = [
   {
     id: "5",
     elementKey: "hr-settings",
-    display: "Settings",
+    display: t("common:SETTINGS"),
     icon: <ToolOutlined />,
     scText: "T",
     scLocation: "HR"
@@ -72,7 +73,7 @@ let editingOptions = [
   {
     id: "6",
     elementKey: "hr-marks",
-    display: "Marks",
+    display: t("reportTranslation:MARKS"),
     icon: <BgColorsOutlined />,
     scText: "M",
     scLocation: "HR"
@@ -80,7 +81,7 @@ let editingOptions = [
   {
     id: "7",
     elementKey: "hr-props",
-    display: "Properties",
+    display: t("common:PROPERTIES"),
     icon: <SettingOutlined />,
     scText: "P",
     scLocation: "HR"
@@ -88,7 +89,7 @@ let editingOptions = [
   {
     id: "8",
     elementKey: "hr-json",
-    display: "Report Spec",
+    display: t("reportTranslation:REPORT_SPEC"),
     icon: <FileTextOutlined />,
     scText: "J",
     scLocation: "HR"
@@ -100,7 +101,9 @@ export const handleChangePane = (dispatch, id, e) => {
 };
 
 const EditingArea = (props) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
+  const editingOptions = getEditingOptions(t);
   let { reportId, dashboardFilter, openFileBrowser, isFilterComponent = false, menuOptionsToRemove = [] } = props;
   const tutorialData = useSelector((state) => state.app.tutorialData);
   // A report that is not in state yet must not crash the editor.
@@ -146,7 +149,7 @@ const EditingArea = (props) => {
                 return (
                   <Menu.Item key={item.id} data-testid={`tool-${item.id}`} disabled={isDrillThroughReport}>
                     <TutorialInfo elementKey={item.elementKey}>
-                      <Tooltip title={isDrillThroughReport ? "This action is disabled" : ""}>
+                      <Tooltip title={isDrillThroughReport ? t("reportTranslation:ACTION_DISABLED") : ""}>
                         <span className="menu-item">
                           <span className="menu-icon"> {item.icon} </span>
                           {item.display}
@@ -165,7 +168,7 @@ const EditingArea = (props) => {
                     disabled={isDrillThroughReport}
                   >
                     <ShortCutText text={item.scText} scLocation={item.scLocation} menuItem={true}>
-                      <Tooltip title={isDrillThroughReport ? "This action is disabled" : ""}>
+                      <Tooltip title={isDrillThroughReport ? t("reportTranslation:ACTION_DISABLED") : ""}>
                         <span>
                           {item.display}
                           {filterCount}

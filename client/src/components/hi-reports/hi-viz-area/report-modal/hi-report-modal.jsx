@@ -1,13 +1,15 @@
 import { ExportOutlined, InfoCircleOutlined } from '@ant-design/icons'
 import { Menu, Modal, Tooltip } from 'antd'
+import { useTranslation } from 'react-i18next'
 import useExportOptions from '../../../../hooks/useExportOptions'
 import "./hi-report-modal.scss"
 
 const HIReportModal = (props = {}) => {
+    const { t } = useTranslation();
     const { open,
         onClose = () => { },
         children = null,
-        info = "This is preview window. Interactivity will not work on this.",
+        info = t("reportTranslation:PREVIEW_WINDOW_INFO"),
         handleExport = () => { },
         handlePrintExport = () => { },
         reportId,
@@ -41,11 +43,11 @@ const HIReportModal = (props = {}) => {
         <div className='ant-modal-title-container display-flex align-items-center justify-content-space-between'>
             <div className='display-flex align-items-center'>
                 <div className='display-flex align-items-center flex-direction-columns report-name-container'>
-                    <span>Drillthrough Report</span>
+                    <span>{t("reportTranslation:DRILLTHROUGH_REPORT")}</span>
                     <span>{reportInfo?.reportName}</span>
                 </div>
                 <Tooltip title={info}>
-                    <InfoCircleOutlined style={{ marginLeft: 8, cursor: 'pointer' }} />
+                    <InfoCircleOutlined style={{ marginInlineStart: 8, cursor: 'pointer' }} />
                 </Tooltip>
             </div>
             <div>

@@ -1,3 +1,5 @@
+import i18n from "../../../../i18n";
+
 export const looksLikeRawData = (text = "") => {
   const cleaned = String(text || "").trim();
   return cleaned.startsWith("[") || cleaned.startsWith("{");
@@ -127,21 +129,21 @@ export const CITATION_HREF_RE = /^#ib-think-step-(\d+)$/;
 
 /** Chat-style leads for a collapsed step tooltip, matched to the question word. */
 export const COLLAPSED_QUESTION_LEADS = [
-  { test: /^how\b/i, lead: "Let's drill through" },
-  { test: /^when\b/i, lead: "Let's check" },
-  { test: /^where\b/i, lead: "Let's explore" },
-  { test: /^what\b/i, lead: "Let's see the finding" },
-  { test: /^why\b/i, lead: "Let's explore" },
-  { test: /^which\b/i, lead: "Let's compare" },
-  { test: /^who\b/i, lead: "Let's find" },
+  { test: /^how\b/i, leadKey: "instantBi:LEAD_DRILL_THROUGH" },
+  { test: /^when\b/i, leadKey: "instantBi:LEAD_CHECK" },
+  { test: /^where\b/i, leadKey: "instantBi:LEAD_EXPLORE" },
+  { test: /^what\b/i, leadKey: "instantBi:LEAD_SEE_FINDING" },
+  { test: /^why\b/i, leadKey: "instantBi:LEAD_EXPLORE" },
+  { test: /^which\b/i, leadKey: "instantBi:LEAD_COMPARE" },
+  { test: /^who\b/i, leadKey: "instantBi:LEAD_FIND" },
 ];
 
-export const DEFAULT_COLLAPSED_QUESTION_LEAD = "Let's take a closer look";
+export const DEFAULT_COLLAPSED_QUESTION_LEAD_KEY = "instantBi:LEAD_CLOSER_LOOK";
 
 export const collapsedQuestionLead = (question = "") => {
   const text = String(question || "").trim();
   const match = COLLAPSED_QUESTION_LEADS.find((item) => item.test.test(text));
-  return match?.lead || DEFAULT_COLLAPSED_QUESTION_LEAD;
+  return i18n.t(match?.leadKey || DEFAULT_COLLAPSED_QUESTION_LEAD_KEY);
 };
 
 export const thinkStepSequenceId = ({

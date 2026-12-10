@@ -1,11 +1,13 @@
 import { diceStorageColumns, diceStorageDataSource } from "./helperMethods";
 import { Row, Col, Input, Form, Table, Skeleton, } from "antd";
 import { useDispatch, useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import { VList } from "virtuallist-antd";
 import { useRef, useState } from "react";
 import LoadingBar from "../../../../../common/components/hi-loading-bar";
 
 export default function TableContent({ tabName, diceStorageTableData, handleAbort, apiRef, loading, setLoading }) {
+    const { t } = useTranslation();
     // const diceStorage = useSelector((store) => store.admin.diceStorage);
     const diceStorageFieldSearchText = useSelector((store) => store.admin.diceStorage.diceStorageFieldSearchText);
     const diceStorageSearchedColumn = useSelector((store) => store.admin.diceStorage.diceStorageSearchedColumn);
@@ -28,7 +30,7 @@ export default function TableContent({ tabName, diceStorageTableData, handleAbor
         pageSizeOptions: [5, 10, 25, 50, 75, 100],
         showSizeChanger: true,
         showTotal: (total, range) => {
-            return `${range[0]} to ${range[1]} of ${total}`;
+            return t("admin:PAGINATION_TO_OF", { start: range[0], end: range[1], total });
         },
         onChange: (page) => {
             setPresentPage(page)

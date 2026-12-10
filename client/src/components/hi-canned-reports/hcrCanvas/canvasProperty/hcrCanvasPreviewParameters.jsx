@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import { hcrActions } from "../../../../redux/actions";
 import { Checkbox } from "antd";
@@ -8,6 +9,7 @@ export default function CanvasPreviewParameters({
   parametersInPreview,
   getLabel = () => { }
 }) {
+  const { t } = useTranslation();
   const activeTab =
     useSelector((state) =>
       state.cannedReports.present.hcrTabData.panes.find(
@@ -38,7 +40,7 @@ export default function CanvasPreviewParameters({
   return (
     <>
       <SelectField
-        label={<div className="property-label">{getLabel({ label: "Position", tooltip: tooltip_previewParametersPosition })}</div>}
+        label={<div className="property-label">{getLabel({ label: t("cannedReports:POSITION"), tooltip: tooltip_previewParametersPosition })}</div>}
         value={defaultPreviewParams.position}
         options={position.map((placement) => {
           return {
@@ -59,7 +61,7 @@ export default function CanvasPreviewParameters({
         }}
         checked={defaultPreviewParams.showParameters}
       >
-        <div className="property-label">{getLabel({ label: "Show parameters", tooltip: tooltip_previewParametersShowParameters })}</div>
+        <div className="property-label">{getLabel({ label: t("cannedReports:SHOW_PARAMETERS"), tooltip: tooltip_previewParametersShowParameters })}</div>
       </Checkbox>
     </>
   );

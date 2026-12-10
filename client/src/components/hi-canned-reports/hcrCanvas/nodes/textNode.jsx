@@ -1,7 +1,9 @@
 import { FileTextOutlined } from "@ant-design/icons";
+import { useTranslation } from "react-i18next";
 const canvasDefaultNodeHeight = 30;
 
 const TextNode = (props) => {
+    const { t } = useTranslation();
     const { size, data, position, key, isElementRender } = props;
     const {
         id,
@@ -55,13 +57,14 @@ const TextNode = (props) => {
     }
 
     const styleObj = {
-        width,
-        height,
+        width: isElementRender ? "auto" : width,
+        height: isElementRender ? "auto" : height,
+        minHeight: isElementRender ? 20 : undefined,
         display: "flex",
         backgroundColor:
             mode.toLowerCase() === "transparent" ? "transparent" : fill,
         alignItems,
-        justifyContent: isElementRender ? "none" : justifyContent,
+        justifyContent: isElementRender ? "flex-start" : justifyContent,
         color: fontFill,
         borderTop: borders.Top
             ? `${borders.Top.stroke}px ${borders.Top.style?.toLowerCase()} ${borders.Top.color
@@ -139,7 +142,7 @@ const TextNode = (props) => {
                 {isElementRender ? (
                     <div className="element-wrapper">
                         <FileTextOutlined className="ele-icn" />
-                        <span style={{ fontFamily, marginTop: 2 }}>{label}</span>
+                        <span style={{ fontFamily }}>{t("cannedReports:TEXT")}</span>
                     </div>
                 ) : (
                     label

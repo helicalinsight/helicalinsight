@@ -4,7 +4,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
-import static org.mockito.Mockito.never;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -35,7 +35,7 @@ public class GlobalJdbcDataSourcePreviewLimitTest {
 		jdbcService = mock(JdbcServiceImpl.class);
 		when(processor.getQuery2(any(), any())).thenReturn(ORIGINAL);
 		when(utility.getEfwd2(any())).thenReturn(new Efwd(1, "sql"));
-		when(jdbcService.execute(any(), eq(1), any())).thenReturn(new JsonObject());
+		when(jdbcService.execute(any(), eq(1), any(), any())).thenReturn(new JsonObject());
 		set("efwdQueryProcessor", processor);
 		set("efwdServiceUtility", utility);
 		set("jdbcService", jdbcService);
@@ -49,8 +49,7 @@ public class GlobalJdbcDataSourcePreviewLimitTest {
 
 		execute(request);
 
-		verify(jdbcService).execute(any(), eq(1), eq(ORIGINAL));
-		verify(jdbcService, never()).setLimit(any());
+		verify(jdbcService).execute(any(), eq(1), eq(ORIGINAL), isNull());
 	}
 
 	@Test
@@ -61,8 +60,7 @@ public class GlobalJdbcDataSourcePreviewLimitTest {
 
 		execute(request);
 
-		verify(jdbcService).setLimit(10);
-		verify(jdbcService).execute(any(), eq(1), eq(ORIGINAL));
+		verify(jdbcService).execute(any(), eq(1), eq(ORIGINAL), eq(10));
 	}
 
 	private void execute(JsonObject request) {

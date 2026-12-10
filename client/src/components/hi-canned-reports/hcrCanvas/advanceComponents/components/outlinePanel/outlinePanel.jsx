@@ -2,6 +2,7 @@ import { DownOutlined } from '@ant-design/icons';
 import { Card, Tree } from 'antd';
 import { isEmpty } from 'lodash';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import useSubDataSet from '../../../../../../hooks/useSubDataSet';
 import { hcrActions } from '../../../../../../redux/actions';
@@ -12,6 +13,7 @@ import OutlineTitle from './outlineTitle';
 
 
 const OutlinePanel = (props = {}) => {
+    useTranslation();
     const dispatch = useDispatch()
     const [expandedKeys, setExpandedKeys] = useState([])
 

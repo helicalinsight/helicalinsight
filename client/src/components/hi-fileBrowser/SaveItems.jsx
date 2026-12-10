@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Typography, Input, Button, Form } from "antd";
 import { useSelector, useDispatch } from "react-redux";
+import { useTranslation } from "react-i18next";
 import { SelectedItemBreadcrumb } from "./components";
 import { fileBrowserActions } from "../../redux/actions";
 import { addFileToFolder } from "./helperMethods.js";
@@ -16,6 +17,7 @@ const SaveItems = ({
   onNameChange,
   validateName = null
 }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const Notify = notify(dispatch);
   const [defaultInput, setDefaultInput] = useState(inputValue || "");
@@ -59,7 +61,7 @@ const SaveItems = ({
   }
   const onSubmit = () => {
     if(!clickedContextRecord){
-      Notify.error({message: "Please select a directory to save", type: "Frontend" });
+      Notify.error({message: t("fileBrowser:SELECT_DIRECTORY_TO_SAVE"), type: "Frontend" });
     }
     if(clickedContextRecord){
       onCancelClick()
@@ -69,7 +71,7 @@ const SaveItems = ({
   return (
     <React.Fragment>
       <SelectedItemBreadcrumb pathItem={clickedContextRecord} />
-      <Title level={5}>{formHeading || "Save file"}</Title>
+      <Title level={5}>{formHeading || t("fileBrowser:SAVE_FILE")}</Title>
       <Form
         data-testid="hi-file-browser-saveItems"
         {...layout}
@@ -79,15 +81,15 @@ const SaveItems = ({
       >
         <Form.Item
           name="name"
-          label="Name"
+          label={t("common:NAME")}
           rules={[
-            { required: true },
+            { required: true, message: t("common:REQUIRED_FIELD") },
             ({ getFieldValue }) => ({
               validator(_, value) {
                 if (value) {
                   if(getFieldValue("name").length < 3) {
                     return Promise.reject(
-                      new Error("Name must be at least three characters long.")
+                      new Error(t("fileBrowser:NAME_MIN_LENGTH"))
                     );
                   }
                   if(validateName && validateName(value)){
@@ -103,7 +105,7 @@ const SaveItems = ({
                     !value.match(/^\w[\w \.\-\&\#\+\~]*/i)
                   ) {
                     return Promise.reject(
-                    new Error("Name should not starts with a special characters.")
+                    new Error(t("fileBrowser:NAME_NO_SPECIAL_CHAR"))
                     );
                   }
                 }
@@ -122,12 +124,12 @@ const SaveItems = ({
           <Button
             htmlType="button"
             onClick={onCancelClick}
-            style={{ marginRight: 8 }}
+            style={{ marginInlineEnd: 8 }}
           >
-            {cancelButtonText || "Cancel"}
+            {cancelButtonText || t("common:CANCEL")}
           </Button>
           <Button type="primary" htmlType="submit">
-            {saveButtonText || "Save"}
+            {saveButtonText || t("common:SAVE")}
           </Button>
         </Form.Item>
       </Form>

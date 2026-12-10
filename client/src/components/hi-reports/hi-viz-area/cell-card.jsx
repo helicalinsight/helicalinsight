@@ -4,6 +4,7 @@ import { Button, Card, Menu, Radio, Tooltip } from "antd";
 import { useEffect, useState } from "react";
 import ReactDOM from 'react-dom';
 import OutsideClickHandler from 'react-outside-click-handler';
+import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { setDrillthroughActive, setMenuData } from "../../../redux/actions/hreport.actions";
 import { rangeConditions } from '../../../utils/filter-utils';
@@ -17,6 +18,7 @@ import { ShowMore } from './viz-tooltip';
 
 const isTestMode = process.env.NODE_ENV === "test";
 const CellCardContent = props => {
+    const { t } = useTranslation();
     let { reportId, activeReport, dispatch, reports, report, format, user } = props;
     const Notify = notify(dispatch);
 
@@ -73,7 +75,7 @@ const CellCardContent = props => {
         })
         let lastReport = drillThroughList[drillThroughList.length - 1]
         if (drillThroughList.length === 0 || lastReport.active) {
-            let message = `Please select drill through report`
+            let message = t("reportTranslation:PLEASE_SELECT_DRILL_THROUGH_REPORT")
             Notify.warning({ message });
             return
         }
@@ -205,10 +207,10 @@ const CellCardContent = props => {
             <Tooltip title={
                 <div>
                     <span>
-                        Drill through the data to see more details for the points listed below.
+                        {t("reportTranslation:DRILL_THROUGH_DESCRIPTION")}
                     </span>
                     {/* <span>{tooltip}</span> */}
-                    <pre style={{ marginLeft: -6, marginTop: -14 }}><span>{formattedData}</span></pre>
+                    <pre style={{ marginInlineStart: -6, marginTop: -14 }}><span>{formattedData}</span></pre>
                 </div>
             }>
                 <span>{label}</span>
@@ -250,7 +252,7 @@ const CellCardContent = props => {
             children: [
                 {
                     // label: getMenuLabel('Drill through', `Drill through with parameters: ${getStringyfyData(getPrettyData(payload))}, seamlessly extract and analyze targeted data.`),
-                    label: getMenuLabel('Drill through (Selected)', `Drill through with parameters: `, getPrettyData(payload)),
+                    label: getMenuLabel(t("reportTranslation:DRILL_THROUGH_SELECTED"), `${t("reportTranslation:DRILL_THROUGH_WITH_PARAMETERS")}: `, getPrettyData(payload)),
                     key: "drillthrough_parameters",
                     icon: <VerticalAlignBottomOutlined />,
                     onClick: () => drillThroughList?.length < 2 ? null : handleDrillThrough(payload),
@@ -258,7 +260,7 @@ const CellCardContent = props => {
                 },
                 {
                     // label: getMenuLabel('Drill through (default)', `Drill through with default set parameters: ${getStringyfyData(getDefaultDrillReportParameters())}, to effortlessly access and analyze predefined data`),
-                    label: getMenuLabelDefault('Drill through (Default)', 'Generate a drill-through report using the default value of the child report.'),
+                    label: getMenuLabelDefault(t("reportTranslation:DRILL_THROUGH_DEFAULT"), t("reportTranslation:DRILL_THROUGH_DEFAULT_DESCRIPTION")),
                     key: "drillthrough_default",
                     icon: <span data-testid="drillthrough-default-button"><VerticalAlignBottomOutlined /></span>,
                     onClick: () => drillThroughList?.length < 2 ? null : handleDrillThrough([], true),
@@ -274,13 +276,13 @@ const CellCardContent = props => {
                 <span>
                     <Radio
                         onChange={() => setCondition("IS_ONE_OF")} checked={condition === "IS_ONE_OF"} >
-                        Keep only
+                        {t("reportTranslation:KEEP_ONLY")}
                     </Radio>
                 </span>
                 <span>
                     <Radio
                         onChange={() => setCondition("IS_NOT_ONE_OF")} checked={condition === "IS_NOT_ONE_OF"}>
-                        Exclude
+                        {t("reportTranslation:EXCLUDE")}
                     </Radio>
                 </span>
             </>}
@@ -298,7 +300,7 @@ const CellCardContent = props => {
                             data-testid="drillthrough-menu"
                         />
                         :
-                        <Tooltip title="Drill through the data to see more details for the points listed below.">
+                        <Tooltip title={t("reportTranslation:DRILL_THROUGH_DESCRIPTION")}>
                             <Button type="text" onClick={() => handleDrillThrough(payload)} disabled={drillThroughList?.length < 2} data-testid="drillthrough-btn" >
                                 <VerticalAlignBottomOutlined />
                             </Button>
@@ -327,7 +329,7 @@ const CellCardContent = props => {
         <OutsideClickHandler onOutsideClick={() => handleClose()}>
             <div>
                 <div className="cell-menu" style={{ top: `${top}px`, left: `${left}px`, height: `${height}px` }}>
-                    <Card size="small" title="Actions" extra={extra}>
+                    <Card size="small" title={t("common:ACTIONS")} extra={extra}>
                         {payload.filter((item) => item.field !== "value").map((item, index) => {
                             if (index > 5 && !show) return null
                             let { field, value } = item;

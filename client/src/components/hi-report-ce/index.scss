@@ -11,7 +11,7 @@
 }
 
 .report-ce-body {
-  margin-left: 5px;
+  margin-inline-start: 5px;
 }
 
 .hi-report-ce-container {
@@ -26,7 +26,7 @@
   }
 
   .report-menu-container {
-    margin-left: 10px;
+    margin-inline-start: 10px;
   }
 
   .report-ce-menu {
@@ -46,16 +46,16 @@
       height: 26px;
       padding: 2px;
       cursor: pointer;
-      border-right: 1px solid rgb(226, 241, 252);
+      border-inline-end: 1px solid rgb(226, 241, 252);
     }
     .first-item {
-      border-top-left-radius: 20px;
-      border-bottom-left-radius: 20px;
+      border-start-start-radius: 20px;
+      border-end-start-radius: 20px;
     }
     .last-item {
-      border-top-right-radius: 20px;
-      border-bottom-right-radius: 20px;
-      border-right: none;
+      border-start-end-radius: 20px;
+      border-end-end-radius: 20px;
+      border-inline-end: none;
     }
   }
 
@@ -65,7 +65,7 @@
   }
 
   .report-ce-collapse {
-    padding-left: 10px;
+    padding-inline-start: 10px;
   }
 
   .editor-container {
@@ -81,7 +81,7 @@
   }
 
   .add-icon {
-    margin-left: 5px;
+    margin-inline-start: 5px;
     font-size: 14px;
     color: $hi-blue;
     font-weight: bold;
@@ -98,7 +98,7 @@
   .number {
     color: white;
     padding: 5px 5px;
-    margin-right: 5px;
+    margin-inline-end: 5px;
   }
 
   .text-number {
@@ -127,7 +127,7 @@
   }
 
   .report-select {
-    margin-left: 10px;
+    margin-inline-start: 10px;
   }
 
   .create-message {

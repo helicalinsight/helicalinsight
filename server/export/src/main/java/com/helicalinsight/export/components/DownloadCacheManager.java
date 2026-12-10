@@ -18,6 +18,7 @@ import com.helicalinsight.datasource.ActiveQueryRegistry;
 import com.helicalinsight.datasource.GsonUtility;
 import com.helicalinsight.efw.controllerutils.ControllerUtils;
 import com.helicalinsight.efw.framework.utils.ApplicationContextAccessor;
+import com.helicalinsight.efw.parameters.HcrParameterEvaluator;
 import com.helicalinsight.efw.utility.ApplicationUtilities;
 import com.helicalinsight.efw.utility.JsonUtils;
 import com.helicalinsight.efw.utility.ReportsUtility;
@@ -420,6 +421,9 @@ public class DownloadCacheManager extends com.helicalinsight.cache.manager.Cache
             this.fileExtension = "." + GsonUtility.optStringValue(requestParameterJson,"format", "pdf").toLowerCase();
             downloadType = JsonUtils.getHCRExtension();
             this.hcrReportName = GsonUtility.optStringValue(requestParameterJson,"reportName", "");
+            HcrParameterEvaluator.resolve(requestParameterJson);
+            data = requestParameterJson.toString();
+            
         } else if(downloadType.equalsIgnoreCase("xls")||downloadType.equalsIgnoreCase("xlsx")) {
             //To fix:Bug 3187
             this.fileExtension = "."+downloadType;

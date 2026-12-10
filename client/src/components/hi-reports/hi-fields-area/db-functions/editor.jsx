@@ -1,5 +1,6 @@
 
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Input, Drawer, Row, Col, Menu, List } from "antd"
 import { editFieldFunctions, updateEditingField, updateFunctionDefination } from "../../../../redux/actions/hreport.actions"
 import { useSelector, useDispatch } from "react-redux";
@@ -16,8 +17,10 @@ import CustomColumnChip from "../custom-column-chip";
 import { customFieldDataTypeList } from "../../utils/constants";
 import { isCastOrRawFunctionUsed } from "../utils/utilities";
 import { toTitleCase } from "../../../../utils/text-utils"
+import { getRtlPlacement } from "../../../../i18n/direction";
 
 const FunctionsEditor = props => {
+    const { t } = useTranslation();
     let { field } = props
     const [lastCursorPos, setLastCursorPos] = useState(0)
     const [activeTab, setActiveTab] = useState("functions")
@@ -224,10 +227,10 @@ const FunctionsEditor = props => {
         <Drawer
             title={
                 <span style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}>
-                    <span data-testid="functions-editor" className="" >Functions</span>
+                    <span data-testid="functions-editor" className="" >{t("reportTranslation:FUNCTIONS")}</span>
                 </span>
             }
-            placement="right"
+            placement={getRtlPlacement("right")}
             width={"50%"}
             className={"db-functions-editor"}
             onClose={onCloseEditor}
@@ -235,7 +238,7 @@ const FunctionsEditor = props => {
         >
             <Row >
                 <div style={{ marginBottom: 8, marginTop: -16 }}>
-                    <span style={{ marginRight: 8 }}>Alias: </span>
+                    <span style={{ marginInlineEnd: 8 }}>{t("reportTranslation:ALIAS")}: </span>
                     <CustomColumnChip
                         alias={tempEditingField.alias || tempEditingField.autogen_alias || tempEditingField.label || ""}
                         type={chipType}
@@ -278,20 +281,20 @@ const FunctionsEditor = props => {
                                 mode="horizontal"
                             >
                                 <Menu.Item key="dataType" onClick={handleShowDataTypes} >
-                                    Data Type
+                                    {t("reportTranslation:DATA_TYPE")}
                                 </Menu.Item>
                                 <Menu.Item key="functions" onClick={handleShowdbfunctions} >
-                                    Functions
+                                    {t("reportTranslation:FUNCTIONS")}
                                 </Menu.Item>
                                 <Menu.Item key="fields" onClick={handleShowColumnList}>
-                                    Fields
+                                    {t("reportTranslation:FIELDS")}
                                 </Menu.Item>
                             </Menu>
                         </Col>
                     </Row>
                     <Row>
                         <Col span={24} >
-                            <Input placeholder={`Search ${activeTab}`} allowClear onChange={handleSearch} />
+                            <Input placeholder={activeTab === "dataType" ? t("reportTranslation:SEARCH_DATA_TYPE") : activeTab === "functions" ? t("reportTranslation:SEARCH_FUNCTIONS") : t("reportTranslation:SEARCH_FIELDS")} allowClear onChange={handleSearch} />
                         </Col>
                     </Row>
                     <Row>

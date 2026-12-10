@@ -1,4 +1,5 @@
 import React, { useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { useDispatch } from "react-redux";
 import SpeechRecognition, {
   useSpeechRecognition,
@@ -8,6 +9,7 @@ import { AudioOutlined, AudioMutedOutlined } from "@ant-design/icons";
 import { Button } from "antd";
 
 const Dictaphone = () => {
+  const { t } = useTranslation();
   const {
     transcript,
     listening,
@@ -34,7 +36,7 @@ const Dictaphone = () => {
   // rendering
 
   if (!browserSupportsSpeechRecognition) {
-    return <span>Browser doesn't support speech recognition.</span>;
+    return <span>{t("instantBi:BROWSER_NO_SPEECH_RECOGNITION")}</span>;
   }
 
   return (

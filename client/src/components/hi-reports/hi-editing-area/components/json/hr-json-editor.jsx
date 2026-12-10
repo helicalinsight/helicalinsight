@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { CloseOutlined } from "@ant-design/icons";
 import { Drawer, Switch } from "antd";
 import { useDispatch, useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import {
   JsonEditorPanel,
   copyToClipboard,
@@ -21,6 +22,7 @@ import {
   parseReportJsonText,
   serializeReportJson,
 } from "../../../utils/hr-json-utils";
+import { getRtlPlacement } from "../../../../../i18n/direction";
 
 const EMPTY_JSON = "{\n}\n";
 
@@ -28,6 +30,7 @@ const notifyFrontend = (dispatch, level, message) =>
   notify(dispatch)[level]({ type: "Frontend", message });
 
 const HrJsonEditor = ({ reportId, getApi }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const activeReport = useSelector((state) =>
     state.hreport.present.reports.find((report) => report.id === reportId),
@@ -53,7 +56,7 @@ const HrJsonEditor = ({ reportId, getApi }) => {
 
   useEffect(() => {
     if (!hasMetadata) {
-      notifyFrontend(dispatch, "warning", "Metadata not found");
+      notifyFrontend(dispatch, "warning", t("reportTranslation:METADATA_NOT_FOUND"));
     }
   }, [dispatch, hasMetadata]);
 
@@ -119,6 +122,14 @@ const HrJsonEditor = ({ reportId, getApi }) => {
     dispatch(changeEditingPane({ id: "1" }));
   };
 
+  const handleCopyJson = async (value = jsonText) => {
+    try {
+      await copyToClipboard(value);
+      notifyFrontend(dispatch, "success", t("reportTranslation:COPIED_JSON_CLIPBOARD"));
+    } catch {
+      notifyFrontend(dispatch, "error", t("reportTranslation:FAILED_COPY_JSON"));
+    }
+  };
   const handleApplyJson = () => {
     try {
       const parsedReportState = parseReportJsonText(jsonText);
@@ -132,7 +143,13 @@ const HrJsonEditor = ({ reportId, getApi }) => {
       setHasUnsavedJsonChanges(false);
       const fetchDecision = getReportJsonFetchDecision(mergedReport);
 
-      if (fetchDecision.reason === "metadata-mismatch") {
+      // A table hidden by metadata security is an access restriction, not a
+      // broken report spec. Show the standard table/column message without
+      // sending a fetch that the backend would reject.
+      if (
+        fetchDecision.reason === "metadata-mismatch"
+        || fetchDecision.reason === "restricted-table"
+      ) {
         dispatch(
           loadReportData({
             ...mergedReport,
@@ -176,7 +193,7 @@ const HrJsonEditor = ({ reportId, getApi }) => {
           notifyFrontend(
             dispatch,
             "error",
-            `Failed to fetch report data: ${error.message}`,
+            t("reportTranslation:FAILED_FETCH_REPORT_DATA", { message: error.message }),
           );
         }
       }, 0);
@@ -184,10 +201,10 @@ const HrJsonEditor = ({ reportId, getApi }) => {
       notifyFrontend(
         dispatch,
         "success",
-        "JSON applied successfully. Fetching report data.",
+        t("reportTranslation:JSON_APPLIED_SUCCESS"),
       );
     } catch (error) {
-      notifyFrontend(dispatch, "error", `Invalid JSON: ${error.message}`);
+      notifyFrontend(dispatch, "error", t("reportTranslation:INVALID_JSON", { message: error.message }));
     }
   };
 
@@ -245,12 +262,16 @@ const HrJsonEditor = ({ reportId, getApi }) => {
       const { applyReportModelToActiveHreport } = await import(
         "../../../../hi-instant-bi/utils/instant-bi-requests"
       );
+      // Keep chat ids so Explain stays on the canvas after the model is rebuilt.
       const result = await applyReportModelToActiveHreport({
         dispatch,
         reportId,
         reportModel: parsedModel,
         reportMetadata: reportMetadataFromReport(activeReport),
-        semanticDetails: { reportModel: parsedModel },
+        semanticDetails: {
+          ...(activeReport?.instantSemantic || {}),
+          reportModel: parsedModel,
+        },
       });
       if (result?.error) {
         setHasUnsavedModelChanges(true);
@@ -272,7 +293,7 @@ const HrJsonEditor = ({ reportId, getApi }) => {
     <Drawer
       title={(
         <div className="hi-hr-json-editor-title">
-          <span>Report Spec</span>
+          <span>{t("reportTranslation:REPORT_SPEC")}</span>
           <Switch
             checked={showReportModel}
             onChange={(checked) => {
@@ -285,7 +306,7 @@ const HrJsonEditor = ({ reportId, getApi }) => {
           <span>Report Model</span>
         </div>
       )}
-      placement="right"
+      placement={getRtlPlacement("right")}
       width="45%"
       visible
       onClose={handleCloseDrawer}
@@ -301,16 +322,9 @@ const HrJsonEditor = ({ reportId, getApi }) => {
           value={displayedJson}
           onChange={showReportModel ? handleReportModelChange : handleJsonChange}
           onSave={showReportModel ? handleApplyReportModel : handleApplyJson}
-          onCopy={async () => {
-            try {
-              await copyToClipboard(displayedJson);
-              notifyFrontend(dispatch, "success", "Copied JSON to clipboard");
-            } catch {
-              notifyFrontend(dispatch, "error", "Failed to copy JSON");
-            }
-          }}
+          onCopy={() => handleCopyJson(displayedJson)}
           hasUnsavedChanges={showReportModel ? hasUnsavedModelChanges : hasUnsavedJsonChanges}
-          saveTitle={showReportModel ? "Apply Report Model" : "Apply JSON"}
+          saveTitle={showReportModel ? "Apply Report Model" : t("reportTranslation:APPLY_JSON")}
           showToolbar
         />
       </div>

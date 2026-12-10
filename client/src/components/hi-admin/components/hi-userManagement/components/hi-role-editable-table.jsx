@@ -1,4 +1,5 @@
 import React, { useContext, useState, useEffect, useRef, useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Table,
   Typography,
@@ -46,6 +47,7 @@ const EditableCell = ({
   handleSave,
   ...restProps
 }) => {
+  const { t } = useTranslation();
   const [editing, setEditing] = useState(false);
   const inputRef = useRef(null);
   const form = useContext(EditableContext);
@@ -82,7 +84,7 @@ const EditableCell = ({
         rules={[
           {
             required: true,
-            message: `${title} is required.`,
+            message: t("admin:FIELD_IS_REQUIRED", { field: title }),
           },
         ]}
       >
@@ -92,7 +94,7 @@ const EditableCell = ({
       <div
         className="editable-cell-value-wrap"
         style={{
-          paddingRight: 24,
+          paddingInlineEnd: 24,
         }}
         onClick={toggleEdit}
       >
@@ -105,6 +107,7 @@ const EditableCell = ({
 };
 
 const HIRoleEditableTable = (props) => {
+  const { t } = useTranslation();
   const { isLoading } = props;
   const roleData = useSelector((state) => state.admin.roleData);
   const dispatch = useDispatch();
@@ -180,8 +183,9 @@ const HIRoleEditableTable = (props) => {
     }) => (
       <div style={{ padding: 8 }}>
         <Input
-          placeholder={`Search ${dataIndex === "orgName" ? "organisation" : dataIndex
-            }`}
+          placeholder={t("admin:SEARCH_FIELD", {
+            field: dataIndex === "orgName" ? t("common:ORGANIZATION") : dataIndex,
+          })}
           value={selectedKeys[0]}
           onChange={(e) =>
             setSelectedKeys(e.target.value ? [e.target.value] : [])
@@ -197,7 +201,7 @@ const HIRoleEditableTable = (props) => {
             size="small"
             style={{ width: 90 }}
           >
-            Search
+            {t("common:SEARCH")}
           </Button>
           <Button
             onClick={() => {
@@ -207,7 +211,7 @@ const HIRoleEditableTable = (props) => {
             size="small"
             style={{ width: 90 }}
           >
-            Reset
+            {t("common:RESET")}
           </Button>
         </Space>
       </div>
@@ -241,7 +245,7 @@ const HIRoleEditableTable = (props) => {
 
   const columns = [
     {
-      title: () => <Tooltip title="Serial No">S No</Tooltip>, // #4199
+      title: () => <Tooltip title={t("admin:SERIAL_NO")}>{t("admin:S_NO")}</Tooltip>, // #4199
       dataIndex: "slno",
       className: "table-ellipsis",
       width: "6%",
@@ -255,7 +259,7 @@ const HIRoleEditableTable = (props) => {
     },
     {
       title: () => (
-        <Tooltip title="Organization Name">Organization Name</Tooltip>
+        <Tooltip title={t("admin:ORGANIZATION_NAME")}>{t("admin:ORGANIZATION_NAME")}</Tooltip>
       ), // #4199
       dataIndex: "orgName",
       className: "table-ellipsis",
@@ -268,7 +272,7 @@ const HIRoleEditableTable = (props) => {
       ),
     },
     {
-      title: () => <Tooltip title="Role">Role</Tooltip>, // #4199
+      title: () => <Tooltip title={t("common:ROLE")}>{t("common:ROLE")}</Tooltip>, // #4199
       dataIndex: "name",
       className: "table-ellipsis",
       ...getColumnSearchProps("name"),
@@ -279,16 +283,16 @@ const HIRoleEditableTable = (props) => {
       ),
     },
     {
-      title: () => <Tooltip title="Actions">Actions</Tooltip>, // #4199
+      title: () => <Tooltip title={t("common:ACTIONS")}>{t("common:ACTIONS")}</Tooltip>, // #4199
       dataIndex: "actions",
       className: "table-ellipsis",
       width: "10%",
       render: (_, record) =>
         roleData.length >= 1 ? (
           <Space>
-            <Tooltip placement="left" title="Delete role">
+            <Tooltip placement="left" title={t("admin:DELETE_ROLE")}>
               <Popconfirm
-                title={<PopconfirmBody intent="delete" description={<span>Are you sure you want to delete <strong>{record.name}</strong> role?</span>} />}
+                title={<PopconfirmBody intent="delete" description={<span>{t("admin:CONFIRM_DELETE_ROLE", { name: record.name })}</span>} />}
                 placement="left"
                 onConfirm={() => handleDelete(record.id)}
               >

@@ -14,6 +14,7 @@ import { makeid } from "../../hi-dashboard-designer/utils/common-functions";
 import notify from "../../hi-notifications/notify";
 import { manipulateMDForMultiConn } from "./manipulateMDForMultiConn";
 import { add_column, add_filter, add_mark, add_row, postExecution, postFetch, preExecution, preFetch } from "./utilities";
+import i18n from "../../../i18n";
 
 
 // export const addDrillReport = (data, list) => {
@@ -583,15 +584,21 @@ export const generateReport = (activeReport, dispatch, getApi, callback) => {
 		} = activeReport
 		delete activeReport.user
 		requestId = requestId || uuidv4()
+		// A bridge may already have marked the tab as loading. Every pre-fetch
+		// exit must clear it, otherwise the canvas stays on "Just a moment".
 		if (!metadata) {
-			Notify.warning({ type: "Frontend", message: "Metadata not found" });
+			Notify.warning({ type: "Frontend", message: i18n.t("reportTranslation:METADATA_NOT_FOUND") });
+			dispatch(setHReportLoading({ reportId: id, loading: false }))
+			dispatch(setHReportEditLoading(false))
 			return new Promise(resolve => resolve(true));
 		}
 		let measureFields = fields.filter(field => field.addedAs === "measure_field");
 		let customFrontendFields = fields.filter(field => field?.custom_frontend_field);
 		fields = fields.filter(field => field.addedAs !== "measure_field");
 		if (fields.length === 0) {
-			Notify.warning({ type: "Frontend", message: "Please select some columns to generate a report." });
+			Notify.warning({ type: "Frontend", message: i18n.t("reportTranslation:SELECT_COLUMNS_TO_GENERATE") });
+			dispatch(setHReportLoading({ reportId: id, loading: false }))
+			dispatch(setHReportEditLoading(false))
 			return new Promise(resolve => resolve(true));
 		}
 		fields = [...fields, ...measureFields].filter((field) => !field?.custom_frontend_field);
@@ -629,6 +636,8 @@ export const generateReport = (activeReport, dispatch, getApi, callback) => {
 		}
 		offset = offset || 0
 		if (checkEmptyFilters(filters, dispatch)) {
+			dispatch(setHReportLoading({ reportId: id, loading: false }))
+			dispatch(setHReportEditLoading(false))
 			return new Promise(resolve => resolve(true));
 		}
 
@@ -752,6 +761,9 @@ export const generateReport = (activeReport, dispatch, getApi, callback) => {
 			})
 		})
 	} catch (e) {
+		// Never leave the canvas spinning when query building fails.
+		dispatch(setHReportLoading({ reportId: activeReport?.id, loading: false }))
+		dispatch(setHReportEditLoading(false))
 	}
 }
 
@@ -963,7 +975,7 @@ const createActiveReport = (res, formData, dispatch, mode) => {
 		dispatch(setHrSidebar('cube'));
 	}
 	if (state.selectedType === "CrossTab") {
-		Notify.warning({ type: "Frontend", message: "Crosstab has been removed, please switch to Grid table." });
+		Notify.warning({ type: "Frontend", message: i18n.t("reportTranslation:CROSSTAB_REMOVED_SWITCH_GRID") });
 	}
 	if (metadata) {
 		let { location, metadataFileName } = metadata

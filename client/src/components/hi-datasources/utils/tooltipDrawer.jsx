@@ -1,15 +1,18 @@
 import { CheckOutlined, CopyOutlined, QuestionCircleOutlined } from "@ant-design/icons";
 import { Drawer, Tooltip } from "antd";
 import React, { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 
 import { Typography, Collapse, Table } from 'antd';
 import { getExampleConf, getTableConfData } from "./table-conf";
 import { copyDefaultCode } from "./getSampleCode";
+import { getRtlPlacement } from "../../../i18n/direction";
 
 const { Title, Paragraph, Text } = Typography;
 
 export const CopyText = ({ databaseDialect, name, type}) => {
+  const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
 
   const copyToClipboard = (text) => {
@@ -26,16 +29,16 @@ export const CopyText = ({ databaseDialect, name, type}) => {
   
   return copied ? (
     <Paragraph>
-      <Tooltip title="Copied to clipboard">
+      <Tooltip title={t("datasource:COPIED_TO_CLIPBOARD")}>
         <CheckOutlined style={{ color: "green" }} />
       </Tooltip>
-      <Text style={{ marginLeft: "5px" }} strong>
-        Copied
+      <Text style={{ marginInlineStart: "5px" }} strong>
+        {t("common:COPIED")}
       </Text>
     </Paragraph>
   ) : (
     <Paragraph>
-      <Tooltip title="Click to copy the default code">
+      <Tooltip title={t("datasource:CLICK_TO_COPY_DEFAULT_CODE")}>
         {/* <CopyOutlined
       onClick={() => {
         if (navigator.clipboard) {
@@ -56,17 +59,18 @@ export const CopyText = ({ databaseDialect, name, type}) => {
           }}
         />
       </Tooltip>
-      <Text style={{ marginLeft: "5px" }} strong>
-        Copy to clipboard
+      <Text style={{ marginInlineStart: "5px" }} strong>
+        {t("datasource:COPY_TO_CLIPBOARD")}
       </Text>
     </Paragraph>
   );
 }
 
 const FlatfileHowToUse = ({ databaseDialect, name }) => {
+  const { t } = useTranslation();
   return (
     <div style={{ padding: '20px' }}>
-      <Title level={3}>How to use?</Title>
+      <Title level={3}>{t("datasource:HOW_TO_USE")}</Title>
       <CopyText databaseDialect={databaseDialect} name={name} type="config"/>
 
       <Collapse>
@@ -87,49 +91,50 @@ const FlatfileHowToUse = ({ databaseDialect, name }) => {
       </Collapse>
 
       <Paragraph>
-        <Text strong>1. tableName:</Text> name of the table
+        <Text strong>1. tableName:</Text> {t("datasource:FF_HOW_1_DESC")}
       </Paragraph>
 
       <Paragraph>
-        <Text strong>2. strategy:</Text> strategy can be <Text code>in-memory</Text> or <Text code>persistent</Text>.
+        <Text strong>2. strategy:</Text> {t("datasource:FF_HOW_2_PREFIX")} <Text code>in-memory</Text> {t("datasource:FF_HOW_2_OR")} <Text code>persistent</Text>.
       </Paragraph>
 
-        <Paragraph>2.1. <Text code>in-memory</Text>: data will be stored in-memory (heap) (recommended)</Paragraph>
-        <Paragraph>2.2. <Text code>persistent</Text>: a physical DB file will be created.</Paragraph>
+        <Paragraph>2.1. <Text code>in-memory</Text>{t("datasource:FF_HOW_2_1_DESC")}</Paragraph>
+        <Paragraph>2.2. <Text code>persistent</Text>{t("datasource:FF_HOW_2_2_DESC")}</Paragraph>
 
       <Paragraph>
-        <Text strong>3. persistentLocation:</Text> if strategy is persistent, the path of the DB file should be provided here (e.g., <Text code>C:\\dbs\\test.duckdb</Text>)
-      </Paragraph>
-
-      <Paragraph>
-        <Text strong>4. Config:</Text> configuration of the specific file type.
+        <Text strong>3. persistentLocation:</Text> {t("datasource:FF_HOW_3_DESC")} <Text code>C:\\dbs\\test.duckdb</Text>)
       </Paragraph>
 
       <Paragraph>
-        <Text strong>5. JDBC Url format:</Text>
+        <Text strong>4. Config:</Text> {t("datasource:FF_HOW_4_DESC")}
+      </Paragraph>
+
+      <Paragraph>
+        <Text strong>{t("datasource:FF_HOW_5_TITLE")}</Text>
         <Text code>{"jdbc:flatfile:<file-path|spreadsheet-url|s3-url>?configPath=<filename>.json?tableName=<TableName>&strategy=<STRATEGY=[IN-MEMORY | PERSISTENT]>&persistentLocation=<PERSISTENT-LOCATION=[C:\\dbs\\test.duckdb]>&extension=[csv|json|xlsx|xls|parquet]"}</Text>
       </Paragraph>
 
       <Paragraph>
-        <Text strong>NOTE:</Text> URL parameters typically take precedence over the parameters mentioned in the configuration file.
+        <Text strong>{t("common:NOTE")}:</Text> {t("datasource:FF_HOW_NOTE_DESC")}
       </Paragraph>
 
       <Paragraph>
-        <Text strong>6. Wildcard entries in jdbc url</Text>
+        <Text strong>{t("datasource:FF_HOW_6_TITLE")}</Text>
         <Text code>{"jdbc:flatfile:D:/FlatFileJDBCDriver/**/*.parquet?configPath=config.json"}</Text>
       </Paragraph>
 
       <Paragraph>
-        6.1. The wildcard URL reads all the parquet files available in subfolders of <Text code>D:/FlatFileJDBCDriver</Text>
+        {t("datasource:FF_HOW_6_1_DESC")} <Text code>D:/FlatFileJDBCDriver</Text>
       </Paragraph>
     </div>
   );
 };
 
 const ConfigEditorData = ({ databaseDialect, name}) => {
+    const { t } = useTranslation();
     return (
       <div style={{ padding: '20px' }}>
-        <Title level={3}>Ex: Config</Title>
+        <Title level={3}>{t("datasource:EXAMPLE_CONFIG")}</Title>
         <CopyText databaseDialect={databaseDialect} name={name} type="config"/>
         <Collapse>
             <pre>
@@ -499,17 +504,18 @@ This will enhance the performance of the HRreport being executed. As it does not
   };
 
 const GroovyEditorData = ({ databaseDialect, name }) => {
+const { t } = useTranslation();
 return (
     <div style={{ padding: '20px' }}>
-    <Title level={3}>Groovy script as configuration</Title>
+    <Title level={3}>{t("datasource:GROOVY_SCRIPT_AS_CONFIG")}</Title>
         <CopyText databaseDialect={databaseDialect} name={name} type="groovy"/>
     <Paragraph>
-        <Text strong>NOTE : use below code format to set the properties dynamically.</Text>
-        <Text>Ex: Script to set the Authroization token dynamically in Headers.</Text>
+        <Text strong>{t("datasource:GROOVY_NOTE_TITLE")}</Text>
+        <Text>{t("datasource:GROOVY_NOTE_EX")}</Text>
     </Paragraph>
 
     <Paragraph>
-        <Text strong>Supported methods</Text> 
+        <Text strong>{t("datasource:SUPPORTED_METHODS")}</Text> 
     </Paragraph>
     <Text code >{`String setMethod()`}</Text> < br />
     <Text code >{`String setDataPath()`}</Text> < br />
@@ -790,34 +796,35 @@ import com.fasterxml.jackson.databind.JsonNode
 };
 
 const GoogleSpreadsheetData = ({ databaseDialect, name}) => {
+const { t } = useTranslation();
 return (
     <div>
-    <Title level={4}>Google Spreadsheet</Title>
+    <Title level={4}>{t("datasource:GOOGLE_SPREADSHEET")}</Title>
         <CopyText databaseDialect={databaseDialect} name={name} type="config"/>
     <Paragraph>
-        <Text>Convert the given Google Sheets URL into a download URL for exporting as a CSV file,</Text>
-        <Text> we need to extract certain components and construct a new URL with the appropriate format.</Text>
+        <Text>{t("datasource:GSHEET_INTRO_1")}</Text>
+        <Text>{t("datasource:GSHEET_INTRO_2")}</Text>
     </Paragraph>
 
-    <Text>Here's the breakdown of the URL components:</Text>
+    <Text>{t("datasource:GSHEET_BREAKDOWN")}</Text>
 
     <Paragraph>
-        <Text strong>Base URL:</Text> The base URL is the common part of the Google Sheets URL, which is <Text code >https://docs.google.com/spreadsheets.</Text>
-    </Paragraph>
-
-    <Paragraph>
-        <Text strong>Path:</Text>  We need to append /export to the base URL to indicate that we want to export the spreadsheet.
+        <Text strong>Base URL:</Text> {t("datasource:GSHEET_BASE_URL_DESC")} <Text code >https://docs.google.com/spreadsheets.</Text>
     </Paragraph>
 
     <Paragraph>
-        <Text strong>ID:</Text> The ID of the spreadsheet is extracted from the original URL. It is the part between /d/ and /view in the URL.
+        <Text strong>Path:</Text> {t("datasource:GSHEET_PATH_DESC")}
     </Paragraph>
 
     <Paragraph>
-        <Text strong>Format:</Text>  We need to append ?format=csv to the URL to specify that we want to export the spreadsheet in CSV format.
+        <Text strong>ID:</Text> {t("datasource:GSHEET_ID_DESC")}
     </Paragraph>
 
-    Here's how you can construct the new URL:
+    <Paragraph>
+        <Text strong>Format:</Text> {t("datasource:GSHEET_FORMAT_DESC")}
+    </Paragraph>
+
+    {t("datasource:GSHEET_CONSTRUCT")}
 
     <Collapse>
 <pre>
@@ -837,13 +844,14 @@ New URL: https://docs.google.com/spreadsheets/export?format=csv&id=1BxiMVs0XRA5n
 };
 
 const RemainingData = ({ databaseDialect, name }) => {
+const { t } = useTranslation();
 return (
     <div>
     <Title level={4}>S3 ,GCS, Cloudflare R2 , Azure blob Storage</Title>
         <CopyText databaseDialect={databaseDialect} name={name} type="config"/>
 
     <Paragraph>
-        <Text>1.To access the secured files configure the secret object in config file.</Text>
+        <Text>{t("datasource:CLOUD_STEP_1")}</Text>
     </Paragraph>
 
     
@@ -868,15 +876,15 @@ return (
     </Collapse>
 
     <Paragraph>
-        <Text>2. Use the file specific configuration.</Text>
+        <Text>{t("datasource:CLOUD_STEP_2")}</Text>
     </Paragraph>
 
     <Paragraph>
-        <Text>3. s3, gcp, r2 files use httpfs extension ( installation not required )</Text>
+        <Text>{t("datasource:CLOUD_STEP_3")}</Text>
     </Paragraph>
 
     <Paragraph>
-        <Text>4. For Azure Blob Storage files , install azure extension.</Text>
+        <Text>{t("datasource:CLOUD_STEP_4")}</Text>
     </Paragraph>
 
     <Collapse>
@@ -892,7 +900,7 @@ return (
 </pre>
     </Collapse>
     <Paragraph>
-        <Text strong>Note :</Text> For public files secret is not required.
+        <Text strong>{t("common:NOTE")} :</Text> {t("datasource:CLOUD_NOTE_PUBLIC")}
 
         <Text strong>JDBC URL :</Text> <Text code >jdbc:flatfile:s3://helical-k8-cluster-test-bucket/Department.csv?configPath=config.json</Text>
     </Paragraph>
@@ -901,23 +909,24 @@ return (
 };
 
 const DateFormatData = () => {
+  const { t } = useTranslation();
   return (
     <div style={{paddingTop:"10px"}}>
-      <Title level={4}>Date Format Functions</Title>
+      <Title level={4}>{t("datasource:DATE_FORMAT_FUNCTIONS")}</Title>
 
       <Paragraph>
         <Text>The <Text code>strftime</Text> and <Text code>strptime</Text> functions provide essential tools for converting between <Text code>DATE</Text> or <Text code>TIMESTAMP</Text> values and string representations.</Text>
       </Paragraph>
 
       <Paragraph>
-        1.<Text code>strftime</Text> - <Text strong>Converting Timestamps or Dates to Strings</Text>
+        1.<Text code>strftime</Text> - <Text strong>{t("datasource:DATE_FMT_STRFTIME_TITLE")}</Text>
         </Paragraph>
         <Paragraph>
-        <Text> • The <Text code>strftime(timestamp, format)</Text> function formats timestamps or dates into strings according to a specified pattern.</Text>
+        <Text>{t("datasource:DATE_FMT_STRFTIME_DESC")}</Text>
         </Paragraph>
           
       
-      <Text strong>Examples :</Text>
+      <Text strong>{t("datasource:DATE_FMT_EXAMPLES")}</Text>
       <Collapse>
 <pre>
 {`SELECT strftime(DATE '1992-03-02', '%d/%m/%Y');
@@ -929,13 +938,13 @@ SELECT strftime(TIMESTAMP '1992-03-02 20:32:45', '%A, %-d %B %Y - %I:%M:%S %p');
       </Collapse>
 
       <Paragraph>
-        2.<Text code>strptime</Text> - <Text strong>Converting Strings to Timestamps</Text>
+        2.<Text code>strptime</Text> - <Text strong>{t("datasource:DATE_FMT_STRPTIME_TITLE")}</Text>
       </Paragraph>
 
       <Paragraph>
-        <Text> • The <Text code>strptime(text, format)</Text> function parses strings into timestamps based on a specified pattern.</Text>
+        <Text>{t("datasource:DATE_FMT_STRPTIME_DESC")}</Text>
       </Paragraph>
-      <Text strong>Examples :</Text>
+      <Text strong>{t("datasource:DATE_FMT_EXAMPLES")}</Text>
       <Collapse>
 <pre>
 {`SELECT strptime('02/03/1992', '%d/%m/%Y');
@@ -947,7 +956,7 @@ SELECT strptime('Monday, 2 March 1992 - 08:32:45 PM', '%A, %-d %B %Y - %I:%M:%S 
       </Collapse>
 
       <Paragraph>
-        <Text strong>Error Handling :</Text>
+        <Text strong>{t("datasource:DATE_FMT_ERROR_HANDLING")}</Text>
       </Paragraph>
         
         <Paragraph>
@@ -979,18 +988,20 @@ SELECT strptime('Monday, 2 March 1992 - 08:32:45 PM', '%A, %-d %B %Y - %I:%M:%S 
 
 
 const ConfigurationTable = ({ type, name}) => {
-    const { title, columns, data } = getTableConfData(type, name);
+    const { t } = useTranslation();
+    const { title, columns, data } = getTableConfData(type, name, t);
     const exampleConf = getExampleConf(name);
     return <>
         <Title level={5}>{title}</Title>
         <Table columns={columns} dataSource={data} pagination={false} />
-        <Title level={5}>{"Example "}{title}</Title>
+        <Title level={5}>{t("datasource:EXAMPLE_TITLE", { title })}</Title>
         <Collapse><pre>{exampleConf}</pre></Collapse>
         <br />
     </>
 }
 
 const TooltipDrawer = ({ children, confType="config" }) => {
+  const { t } = useTranslation();
   const clickedActiveDatabaseData = useSelector(
     (store) => store.datasource.selectedDriverInfo
   );
@@ -1022,16 +1033,16 @@ const TooltipDrawer = ({ children, confType="config" }) => {
 
   return (
     <>
-      <Tooltip title="Please click here for information">
+      <Tooltip title={t("datasource:CLICK_FOR_INFO")}>
         <QuestionCircleOutlined
-          style={{ marginLeft: "5px", fontSize: "10px" }}
+          style={{ marginInlineStart: "5px", fontSize: "10px" }}
           onClick={showDrawer}
         />
       </Tooltip>
       <div onClick={e => e.stopPropagation()}>
       <Drawer
-        title={clickedActiveDatabaseData.name + " Configuration"}
-        placement="right"
+        title={t("datasource:CONFIGURATION_TITLE", { name: clickedActiveDatabaseData.name })}
+        placement={getRtlPlacement("right")}
         onClose={onClose}
         visible={visible}
         width={"60%"}

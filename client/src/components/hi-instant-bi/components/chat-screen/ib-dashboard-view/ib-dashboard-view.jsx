@@ -1,5 +1,6 @@
 import { Typography } from "antd";
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   setFilterCounter,
   setPreviewMode,
@@ -11,7 +12,11 @@ import { assembleInstantDashboardCreateConfig } from "../../../utils/assemble-in
 import { INSTANT_EDIT_MODE } from "../../../utils/save-instant-dashboard";
 import "./ib-dashboard-view.scss";
 import { useSelector } from "react-redux";
-import { DASHBOARD_CREATE_TILE } from "../../../../bridges/dashboard/dashboard-bridge";
+import {
+  applyInstantDashboardGridSpacing,
+  DASHBOARD_CREATE_TILE,
+  withInstantDashboardGridSpacing,
+} from "../../../../bridges/dashboard/dashboard-bridge";
 
 const { Text } = Typography;
 
@@ -22,10 +27,12 @@ const IBDashboardView = ({
   activeReport = {},
   planMessageId = "",
   active = false,
-  emptyLabel = "No dashboard tiles available.",
+  emptyLabel,
   questionsHistory = [],
   isOpenMode
 } = {}) => {
+  const { t } = useTranslation();
+  const resolvedEmptyLabel = emptyLabel || t("instantBi:NO_DASHBOARD_TILES_AVAILABLE");
   const refreshKeyRef = useRef(Date.now());
   const [startedFor, setStartedFor] = useState(null);
   const reports = useSelector((state) => state.hreport.present.reports || []);
@@ -39,15 +46,18 @@ const IBDashboardView = ({
       return undefined;
     }
 
-    const config = assembleInstantDashboardCreateConfig({
-      dashboardModel,
-      steps,
-      theme: dashboardModel.theme || {},
-      questionsHistory,
-      reports,
-      activeReport
-    });
+    const config = withInstantDashboardGridSpacing(
+      assembleInstantDashboardCreateConfig({
+        dashboardModel,
+        steps,
+        theme: dashboardModel.theme || {},
+        questionsHistory,
+        reports,
+        activeReport
+      }),
+    );
     dispatch(storeDashboardConfig({ ...config, designerMode: INSTANT_EDIT_MODE }));
+    applyInstantDashboardGridSpacing(dispatch);
     dispatch(setPreviewMode(true));
     const { gridItemsData = [] } = config || {}
     gridItemsData.forEach((gridItem) => {
@@ -72,7 +82,7 @@ const IBDashboardView = ({
   if (!hasContent) {
     return (
       <div className="ib-dashboard-view" data-testid="ib-dashboard-view">
-        <Text type="secondary">{emptyLabel}</Text>
+        <Text type="secondary">{resolvedEmptyLabel}</Text>
       </div>
     );
   }
@@ -80,7 +90,7 @@ const IBDashboardView = ({
   return (
     <div className="ib-dashboard-view" data-testid="ib-dashboard-view" key={`ib-dashboard-view-${planMessageId}`}>
       <div className="ib-dashboard-view__header" data-testid="ib-dashboard-view-title">
-        <Text strong>{dashboardModel.title || "Dashboard"}</Text>
+        <Text strong>{dashboardModel.title || t("instantBi:DASHBOARD")}</Text>
       </div>
       <div className="ib-dashboard-view__designer">
         {active && startedFor === planMessageId ? (
@@ -97,7 +107,7 @@ const IBDashboardView = ({
             className="ib-dashboard-view__pending"
             data-testid="ib-dashboard-view-pending"
           >
-            <Text type="secondary">Open this tab to load the dashboard…</Text>
+            <Text type="secondary">{t("instantBi:OPEN_TAB_TO_LOAD_DASHBOARD")}</Text>
           </div>
         )}
       </div>

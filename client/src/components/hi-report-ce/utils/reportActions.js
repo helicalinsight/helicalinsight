@@ -1,3 +1,5 @@
+import i18n from "../../../i18n";
+
 const onEdit = (id, data) => {
   const editedData = data.map((eachData) => {
     if (eachData.id === id) {
@@ -23,7 +25,7 @@ const handleBlur = (e, id, data, dispatch, storeData, Notify) => {
 
   if (nameCheck.includes(true)) {
     Notify.error({
-      message: "Name already exists",
+      message: i18n.t("reportTranslation:NAME_ALREADY_EXISTS"),
       type: "warning",
     });
   } else {
@@ -49,7 +51,7 @@ const handleKeyDown = (e, id, data, dispatch, storeData, Notify) => {
   if (e.key === "Enter") {
     if (nameCheck.includes(true)) {
       Notify.error({
-        message: "Name already exists",
+        message: i18n.t("reportTranslation:NAME_ALREADY_EXISTS"),
         type: "warning",
       });
     } else {

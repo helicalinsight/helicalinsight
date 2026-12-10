@@ -1,12 +1,15 @@
 import { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { updateNoSqlFileData } from "../../../../../redux/actions/admin.actions";
 import { SyncOutlined } from "@ant-design/icons";
 import { Row, Col, Form, Input, Drawer, Button, Skeleton, Switch, Tooltip } from "antd";
 import requests from "../../../../../base/requests";
 import notify from "../../../../hi-notifications/notify";
+import { getRtlPlacement } from "../../../../../i18n/direction";
 
 const NoSqlFile = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const noSqlData = useSelector((store) => store.admin.noSqlData);
   const [visible, setVisible] = useState(false);
@@ -14,6 +17,13 @@ const NoSqlFile = () => {
   const [refreshLoading, setRefreshLoading] = useState(false);
   const [form] = Form.useForm();
   const Notify = notify(dispatch);
+  const fieldLabel = (key) => t(`admin:${key}`);
+  const requiredFieldRule = (key) => ({
+    required: true,
+    message: t("admin:FIELD_IS_REQUIRED", { field: fieldLabel(key) }),
+  });
+  const fieldPlaceholder = (key) =>
+    t("admin:PLEASE_ENTER_FIELD", { field: fieldLabel(key) });
 
   useEffect(() => {
     form.setFieldsValue({
@@ -92,34 +102,24 @@ const NoSqlFile = () => {
           <Col span={12}>
             <Form.Item
               name="url"
-              label="Url"
-              rules={[
-                {
-                  required: true,
-                  message: "Please enter url",
-                },
-              ]}
+              label={fieldLabel("URL")}
+              rules={[requiredFieldRule("URL")]}
             >
               <Input
                 style={{
                   width: "100%",
                 }}
-                placeholder="Please enter url"
+                placeholder={fieldPlaceholder("URL")}
               />
             </Form.Item>
           </Col>
           <Col span={12}>
             <Form.Item
               name="host"
-              label="Host"
-              rules={[
-                {
-                  required: true,
-                  message: "Please enter user name",
-                },
-              ]}
+              label={fieldLabel("HOST")}
+              rules={[requiredFieldRule("HOST")]}
             >
-              <Input placeholder="Please enter host" />
+              <Input placeholder={fieldPlaceholder("HOST")} />
             </Form.Item>
           </Col>
         </Row>
@@ -127,33 +127,23 @@ const NoSqlFile = () => {
           <Col span={12}>
             <Form.Item
               name="userName"
-              label="Username"
-              rules={[
-                {
-                  required: true,
-                  message: "Please enter user name",
-                },
-              ]}
+              label={fieldLabel("USERNAME")}
+              rules={[requiredFieldRule("USERNAME")]}
             >
-              <Input placeholder="Please enter user name" />
+              <Input placeholder={fieldPlaceholder("USERNAME")} />
             </Form.Item>
           </Col>
           <Col span={12}>
             <Form.Item
               name="password"
-              label="Password"
-              rules={[
-                {
-                  required: true,
-                  message: "Please enter password",
-                },
-              ]}
+              label={fieldLabel("PASSWORD")}
+              rules={[requiredFieldRule("PASSWORD")]}
             >
               <Input
                 style={{
                   width: "100%",
                 }}
-                placeholder="Please enter password"
+                placeholder={fieldPlaceholder("PASSWORD")}
               />
             </Form.Item>
           </Col>
@@ -162,48 +152,33 @@ const NoSqlFile = () => {
           <Col span={8}>
             <Form.Item
               name="inMemoryPort"
-              label="InMemoryPort"
-              rules={[
-                {
-                  required: true,
-                  message: "Please enter inMemoryPort",
-                },
-              ]}
+              label={fieldLabel("IN_MEMORY_PORT")}
+              rules={[requiredFieldRule("IN_MEMORY_PORT")]}
             >
               <Input
                 style={{
                   width: "100%",
                 }}
-                placeholder="Please enter inMemoryPort"
+                placeholder={fieldPlaceholder("IN_MEMORY_PORT")}
               />
             </Form.Item>
           </Col>
           <Col span={8}>
             <Form.Item
               name="restApiPort"
-              label="RestApiPort"
-              rules={[
-                {
-                  required: true,
-                  message: "Please enter restApiPort",
-                },
-              ]}
+              label={fieldLabel("REST_API_PORT")}
+              rules={[requiredFieldRule("REST_API_PORT")]}
             >
-              <Input placeholder="Please enter restApiPort" />
+              <Input placeholder={fieldPlaceholder("REST_API_PORT")} />
             </Form.Item>
           </Col>
           <Col span={8}>
             <Form.Item
               name="applicationUiPort"
-              label="ApplicationUiPort"
-              rules={[
-                {
-                  required: true,
-                  message: "Please enter applicationUiPort",
-                },
-              ]}
+              label={fieldLabel("APPLICATION_UI_PORT")}
+              rules={[requiredFieldRule("APPLICATION_UI_PORT")]}
             >
-              <Input placeholder="Please enter applicationUiPort" />
+              <Input placeholder={fieldPlaceholder("APPLICATION_UI_PORT")} />
             </Form.Item>
           </Col>
         </Row>
@@ -212,43 +187,28 @@ const NoSqlFile = () => {
           <Col span={8}>
             <Form.Item
               name="driverClass"
-              label="DriverClass"
-              rules={[
-                {
-                  required: true,
-                  message: "Please enter driverClass",
-                },
-              ]}
+              label={fieldLabel("DRIVER_CLASS")}
+              rules={[requiredFieldRule("DRIVER_CLASS")]}
             >
-              <Input placeholder="Please enter driverClass" />
+              <Input placeholder={fieldPlaceholder("DRIVER_CLASS")} />
             </Form.Item>
           </Col>
           <Col span={8}>
             <Form.Item
               name="templatePath"
-              label="TemplatePath"
-              rules={[
-                {
-                  required: true,
-                  message: "Please enter templatePath",
-                },
-              ]}
+              label={fieldLabel("TEMPLATE_PATH")}
+              rules={[requiredFieldRule("TEMPLATE_PATH")]}
             >
-              <Input placeholder="Please enter templatePath" />
+              <Input placeholder={fieldPlaceholder("TEMPLATE_PATH")} />
             </Form.Item>
           </Col>
           <Col span={8}>
             <Form.Item
               name="sparkHome"
-              label="SparkHome"
-              rules={[
-                {
-                  required: true,
-                  message: "Please enter sparkHome",
-                },
-              ]}
+              label={fieldLabel("SPARK_HOME")}
+              rules={[requiredFieldRule("SPARK_HOME")]}
             >
-              <Input placeholder="Please enter sparkHome" />
+              <Input placeholder={fieldPlaceholder("SPARK_HOME")} />
             </Form.Item>
           </Col>
         </Row>
@@ -256,43 +216,28 @@ const NoSqlFile = () => {
           <Col span={8}>
             <Form.Item
               name="masterPort"
-              label="MasterPort"
-              rules={[
-                {
-                  required: true,
-                  message: "Please enter masterPort",
-                },
-              ]}
+              label={fieldLabel("MASTER_PORT")}
+              rules={[requiredFieldRule("MASTER_PORT")]}
             >
-              <Input placeholder="Please enter masterPort" />
+              <Input               placeholder={fieldPlaceholder("MASTER_PORT")} />
             </Form.Item>
           </Col>
           <Col span={8}>
             <Form.Item
               name="masterWebUiPort"
-              label="MasterWebUiPort"
-              rules={[
-                {
-                  required: true,
-                  message: "Please enter masterWebUiPort",
-                },
-              ]}
+              label={fieldLabel("MASTER_WEB_UI_PORT")}
+              rules={[requiredFieldRule("MASTER_WEB_UI_PORT")]}
             >
-              <Input placeholder="Please enter masterWebUiPort" />
+              <Input               placeholder={fieldPlaceholder("MASTER_WEB_UI_PORT")} />
             </Form.Item>
           </Col>
           <Col span={8}>
             <Form.Item
               name="workerWebUiport"
-              label="WorkerWebUiport"
-              rules={[
-                {
-                  required: true,
-                  message: "Please enter workerWebUiport",
-                },
-              ]}
+              label={fieldLabel("WORKER_WEB_UI_PORT")}
+              rules={[requiredFieldRule("WORKER_WEB_UI_PORT")]}
             >
-              <Input placeholder="Please enter workerWebUiport" />
+              <Input placeholder={fieldPlaceholder("WORKER_WEB_UI_PORT")} />
             </Form.Item>
           </Col>
         </Row>
@@ -300,43 +245,28 @@ const NoSqlFile = () => {
           <Col span={8}>
             <Form.Item
               name="metaStoreJdbcUrl"
-              label="MetaStoreJdbcUrl"
-              rules={[
-                {
-                  required: true,
-                  message: "Please enter metaStoreJdbcUrl",
-                },
-              ]}
+              label={fieldLabel("METASTORE_JDBC_URL")}
+              rules={[requiredFieldRule("METASTORE_JDBC_URL")]}
             >
-              <Input placeholder="Please enter metaStoreJdbcUrl" />
+              <Input placeholder={fieldPlaceholder("METASTORE_JDBC_URL")} />
             </Form.Item>
           </Col>
           <Col span={8}>
             <Form.Item
               name="metaStoreDriver"
-              label="MetaStoreDriver"
-              rules={[
-                {
-                  required: true,
-                  message: "Please enter metaStoreDriver",
-                },
-              ]}
+              label={fieldLabel("METASTORE_DRIVER")}
+              rules={[requiredFieldRule("METASTORE_DRIVER")]}
             >
-              <Input placeholder="Please enter metaStoreDriver" />
+              <Input placeholder={fieldPlaceholder("METASTORE_DRIVER")} />
             </Form.Item>
           </Col>
           <Col span={8}>
             <Form.Item
               name="wareHousePath"
-              label="WareHousePath"
-              rules={[
-                {
-                  required: true,
-                  message: "Please enter wareHousePath",
-                },
-              ]}
+              label={fieldLabel("WAREHOUSE_PATH")}
+              rules={[requiredFieldRule("WAREHOUSE_PATH")]}
             >
-              <Input placeholder="Please enter wareHousePath" />
+              <Input placeholder={fieldPlaceholder("WAREHOUSE_PATH")} />
             </Form.Item>
           </Col>
         </Row>
@@ -344,48 +274,33 @@ const NoSqlFile = () => {
           <Col span={8}>
             <Form.Item
               name="metaStoreDriver"
-              label="MetaStoreDriver"
-              rules={[
-                {
-                  required: true,
-                  message: "Please enter MetaStoreDriver",
-                },
-              ]}
+              label={fieldLabel("METASTORE_DRIVER")}
+              rules={[requiredFieldRule("METASTORE_DRIVER")]}
             >
-              <Input placeholder="Please enter MetaStoreDriver" />
+              <Input placeholder={fieldPlaceholder("METASTORE_DRIVER")} />
             </Form.Item>
           </Col>
           <Col span={8}>
             <Form.Item
               name="metaStoreUserName"
-              label="MetaStoreUserName"
-              rules={[
-                {
-                  required: true,
-                  message: "Please enter MetaStoreUserName",
-                },
-              ]}
+              label={fieldLabel("METASTORE_USERNAME")}
+              rules={[requiredFieldRule("METASTORE_USERNAME")]}
             >
               <Input
                 style={{
                   width: "100%",
                 }}
-                placeholder="Please enter metaStoreUserName"
+                placeholder={fieldPlaceholder("METASTORE_USERNAME")}
               />
             </Form.Item>
           </Col>
           <Col span={8}>
             <Form.Item
               name="metaStorePassword"
-              label="MetaStorePassword"
-              rules={[
-                {
-                  required: true,
-                  message: "Please enter metaStorePassword",
-                },
-              ]}
+              label={fieldLabel("METASTORE_PASSWORD")}
+              rules={[requiredFieldRule("METASTORE_PASSWORD")]}
             >
-              <Input placeholder="Please enter metaStorePassword" />
+              <Input placeholder={fieldPlaceholder("METASTORE_PASSWORD")} />
             </Form.Item>
           </Col>
         </Row>
@@ -393,13 +308,8 @@ const NoSqlFile = () => {
           <Col span={8}>
             <Form.Item
               name="executeAtStart"
-              label="Execute At Start"
-              rules={[
-                {
-                  required: true,
-                  message: "Please enter executeAtStart",
-                },
-              ]}
+              label={fieldLabel("EXECUTE_AT_START")}
+              rules={[requiredFieldRule("EXECUTE_AT_START")]}
             >
               <Switch />
             </Form.Item>
@@ -408,7 +318,7 @@ const NoSqlFile = () => {
         <Row>
           <Col>
             <Button type="primary" htmlType="submit" loading={loading}>
-              Save
+              {t("common:SAVE")}
             </Button>
           </Col>
         </Row>
@@ -419,17 +329,17 @@ const NoSqlFile = () => {
   return (
     <>
       <Button   data-testid = "hi-nosqlfile-btn" type="primary" onClick={handleClick}>
-        No SQL Configuration
+        {t("admin:NO_SQL_CONFIGURATION")}
       </Button>
-      <Drawer
+      <Drawer placement={getRtlPlacement("right")}
         data-testid = "hi-nosqlfile-drawer"
-        title="No SQL Configuration"
+        title={t("admin:NO_SQL_CONFIGURATION")}
         width={720}
         onClose={onClose}
         visible={visible}
         bodyStyle={{ paddingBottom: 80 }}
         extra={
-          <Tooltip title="Refresh" placement="left">
+          <Tooltip title={t("common:REFRESH")} placement="left">
             <Button
               onClick={onRefresh}
               icon={<SyncOutlined />}

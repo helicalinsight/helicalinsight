@@ -1,6 +1,7 @@
 package com.helicalinsight.instant.ai.util;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
@@ -46,6 +47,18 @@ public class InstantBIStreamSessionTest {
     }
 
     @Test
+    public void wrapCompleteUsesStatusZeroWhenPythonReturnsError() {
+        InstantBIStreamSession session = new InstantBIStreamSession(mock(HttpServletResponse.class), "req");
+        JsonObject python = new JsonObject();
+        python.addProperty("error", "LLM is not configured.");
+        python.add("chat_response", new JsonObject());
+        JsonObject wrapped = session.wrapComplete("/interactive", python);
+        assertEquals(0, wrapped.get("status").getAsInt());
+        assertEquals("LLM is not configured.",
+                wrapped.getAsJsonObject("response").get("message").getAsString());
+    }
+
+    @Test
     public void wrapCompleteUsesDataInsightEnvelope() {
         InstantBIStreamSession session = new InstantBIStreamSession(mock(HttpServletResponse.class), "req");
         JsonObject python = new JsonObject();
@@ -72,6 +85,38 @@ public class InstantBIStreamSessionTest {
         assertTrue(text.contains("event: complete"));
         assertTrue(text.contains("\"status\":1"));
         assertTrue(text.contains("\"sql\":\"select 1\""));
+    }
+
+    @Test
+    public void copyEventsEmitsErrorEventWhenCompleteHasError() throws Exception {
+        StringWriter output = new StringWriter();
+        HttpServletResponse response = mock(HttpServletResponse.class);
+        when(response.getWriter()).thenReturn(new PrintWriter(output, true));
+        InstantBIStreamSession session = new InstantBIStreamSession(response, "req-error-complete");
+
+        String sse = "event: complete\ndata: {\"error\":\"LLM is not configured.\",\"chat_response\":{}}\n\n";
+        session.copyEvents(new ByteArrayInputStream(sse.getBytes(StandardCharsets.UTF_8)), "/interactive");
+
+        String text = output.toString();
+        assertTrue(text.contains("event: error"));
+        assertTrue(text.contains("\"message\":\"LLM is not configured.\""));
+        assertTrue(text.contains("\"error\":\"LLM is not configured.\""));
+        assertFalse(text.contains("event: complete"));
+    }
+
+    @Test
+    public void copyEventsForwardsPythonErrorEvent() throws Exception {
+        StringWriter output = new StringWriter();
+        HttpServletResponse response = mock(HttpServletResponse.class);
+        when(response.getWriter()).thenReturn(new PrintWriter(output, true));
+        InstantBIStreamSession session = new InstantBIStreamSession(response, "req-error-event");
+
+        String sse = "event: error\ndata: {\"error\":\"boom\",\"chat_response\":{}}\n\n";
+        session.copyEvents(new ByteArrayInputStream(sse.getBytes(StandardCharsets.UTF_8)), "/interactive");
+
+        String text = output.toString();
+        assertTrue(text.contains("event: error"));
+        assertTrue(text.contains("\"error\":\"boom\""));
     }
 
     @Test(expected = EfwServiceException.class)

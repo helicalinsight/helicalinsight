@@ -13,6 +13,7 @@ import { isEmpty } from "lodash";
 import { useEffect, useRef, useState } from "react";
 import OutsideClickHandler from "react-outside-click-handler";
 import { useDispatch } from "react-redux";
+import { useTranslation } from "react-i18next";
 import ErrorFallback from "../../../../../errorBoundry/ErrorFallback";
 import { useDebounce } from "../../../../../hooks";
 import {
@@ -48,6 +49,7 @@ const { Text } = Typography;
 const nullConditions = ["IS_NULL", "IS_NOT_NULL"];
 
 const Filter = (props) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const [editing, setEditing] = useState(false);
   const [searchClickType, setSearchClickType] = useState("");
@@ -259,7 +261,7 @@ const Filter = (props) => {
         }}
       >
         {drillDownId && (
-          <HITooltip title={"Drill Down Filter"}>
+          <HITooltip title={t("reportTranslation:DRILL_DOWN_FILTER")}>
             <span className="filter-drilldown-icon">
               <DoubleRightOutlined rotate={90} />
             </span>
@@ -272,7 +274,10 @@ const Filter = (props) => {
   let conditionList = allConditions?.[getFilterDataType(filter)] || [];
   let sortedConditionsList = Object.keys(conditionList)
     .map((key) => {
-      return { key, display: conditionList[key] };
+      return {
+        key,
+        display: t(`reportTranslation:COND_${key}`, conditionList[key]),
+      };
     })
     .sort((a, b) => (a.display > b.display ? 1 : -1));
   const conditionsMenu = (
@@ -312,19 +317,19 @@ const Filter = (props) => {
           }
           }
         >
-          <HITooltip title={"Search value"}   >
+          <HITooltip title={t("reportTranslation:SEARCH_VALUE")}   >
             <SearchOutlined />
           </HITooltip>
         </Button>
       )}
-      <HITooltip title={"Select all values"} >
+      <HITooltip title={t("reportTranslation:SELECT_ALL_VALUES")} >
         <span
           className="filters-extra-btn filters-all-btn"
           data-testid={`${filterName}-all-btn`}
           style={{ color: values.includes("_all_") ? "#1890ff" : "" }}
           onClick={() => onChange({ value: "_all_", filter })}
         >
-          ALL
+          {t("common:ALL").toUpperCase()}
         </span>
       </HITooltip>
       {(!isReadOnly && !isHCRFilter) && (
@@ -334,7 +339,7 @@ const Filter = (props) => {
             className="filters-extra-btn"
             data-testid={`filters-conditions-btn-${reportId}-${filterName}`}
           >
-            <HITooltip title={"Select condition"}   >
+            <HITooltip title={t("reportTranslation:SELECT_CONDITION")}   >
               <FunnelPlotOutlined />
             </HITooltip>
           </Button>
@@ -362,13 +367,13 @@ const Filter = (props) => {
           >
             {
               !advanceOpen &&
-              <HITooltip title={"Advance mode"}>
+              <HITooltip title={t("reportTranslation:ADVANCE_MODE")}>
                 <BarsOutlined />
               </HITooltip>
             }
             {
               advanceOpen &&
-              <HITooltip title={"Close Advance mode"}>
+              <HITooltip title={t("reportTranslation:CLOSE_ADVANCE_MODE")}>
                 <CloseCircleOutlined />
               </HITooltip>
             }
@@ -376,7 +381,7 @@ const Filter = (props) => {
         </Dropdown>
       )}
       {(!isReadOnly && !isHCRFilter) && (
-        <HITooltip title={"Remove"}  >
+        <HITooltip title={t("common:REMOVE")}  >
           <Button type="link" className="filters-close-btn" onClick={() => removeFilter({ filter })}>
             <CloseOutlined />
           </Button>
@@ -389,7 +394,7 @@ const Filter = (props) => {
   let dataType = getFilterDataType(filter);
   let showRange = rangeConditions.includes(condition) && !dateTypes.includes(dataType);
   const listProps = {
-    reportId, filter, values, loadValues, abortFilterValues, onChange, mode, isFilterComponent, filterBGColor, filterListItemColor, filterListItemFontSize, isHCRFilter
+    reportId, filter, values, loadValues, abortFilterValues, onChange, mode, isFilterComponent, filterBGColor, filterListItemColor, filterListItemFontSize, isHCRFilter, triggerOnChangeOnMount: props.triggerOnChangeOnMount ?? true
   }
   return (
     <ErrorFallback {...props}>
@@ -407,7 +412,7 @@ const Filter = (props) => {
                     handleSearch({ data: { search: e.target.value, showSearch: true }, filter })
                   }
                   }
-                  placeholder="Search"
+                  placeholder={t("common:SEARCH")}
                   className="search-value"
                 />
               )}
@@ -415,7 +420,7 @@ const Filter = (props) => {
                 <>
                   {condition === "CUSTOM" && (
                     <Input
-                      placeholder="condition"
+                      placeholder={t("reportTranslation:CONDITION")}
                       value={customCondition ? customCondition : ""}
                       onChange={(e) => handleCustomCondition({ value: e.target.value, filter })}
                     />
@@ -425,13 +430,13 @@ const Filter = (props) => {
                       data-testid={`filters-value-input-${reportId}-${uid}`}
                       value={values[0] || ""}
                       disabled={nullConditions.indexOf(condition) > -1 || values.includes("_all_")}
-                      placeholder={nullConditions.indexOf(condition) > -1 ? "" : "value"}
+                      placeholder={nullConditions.indexOf(condition) > -1 ? "" : t("common:VALUE")}
                       onChange={(e) => onChange({ value: e.target.value, filter })}
                     />
                   )}
                   {condition === "CUSTOM" && dataType !== "numeric" && (
                     <Checkbox onChange={() => handleQuotesToggle({ filter })} checked={filter.encloseInQuotes}>
-                      <Text>Enclose in quotes</Text>
+                      <Text>{t("reportTranslation:ENCLOSE_IN_QUOTES")}</Text>
                     </Checkbox>
                   )}
                 </>

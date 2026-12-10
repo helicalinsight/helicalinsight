@@ -13,6 +13,7 @@ import {
 } from "antd";
 import { useCubeEditorBindings } from "./cubeEditorContext";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import {
   cubeTableDataSource,
@@ -87,6 +88,8 @@ import {
   resolveBusinessTopicDropKeys,
 } from "./agentBusinessTopicMembership";
 import { ToolbarIconButton } from "../common/toolbar-icon-button";
+import { getRtlPlacement } from "../../i18n/direction";
+
 
 const FIELDS_LIST_SORT_ORDER = ["ascending", "descending", false];
 
@@ -145,10 +148,12 @@ function AgentBusinessContextMenu({
   renderDeleteMenuItem,
   variant,
 }) {
+  const { t } = useTranslation();
   const [openKey, setOpenKey] = useState(null);
   const clearDescriptionTooltip = getCubeEditorTooltipText(
     "Clear field values",
     variant,
+    t,
   );
 
   return (
@@ -161,7 +166,7 @@ function AgentBusinessContextMenu({
           label: (
             <AgentRightSubmenuTextField
               fieldKey="business-description"
-              label="Description"
+              label={t("common:DESCRIPTION")}
               tooltipLabel={infoLabel}
               value={value ?? ""}
               placeholder={placeholder}
@@ -178,12 +183,13 @@ function AgentBusinessContextMenu({
 }
 
 function CubeFieldInfo({ label, info }) {
+  const { t } = useTranslation();
   const { variant } = useCubeEditorBindings();
   const tooltipTitle =
     info ??
     (typeof label === "string" && label.trim()
-      ? getCubeEditorTooltipText(label, variant)
-      : "More information about this field.");
+      ? getCubeEditorTooltipText(label, variant, t)
+      : t("cube:MORE_INFO_ABOUT_FIELD"));
 
   return (
     <Tooltip
@@ -309,20 +315,21 @@ function getNextAgentTopicName(topics = []) {
   return max === 0 ? "topic" : `topic ${max + 1}`;
 }
 
-const DESCRIPTION_FIELD_UI = {
+const getDescriptionFieldUi = (t) => ({
   cube: {
-    label: "Description",
+    label: t("common:DESCRIPTION"),
     infoLabel: "Cube Description",
-    placeholder: "Cube description",
+    placeholder: t("cube:CUBE_DESCRIPTION_PLACEHOLDER"),
   },
   agent: {
-    label: "Description",
+    label: t("common:DESCRIPTION"),
     infoLabel: "Semantic Model Description",
-    placeholder: "Description",
+    placeholder: t("common:DESCRIPTION"),
   },
-};
+});
 
 export function CubeEditor({ showBusinessFields = true }) {
+  const { t, i18n } = useTranslation();
   const searchInput = useRef(null);
   const semanticMenuCommitsRef = useRef(new Map());
   const { cubeState, dispatch, variant } = useCubeEditorBindings();
@@ -336,8 +343,9 @@ export function CubeEditor({ showBusinessFields = true }) {
   );
   const canMutateAgentStructure = !isAgent || isAgentMetadataLoaded;
   const showAgentBusinessFields = isAgent && showBusinessFields;
+  const descriptionFieldUiMap = getDescriptionFieldUi(t);
   const descriptionFieldUi =
-    DESCRIPTION_FIELD_UI[variant] || DESCRIPTION_FIELD_UI.cube;
+    descriptionFieldUiMap[variant] || descriptionFieldUiMap.cube;
   const {
     cubeCurrentState,
     headerData,
@@ -417,7 +425,7 @@ export function CubeEditor({ showBusinessFields = true }) {
     dispatch(setCubeSearchedColumn(dataIndex));
   };
 
-  const getColumnSearchProps = (dataIndex) => ({
+  const getColumnSearchProps = (dataIndex, columnLabel) => ({
     filterDropdown: ({
       setSelectedKeys,
       selectedKeys,
@@ -436,7 +444,9 @@ export function CubeEditor({ showBusinessFields = true }) {
             onChange={(e) =>
               setSelectedKeys(e.target.value ? [e.target.value] : [])
             }
-            placeholder={`Search ${dataIndex}`}
+            placeholder={t("cube:SEARCH_COLUMN_PLACEHOLDER", {
+              column: columnLabel || dataIndex,
+            })}
             onSearch={(value) => {
               handleSearch(selectedKeys, confirm, dataIndex);
             }}
@@ -602,10 +612,10 @@ export function CubeEditor({ showBusinessFields = true }) {
       <Tooltip
         title={
           isLocked
-            ? "Hierarchy members must remain dimensions"
+            ? t("cube:HIERARCHY_MEMBERS_DIMENSION_ONLY")
             : isMeasure
-              ? "Measure (click to use as dimension)"
-              : "Dimension (click to use as measure)"
+              ? t("cube:MEASURE_CLICK_TO_DIMENSION")
+              : t("cube:DIMENSION_CLICK_TO_MEASURE")
         }
       >
         <RoleIcon
@@ -647,7 +657,7 @@ export function CubeEditor({ showBusinessFields = true }) {
 
   const renderAgentFieldsColumnTitle = () => (
     <span className="cube-column-title cube-column-title--agent-fields">
-      Fields
+      {t("cube:FIELDS")}
       <CubeFieldInfo label="Fields" />
     </span>
   );
@@ -656,8 +666,8 @@ export function CubeEditor({ showBusinessFields = true }) {
     <ToolbarIconButton
       title={
         canMutateAgentStructure
-          ? "Add Metric"
-          : "Connect a metadata file before adding a metric"
+          ? t("cube:ADD_METRIC")
+          : t("cube:CONNECT_METADATA_BEFORE_METRIC")
       }
       placement="top"
       className="cube-add-metric-action cube-add-metric-action--inline"
@@ -680,8 +690,8 @@ export function CubeEditor({ showBusinessFields = true }) {
         alignItems: "center",
       }}
     >
-      <span style={{ fontSize: 11, color: "#888", marginRight: 4 }}>
-        {record.measure?.isMeasureCheck ? "Measure" : "Dimension"}
+      <span style={{ fontSize: 11, color: "#888", marginInlineEnd: 4 }}>
+        {record.measure?.isMeasureCheck ? t("cube:MEASURE") : t("cube:DIMENSION")}
       </span>
       <Switch
         disabled={isHierarchyChildFieldLocked(record)}
@@ -695,6 +705,7 @@ export function CubeEditor({ showBusinessFields = true }) {
           dispatch,
           record,
           hierarchyData: cubeFieldsData.hierarchyData,
+          t,
         })}
         trigger={["click"]}
       >
@@ -754,7 +765,7 @@ export function CubeEditor({ showBusinessFields = true }) {
     ...(variant !== "agent"
       ? [
           {
-            title: columnTitleWithInfo("Semantic Type"),
+            title: columnTitleWithInfo(t("cube:SEMANTIC_TYPE"), "Semantic Type"),
             dataIndex: "semantictype",
             key: "semantictype",
             width: "10%",
@@ -768,16 +779,17 @@ export function CubeEditor({ showBusinessFields = true }) {
               ),
           },
           semanticListInputColumn({
-            title: "Synonyms",
+            title: t("cube:SYNONYMS"),
             dataIndex: "synonyms",
             fieldName: "synonyms",
-            placeholder: "e.g. users, clients",
+            placeholder: t("cube:SYNONYMS_SHORT_PLACEHOLDER"),
+            infoLabel: "Synonyms",
           }),
           semanticListInputColumn({
-            title: "Topic",
+            title: t("cube:TOPIC"),
             dataIndex: "topic",
             fieldName: "topic",
-            placeholder: "e.g. Sales, Travel",
+            placeholder: t("cube:TOPIC_SHORT_PLACEHOLDER"),
             infoLabel: "Topic",
           }),
         ]
@@ -787,7 +799,7 @@ export function CubeEditor({ showBusinessFields = true }) {
       title:
         isAgent && !showAgentBusinessFields
           ? renderAgentFieldsColumnTitle()
-          : columnTitleWithInfo("Fields"),
+          : columnTitleWithInfo(t("cube:FIELDS"), "Fields"),
       dataIndex: "fields",
       key: "fields",
       width: isCubeTableModeNormal ? "10%" : "20%",
@@ -798,14 +810,14 @@ export function CubeEditor({ showBusinessFields = true }) {
             showSorterTooltip: {
               title:
                 fieldsListSort === "ascending"
-                  ? "Sorted A to Z — click for Z to A"
+                  ? t("cube:SORTED_A_TO_Z_TOOLTIP")
                   : fieldsListSort === "descending"
-                    ? "Sorted Z to A — click to reset default order"
-                    : "Click to sort fields by name",
+                    ? t("cube:SORTED_Z_TO_A_TOOLTIP")
+                    : t("cube:CLICK_TO_SORT_FIELDS"),
             },
           }
         : {}),
-      ...getColumnSearchProps("fields"),
+      ...getColumnSearchProps("fields", t("cube:FIELDS")),
       ...(isAgent && !showAgentBusinessFields
         ? {
             filterIcon: (filtered) => (
@@ -853,7 +865,7 @@ export function CubeEditor({ showBusinessFields = true }) {
             <Paragraph
               className="row-title"
               editable={{
-                tooltip: "Edit",
+                tooltip: t("common:EDIT"),
                 text: record.fields || "",
                 onChange: (value) => {
                   record.fields !== value &&
@@ -935,7 +947,7 @@ export function CubeEditor({ showBusinessFields = true }) {
     key,
     label: (
       <span className="cube-bv-delete-menu-label">
-        <span className="cube-fields-menu-action-label">Delete</span>
+        <span className="cube-fields-menu-action-label">{t("common:DELETE")}</span>
         <span
           className="cube-bv-delete-info"
           onClick={(e) => e.stopPropagation()}
@@ -1077,7 +1089,7 @@ export function CubeEditor({ showBusinessFields = true }) {
     const sourceTableTooltip = getFieldSourceTableTooltip(field);
     const fieldName = (
       <span className="business-view-agent-topic-field-name">
-        {field.fields || field.columnName || "Untitled field"}
+        {field.fields || field.columnName || t("cube:UNTITLED_FIELD")}
       </span>
     );
     const namedContent = sourceTableTooltip ? (
@@ -1155,7 +1167,9 @@ export function CubeEditor({ showBusinessFields = true }) {
             role="button"
             tabIndex={0}
             aria-expanded={!isTopicCollapsed}
-            aria-label={isTopicCollapsed ? "Expand topic" : "Collapse topic"}
+            aria-label={
+              isTopicCollapsed ? t("cube:EXPAND_TOPIC") : t("cube:COLLAPSE_TOPIC")
+            }
             onClick={(e) => {
               e.stopPropagation();
               toggleTopicCollapse(entry.key, topic.key);
@@ -1174,7 +1188,7 @@ export function CubeEditor({ showBusinessFields = true }) {
               <CaretDownOutlined />
             )}
           </span>
-          <Tooltip title="Topic" placement="top">
+          <Tooltip title={t("cube:TOPIC")} placement="top">
             <TagsOutlined
               className="business-view-type-icon business-view-type-icon--topic"
               aria-hidden
@@ -1185,8 +1199,7 @@ export function CubeEditor({ showBusinessFields = true }) {
               <Dropdown
                 overlay={renderAgentBusinessContextMenu({
                   value: topic.description,
-                  placeholder:
-                    "Add topic description. Ex: Orders and shipment details.",
+                  placeholder: t("cube:TOPIC_DESC_PLACEHOLDER"),
                   infoLabel: "Topic Description",
                   deleteInfoLabel: "Delete Topic",
                   onChange: (next) =>
@@ -1205,7 +1218,7 @@ export function CubeEditor({ showBusinessFields = true }) {
                   <EditableNameParagraph
                     className="business-view-topic-title row-title"
                     displayName={displayName}
-                    editTooltip="Edit topic name"
+                    editTooltip={t("cube:EDIT_TOPIC_NAME")}
                     onNameChange={(value) => {
                       const next = (value || "").trim();
                       if (next !== (topic.name || "").trim()) {
@@ -1230,7 +1243,7 @@ export function CubeEditor({ showBusinessFields = true }) {
           <div className="business-view-agent-topic-fields">
             {displayGroups.length === 0 ? (
               <p className="business-view-agent-topic-fields-empty">
-                Drop columns here
+                {t("cube:DROP_COLUMNS_HERE")}
               </p>
             ) : (
               displayGroups.map((group) => {
@@ -1255,8 +1268,8 @@ export function CubeEditor({ showBusinessFields = true }) {
                           aria-expanded={!isHierarchyCollapsed}
                           aria-label={
                             isHierarchyCollapsed
-                              ? "Expand hierarchy"
-                              : "Collapse hierarchy"
+                              ? t("cube:EXPAND_HIERARCHY")
+                              : t("cube:COLLAPSE_HIERARCHY")
                           }
                           onClick={(e) => {
                             e.stopPropagation();
@@ -1322,8 +1335,7 @@ export function CubeEditor({ showBusinessFields = true }) {
       <Dropdown
         overlay={renderAgentBusinessContextMenu({
           value: entry.businessDescription,
-          placeholder:
-            "Add domain description. Ex: Sales performance and revenue.",
+          placeholder: t("cube:DOMAIN_DESC_PLACEHOLDER"),
           infoLabel: "Domain Description",
           deleteInfoLabel: "Delete Domain",
           onChange: (next) =>
@@ -1343,7 +1355,7 @@ export function CubeEditor({ showBusinessFields = true }) {
           <EditableNameParagraph
             className="business-view-entry-title row-title"
             displayName={displayName}
-            editTooltip="Edit domain name"
+            editTooltip={t("cube:EDIT_DOMAIN_NAME")}
             onNameChange={(value) => {
               const next = (value || "").trim();
               if (next !== (entry.domain || "").trim()) {
@@ -1371,16 +1383,16 @@ export function CubeEditor({ showBusinessFields = true }) {
 
   const renderBusinessDomainFields = (entry) => (
     <>
-      <div className="business-view-node" style={{ marginLeft: 0 }}>
+      <div className="business-view-node" style={{ marginInlineStart: 0 }}>
         <span className="business-view-node-label">
-          Domain
+          {t("cube:DOMAIN")}
           <CubeFieldInfo label="Domain" />
         </span>
         <div className="business-view-node-input">
           <Input
             size="small"
             value={entry.domain ?? ""}
-            placeholder="Domain name"
+            placeholder={t("cube:DOMAIN_NAME_PLACEHOLDER")}
             onChange={(e) =>
               updateBusinessEntryField(entry.key, "domain", e.target.value)
             }
@@ -1388,9 +1400,9 @@ export function CubeEditor({ showBusinessFields = true }) {
         </div>
       </div>
       {!isAgent ? (
-        <div className="business-view-node" style={{ marginLeft: 16 }}>
+        <div className="business-view-node" style={{ marginInlineStart: 16 }}>
           <span className="business-view-node-label">
-            Description
+            {t("common:DESCRIPTION")}
             <CubeFieldInfo label="Cube Description" />
           </span>
           <div className="business-view-node-input">
@@ -1398,7 +1410,7 @@ export function CubeEditor({ showBusinessFields = true }) {
               size="small"
               autoSize={{ minRows: 1, maxRows: 4 }}
               value={entry.businessDescription ?? ""}
-              placeholder="Description"
+              placeholder={t("common:DESCRIPTION")}
               onChange={(e) =>
                 updateBusinessEntryField(
                   entry.key,
@@ -1410,13 +1422,13 @@ export function CubeEditor({ showBusinessFields = true }) {
           </div>
         </div>
       ) : null}
-      <div className="business-view-topics" style={{ marginLeft: 16 }}>
+      <div className="business-view-topics" style={{ marginInlineStart: 16 }}>
         <div className="business-view-topics-header">
           <span className="business-view-node-label">
-            Topics
+            {t("cube:TOPICS")}
             <CubeFieldInfo label="Topic" />
           </span>
-          <Tooltip title="Add topic" placement="top">
+          <Tooltip title={t("cube:ADD_TOPIC")} placement="top">
             <span
               className="business-view-add-topic"
               role="button"
@@ -1451,7 +1463,7 @@ export function CubeEditor({ showBusinessFields = true }) {
   );
   return (
     <div className="business-view-topic-block" key={topic.key}>
-      <div className="business-view-topic-header" style={{ marginLeft: 16 }}>
+      <div className="business-view-topic-header" style={{ marginInlineStart: 16 }}>
         <span
           className="business-view-topic-toggle"
           role="button"
@@ -1466,17 +1478,17 @@ export function CubeEditor({ showBusinessFields = true }) {
         >
           {isTopicCollapsed ? <CaretRightOutlined /> : <CaretDownOutlined />}
           <Tooltip
-            title={topic.name?.trim() || "Untitled topic"}
+            title={topic.name?.trim() || t("cube:UNTITLED_TOPIC")}
             placement="top"
             mouseEnterDelay={0.3}
           >
             <span className="business-view-topic-title">
-              {topic.name?.trim() || "Untitled topic"}
+              {topic.name?.trim() || t("cube:UNTITLED_TOPIC")}
             </span>
           </Tooltip>
         </span>
         {(entry.topics || []).length > 1 && (
-          <Tooltip title="Delete topic" placement="left">
+          <Tooltip title={t("cube:DELETE_TOPIC")} placement={getRtlPlacement("left", i18n.language)}>
             <DeleteOutlined
               className="cube-bv-delete-icon business-view-topic-delete"
               onClick={() =>
@@ -1494,13 +1506,13 @@ export function CubeEditor({ showBusinessFields = true }) {
       </div>
       {!isTopicCollapsed && (
         <>
-          <div className="business-view-node" style={{ marginLeft: 32 }}>
-            <span className="business-view-node-label">Topic</span>
+          <div className="business-view-node" style={{ marginInlineStart: 32 }}>
+            <span className="business-view-node-label">{t("cube:TOPIC")}</span>
             <div className="business-view-node-input">
               <Input
                 size="small"
                 value={topic.name ?? ""}
-                placeholder="e.g. Sales"
+                placeholder={t("cube:TOPIC_EXAMPLE_PLACEHOLDER")}
                 onChange={(e) =>
                   updateBusinessTopicField(
                     entry.key,
@@ -1512,14 +1524,14 @@ export function CubeEditor({ showBusinessFields = true }) {
               />
             </div>
           </div>
-          <div className="business-view-node" style={{ marginLeft: 32 }}>
-            <span className="business-view-node-label">Description</span>
+          <div className="business-view-node" style={{ marginInlineStart: 32 }}>
+            <span className="business-view-node-label">{t("common:DESCRIPTION")}</span>
             <div className="business-view-node-input">
               <TextArea
                 size="small"
                 autoSize={{ minRows: 1, maxRows: 4 }}
                 value={topic.description ?? ""}
-                placeholder="Topic description"
+                placeholder={t("cube:TOPIC_DESCRIPTION_PLACEHOLDER")}
                 onChange={(e) =>
                   updateBusinessTopicField(
                     entry.key,
@@ -1545,7 +1557,7 @@ export function CubeEditor({ showBusinessFields = true }) {
         ...(!isCubeTableModeNormal
       ? [
           {
-            title: columnTitleWithInfo("Sort"),
+            title: columnTitleWithInfo(t("common:SORT"), "Sort"),
             dataIndex: "sort",
             key: "sort",
             render: (text, record, index) => {
@@ -1580,6 +1592,7 @@ export function CubeEditor({ showBusinessFields = true }) {
                         dispatch,
                         record,
                         hierarchyData: cubeFieldsData.hierarchyData,
+                        t,
                       })}
                       trigger={["click"]}
                     >
@@ -1596,7 +1609,7 @@ export function CubeEditor({ showBusinessFields = true }) {
             },
           },
           {
-            title: columnTitleWithInfo("Aggregation"),
+            title: columnTitleWithInfo(t("cube:AGGREGATION"), "Aggregation"),
             dataIndex: "aggregation",
             key: "aggregation",
             render: (text, record, index) => {
@@ -1637,6 +1650,7 @@ export function CubeEditor({ showBusinessFields = true }) {
                         dispatch,
                         record,
                         hierarchyData: cubeFieldsData.hierarchyData,
+                        t,
                       })}
                       trigger={["click"]}
                     >
@@ -1655,7 +1669,7 @@ export function CubeEditor({ showBusinessFields = true }) {
             },
           },
           {
-            title: columnTitleWithInfo("Partition"),
+            title: columnTitleWithInfo(t("cube:PARTITION"), "Partition"),
             dataIndex: "partition",
             key: "partition",
             render: (text, record, index) => {
@@ -1686,7 +1700,10 @@ export function CubeEditor({ showBusinessFields = true }) {
             ? []
             : [
                 {
-                  title: columnTitleWithInfo("Dimension/Measure"),
+                  title: columnTitleWithInfo(
+                    t("cube:DIMENSION_MEASURE"),
+                    "Dimension/Measure",
+                  ),
                   dataIndex: "dimensionMeasure",
                   key: "dimensionMeasure",
                   width: "8%",
@@ -1714,13 +1731,13 @@ export function CubeEditor({ showBusinessFields = true }) {
       <div className="cube-domain-description-bar">
           <div className="cube-domain-description-field">
             <span className="cube-domain-label">
-              Domain <span className="cube-required-mark">*</span>
+              {t("cube:DOMAIN")} <span className="cube-required-mark">*</span>
               <CubeFieldInfo label="Domain" />
             </span>
             <Input
               className="cube-domain-input"
               value={cubeFieldsData.domainName || ""}
-              placeholder="Domain name"
+              placeholder={t("cube:DOMAIN_NAME_PLACEHOLDER")}
               onChange={(e) =>
                 dispatch(
                   updateFieldValues({
@@ -1760,11 +1777,11 @@ export function CubeEditor({ showBusinessFields = true }) {
             <ToolbarIconButton
               title={
                 canMutateAgentStructure
-                  ? "Add domain"
-                  : "Connect a metadata file before adding a domain"
+                  ? t("cube:ADD_DOMAIN")
+                  : t("cube:CONNECT_METADATA_BEFORE_DOMAIN")
               }
-              placement="left"
-              ariaLabel="Add domain"
+              placement={getRtlPlacement("left", i18n.language)}
+              ariaLabel={t("cube:ADD_DOMAIN")}
               disabled={!canMutateAgentStructure}
               onClick={handleAddBusinessEntry}
             >
@@ -1775,12 +1792,10 @@ export function CubeEditor({ showBusinessFields = true }) {
             {tableDataSource.length === 0 ? (
               <div className="business-view-empty">
                 <p className="business-view-empty-title">
-                  Business View organizes your data into domains and topics
+                  {t("cube:BUSINESS_VIEW_EMPTY_TITLE")}
                 </p>
                 <p className="business-view-empty-desc">
-                  Domains group related business areas. Topics inside a domain
-                  hold fields that belong together. Click + to add your first
-                  domain.
+                  {t("cube:BUSINESS_VIEW_EMPTY_DESC")}
                 </p>
               </div>
             ) : (
@@ -1814,12 +1829,12 @@ export function CubeEditor({ showBusinessFields = true }) {
                             <CaretDownOutlined />
                           )}
                           <Tooltip
-                            title={entry.domain?.trim() || "Untitled domain"}
+                            title={entry.domain?.trim() || t("cube:UNTITLED_DOMAIN")}
                             placement="top"
                             mouseEnterDelay={0.3}
                           >
                             <span className="business-view-entry-title">
-                              {entry.domain?.trim() || "Untitled domain"}
+                              {entry.domain?.trim() || t("cube:UNTITLED_DOMAIN")}
                             </span>
                           </Tooltip>
                         </span>
@@ -1831,7 +1846,9 @@ export function CubeEditor({ showBusinessFields = true }) {
                             tabIndex={0}
                             aria-expanded={!isCollapsed}
                             aria-label={
-                              isCollapsed ? "Expand domain" : "Collapse domain"
+                              isCollapsed
+                                ? t("cube:EXPAND_DOMAIN")
+                                : t("cube:COLLAPSE_DOMAIN")
                             }
                             onClick={() => toggleEntryCollapse(entry.key)}
                             onKeyDown={(e) => {
@@ -1847,7 +1864,7 @@ export function CubeEditor({ showBusinessFields = true }) {
                               <CaretDownOutlined />
                             )}
                           </span>
-                          <Tooltip title="Business Domain" placement="top">
+                          <Tooltip title={t("cube:BUSINESS_DOMAIN")} placement="top">
                             <AppstoreOutlined
                               className="business-view-type-icon business-view-type-icon--domain"
                               aria-hidden
@@ -1855,12 +1872,12 @@ export function CubeEditor({ showBusinessFields = true }) {
                           </Tooltip>
                           <div className="business-view-entry-label business-view-entry-label--with-add">
                             {renderAgentBusinessDomainTitle(entry)}
-                            <Tooltip title="Add topic" placement="top">
+                            <Tooltip title={t("cube:ADD_TOPIC")} placement="top">
                               <span
                                 className="business-view-action-btn business-view-action-btn--primary business-view-add-topic-beside-edit"
                                 role="button"
                                 tabIndex={0}
-                                aria-label="Add topic"
+                                aria-label={t("cube:ADD_TOPIC")}
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   addAgentTopic(entry);
@@ -1880,7 +1897,7 @@ export function CubeEditor({ showBusinessFields = true }) {
                         </>
                       )}
                       {!isAgent && (
-                        <Tooltip title="Delete" placement="top">
+                        <Tooltip title={t("common:DELETE")} placement="top">
                           <DeleteOutlined
                             className="cube-bv-delete-icon business-view-entry-delete"
                             onClick={() =>
@@ -1899,7 +1916,7 @@ export function CubeEditor({ showBusinessFields = true }) {
                       <div className="business-view-agent-topics">
                         {topicCount === 0 ? (
                           <p className="business-view-agent-topics-empty">
-                            No topics yet — use + to add one
+                            {t("cube:NO_TOPICS_YET")}
                           </p>
                         ) : (
                           (entry.topics || []).map((topic) =>
@@ -1949,11 +1966,10 @@ export function CubeEditor({ showBusinessFields = true }) {
           {fieldsTableDataSource.length === 0 ? (
             <div className="cube-fields-empty-hint">
               <p className="cube-fields-empty-hint-title">
-                Drag and drop columns from Metadata
+                {t("cube:DRAG_DROP_COLUMNS_TITLE")}
               </p>
               <p className="cube-fields-empty-hint-desc">
-                Drop columns here to add Dimensions and Measures to your
-                Semantic Model.
+                {t("cube:DRAG_DROP_COLUMNS_DESC")}
               </p>
             </div>
           ) : null}

@@ -43,7 +43,7 @@
     .toolbar-unsaved-dot {
       position: absolute;
       top: 2px;
-      right: 2px;
+      inset-inline-end: 2px;
       width: 6px;
       height: 6px;
       border-radius: 50%;
@@ -130,7 +130,7 @@
   }
 
   .metadata-sidebar.agent-workspace-metadata-shelf {
-    margin-left: 1px;
+    margin-inline-start: 1px;
     height: 100%;
     display: flex;
     flex-direction: column;
@@ -166,10 +166,21 @@
       min-height: 0;
       overflow: auto;
     }
+
+    html[dir="rtl"] & {
+      .sidebar-footer-text-right,
+      .sidebar-footer-text-right-hr {
+        padding-inline-end: 30px;
+      }
+
+      @media (max-width: 1180px) {
+        margin-inline-start: 0;
+      }
+    }
   }
 
   .metadata-section.agent-workspace-cube-shelf {
-    margin-left: 2px;
+    margin-inline-start: 2px;
     height: 100%;
     display: flex;
     flex-direction: column;
@@ -231,7 +242,7 @@
   }
 
   .metadata-editor.agent-workspace-right-area {
-    padding-left: 8px;
+    padding-inline-start: 8px;
     height: 100%;
     width: 100%;
     display: flex;
@@ -446,7 +457,7 @@
       .cube-shelf-name-info {
         flex-shrink: 0;
         color: rgba(255, 255, 255, 0.75);
-        margin-left: 2px;
+        margin-inline-start: 2px;
 
         &:hover {
           color: #fff;
@@ -455,7 +466,8 @@
 
       .ant-typography {
         color: #fff;
-        padding: 0 0 0 10px;
+        padding-block: 0;
+        padding-inline: 10px 0;
         margin-bottom: 0;
         height: 30px;
         display: flex;
@@ -467,11 +479,11 @@
       .ant-typography-edit {
         color: #fff;
         flex-shrink: 0;
-        margin-left: 4px;
+        margin-inline-start: 4px;
       }
 
       .ant-typography-edit-content {
-        left: unset;
+        inset-inline-start: unset;
         margin: 0;
 
         .ant-input {

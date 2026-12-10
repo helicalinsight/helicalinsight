@@ -1,4 +1,5 @@
 import notify from "../../hi-notifications/notify";
+import i18n from "../../../i18n";
 import {
   getAgentStateFromCubeFields,
   getSerializedAgentFromCubeFields,
@@ -136,8 +137,7 @@ export const validateAgentSaveInput = ({
   if (dispatch) {
     notify(dispatch).error({
       type: "Frontend",
-      message:
-        "Some columns do not match the connected metadata. Fix the highlighted fields before saving.",
+      message: i18n.t("agent:MISSING_METADATA_COLUMNS_ERROR"),
     });
   }
   return false;

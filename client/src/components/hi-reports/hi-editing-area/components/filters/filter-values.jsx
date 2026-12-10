@@ -155,7 +155,7 @@ const FilterValues = (props) => {
     resize: !isFilterComponent ? "vertical" : 'none',
     overflow: "auto",
     background: props?.filterBGColor || "#fff",
-    paddingRight: !isFilterComponent ? 4 : 0
+    paddingInlineEnd: !isFilterComponent ? 4 : 0
   }
 
   return (

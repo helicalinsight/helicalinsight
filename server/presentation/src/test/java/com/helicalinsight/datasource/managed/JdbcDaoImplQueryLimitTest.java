@@ -56,8 +56,7 @@ public class JdbcDaoImplQueryLimitTest {
 		Statement statement = mock(Statement.class);
 		when(connection.createStatement()).thenReturn(statement);
 
-		jdbcDao.setLimit(10);
-		jdbcDao.query(connection, "select * from travel_details");
+		jdbcDao.query(connection, "select * from travel_details", 10);
 
 		verify(statement).setMaxRows(10);
 		verify(statement).setFetchSize(10);
@@ -76,17 +75,16 @@ public class JdbcDaoImplQueryLimitTest {
 	}
 
 	@Test
-	public void limitStaysForTheNextQuery() throws Exception {
+	public void limitDoesNotApplyToTheNextQuery() throws Exception {
 		Connection connection = connection();
 		Statement statement = mock(Statement.class);
 		when(connection.createStatement()).thenReturn(statement);
 
-		jdbcDao.setLimit(10);
-		jdbcDao.query(connection, "select * from travel_details");
+		jdbcDao.query(connection, "select * from travel_details", 10);
 		jdbcDao.query(connection, "select * from travel_details");
 
-		verify(statement, times(2)).setMaxRows(10);
-		verify(statement, times(2)).setFetchSize(10);
+		verify(statement, times(1)).setMaxRows(10);
+		verify(statement, times(1)).setFetchSize(10);
 	}
 
 	@Test
@@ -96,9 +94,8 @@ public class JdbcDaoImplQueryLimitTest {
 		when(connection.createStatement()).thenReturn(statement);
 		doThrow(new SQLFeatureNotSupportedException("max rows")).when(statement).setMaxRows(10);
 
-		jdbcDao.setLimit(10);
 		try {
-			jdbcDao.query(connection, "select * from travel_details");
+			jdbcDao.query(connection, "select * from travel_details", 10);
 			fail("Expected QueryException");
 		} catch (QueryException ex) {
 			assertTrue(ex.getCause() instanceof SQLFeatureNotSupportedException);

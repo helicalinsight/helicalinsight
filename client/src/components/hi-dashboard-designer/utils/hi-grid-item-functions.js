@@ -1,6 +1,7 @@
 import { DeleteOutlined, FilterOutlined, GroupOutlined, MoreOutlined, PushpinOutlined, UngroupOutlined, RetweetOutlined } from "@ant-design/icons";
 import { Tooltip } from "antd";
 import { changeIsDraggableInGridItem, changeIsSelectedInGridItem, deleteGridItem, openCompactFbBrower, replaceReportId, unGroupGridItem, updateTabGridItemsLayout } from "../../../redux/actions/dashboard-designer.actions";
+import i18n from "../../../i18n";
 
 export const getMinimizedGridItemOptions = (
   { id, isOpenMode, dispatch, gridItemlayoutObj, childElement, isGrouped, children, openModeOptions, filtersGridItemsConfig, reportInfo, compType, isTabChild }
@@ -10,10 +11,10 @@ export const getMinimizedGridItemOptions = (
       ? [
         {
           key: "pintodashboard",
-          label: "Pin",
-          tooltip: "Pin to dashboard",
+          label: i18n.t("dashboard:PIN"),
+          tooltip: i18n.t("dashboard:PIN_TO_DASHBOARD"),
           icon: (
-            <Tooltip title="Pin to dashboard">
+            <Tooltip title={i18n.t("dashboard:PIN_TO_DASHBOARD")}>
               <PushpinOutlined
                 className={
                   gridItemlayoutObj?.static
@@ -37,9 +38,9 @@ export const getMinimizedGridItemOptions = (
             {
               key: "itemgrouping",
               // iconTooltip: "Tag this item for grouping",
-              label: "Group",
+              label: i18n.t("common:GROUP"),
               icon: (
-                <Tooltip title="Tag this item for grouping">
+                <Tooltip title={i18n.t("dashboard:TAG_FOR_GROUPING")}>
                   <GroupOutlined
                     className={
                       isGrouped ? "hi-icon hi-selected" : "hi-icon"
@@ -56,11 +57,11 @@ export const getMinimizedGridItemOptions = (
           ? [
             {
               key: "itemungrouping",
-              label: "Ungroup",
+              label: i18n.t("dashboard:UNGROUP"),
               iconTooltip:
-                "Ungroup report items and place them in dashboard",
+                i18n.t("dashboard:UNGROUP_REPORT_ITEMS"),
               icon: (
-                <Tooltip title="Ungroup report items and place them in dashboard">
+                <Tooltip title={i18n.t("dashboard:UNGROUP_REPORT_ITEMS")}>
                   <UngroupOutlined />
                 </Tooltip>
               ),
@@ -77,10 +78,10 @@ export const getMinimizedGridItemOptions = (
             {
               key: "filters",
               // tooltip: "Filters",
-              label: "Filters",
+              label: i18n.t("dashboard:FILTERS"),
 
               icon: (
-                <Tooltip title="Add filters">
+                <Tooltip title={i18n.t("dashboard:ADD_FILTERS")}>
                   <FilterOutlined />
                 </Tooltip>
               ),
@@ -91,9 +92,9 @@ export const getMinimizedGridItemOptions = (
         {
           key: "remove",
           // iconTooltip: "Delete grid item",
-          label: "Delete",
+          label: i18n.t("common:DELETE"),
           icon: (
-            <Tooltip title="Delete grid item">
+            <Tooltip title={i18n.t("dashboard:DELETE_GRID_ITEM")}>
               <DeleteOutlined />
             </Tooltip>
           ),
@@ -105,9 +106,9 @@ export const getMinimizedGridItemOptions = (
         ...(compType === "dashboard-designer-component" ? [
           {
             key: "changethereport",
-            label: "Change the report",
+            label: i18n.t("dashboard:CHANGE_THE_REPORT"),
             icon: (
-              <Tooltip title="Change the report">
+              <Tooltip title={i18n.t("dashboard:CHANGE_THE_REPORT")}>
                 <RetweetOutlined />
               </Tooltip>
             ),
@@ -125,7 +126,7 @@ export const getMinimizedGridItemOptions = (
   return [
     {
       icon: childrenItems?.length ? (
-        <Tooltip title="Settings">
+        <Tooltip title={i18n.t("common:SETTINGS")}>
           <MoreOutlined />
         </Tooltip>
       ) : null,

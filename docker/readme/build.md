@@ -23,7 +23,7 @@ From an unzipped Docker package, run `docker build` in the folder that contains 
 
 Two stages.
 
-**1. Builder** (`eclipse-temurin:25-jdk-noble`)
+**1. Builder** (`eclipse-temurin:25.0.5.1_2-jdk-noble`)
 
 - Downloads Apache Tomcat **11.0.27** into `/opt/tomcat11`.
 - Copies `hi/hi-ee.war` and unpacks it.

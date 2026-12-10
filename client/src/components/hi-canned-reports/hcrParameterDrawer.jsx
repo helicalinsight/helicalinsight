@@ -4,11 +4,14 @@ import { hcrDSParameter } from './hcr-constants';
 import { handleRunQuery } from './hcrHelperMethods';
 import requests from '../../base/requests';
 import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { InfoCircleOutlined } from '@ant-design/icons';
+import { getRtlPlacement } from "../../i18n/direction";
 
 const { TextArea } = Input;
 
 export default function HcrParameterDrawer({ setIsDrawerOpen, isDrawerOpen, parametersList = [], subDataParametersList = [], Notify, dispatch, reqQuery, selectedDS, dsPaneTypes, resetQueryuuids = () => { } }) {
+    const { t, i18n } = useTranslation();
     const [form] = Form.useForm();
     const { setFieldsValue } = form;
     const onClose = () => {
@@ -18,7 +21,7 @@ export default function HcrParameterDrawer({ setIsDrawerOpen, isDrawerOpen, para
 
     const onFinishFailed = (errorInfo) => {
         // console.log('Failed:', errorInfo);
-        Notify.warning({ message: 'Please fill up all the fields' });
+        Notify.warning({ message: t("cannedReports:PLEASE_FILL_ALL_FIELDS") });
     };
 
     useEffect(() => {
@@ -47,16 +50,16 @@ export default function HcrParameterDrawer({ setIsDrawerOpen, isDrawerOpen, para
         setIsDrawerOpen(false);
     };
 
-    return <Drawer
-        title="Parameter Values"
+    return <Drawer placement={getRtlPlacement("right", i18n.language)}
+        title={t("cannedReports:PARAMETER_VALUES")}
         onClose={onClose}
         visible={isDrawerOpen}
         size={'small'}
         extra={
             <Space>
-                <Button onClick={onClose}>Cancel</Button>
+                <Button onClick={onClose}>{t("common:CANCEL")}</Button>
                 <Button onClick={form.submit} className='hcr-drawer-ok' htmlType="submit">
-                    OK
+                    {t("common:OK")}
                 </Button>
             </Space>
         }
@@ -84,7 +87,7 @@ export default function HcrParameterDrawer({ setIsDrawerOpen, isDrawerOpen, para
                         label={
                             <>
                                 <b>{para.name} </b>
-                                {para?.isSubDSParameter && <Tooltip title={"Sub Dataset parameter"}><InfoCircleOutlined style={{ fontSize: 10, borderRadius: 4, marginLeft: 8, cursor: "pointer" }} /></Tooltip>}
+                                {para?.isSubDSParameter && <Tooltip title={t("cannedReports:SUB_DATASET_PARAMETER")}><InfoCircleOutlined style={{ fontSize: 10, borderRadius: 4, marginInlineStart: 8, cursor: "pointer" }} /></Tooltip>}
                             </>
                         }
                         name={para.id}

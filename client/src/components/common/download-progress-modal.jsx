@@ -1,4 +1,5 @@
 import { Button, Modal, Progress } from "antd";
+import { useTranslation } from "react-i18next";
 import { transferPhaseMessage } from "../../base/resumable-transfer";
 
 const DownloadProgressModal = ({
@@ -6,6 +7,7 @@ const DownloadProgressModal = ({
   onCancel,
   className = "hi-hr-download-modal",
 }) => {
+  const { t } = useTranslation();
   const phase = downloadingInfo?.phase;
   // Only resumable transfers attach real pause/resume handlers.
   const canPauseResume =
@@ -22,24 +24,24 @@ const DownloadProgressModal = ({
     <Modal
       visible={!!downloadingInfo}
       className={className}
-      title="Downloading"
+      title={t("Modals:DOWNLOADING_TITLE")}
       okText={() => null}
-      cancelText="Cancel"
+      cancelText={t("Modals:CANCEL")}
       maskClosable={false}
       onCancel={onCancel}
       footer={[
         canPauseResume && (phase === "downloading" || phase === "reconnecting") ? (
           <Button key="pause" onClick={pause}>
-            Pause
+            {t("common:PAUSE")}
           </Button>
         ) : null,
         canPauseResume && phase === "paused" ? (
           <Button key="resume" onClick={resume}>
-            Resume
+            {t("common:RESUME")}
           </Button>
         ) : null,
         <Button key="cancel" onClick={onCancel}>
-          Cancel
+          {t("Modals:CANCEL")}
         </Button>,
       ].filter(Boolean)}
     >

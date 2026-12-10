@@ -8,7 +8,7 @@ const { RangePicker } = DatePicker;
 const timeConfig = { "time": "HH:mm:ss", "hour": "HH", "minute": "mm", "second": "ss" }
 
 export const HiDatePicker = props => {
-    let { datePart, value, elementId,dataType, mode='' } = props
+    let { datePart, value, elementId, dataType, mode = '', triggerOnChangeOnMount = true } = props
     const [showRanges, setShowRanges] = useState(false)
     value = value || moment()
     datePart = datePart || "individual"
@@ -29,7 +29,7 @@ export const HiDatePicker = props => {
     }
 
     useEffect(() => {
-        if (value && mode !== "filter") return props.onChange(value); // 7138 fix
+        if (triggerOnChangeOnMount && value && mode !== "filter") return props.onChange(value); // 7138 fix
     }, [])
 
     if (timeConfig[datePart]) {
@@ -53,21 +53,21 @@ export const HiDatePicker = props => {
     }
     if (datePart === "day") {
         format = "DD"
-        value = value.set("month",0)
+        value = value.set("month", 0)
     }
     format = props?.format || format
-    if(datePart === "individual"){
+    if (datePart === "individual") {
         value = moment(value)
     }
     if (props.dataType === "dateTime" && showTime) {
-        format="YYYY-MM-DD HH:mm:ss"
+        format = "YYYY-MM-DD HH:mm:ss"
     }
-    if(props?.format && ["date","dateTime"].includes(dataType)){
+    if (props?.format && ["date", "dateTime"].includes(dataType)) {
         format = props.format
     }
     let dropdownClassName = ["quarter", "month", "day"].includes(datePart) ? "hi-picker-header-hidden" : ""
     return (
-        <div data-testid =  "Hi-report-hidate-picker" className="hi-datepicker-main"  >
+        <div data-testid="Hi-report-hidate-picker" className="hi-datepicker-main"  >
             <DatePicker
                 onChange={onChange}
                 dropdownClassName={dropdownClassName}
@@ -106,7 +106,7 @@ export const HiDateRangePicker = props => {
     datePart = datePart || "individual"
     let showTime = false
     let picker = "date"
-    if (datePart === "individual" && dataType!== "date") {
+    if (datePart === "individual" && dataType !== "date") {
         showTime = true
     }
     if (["year", "month", "quarter", "day"].indexOf(datePart) > -1) {
@@ -144,19 +144,19 @@ export const HiDateRangePicker = props => {
     }
     if (picker === "day") {
         format = "DD"
-        startDate = startDate.set("month",0)
-        endDate = endDate.set("month",0)
+        startDate = startDate.set("month", 0)
+        endDate = endDate.set("month", 0)
     }
     format = props?.format || format
-    if(props?.format && ["date","dateTime"].includes(dataType)){
+    if (props?.format && ["date", "dateTime"].includes(dataType)) {
         format = props.format
     }
-    let dropdownClassName = ["quarter","month","day"].includes(datePart) ? "hi-picker-header-hidden" : ""
+    let dropdownClassName = ["quarter", "month", "day"].includes(datePart) ? "hi-picker-header-hidden" : ""
     if (["month", "quarter", "day"].indexOf(datePart) > -1) {
         showTime = true
     }
     return (
-        <div data-testid =  "Hi-report-hidate-rangepicker" className="hi-datepicker-main"
+        <div data-testid="Hi-report-hidate-rangepicker" className="hi-datepicker-main"
         >
             <RangePicker
                 showTime={showTime}

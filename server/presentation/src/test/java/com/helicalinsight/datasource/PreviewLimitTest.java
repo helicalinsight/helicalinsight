@@ -20,6 +20,7 @@ public class PreviewLimitTest {
 
 	private static final String MYSQL = "com.mysql.cj.jdbc.Driver";
 	private static final String DERBY = "org.apache.derby.jdbc.AutoloadedDriver";
+	private static final String STRATEGY = "default.jdbc.preview.row.limit.strategy";
 
 	private String savedSystemDirectory;
 	private File systemDirectory;
@@ -30,7 +31,7 @@ public class PreviewLimitTest {
 		systemDirectory = Files.createTempDirectory("preview-limit").toFile();
 		ApplicationProperties.getInstance().setSystemDirectory(systemDirectory.getAbsolutePath());
 		resetStatementLimitCache();
-		writeLimits("default=true", MYSQL + "=true", DERBY + "=false");
+		writeLimits(STRATEGY + "=JDBC_BATCH", MYSQL + "=JDBC_BATCH", DERBY + "=SQL_WRAP");
 	}
 
 	@After
@@ -77,7 +78,7 @@ public class PreviewLimitTest {
 
 	@Test
 	public void missingDefaultAndMissingDriverWrapsSql() throws Exception {
-		writeLimits(DERBY + "=false");
+		writeLimits(DERBY + "=SQL_WRAP");
 		PreviewLimit limit = PreviewLimit.resolve("org.example.UnknownDriver", null, 10);
 		assertEquals(PreviewLimit.Kind.SQL_WRAP, limit.kind());
 		assertEquals(10, limit.rows());
@@ -91,6 +92,14 @@ public class PreviewLimitTest {
 		assertEquals(0, statement.rows());
 		assertEquals(PreviewLimit.Kind.UNLIMITED, wrap.kind());
 		assertEquals(0, wrap.rows());
+	}
+
+	@Test
+	public void unknownStrategyWrapsSql() throws Exception {
+		writeLimits(STRATEGY + "=NOT_A_STRATEGY");
+		PreviewLimit limit = PreviewLimit.resolve(MYSQL, null, 10);
+		assertEquals(PreviewLimit.Kind.SQL_WRAP, limit.kind());
+		assertEquals(10, limit.rows());
 	}
 
 	@Test

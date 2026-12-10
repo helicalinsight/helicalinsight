@@ -446,7 +446,7 @@ export const hcrPageBreakSvg = ({ className }) => {
 
 export const hcrCrossTabSvg = () => {
   return (
-    <svg height="1em" width="1.5em" style={{ marginLeft: '-3px' }} viewBox="0 0 301.000000 186.000000" preserveAspectRatio="xMidYMid meet">
+    <svg height="1em" width="1.5em" style={{ marginInlineStart: '-3px' }} viewBox="0 0 301.000000 186.000000" preserveAspectRatio="xMidYMid meet">
       <g transform="translate(0.000000,186.000000) scale(0.100000,-0.100000)"
         fill="currentColor" stroke="none">
         <path d="M484 1649 c-18 -20 -19 -47 -19 -715 l0 -693 23 -23 23 -23 1003 0

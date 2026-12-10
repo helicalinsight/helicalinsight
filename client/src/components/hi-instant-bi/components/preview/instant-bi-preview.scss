@@ -28,11 +28,13 @@
       }
 
       .radio-btn-item:first-child {
-        border-radius: 8px 0 0 8px;
+        border-start-start-radius: 8px;
+        border-end-start-radius: 8px;
       }
 
       .radio-btn-item:last-child {
-        border-radius: 0 8px 8px 0;
+        border-start-end-radius: 8px;
+        border-end-end-radius: 8px;
       }
     }
 
@@ -92,7 +94,7 @@
 
       .footer-menu-icon {
         position: absolute;
-        left: 0;
+        inset-inline-start: 0;
         top: 3px;
         background-color: #fff;
         cursor: pointer;
@@ -101,7 +103,7 @@
       .scroll-items {
         position: absolute;
         top: 3px;
-        right: 0px;
+        inset-inline-end: 0px;
         background: #fff;
         cursor: pointer;
       }
@@ -109,8 +111,8 @@
       .tab-list {
         overflow: hidden;
         width: 90% !important;
-        float: left;
-        margin-left: 20px;
+        float: inline-start;
+        margin-inline-start: 20px;
 
         .ant-radio-group {
           display: flex;

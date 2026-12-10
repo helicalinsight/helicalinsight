@@ -1,8 +1,10 @@
 import { LineOutlined } from "@ant-design/icons";
+import { useTranslation } from "react-i18next";
 
 const canvasDefaultNodeHeight = 30;
 
 const LineNode = (props) => {
+    const { t } = useTranslation();
     const { size, data, position, key, isElementRender } = props;
     const {
         label,
@@ -28,12 +30,12 @@ const LineNode = (props) => {
             style={{
                 alignItems: "center",
                 display: "flex",
-                justifyContent: isElementRender ? "none" : "center",
+                justifyContent: "flex-start",
             }}
         >
             <div className="element-wrapper">
                 <LineOutlined className="ele-icn" />
-                <span style={{ height: 20 }}>Line</span>
+                <span style={{ minHeight: 20 }}>{t("cannedReports:LINE")}</span>
             </div>
         </div>
     ) : (

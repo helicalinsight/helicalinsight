@@ -2,6 +2,7 @@ import DataSourceCreateAndEdit from "./datasource-create-and-edit";
 import DataSourceView from "./datasource-view";
 import DataSourceConnection from "./datasource-connection.jsx";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { setIsEditClicked } from "../../../redux/actions/datasource.actions";
 import { YoutubeOutlined } from "@ant-design/icons";
 import { useDispatch, useSelector } from "react-redux";
@@ -21,6 +22,7 @@ const { TabPane } = Tabs;
 const { Text } = Typography;
 
 const CreateAndView = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const isEditClicked = useSelector((store) => store.datasource.isEditClicked);
   const viewData = useSelector((store) => store.datasource.viewData);
@@ -59,15 +61,15 @@ const CreateAndView = () => {
           }
           onChange={onChangeTab}
         >
-          <TabPane tab="Create" key="1">
+          <TabPane tab={t("common:CREATE")} key="1">
             <DataSourceCreateAndEdit editable={false} activeKey={activeKey} key={reRenderKey} />
           </TabPane>
           {isEditClicked ? (
-            <TabPane tab="Edit" key="2">
+            <TabPane tab={t("common:EDIT")} key="2">
               <DataSourceCreateAndEdit editable={true} activeKey={activeKey} key={reRenderKey} />
             </TabPane>
           ) : (
-            <TabPane tab="View" key="3">
+            <TabPane tab={t("common:VIEW")} key="3">
               <DataSourceView key={reRenderKey} />
             </TabPane>
           )}
@@ -78,15 +80,15 @@ const CreateAndView = () => {
 
       <Divider />
       <Row gutter={[16, 16]}>
-        <Col span={24}>Driver Details</Col>
+        <Col span={24}>{t("datasource:DRIVER_DETAILS")}</Col>
         <Col span={24}>
           <ul>
             <li>
-              DataSource Name :
+              {t("datasource:DATASOURCE_NAME")} :
               <Text code>{clickedActiveDatabaseData.name}</Text>{" "}
             </li>
             <li>
-              DataSource Category :
+              {t("datasource:DATASOURCE_CATEGORY")} :
               <Text code>{clickedActiveDatabaseData.categoryName}</Text>
             </li>
           </ul>
@@ -98,31 +100,28 @@ const CreateAndView = () => {
               target="_blanck"
             >
               <YoutubeOutlined />
-              Tutorials
+              {t("datasource:TUTORIALS")}
             </a>
           </Space>
         </Col>
         <Col span={24}>
-          <p>Create Data Source by providing the required details</p>
+          <p>{t("datasource:CREATE_DATASOURCE_GUIDE_TITLE")}</p>
           <Timeline>
             <Timeline.Item>
-              Connect to your data by creating the datasource.
+              {t("datasource:GUIDE_STEP_1")}
             </Timeline.Item>
             <Timeline.Item>
-              Using the created datasource, create metadata where you can choose
-              your tables,columns etc.
+              {t("datasource:GUIDE_STEP_2")}
             </Timeline.Item>
             <Timeline.Item>
-              With created MetaData ,create reports by dragging and dropping the
-              fields.
+              {t("datasource:GUIDE_STEP_3")}
             </Timeline.Item>
             <Timeline.Item>
-              Visualize and get Insight of the data effectively with various
-              options like tables,charts etc!!!
+              {t("datasource:GUIDE_STEP_4")}
             </Timeline.Item>
           </Timeline>
           <p>
-            **Share the datsource with various users, roles and organizations.
+            {t("datasource:GUIDE_SHARE_NOTE")}
           </p>
         </Col>
       </Row>

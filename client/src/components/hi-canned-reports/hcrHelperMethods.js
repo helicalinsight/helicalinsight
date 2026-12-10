@@ -1,5 +1,6 @@
 import { AreaChartOutlined, PlusOutlined } from "@ant-design/icons";
 import { Image, Menu, Space, Tooltip, Typography } from "antd";
+import i18n from "../../i18n";
 import { cloneDeep, isArray, isEmpty, isEqual } from "lodash";
 import moment from "moment";
 import { v4 as uuidv4 } from "uuid";
@@ -117,7 +118,7 @@ const isValidDateFilter = (filter) => {
   return isValidType || filter?.datePart
 }
 
-export const handleHcrFilterChange = ({ value, filter, setFilters }) => {
+export const handleHcrFilterChange = ({ value, filter, setFilters, relativeChange = false }) => {
   if (filter.condition === "IN_RANGE") {
     setFilters((prevFilters) => {
       return prevFilters.map((ele) => {
@@ -141,6 +142,13 @@ export const handleHcrFilterChange = ({ value, filter, setFilters }) => {
           if (isValidDateFilter(filter)) {
             ele.anchor = filter.anchor;
             delete ele.relativeDateAnchors;
+
+            if (!relativeChange) {
+              ele.anchor = {
+                ...(ele.anchor),
+                relativePart: ""
+              }
+            }
           }
         }
         return { ...ele };
@@ -186,6 +194,13 @@ export const handleHcrFilterChange = ({ value, filter, setFilters }) => {
           ele.dateValuesType = filter.dateValuesType;
           if (isValidDateFilter(filter)) {
             ele.anchor = filter.anchor;
+
+            if (!relativeChange) {
+              ele.anchor = {
+                ...ele.anchor,
+                relativePart: ""
+              }
+            }
           }
         }
         return { ...ele };
@@ -287,13 +302,13 @@ export const handleParaFilterType = ({ canvasValues, dispatch, id, value }) => {
   );
 };
 
-export const hcrSidebarPanes = [
+export const getHcrSidebarPanes = (t) => [
   {
     title: (
       <TutorialInfo elementKey="hcr-datasource" placement="topLeft">
         <div className="hcr-left-tab">
           <HIIcon name={"hi-hcr-datasource"} className="hcr-tab-icon" />
-          <div className="hcr-tabname">DATASOURCE</div>
+          <div className="hcr-tabname">{t("cannedReports:DATASOURCE_TAB")}</div>
         </div>
       </TutorialInfo>
     ),
@@ -310,7 +325,7 @@ export const hcrSidebarPanes = [
           className="hcr-tab-icon"
         />
         {/* <HIIcon name={"hi-hcr-datasource"} className="hcr-tab-icon" /> */}
-        <div className="hcr-tabname">CANVAS</div>
+        <div className="hcr-tabname">{t("cannedReports:CANVAS_TAB")}</div>
       </div>
     ),
     key: "canvas",
@@ -320,13 +335,15 @@ export const hcrSidebarPanes = [
       <TutorialInfo elementKey="hcr-reports">
         <div className="hcr-left-tab">
           <AreaChartOutlined className="hcr-tab-icon" />
-          <div className="hcr-tabname">REPORTS</div>
+          <div className="hcr-tabname">{t("cannedReports:REPORTS_TAB")}</div>
         </div>
       </TutorialInfo>
     ),
     key: "reports",
   },
 ];
+
+export const hcrSidebarPanes = getHcrSidebarPanes((key) => i18n.t(key));
 
 export const handleDeletingGroup = (reqPane) => {
   let reqOtn;
@@ -561,11 +578,14 @@ export const getHcrParameterFilters = ({ parameters, hcrDiagramNodesData }) => {
       );
       const endParam = parameters.menu.find((p) => p.name === canvasValues.end);
       condition = "IN_RANGE";
+      const rangeFormats = getHCRParaTypeFormat(canvasValues.filterType) || {};
+      const displayFormat = canvasValues.displayFormat || rangeFormats.displayFormat;
+      const valueFormat = canvasValues.valueFormat || rangeFormats.valueFormat;
       values = [
         startParam?.canvasValues?.defaultValue ||
-        moment().format(canvasValues.displayFormat),
+        moment().format(displayFormat),
         endParam?.canvasValues?.defaultValue ||
-        moment().format(canvasValues.displayFormat),
+        moment().format(displayFormat),
       ];
       dateProps = {
         anchor: defaultAnchor(),
@@ -574,8 +594,9 @@ export const getHcrParameterFilters = ({ parameters, hcrDiagramNodesData }) => {
         dateValuesType: "datePicker",
         values,
         range: [canvasValues.start, canvasValues.end],
-        valueFormat: canvasValues.valueFormat,
-        displayFormat: canvasValues.displayFormat,
+        valueFormat,
+        displayFormat,
+        format: displayFormat,
         defaultValue: {
           start: startParam?.canvasValues?.defaultValue || "",
           end: endParam?.canvasValues?.defaultValue || "",
@@ -604,7 +625,9 @@ export const getHcrParameterFilters = ({ parameters, hcrDiagramNodesData }) => {
       backendDataType = backendDataType || "java.lang.String";
     } else if (canvasValues.filterType === hcrParaDate) {
       condition = "EQUALS";
-      const format = "YYYY-MM-DD";
+      const defaultFormats = getHCRParaTypeFormat(hcrParaDate) || {};
+      const displayFormat = canvasValues.displayFormat || defaultFormats.displayFormat;
+      const valueFormat = canvasValues.valueFormat || defaultFormats.valueFormat;
       values =
         canvasValues.defaultValue?.split(",")?.map((ele) => ele.trim()) || [];
       dateProps = {
@@ -613,26 +636,28 @@ export const getHcrParameterFilters = ({ parameters, hcrDiagramNodesData }) => {
         datePart: "individual",
         dateValuesType: "datePicker",
         values,
-        valueFormat: format,
-        displayFormat: format,
+        valueFormat,
+        displayFormat,
+        format: displayFormat,
       };
       backendDataType = backendDataType || "java.sql.Date";
     } else if (canvasValues.filterType === hcrParaDateAndTime) {
       condition = "EQUALS";
-      const format = "YYYY-MM-DD HH:mm:ss";
+      const defaultFormats = getHCRParaTypeFormat(hcrParaDateAndTime) || {};
+      const displayFormat = canvasValues.displayFormat || defaultFormats.displayFormat;
+      const valueFormat = canvasValues.valueFormat || defaultFormats.valueFormat;
       values = canvasValues.defaultValue
         ?.split(",")
-        ?.map((ele) => ele.trim()) || [
-          moment().format(canvasValues.displayFormat),
-        ];
+        ?.map((ele) => ele.trim()) || [moment().format(displayFormat)];
       dateProps = {
         anchor: defaultAnchor(),
         currentDate: new Date().toString(),
         datePart: "individual",
         dateValuesType: "datePicker",
         values,
-        valueFormat: format,
-        displayFormat: format,
+        valueFormat,
+        displayFormat,
+        format: displayFormat,
       };
       backendDataType = backendDataType || "java.sql.Timestamp";
     }
@@ -845,7 +870,7 @@ export const handleRunQuery = ({
             updateDataSets(dispatch, reqQuery.id, exeQryRes);
           }
           dispatch(hcrActions.setHcrQueryRunning(false));
-          Notify.success({ message: "Query Execution Success" });
+          Notify.success({ message: i18n.t("cannedReports:QUERY_EXECUTION_SUCCESS") });
         },
         (exeQryErr) => {
           dispatch(hcrActions.setHcrQueryRunning(false));
@@ -890,12 +915,20 @@ function updateDataSets(dispatch, queryId, queryResponse) {
       const subDataSet = subDataSets.find((subDataSet) => subDataSet.id === queryId);
       const advancedTables = hcrDiagramNodesData?.filter((node) => node.category === "advancedTable") || [];
       if (subDataSet) {
-        const { id: subDSId } = subDataSet || {};
+        const { id: subDSId, fields: previousFields = [], selectedFields = [] } = subDataSet || {};
         const { field = [] } = queryResponse || {};
+        const previousFieldNames = previousFields.map(({ name }) => name).sort();
+        const fieldNames = field.map(({ name }) => name);
         const propertiesToUpdate = [
           { key: "fields", value: field.map((field) => ({ ...field, id: uuidv4() })) },
           // { key: "groups", value: [] }
         ]
+        if (
+          !isEqual(previousFieldNames, [...fieldNames].sort()) ||
+          selectedFields.some((name) => !fieldNames.includes(name))
+        ) {
+          propertiesToUpdate.push({ key: "selectedFields", value: fieldNames });
+        }
         dispatch(hcrActions.hcrUpdateSubdataSets({
           actionType: "updateMany",
           id: subDSId,
@@ -1232,7 +1265,7 @@ export const validateNodes = ({
       rectElement?.classList.add("inValid-node");
       Notify.error({
         type: "error",
-        message: `Repeat Type should be specified for the above highlighted component(s) ${node.label}`,
+        message: i18n.t("cannedReports:REPEAT_TYPE_REQUIRED_ERROR", { label: node.label }),
       });
     });
     return { isValid: false };
@@ -1433,7 +1466,7 @@ export const validateNodes = ({
       rectElement?.classList.add("inValid-node");
       Notify.error({
         type: "error",
-        message: `Please check component placement hierarchy for the highlighted component(s) ${node.label}`,
+        message: i18n.t("cannedReports:CHECK_COMPONENT_PLACEMENT_HIERARCHY", { label: node.label }),
       });
     });
     return { isValid: false };
@@ -3975,6 +4008,7 @@ export const handleSaveHcr = ({
   canvasProperties,
   groupCount,
   groupsOrder,
+  enableJRXML = false,
   previewFormData = {},
   hcrExportProperties,
   handleUpdateQueryuuids = () => { },
@@ -4019,7 +4053,7 @@ export const handleSaveHcr = ({
     delete previewFormData.isHCR;
     delete previewFormData.reportName;
     delete previewFormData.designerProperties?.reportName;
-    previewFormData.generateXML = false;
+    previewFormData.generateXML = enableJRXML;
   }
 
   let formData = {
@@ -4029,6 +4063,7 @@ export const handleSaveHcr = ({
       groupCount,
       groupsOrder,
       selectedQueryId,
+      enableJRXML,
       exportProperties: hcrExportProperties,
       subDataSets: subDataSets.filter((subDS) => !subDS.isEmpty),
       tableStyles
@@ -4720,9 +4755,12 @@ export const updateCanvasTabViewComponent = (node, actionType, payload = {}) => 
   } = payload || {};
   const { columnOrder } = node || {};
   const { tableStyles = [] } = activeReport || {}
+  const getTableBandStyleId = (band) =>
+    tableStyles.find((style) => node.id && style.tableId === node.id && style.bandsApplicable.includes(band))?.id;
+
   function addNewGroup(groupField) {
     [hcrTableBandsTypes.GROUP_HEADER, hcrTableBandsTypes.GROUP_FOOTER].forEach((bandType) => {
-      const styleNameReference = tableStyles.filter((s) => s.tableId).find((style) => style.bandsApplicable.includes(bandType))?.id;
+      const styleNameReference = getTableBandStyleId(bandType);
       node.bands[bandType].groupFields.push(groupField)
       node.columnOrder.forEach((colId) => {
         const columnWidth = node.columns[colId].width
@@ -4778,7 +4816,7 @@ export const updateCanvasTabViewComponent = (node, actionType, payload = {}) => 
 
       let availableBands = getAvailableBands(node.bands)
       availableBands.forEach((band) => {
-        const styleNameReference = tableStyles.filter((s) => s.tableId).find((style) => style.bandsApplicable.includes(band))?.id;
+        const styleNameReference = getTableBandStyleId(band);
         if (isGroupBand(band)) {
           const groupFields = node.bands[band].groupFields || [];
           groupFields.forEach((field) => {
@@ -5180,7 +5218,7 @@ export const updateCanvasTabViewComponent = (node, actionType, payload = {}) => 
       node.width += width;
       const availableBands = getAvailableBands(node.bands)
       availableBands.forEach((band) => {
-        const styleNameReference = tableStyles.filter((s) => s.tableId).find((style) => style.bandsApplicable.includes(band))?.id;
+        const styleNameReference = getTableBandStyleId(band);
         if (isGroupBand(band)) {
           const groupFields = node.bands[band].groupFields || [];
           groupFields.forEach((field) => {
@@ -5658,6 +5696,12 @@ export const updateSubDataSets = (activeReport, actionType, payload = {}) => {
         id: `EMPTY_${id}`,
       }
       activeReport.subDataSets.push(emptySubDataSet);
+      break;
+    }
+    case "delete": {
+      activeReport.subDataSets = activeReport.subDataSets.filter(
+        (subDataSet) => subDataSet.id !== id && subDataSet.id !== `EMPTY_${id}`
+      );
       break;
     }
     case "updateFields": {

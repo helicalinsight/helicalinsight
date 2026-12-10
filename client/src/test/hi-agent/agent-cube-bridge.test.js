@@ -81,7 +81,7 @@ describe("agent-cube-bridge", () => {
     const cubeFields = convertAgentDataToCubeFieldsData(sampleNewFormat);
 
     expect(cubeFields.domainName).toBe("Sales Operation");
-    expect(cubeFields.cubeDescription).toBe("Travel domain description");
+    expect(cubeFields.cubeDescription).toBe("");
     expect(cubeFields.cubeTopic).toBe("Travel, Meetings");
     expect(cubeFields.cubeName).toBe("");
     expect(cubeFields.businessViewEntries[0]).toMatchObject({
@@ -100,6 +100,49 @@ describe("agent-cube-bridge", () => {
       column: { defaultFunction: "db.generic.aggregate.sum" },
       measure: { isMeasureCheck: true, Format: "0.00" },
     });
+  });
+
+  it("keeps model description and domain description independent", () => {
+    const cubeFields = convertAgentDataToCubeFieldsData({
+      ...sampleNewFormat,
+      description: "Semantic model description",
+      domain: [
+        {
+          ...sampleNewFormat.domain[0],
+          description: "Sales Order domain description",
+        },
+      ],
+    });
+
+    expect(cubeFields.cubeDescription).toBe("Semantic model description");
+    expect(cubeFields.businessViewEntries[0].businessDescription).toBe(
+      "Sales Order domain description",
+    );
+
+    const exported = convertCubeFieldsDataToAgentData(
+      {
+        ...cubeFields,
+        cubeDescription: "Semantic model description",
+        businessViewEntries: [
+          {
+            ...cubeFields.businessViewEntries[0],
+            businessDescription: "Sales Order domain description",
+          },
+        ],
+      },
+      sampleNewFormat,
+    );
+
+    expect(exported.description).toBe("Semantic model description");
+    expect(exported.domain[0].description).toBe(
+      "Sales Order domain description",
+    );
+
+    const reloaded = convertAgentDataToCubeFieldsData(exported);
+    expect(reloaded.cubeDescription).toBe("Semantic model description");
+    expect(reloaded.businessViewEntries[0].businessDescription).toBe(
+      "Sales Order domain description",
+    );
   });
 
   it("exports business view entries with nested topics under domain", () => {

@@ -1,5 +1,6 @@
 import { Row, Col, Tooltip } from "antd";
 import { useState, useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { Button, Menu, Skeleton, Card, Typography } from "antd";
 import {
   BankOutlined,
@@ -33,6 +34,7 @@ import CustomUserSkeleton from "../../../common/custom-icons/CustomSkeletons/use
 const { Text } = Typography;
 
 const HIUserManagement = ({ apiRef, handleAbort }) => {
+  const { t } = useTranslation();
   const userData = useSelector((state) => state.admin.userData);
   const userDataCheck = !userData?.length;
   const orgData = useSelector((state) => state.admin.orgData);
@@ -102,18 +104,18 @@ const HIUserManagement = ({ apiRef, handleAbort }) => {
       : [
           {
             id: "1",
-            tab: "Organizations",
+            tab: t("admin:ORGANIZATIONS"),
             tabPath: "organizations",
           },
         ]),
     {
       id: "2",
-      tab: "Roles",
+      tab: t("admin:ROLES"),
       tabPath: "roles",
     },
     {
       id: "3",
-      tab: "Users",
+      tab: t("admin:USERS"),
       tabPath: "users",
     },
   ];
@@ -236,7 +238,7 @@ const HIUserManagement = ({ apiRef, handleAbort }) => {
                           </Col>
                           <Col>
                             <Text ellipses="true" className="hi-title">
-                              Organizations
+                              {t("admin:ORGANIZATIONS")}
                             </Text>
                           </Col>
                         </Row>
@@ -263,7 +265,7 @@ const HIUserManagement = ({ apiRef, handleAbort }) => {
                             ellipses="true"
                             className="hi-title hi-ellipses"
                           >
-                            Users
+                            {t("admin:USERS")}
                           </Text>
                         </Col>
                       </Row>
@@ -286,7 +288,7 @@ const HIUserManagement = ({ apiRef, handleAbort }) => {
                             );
                           }}
                         >
-                          Add User
+                          {t("admin:ADD_USER")}
                         </Button>
                         <HIAddUserFormWithDrawer setIsLoading={setIsLoading}/>
                       </Col>
@@ -306,7 +308,7 @@ const HIUserManagement = ({ apiRef, handleAbort }) => {
                               className="hi-um-button"
                               type="primary"
                             >
-                              Add Organization
+                              {t("admin:ADD_ORGANIZATION")}
                             </Button>
                             <HIAddOrgFormWithDrawer />
                           </Col>
@@ -326,7 +328,7 @@ const HIUserManagement = ({ apiRef, handleAbort }) => {
                           className="hi-um-button"
                           type="primary"
                         >
-                          Add Role
+                          {t("admin:ADD_ROLE")}
                         </Button>
                         <HIAddRoleFormWithDrawer />
                       </Col>
@@ -376,7 +378,7 @@ const HIUserManagement = ({ apiRef, handleAbort }) => {
                   </Menu>
                 </Col>
                 <Col className="hi-um-reload-btn" span={1}>
-                <Tooltip placement="top" title={'Refresh'}>
+                <Tooltip placement="top" title={t("common:REFRESH")}>
                   <Button
                     type="text"
                     loading={isLoading.refreshBtn}

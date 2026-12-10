@@ -1,6 +1,7 @@
 import { ConsoleSqlOutlined, DatabaseOutlined, EyeOutlined, FullscreenOutlined } from "@ant-design/icons";
 import { Modal, Tabs } from "antd";
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { refreshDashboard } from "../../../../redux/actions";
 import notify from "../../../hi-notifications/notify";
@@ -23,6 +24,7 @@ const getTitle = (icon, title = "") => {
 }
 
 const DashboardTileTabs = ({ hreportId, gridId = "", reportInfo = {}, parameter, listeners, isOpenMode } = {}) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const Notify = notify(dispatch);
 
@@ -83,9 +85,19 @@ const DashboardTileTabs = ({ hreportId, gridId = "", reportInfo = {}, parameter,
 
   let parameters = {};
 
+  // A dashboard instant filter broadcasts under its canonical column name. When a
+  // tile's report filter uses a different display name, map it back so the value
+  // still lands on that filter (and the filter expression stays untouched).
+  const filterAliasMap = reportInfo?.filterAliasMap || {};
   listeners?.forEach((item) => {
-    if (appliedDashboardVariables[item]) {
+    if (appliedDashboardVariables[item] && !filterAliasMap[item]) {
       parameters[item] = appliedDashboardVariables[item];
+    }
+  });
+  listeners?.forEach((item) => {
+    const target = filterAliasMap[item];
+    if (target && appliedDashboardVariables[item]) {
+      parameters[target] = appliedDashboardVariables[item];
     }
   });
   const allFilters = parameter?.dashboardFilter ? appliedDashboardVariables : null
@@ -97,7 +109,7 @@ const DashboardTileTabs = ({ hreportId, gridId = "", reportInfo = {}, parameter,
   const handleCopySQL = async () => {
     try {
       await navigator.clipboard.writeText(cleanSQL(sql));
-      Notify.success({ type: "Frontend", message: "SQL copied !" });
+      Notify.success({ type: "Frontend", message: t("instantBi:SQL_COPIED") });
     } catch (err) { }
   };
 
@@ -129,7 +141,7 @@ const DashboardTileTabs = ({ hreportId, gridId = "", reportInfo = {}, parameter,
     if (!chatId || !chatSequenceId || !userInput) {
       Notify?.error?.({
         type: "Frontend",
-        message: "Unable to explain this chart: chat context is missing.",
+        message: t("instantBi:UNABLE_TO_EXPLAIN_MISSING_CONTEXT"),
       });
       return;
     }
@@ -223,17 +235,17 @@ const DashboardTileTabs = ({ hreportId, gridId = "", reportInfo = {}, parameter,
 
 
   const semanticPane = (
-    <Tabs.TabPane tab={getTitle(<DatabaseOutlined />, "Semantic")} key="semantic">
+    <Tabs.TabPane tab={getTitle(<DatabaseOutlined />, t("instantBi:SEMANTIC"))} key="semantic">
       <SemanticTab {...commonProps} />
     </Tabs.TabPane>
   );
   const previewPane = (
-    <Tabs.TabPane tab={getTitle(<EyeOutlined />, "Preview")} key="preview">
+    <Tabs.TabPane tab={getTitle(<EyeOutlined />, t("common:PREVIEW"))} key="preview">
       <PreviewTab {...commonProps} setActiveTab={setActiveTab} />
     </Tabs.TabPane>
   );
   const sqlPane = (
-    <Tabs.TabPane tab={getTitle(<ConsoleSqlOutlined />, "SQL")} key="sql">
+    <Tabs.TabPane tab={getTitle(<ConsoleSqlOutlined />, t("instantBi:SQL"))} key="sql">
       <SQLTab {...commonProps} />
     </Tabs.TabPane>
   );
@@ -246,7 +258,7 @@ const DashboardTileTabs = ({ hreportId, gridId = "", reportInfo = {}, parameter,
         onChange={handleTabChange}
       >
         {
-          <Tabs.TabPane tab={getTitle(<FullscreenOutlined />, "Maximize")} key="maximize">
+          <Tabs.TabPane tab={getTitle(<FullscreenOutlined />, t("instantBi:MAXIMIZE"))} key="maximize">
             {null}
           </Tabs.TabPane>
         }
@@ -256,7 +268,7 @@ const DashboardTileTabs = ({ hreportId, gridId = "", reportInfo = {}, parameter,
       </Tabs>
 
       <Modal
-        title="Preview"
+        title={t("common:PREVIEW")}
         visible={isMaximized && canMaximize}
         onCancel={() => setIsMaximized(false)}
         width="95%"

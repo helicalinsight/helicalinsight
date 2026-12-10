@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { referenceLineAll, referenceLineMarkTypes } from '../../../../utils/constants'
 import { Card, Checkbox, Tooltip, Input, Row } from 'antd'
 import { useDrop } from 'react-dnd'
@@ -7,6 +8,7 @@ import { useDispatch } from 'react-redux'
 import { changeReferenceLine, updateReferenceLineValue } from '../../../../../../redux/actions/hreport.actions'
 
 const ReferenceLineMark = (props) => {
+    const { t } = useTranslation()
     const {
         display,
         id,
@@ -60,7 +62,7 @@ const ReferenceLineMark = (props) => {
                         checked={isStatic}
                         data-testid={`reference-line-static-check`}
                         onChange={setStatic} >
-                        <Tooltip title={"Static Reference Line"}>Static</Tooltip>
+                        <Tooltip title={t("reportTranslation:STATIC_REFERENCE_LINE")}>{t("reportTranslation:STATIC")}</Tooltip>
                     </Checkbox>
                 </div>}
                 <div>
@@ -68,7 +70,7 @@ const ReferenceLineMark = (props) => {
                         checked={enabled}
                         data-testid={`reference-line-enable-check`}
                         onChange={setEnabled}>
-                        <Tooltip title={"Enable"}>Enable</Tooltip>
+                        <Tooltip title={t("reportTranslation:ENABLE")}>{t("reportTranslation:ENABLE")}</Tooltip>
                     </Checkbox>
                 </div>
             </Row>
@@ -83,7 +85,7 @@ const ReferenceLineMark = (props) => {
                         className=""
                         value={isStatic && typeof payload[item] !== "object" ? payload[item] : ""}
                         type={item === 'value' ? 'number' : 'text'}
-                        placeholder={`Enter ${toTitleCase(item)}`}
+                        placeholder={t("reportTranslation:ENTER_ITEM", { item: toTitleCase(item) })}
                         onChange={(e) => {
                             handleChange(e.target.value, item)
                         }}

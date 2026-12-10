@@ -40,7 +40,7 @@
 }
 
 .hi-user-management .hi-org-card {
-  border-right: 1px solid #ddd;
+  border-inline-end: 1px solid #ddd;
   text-align: center;
 }
 

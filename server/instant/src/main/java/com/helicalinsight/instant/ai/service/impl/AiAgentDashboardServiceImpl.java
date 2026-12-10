@@ -36,12 +36,10 @@ public class AiAgentDashboardServiceImpl implements IInstantBIService {
                             payload.getSubject(), payload.getMode()),
                     "/agent-dashboard");
             JsonObject responseObject = InstantBIUtils.prepareResponse(input, botResponse, null);
-
-            JsonObject mainObject = new JsonObject();
-            mainObject.addProperty("status", 1);
-            mainObject.add("response", responseObject);
-
-            InstantBIUtils.sendResponse(response, ControllerUtils.isAjax(request), mainObject);
+            InstantBIUtils.sendResponse(
+                    response,
+                    ControllerUtils.isAjax(request),
+                    InstantBIUtils.buildStatusEnvelope(responseObject));
         } catch (EfwServiceException exception) {
             if (InstantBIUtils.isAbortException(exception)) {
                 logger.info("Agent-dashboard request aborted for requestId={}",

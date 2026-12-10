@@ -1,4 +1,5 @@
 import React, { useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { Row, Col, Menu, Dropdown, Tooltip, Card, Skeleton } from "antd";
 import { useSelector, useDispatch } from "react-redux";
 import { SyncOutlined, DownOutlined } from "@ant-design/icons";
@@ -15,6 +16,7 @@ import LoadingBar from "../../../../common/components/hi-loading-bar";
 import LoggerSkeletonCard from "../../../../common/custom-icons/CustomSkeletons/LoggerSkeletonCard";
 
 const HILoggerCard = ({ handleAbort, apiRef }) => {
+  const { t } = useTranslation();
   const currentLevel = useSelector((state) => state.admin?.currentLevel);
   const isFetched = useSelector((state) => state.admin?.isFetched?.currentLogLevel);
   const logOptions = useSelector((state) => state.admin.logOptions);
@@ -102,11 +104,11 @@ const HILoggerCard = ({ handleAbort, apiRef }) => {
   ) : ( 
       
         <Card
-          title="Logger Settings"
+          title={t("admin:LOGGER_SETTINGS")}
           size="small"
           hoverable={isFetched}
           extra={
-            <Tooltip placement="left" title="Refresh">
+            <Tooltip placement="left" title={t("common:REFRESH")}>
               <SyncOutlined
                 onClick={() => {
                   dispatch(updateIsFetched({ type: "currentLogLevel", value: false }));

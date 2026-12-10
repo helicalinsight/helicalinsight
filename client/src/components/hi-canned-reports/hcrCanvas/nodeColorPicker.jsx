@@ -1,9 +1,17 @@
 import { Button, Col, Popover, Row, Tooltip } from "antd";
 import { SketchPicker } from "react-color";
+import { useTranslation } from "react-i18next";
+import { getRtlPlacement } from "../../../i18n/direction";
 import { hcrCanvasPaneHelperMethods } from "./hcrCanvasPaneHelperMethods";
 const { getHcrPropertyTooltipInfo } = hcrCanvasPaneHelperMethods
 
 export default function NodeColorPicker({ popoverOverlayClass = "", keyWord, label, direction, onPropertyChange, clrVal, borders, placement, tooltip = {}, size = "small", disabled = false }) {
+    const { t, i18n } = useTranslation();
+    const isColorOrBackColor = ['Color', 'Back Color', t('common:COLOR'), t('cannedReports:BACK_COLOR')].includes(label);
+    const resolvedPlacement = getRtlPlacement(
+        placement || ((direction === "Top") ? "bottomLeft" : (isColorOrBackColor ? 'topLeft' : "topRight")),
+        i18n.language
+    );
     return (
         <div>
             <div className="property-label">{getHcrPropertyTooltipInfo({ label, tooltip })}</div>
@@ -13,7 +21,7 @@ export default function NodeColorPicker({ popoverOverlayClass = "", keyWord, lab
                     overlayClassName={`color-popover ${popoverOverlayClass}`}
                     id="hi-popover-padding-0"
                     getPopupContainer={(triggerNode) => triggerNode.closest('.xflow-json-schema-form-body')}
-                    placement={placement || ((direction === "Top") ? "bottomLeft" : (['Color', 'Back Color'].includes(label) ? 'topLeft' : "topRight"))}
+                    placement={resolvedPlacement}
                     content={
                         <SketchPicker
                             color={clrVal}
@@ -44,7 +52,7 @@ export default function NodeColorPicker({ popoverOverlayClass = "", keyWord, lab
                                     title={clrVal}
                                 >
                                     <span>
-                                        <span style={{ border: '1px solid lightgrey', width: 8, height: 8, background: clrVal, marginRight: 5, display: 'inline-block' }} />
+                                        <span style={{ border: '1px solid lightgrey', width: 8, height: 8, background: clrVal, marginInlineEnd: 5, display: 'inline-block' }} />
                                         {clrVal}
                                     </span>
                                 </Tooltip>

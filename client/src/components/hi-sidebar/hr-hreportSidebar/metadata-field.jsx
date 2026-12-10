@@ -2,6 +2,7 @@
 import { Menu, Dropdown, Typography, Tooltip } from "antd"
 // import { v4 as uuidv4 } from "uuid";
 import { useDispatch, useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import { NumberOutlined, CalendarOutlined, FileTextOutlined, CheckOutlined } from "@ant-design/icons";
 import { useDrag } from 'react-dnd'
 import { dateTypes, markTypes } from "../../hi-reports/utils/constants";
@@ -14,6 +15,7 @@ const { Text } = Typography;
 
 
 const MetadataField = props => {
+  const { t } = useTranslation();
   let { item, module, isHrSidebarCube } = props
   const isCubeLikeModule = module === 'cube' || module === 'agent';
   // console.log({ item })
@@ -124,7 +126,7 @@ const MetadataField = props => {
         onClick={() => handleAdd(item, "column")}
         value={item}
       >
-        Add To Columns
+        {t('reportTranslation:ADD_TO_COLUMNS')}
       </Menu.Item>
       <Menu.Item
         key="addToRows"
@@ -132,19 +134,19 @@ const MetadataField = props => {
         value={item}
         className="add-to-rows"
       >
-        Add To Rows
+        {t('reportTranslation:ADD_TO_ROWS')}
       </Menu.Item>
       <Menu.Item
         key="addToFilters"
         onClick={() => addFilter(item)}
         value={item}
       >
-        Add To Filters
+        {t('reportTranslation:ADD_TO_FILTERS')}
       </Menu.Item>
       {selectedType && selectedType !== "SyncChart" && (
         <Menu.SubMenu
           key="addToMarks"
-          title="Add To Marks"
+          title={t('reportTranslation:ADD_TO_MARKS')}
           popupClassName="metafield-field-sub-menu"
         >
           {marks.length > 0 ? (
@@ -155,13 +157,13 @@ const MetadataField = props => {
                     key={markType}
                     onClick={() => addToMarks(markType, marksList[0])}
                   >
-                    {toTitleCase(markType)}
+                    {t(`reportTranslation:MARK_${markType.toUpperCase()}`, toTitleCase(markType))}
                   </Menu.Item>
                 );
               }
             })
           ) : (
-            <Menu.Item>{"No items found!"}</Menu.Item>
+            <Menu.Item>{t('reportTranslation:NO_ITEMS_FOUND')}</Menu.Item>
           )}
         </Menu.SubMenu>
       )}

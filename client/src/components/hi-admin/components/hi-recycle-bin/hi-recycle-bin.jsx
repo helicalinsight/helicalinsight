@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Table, Button, Space, Row, Col, Popconfirm, Tooltip, Card, Skeleton, Dropdown, Menu, Radio, Input, Anchor } from 'antd';
 import { DeleteOutlined, ClearOutlined, InfoCircleOutlined, SyncOutlined, DownOutlined, SearchOutlined, CloseOutlined } from '@ant-design/icons';
 import { getRecycleBinColumnSearchProps, handleSlnoOrder } from './helperMethods';
@@ -23,6 +24,7 @@ import {calculateSerialNumber} from '../../../../utils/table-utils.js';
 const disableOwnershipCategories = ["Organizations", "Users"];
 
 const HIRecycleBin = ({ apiRef, handleAbort }) => {
+    const { t } = useTranslation();
     const recycleBinData = useSelector((store) => store.admin.recycleBinData);
     const userData = useSelector((state) => state.admin.userData);
     const [visible, setVisible] = useState(false);
@@ -132,7 +134,7 @@ const HIRecycleBin = ({ apiRef, handleAbort }) => {
 
     const columns = [
         {
-            title: "S.No",
+            title: t("admin:S_NO"),
             dataIndex: "slno",
             width: 70,
             className: "table-ellipsis",
@@ -140,7 +142,7 @@ const HIRecycleBin = ({ apiRef, handleAbort }) => {
             fixed: 'left',
         },
         {
-            title: 'Resource',
+            title: t("admin:RESOURCE"),
             dataIndex: 'data',
             className: "table-ellipsis",
             sorter: (a, b) => a.data.name.localeCompare(b.data.name),
@@ -155,7 +157,7 @@ const HIRecycleBin = ({ apiRef, handleAbort }) => {
             ),
         },
         {
-            title: 'Deleted On',
+            title: t("admin:DELETED_ON"),
             className: "table-ellipsis",
             dataIndex: 'deletedOn',
             render: (date) => (
@@ -171,7 +173,7 @@ const HIRecycleBin = ({ apiRef, handleAbort }) => {
                 new Date(a.deletedOn) - new Date(b.deletedOn),
         },
         {
-            title: 'Deleted By',
+            title: t("admin:DELETED_BY"),
             dataIndex: 'deletedBy',
             className: "table-ellipsis",
             sorter: (a, b) => a.deletedBy.localeCompare(b.deletedBy),
@@ -186,7 +188,7 @@ const HIRecycleBin = ({ apiRef, handleAbort }) => {
             ),
         },
         {
-            title: 'Type',
+            title: t("common:TYPE"),
             dataIndex: 'type',
             className: "table-ellipsis",
             sorter: (a, b) => a.type.localeCompare(b.type),
@@ -200,50 +202,50 @@ const HIRecycleBin = ({ apiRef, handleAbort }) => {
             ),
             filters: [
                 {
-                    text: 'Datasources[Efwd]',
+                    text: t("admin:DATASOURCES_EFWD"),
                     value: 'Datasources[Efwd]',
                 },
                 {
-                    text: 'Datasources[Managed]',
+                    text: t("admin:DATASOURCES_MANAGED"),
                     value: 'Datasources[Managed]',
                 },
                 {
-                    text: 'Files',
+                    text: t("admin:FILES"),
                     value: 'Files',
                 },
                 {
-                    text: 'Folders',
+                    text: t("admin:FOLDERS"),
                     value: 'Folders',
                 },
                 {
-                    text: 'Organizations',
+                    text: t("admin:ORGANIZATIONS"),
                     value: 'Organizations',
                 },
                 {
-                    text: 'Users',
+                    text: t("admin:USERS"),
                     value: 'Users',
                 },
             ],
             onFilter: (value, record) => record.type.indexOf(value) === 0,
         },
         {
-            title: 'Actions',
+            title: t("common:ACTIONS"),
             key: 'action',
             render: (record) => (
                 <Space size="middle">
                     <Tooltip
                         placement="top"
-                        title={'Restore'}
+                        title={t("admin:RESTORE")}
                     >
                         <span onClick={() => handleRestore(record.recycleBinId)}>
                             <HIIcon color={'black'} name="hi-restore" />
                         </span>
                     </Tooltip>
                     <Popconfirm
-                        title={<HIPopConfirm title="Delete" description={<><p>This will erase this resource and you will not be able to recover it. Please make sure you want to do this before proceeding.
+                        title={<HIPopConfirm title={t("common:DELETE")} description={<><p>{t("admin:ERASE_RESOURCE_CONFIRM")}
                         </p>
                             <Button style={{ padding: 0 }} onClick={() => { handleFetchDetails([{ recycleBinId: record.recycleBinId, name: record.data.name }]) }} type="link" size={'small'}>
-                                Display associated file(s)
+                                {t("admin:DISPLAY_ASSOCIATED_FILES")}
                             </Button>
                         </>}
                         />}
@@ -251,19 +253,19 @@ const HIRecycleBin = ({ apiRef, handleAbort }) => {
                             handleDelete(record.recycleBinId)
                         }}
                         onCancel={(e) => { }}
-                        okText="Ok"
-                        cancelText="Cancel"
+                        okText={t("common:OK")}
+                        cancelText={t("common:CANCEL")}
                         placement='left'
                     >
                         <Tooltip
                             placement="top"
-                            title={'Delete Permanently'}
+                            title={t("admin:DELETE_PERMANENTLY")}
                         >
                             <DeleteOutlined />
                         </Tooltip>
                     </Popconfirm>
                     <Tooltip
-                        title={'Ownership Transfer'}
+                        title={t("admin:OWNERSHIP_TRANSFER")}
                     >
                         <Button className={`ownership-btn ${disableOwnershipCategories.includes(record.type) ? "opacity-4" : ""}`} disabled={disableOwnershipCategories.includes(record.type) ? true : false}>
                             <span onClick={() => { handleOwnership(record) }}>
@@ -275,16 +277,16 @@ const HIRecycleBin = ({ apiRef, handleAbort }) => {
             ),
         },
         {
-            title: "Details",
+            title: t("common:DETAILS"),
             className: "table-ellipsis",
             render: (_, record, index) => (
-                <Tooltip title="More Info">
+                <Tooltip title={t("admin:MORE_INFO")}>
                     <Button type="link" onClick={() => {
                         const dupRecord = { ...record };
                         dupRecord.slno = calculateSerialNumber(page, pageSize, index);
                         onClickMoreInfo(dupRecord);
                     }}>
-                        More Info
+                        {t("admin:MORE_INFO")}
                     </Button>
                 </Tooltip>
             ),
@@ -396,7 +398,7 @@ const HIRecycleBin = ({ apiRef, handleAbort }) => {
                         </Tooltip>
                     </Col> */}
                     <Col >
-                        <Tooltip title={'Click on refresh button to see the updated data'}
+                        <Tooltip title={t("admin:CLICK_REFRESH_UPDATED_DATA")}
                             placement='top'>
                             <Button
                                 type="text"
@@ -405,12 +407,12 @@ const HIRecycleBin = ({ apiRef, handleAbort }) => {
                                     handleRecycleListService();
                                 }}
                             >
-                                Refresh
+                                {t("common:REFRESH")}
                             </Button>
                         </Tooltip>
                     </Col>
                     <Col >
-                        <Tooltip title={'This will bring back the selected resources to its original location'}
+                        <Tooltip title={t("admin:RESTORE_SELECTED_TOOLTIP")}
                             placement='top'>
                             <Button
                                 type="text"
@@ -420,44 +422,44 @@ const HIRecycleBin = ({ apiRef, handleAbort }) => {
                                     restoreSelected();
                                 }}
                             >
-                                Restore Selected{selectedRowKeys.length ? ` (${selectedRowKeys.length})` : ''}
+                                {t("admin:RESTORE_SELECTED")}{selectedRowKeys.length ? ` (${selectedRowKeys.length})` : ''}
                             </Button>
                         </Tooltip>
                     </Col>
                     <Col >
                         <Popconfirm
                             disabled={!selectedRowKeys.length}
-                            title={<HIPopConfirm title="Delete" description={<><p>{selectedRowKeys.length ? "This will erase the selected resources and you will not be able to recover it. Please make sure you want to do this before proceeding." : "Please select resources to delete permanently."}</p>
+                            title={<HIPopConfirm title={t("common:DELETE")} description={<><p>{selectedRowKeys.length ? t("admin:ERASE_SELECTED_CONFIRM") : t("admin:SELECT_RESOURCES_TO_DELETE")}</p>
                                 <Button style={{ padding: 0 }} onClick={() => { handleFetchDetails([...selectedRowObjs]) }} type="link" size={'small'}>
-                                    Display associated file(s)
+                                    {t("admin:DISPLAY_ASSOCIATED_FILES")}
                                 </Button>
                             </>} />}
                             onConfirm={() => {
                                 deleteSelected();
                             }}
-                            okText="Ok"
-                            cancelText="Cancel"
+                            okText={t("common:OK")}
+                            cancelText={t("common:CANCEL")}
                             placement='bottomRight'
                         >
-                            <Tooltip title={'Delete Selected Resources Permanently'} placement='top'>
-                                <Button disabled={!selectedRowKeys.length} icon={<DeleteOutlined />} type="text">Delete Selected{selectedRowKeys.length ? ` (${selectedRowKeys.length})` : ''}</Button>
+                            <Tooltip title={t("admin:DELETE_SELECTED_PERMANENTLY")} placement='top'>
+                                <Button disabled={!selectedRowKeys.length} icon={<DeleteOutlined />} type="text">{t("admin:DELETE_SELECTED")}{selectedRowKeys.length ? ` (${selectedRowKeys.length})` : ''}</Button>
                             </Tooltip>
                         </Popconfirm>
                     </Col>
                     <Col >
                         <Popconfirm
-                            title={<HIPopConfirm title={`${'Empty Recycle Bin'}`} description={<p>Are you sure you want to clear everything? All Recycle Bin resources will be deleted permanently.</p>} />}
+                            title={<HIPopConfirm title={t("admin:EMPTY_RECYCLE_BIN")} description={<p>{t("admin:EMPTY_RECYCLE_BIN_CONFIRM")}</p>} />}
                             onConfirm={() => { handleClear(); }}
-                            okText="Ok"
-                            cancelText="Cancel"
+                            okText={t("common:OK")}
+                            cancelText={t("common:CANCEL")}
                             placement='bottomRight'
                         >
-                            <Tooltip title={'Empty Recycle Bin'} placement='top'>
+                            <Tooltip title={t("admin:EMPTY_RECYCLE_BIN")} placement='top'>
                                 <Button
                                     type="text"
                                     icon={<ClearOutlined />}
                                 >
-                                    Empty Recycle Bin
+                                    {t("admin:EMPTY_RECYCLE_BIN")}
                                 </Button>
                             </Tooltip>
 
@@ -486,10 +488,10 @@ const HIRecycleBin = ({ apiRef, handleAbort }) => {
                         <Col span={4}>
                             <Row align="middle">
                                 <Col className="recycle-bin-title">
-                                    <span>Recycle Bin</span>
+                                    <span>{t("admin:RECYCLE_BIN")}</span>
                                 </Col>
                                 <Col>
-                                    <Tooltip overlayClassName='recycle-info' title={"A recycle bin features allows users to restore deleted files, folder, users or any other resources."} placement='right'>
+                                    <Tooltip overlayClassName='recycle-info' title={t("admin:RECYCLE_BIN_INFO_TOOLTIP")} placement='right'>
                                         <InfoCircleOutlined className="recycle-bin-alert-icon" />
                                     </Tooltip>
                                 </Col>

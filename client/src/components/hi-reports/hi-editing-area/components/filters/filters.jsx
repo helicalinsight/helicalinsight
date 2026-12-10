@@ -4,6 +4,7 @@ import { v4 as uuidv4 } from "uuid";
 import { useDrop } from 'react-dnd';
 import { PageHeader, Button } from 'antd';
 import { useDispatch } from "react-redux";
+import { useTranslation } from "react-i18next";
 import Filter from "./filter";
 import { changeFilterSearch, changeFilterValue, createFilter, deleteFilter, toggleFilter, updateCustomCondition, updateFilter } from "../../../../../redux/actions/hreport.actions"
 import { generateReport } from "../../../utils/base";
@@ -15,6 +16,7 @@ import { filter } from "lodash";
 
 
 const Filters = props => {
+    const { t } = useTranslation();
     let { reportId, dashboardFilter } = props
     const dispatch = useDispatch()
     const applyRef = useRef()
@@ -110,18 +112,18 @@ const Filters = props => {
         <div ref={drop} className="filter-area" data-testid={`${reportId}-filters-pane`} >
             {!dashboardFilter && <PageHeader
                 ghost={false}
-                title="Filters"
+                title={t("reportTranslation:FILTERS")}
                 className="filters-heading"
                 extra={[
                     <ShortCutText scLocation="HR FIL" text="A" menuItem={true}>
                         <Button ref={applyRef} key="1" type="primary" onClick={applyChanges} data-testid="filters-apply-btn" >
-                            Apply
+                            {t("common:APPLY")}
                         </Button>
                     </ShortCutText>,
                 ]}
             >
             </PageHeader>}
-            {isDashboardFilterDeleted && <div>{dashboardFilter.columnName} Filter is not available </div>}
+            {isDashboardFilterDeleted && <div>{t("reportTranslation:FILTER_NOT_AVAILABLE", { name: dashboardFilter.columnName })} </div>}
             {filters && filters.filter(filter => {
                 if (mode === "open" && filter.hideInViewMode) return false;
                 if (mode === "open" && filter.drillDownId) return false;

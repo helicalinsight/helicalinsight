@@ -2,6 +2,7 @@ import { DeleteOutlined, InfoCircleOutlined, PlusCircleOutlined } from "@ant-des
 import { Button, Checkbox, Col, Form, Input, List, Radio, Row, Space, Tooltip, Typography, Drawer, Modal } from 'antd';
 import { cloneDeep, isEqual } from 'lodash-es';
 import React, { useEffect, useState } from 'react';
+import { useTranslation, Trans } from 'react-i18next';
 import { UnControlled as CodeMirror } from "react-codemirror2";
 import { useDispatch, useSelector } from 'react-redux';
 import metadataRequests from '../../../../../base/requests/metadata.requests';
@@ -16,11 +17,13 @@ import constants from "../../../../../constants";
 import { getColumnUniqueKey, getViewUniqueKey } from "../../../../../utils/reportQuery/utils/handleGetUniqueKey";
 import { groupByKey } from "../../../utils/views/groupByKey";
 import ViewEditorDrawer from "./viewEditorDrawer";
+import { getRtlPlacement } from "../../../../../i18n/direction";
 
 const { Text, Link } = Typography;
 
 const tooltipDelay = constants.mouseEnterDelay
 const ViewEditor = ({ handleAddNewView }) => {
+    const { t, i18n } = useTranslation();
     const views = useSelector(state => state.metadata.present.views, isEqual)
     const mode = useSelector(state => state.metadata.present.mode, isEqual)
     const tables = useSelector(state => state.metadata.present.tables, isEqual)
@@ -144,7 +147,7 @@ const ViewEditor = ({ handleAddNewView }) => {
     }, [activeView, views, loadingStatus])
 
     if (!activeViewInfo) {
-        return <div>no active view </div>
+        return <div>{t('metadata:NO_ACTIVE_VIEW')}</div>
     }
     const handleViewNameChange = (e) => {
         // TODO :: should make this performance efficient
@@ -173,14 +176,14 @@ const ViewEditor = ({ handleAddNewView }) => {
         if (!viewQuery.length) {
             Notify.warning({
                 type: 'Validation',
-                message: 'Please enter valid query to save'
+                message: t('metadata:ENTER_VALID_QUERY_TO_SAVE')
             })
             return
         }
         if (('isExecuted' in tempViews[activeView]) && !tempViews[activeView].isExecuted) {
             Notify.warning({
                 type: 'Validation',
-                message: 'Please Execute the query first and then save'
+                message: t('metadata:EXECUTE_QUERY_BEFORE_SAVE')
             })
             return
         }
@@ -188,7 +191,7 @@ const ViewEditor = ({ handleAddNewView }) => {
             if (tempViews[activeView].error) {
                 Notify.warning({
                     type: 'Validation',
-                    message: 'Please enter valid query to save'
+                    message: t('metadata:ENTER_VALID_QUERY_TO_SAVE')
                 })
                 return
             }
@@ -337,7 +340,7 @@ const ViewEditor = ({ handleAddNewView }) => {
         if (!viewQuery.length) {
             Notify.warning({
                 type: 'Validation',
-                message: 'Please enter valid query to execute'
+                message: t('metadata:ENTER_VALID_QUERY_TO_EXECUTE')
             })
             return
         }
@@ -387,7 +390,7 @@ const ViewEditor = ({ handleAddNewView }) => {
             // isValidating = false
             Notify.success({
                 type: 'Network Call',
-                message: `${validate ? 'Code' : 'Query'} Execution Process Completed`
+                message: validate ? t('metadata:CODE_EXECUTION_COMPLETED') : t('metadata:QUERY_EXECUTION_COMPLETED')
             })
             setIsValidating(false)
         }, err => {
@@ -477,18 +480,18 @@ const ViewEditor = ({ handleAddNewView }) => {
         }
 
         const tooltips = {
-            '${user}.name': 'Represents the user\'s name.',
-            '${user}.email': 'Contains the user\'s email address.',
-            '${user}.id': 'Holds the user\'s unique identifier.',
-            '${user}.enabled': 'Indicates whether the user is enabled.',
-            '${user}.isExternalUser': 'Specifies if the user is an external user.',  
-            '${org}.name': 'Represents the organization\'s name.',
-            '${org}.id': 'Contains the organization\'s unique identifier.',
-            '${profile}.name': 'Represents all the profile\'s name in comma seperated values. e.g: \'department\',\'country\',\'area\' ',
-            '${profile}.id': 'Contains the profile\'s unique identifier. e.g: 1,2,3',
-            '${profile}.value': 'Holds the profile\'s value. e.g: \'Sales\',\'India\',\'APAC\'. Access specific profile value of a single profile. e.g: ${profile[\'country\']}.value = \'India\',\'USA\'',
-            '${role}.name': 'Represents the role\'s name. e.g: \'ROLE_ADMIN\',\'ROLE_USER\'',
-            '${role}.id': 'Contains the role\'s unique identifier. e.g: 1,2',
+            '${user}.name': t('metadata:PARAM_USER_NAME_TOOLTIP'),
+            '${user}.email': t('metadata:PARAM_USER_EMAIL_TOOLTIP'),
+            '${user}.id': t('metadata:PARAM_USER_ID_TOOLTIP'),
+            '${user}.enabled': t('metadata:PARAM_USER_ENABLED_TOOLTIP'),
+            '${user}.isExternalUser': t('metadata:PARAM_USER_EXTERNAL_TOOLTIP'),
+            '${org}.name': t('metadata:PARAM_ORG_NAME_TOOLTIP'),
+            '${org}.id': t('metadata:PARAM_ORG_ID_TOOLTIP'),
+            '${profile}.name': t('metadata:PARAM_PROFILE_NAME_TOOLTIP'),
+            '${profile}.id': t('metadata:PARAM_PROFILE_ID_TOOLTIP'),
+            '${profile}.value': t('metadata:PARAM_PROFILE_VALUE_TOOLTIP'),
+            '${role}.name': t('metadata:PARAM_ROLE_NAME_TOOLTIP'),
+            '${role}.id': t('metadata:PARAM_ROLE_ID_TOOLTIP'),
         }
         return (
             <Col span={24}>
@@ -515,7 +518,7 @@ const ViewEditor = ({ handleAddNewView }) => {
     return (
       <>
         <Modal
-          title={"Save View Confirmation"}
+          title={t('metadata:SAVE_VIEW_CONFIRMATION')}
           visible={viewModalVisible}
           
           onOk={() => {
@@ -531,9 +534,7 @@ const ViewEditor = ({ handleAddNewView }) => {
           }}
         ><div style={{height: "180px",overflowY:"auto"}}>
           <Text>
-            The view's definition has been updated, which may affect actions
-            carried out on its columns. Would you like to proceed with updating
-            the column details in the metadata?
+            {t('metadata:SAVE_VIEW_CONFIRMATION_MESSAGE')}
           </Text>
           <ChangedOrRemovedFields 
           removedColumns={removedColumns} 
@@ -548,7 +549,7 @@ const ViewEditor = ({ handleAddNewView }) => {
                 // size={'small'}
                 >
                     <Form.Item
-                        label="View Name"
+                        label={t('metadata:VIEW_NAME')}
                     >
                         <Input
                             // value={activeViewInfo.alias}
@@ -561,8 +562,8 @@ const ViewEditor = ({ handleAddNewView }) => {
             </Col>
             <Col span={12} className="text-align-end">
                 <Space>
-                    <Tooltip mouseEnterDelay={tooltipDelay} title="(Alt + D)"><Button icon={<DeleteOutlined />} ref={buttonDeleteRef} onClick={handleDeleteView}>Delete</Button></Tooltip>
-                    <Tooltip mouseEnterDelay={tooltipDelay} title="(Alt + N)"><Button icon={<PlusCircleOutlined />} ref={buttonAddNewRef} onClick={handleAddNewView}>Add</Button></Tooltip>
+                    <Tooltip mouseEnterDelay={tooltipDelay} title="(Alt + D)"><Button icon={<DeleteOutlined />} ref={buttonDeleteRef} onClick={handleDeleteView}>{t('common:DELETE')}</Button></Tooltip>
+                    <Tooltip mouseEnterDelay={tooltipDelay} title="(Alt + N)"><Button icon={<PlusCircleOutlined />} ref={buttonAddNewRef} onClick={handleAddNewView}>{t('common:ADD')}</Button></Tooltip>
                 </Space>
             </Col>
             <Col span={24}>
@@ -575,9 +576,9 @@ const ViewEditor = ({ handleAddNewView }) => {
                                         onChange={handleQueryTypeChange}
                                         value={activeViewInfo.queryType}
                                     >
-                                        <Radio value={'conditionIf'}>Query
+                                        <Radio value={'conditionIf'}>{t('metadata:QUERY')}
                                             <span className='ds-fetch-error'>
-                                                <Tooltip mouseEnterDelay={tooltipDelay} title={'You can use below expression to form view or subquery'}>
+                                                <Tooltip mouseEnterDelay={tooltipDelay} title={t('metadata:QUERY_TOOLTIP')}>
                                                     <InfoCircleOutlined                                                   
                                                         onClick={(e) => {
                                                         if (e.target) {
@@ -591,9 +592,9 @@ const ViewEditor = ({ handleAddNewView }) => {
                                             </span>
                                         </Radio>
                                         <Radio value={'groovy'}>
-                                            Dynamic Query
+                                            {t('metadata:DYNAMIC_QUERY')}
                                             <span className='ds-fetch-error'>
-                                                <Tooltip mouseEnterDelay={tooltipDelay} title={'You can build your dynamic query with the help of groovy script using the global variables and functions provided below'}>
+                                                <Tooltip mouseEnterDelay={tooltipDelay} title={t('metadata:DYNAMIC_QUERY_TOOLTIP')}>
                                                 <InfoCircleOutlined 
                                                     onClick={(e) => {
                                                         if (e.target) {
@@ -642,7 +643,7 @@ const ViewEditor = ({ handleAddNewView }) => {
                                                     ref={buttonExecuteRef}
                                                     onClick={() => executeQuery(false)}
                                                     loading={queryExecStatus.includes(activeView.uuid) && !isValidating}
-                                                >Execute</Button>
+                                                >{t('common:EXECUTE')}</Button>
                                             </Tooltip>
                                             {activeViewInfo.queryType === 'groovy' &&
                                                 <Tooltip mouseEnterDelay={tooltipDelay} title="(Alt + V)">
@@ -651,7 +652,7 @@ const ViewEditor = ({ handleAddNewView }) => {
                                                         onClick={() => executeQuery(true)}
                                                         // loading={queryExecStatus.includes(activeView.uuid) && isValidating}
                                                         loading={isValidating}
-                                                    >Validate</Button>
+                                                    >{t('common:VALIDATE')}</Button>
                                                 </Tooltip>
                                             }
                                         </Space>
@@ -663,7 +664,7 @@ const ViewEditor = ({ handleAddNewView }) => {
                                                     ref={buttonCancelRef}
                                                     // className='views-query-cancel-button'
                                                     onClick={handleCancel}
-                                                >Cancel</Button>
+                                                >{t('common:CANCEL')}</Button>
                                             </Tooltip>
                                             <Tooltip mouseEnterDelay={tooltipDelay} title="(Alt + S)">
                                                 <Button
@@ -691,7 +692,7 @@ const ViewEditor = ({ handleAddNewView }) => {
                                                     type='primary'
                                                     // className='views-query-save-button'
                                                     loading={viewSaveStatus.includes(activeView)}
-                                                >Save</Button>
+                                                >{t('common:SAVE')}</Button>
                                             </Tooltip>
 
                                         </Space>
@@ -702,14 +703,14 @@ const ViewEditor = ({ handleAddNewView }) => {
                         <Row>
                             <Space direction="vertical" size='small' className="width100pcnt">
                                 {activeViewInfo?.processedQuery && <Col span={24} className='hi-view-processed-query font-size-12'>
-                                    <span ><strong>Processed Query : </strong>{activeViewInfo.processedQuery}</span>
+                                    <span ><strong>{t('metadata:PROCESSED_QUERY')} : </strong>{activeViewInfo.processedQuery}</span>
                                 </Col>}
                                 {activeViewInfo.error && <Col span={24} className='hi-view-query-error font-size-12'>
-                                    <span ><strong>Error : </strong>{activeViewInfo.error}</span>
+                                    <span ><strong>{t('common:ERROR')} : </strong>{activeViewInfo.error}</span>
                                 </Col>}
 
                                 <Col span={24} className='hi-view-processed-query font-size-12'>
-                                    <strong>Double click the variables to use them in the script/query</strong>
+                                    <strong>{t('metadata:DOUBLE_CLICK_VARIABLES_HINT')}</strong>
                                     {/* <Col span={24} className='font-size-12'>
                                     </Col> */}
                                     <Row>
@@ -722,12 +723,10 @@ const ViewEditor = ({ handleAddNewView }) => {
                     <Col span={6} className='border-left-grey padding-left-7'>
                         <Row gutter={8}>
                             <Col span={24} style={{ display: "flex"}}>
-                                <strong>Columns</strong>
+                                <strong>{t('metadata:COLUMNS')}</strong>
                     <Tooltip
                       mouseEnterDelay={tooltipDelay}
-                      title={
-                        "Executing a view query fetches columns from the underlying tables as defined in the view. For dynamic queries, it's essential to include all required columns in the final query to ensure they appear in the result set"
-                      }
+                      title={t('metadata:VIEW_COLUMNS_TOOLTIP')}
                     >
                       <InfoCircleOutlined className="ds-fetch-error" />
                     </Tooltip>  
@@ -758,8 +757,8 @@ const ViewEditor = ({ handleAddNewView }) => {
                     </Col>
                 </Row>
             </Col>
-            <Drawer title={showDrawer} width={"50%"} placement="right" onClose={() => setOpenDrawer(false)} visible={!!openDrawer}>
-          <>      <Text level={3} strong>Example : {viewSessionVariables[showDrawer === 'Query' ? 'conditionIf' : 'groovy']?.placeHolder}</Text>
+            <Drawer title={showDrawer === 'Query' ? t('metadata:QUERY') : t('metadata:DYNAMIC_QUERY')} width={"50%"} placement={getRtlPlacement("right", i18n.language)} onClose={() => setOpenDrawer(false)} visible={!!openDrawer}>
+          <>      <Text level={3} strong>{t('metadata:EXAMPLE')} : {viewSessionVariables[showDrawer === 'Query' ? 'conditionIf' : 'groovy']?.placeHolder}</Text>
                 <div dangerouslySetInnerHTML={{ __html: nl2br(viewSessionVariables[showDrawer === 'Query' ? 'conditionIf' : 'groovy']?.helpText) }} />
          </></Drawer>
         </Row>
@@ -781,24 +780,20 @@ const ChangedOrRemovedFields = ({ removedColumns, changedColumns, currentViewId 
         const viewName = e[0];
         const mods = e[1];
 
-        const block = <div style = {{marginTop:"5px"}}>
-            <p style = {{margin:"0px"}}>The actions related to the <strong>{viewName}</strong> view that are affected have been listed below and will be discarded:</p>
+        const block = <div key={viewName} style = {{marginTop:"5px"}}>
+            <p style = {{margin:"0px"}}><Trans i18nKey="metadata:VIEW_AFFECTED_ACTIONS" values={{ viewName }} components={{ strong: <strong /> }} /></p>
             <ul>
                 {mods.map(m => {
                     if(m.modType == 'change'){
-                        return <li>
-                        <p key={m.columnId} style = {{margin:"0px"}}>
-                        {`Changed `}
-                        <strong>{m.columnName}</strong>
-                        {` to `}
-                        <strong>{m.alias}</strong>
+                        return <li key={m.columnId}>
+                        <p style = {{margin:"0px"}}>
+                        <Trans i18nKey="metadata:CHANGED_COLUMN_TO" values={{ columnName: m.columnName, alias: m.alias }} components={{ strong: <strong /> }} />
                         </p>
                         </li>
                     }else{
-                        return <li>
-                        <p key={m.id} style = {{margin:"0px"}}>
-                        {`Removed `}
-                        <strong>{m.columnName}</strong>
+                        return <li key={m.id}>
+                        <p style = {{margin:"0px"}}>
+                        <Trans i18nKey="metadata:REMOVED_COLUMN" values={{ columnName: m.columnName }} components={{ strong: <strong /> }} />
                         </p>
                         </li>
                     }

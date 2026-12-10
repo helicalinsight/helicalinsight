@@ -1,10 +1,12 @@
+import { useTranslation } from 'react-i18next'
 import './metadata-not-connected.scss'
 
 const MetadataNotConnected = () => {
+    const { t } = useTranslation()
     return (
         <div className='no-metadata-container'>
-            <h2>Welcome to Instant BI</h2>
-            <h3>Connect your Semantic Model to enable smart, chat-based insights tailored to your needs.</h3>
+            <h2>{t("instantBi:WELCOME_TO_INSTANT_BI")}</h2>
+            <h3>{t("instantBi:CONNECT_SEMANTIC_MODEL_SUBTITLE")}</h3>
         </div>
     )
 }

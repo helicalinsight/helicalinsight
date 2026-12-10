@@ -1,9 +1,11 @@
+import i18n from "../../../i18n";
+
 const QUESTION_LIMIT = 80;
 
 export function quoteUserQuestion(question) {
   const cleaned = String(question || "").replace(/\s+/g, " ").trim();
   if (!cleaned) {
-    return "your question";
+    return i18n.t("instantBi:YOUR_QUESTION");
   }
   if (cleaned.length <= QUESTION_LIMIT) {
     return cleaned;
@@ -14,12 +16,12 @@ export function quoteUserQuestion(question) {
 export function buildChatActivityLines(question) {
   const quoted = quoteUserQuestion(question);
   return [
-    `Hi, you want to understand “${quoted}”. Let me find out what I can do.`,
-    `I can query the database for this.`,
-    `Looking for a query that fits… found one that looks suitable.`,
-    `Executing your query now…`,
-    `Got your data.`,
-    `Finding which visualization suits this best… found it. Putting the chart together.`,
+    i18n.t("instantBi:ACTIVITY_UNDERSTAND_QUESTION", { question: quoted }),
+    i18n.t("instantBi:ACTIVITY_CAN_QUERY_DB"),
+    i18n.t("instantBi:ACTIVITY_LOOKING_FOR_QUERY"),
+    i18n.t("instantBi:ACTIVITY_EXECUTING_QUERY"),
+    i18n.t("instantBi:ACTIVITY_GOT_DATA"),
+    i18n.t("instantBi:ACTIVITY_FINDING_VISUALIZATION"),
   ];
 }
 

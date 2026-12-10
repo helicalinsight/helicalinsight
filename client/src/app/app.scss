@@ -1,4 +1,5 @@
 @import "../styles/variables.scss";
+@import "../styles/rtl.scss";
 
 .no-tansform {
   transform: none !important;
@@ -70,8 +71,8 @@ h6 {
   height: 100%;
   // float: left;
   background-color: #e2f2fb;
-  border-right: 1px solid #eee;
-  // margin-right: 5px;
+  border-inline-end: 1px solid #eee;
+  // margin-inline-end: 5px;
   text-align: center;
   // margin-top: 6px;
   padding-top: 6px;
@@ -116,7 +117,7 @@ h6 {
 .hi-dashboard-slash-float {
   position: fixed;
   top: calc(#{$navbar-height} + 12px);
-  right: 12px;
+  inset-inline-end: 12px;
   bottom: 12px;
   width: 18.5%;
   min-width: 280px;
@@ -244,10 +245,10 @@ h6 {
   padding-top: 10px;
 }
 .hi-pr10{
-	padding-right: 10px;
+	padding-inline-end: 10px;
 }
 .hi-pleft10{
-	padding-left: 10px;
+	padding-inline-start: 10px;
 }
 .hi-p0 {
   padding: 0;
@@ -298,27 +299,27 @@ h6 {
 .hr-resize-pin {
   position: absolute;
   bottom: 0px;
-  right: 5px;
+  inset-inline-end: 5px;
   z-index: 99;
   // right: 15px;
 }
 .hr-resize-pin-editing {
   position: absolute;
   bottom: 0px;
-  right: 15px;
+  inset-inline-end: 15px;
 }
 .hr-toggle-tools {
   position: absolute;
   top: 0px;
   // top: -12px;
-  right: -12px;
+  inset-inline-end: -12px;
   background: #1890ff;
   color: #fff;
 }
 .hr-toggle-metadata {
   position: absolute;
   top: 0px;
-  left: -12px;
+  inset-inline-start: -12px;
   background: #1890ff;
   color: #fff;
 }
@@ -358,7 +359,7 @@ h6 {
   .report-title {
     font-weight: 200;
     font-size: 14px;
-    margin-left: 4px;
+    margin-inline-start: 4px;
   }
   .header {
     background-color: #e2f2fb;
@@ -380,7 +381,7 @@ h6 {
     }
     .action-icon {
       font-size: 18px;
-      margin-right: 1px;
+      margin-inline-end: 1px;
       color: #333;
     }
     .ant-badge-status {
@@ -393,7 +394,7 @@ h6 {
   .hi-designer-preview-close {
     position: absolute;
     margin: 30px;
-    right: 0px;
+    inset-inline-end: 0px;
     font-size: 40px;
     z-index: 3;
   }
@@ -415,7 +416,7 @@ h6 {
     position: absolute;
     // margin: 30px;
     top: calc((100vh - #{$navbar-height}) / 2);
-    left: 0px;
+    inset-inline-start: 0px;
     // font-size: 40px;
     z-index: 3;
     border-radius: 30px;
@@ -423,11 +424,11 @@ h6 {
   .fb-compact {
     position: absolute;
     top: 0;
-    left: 0;
+    inset-inline-start: 0;
 
     & > .hi-tutorial-info {
       position: absolute;
-      left: 58px;
+      inset-inline-start: 58px;
       bottom: 16px;
     }
   }
@@ -440,7 +441,7 @@ h6 {
   .dd-cache-time {
     position: absolute;
     bottom: 5px;
-    right: 5px;
+    inset-inline-end: 5px;
     .dd-cache-time-text {
       display: none;
     }
@@ -452,7 +453,7 @@ h6 {
     display: inline-block;
   }
   .hi-dd-fb-compact-container {
-    margin-left: 5px;
+    margin-inline-start: 5px;
   }
 
 }
@@ -476,7 +477,7 @@ h6 {
 
 .b1pxddd-l0 {
   border: 1px solid #{$hi-light-gray};
-  border-left: 0;
+  border-inline-start: 0;
 }
 .ant-form-item-explain-error {
   font-size: 12px;
@@ -648,7 +649,8 @@ display:none;
     }
   }
   .pad-0-0-0-12 {
-    padding: 0 0 0 12px !important;
+    padding-block: 0 !important;
+    padding-inline: 12px 0 !important;
   }
   // .hr-taskbar-csv-icon {
   //   font-size: 18px !important;
@@ -657,7 +659,7 @@ display:none;
 
 .report-viewer-sub-menu-item {
   .anticon-file-excel, .anticon-file-pdf {
-    margin-right: 3px;
+    margin-inline-end: 3px;
   }
 }
 

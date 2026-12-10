@@ -5,12 +5,15 @@ import {
   Table
 } from "antd";
 import { useSelector, useDispatch } from "react-redux";
+import { useTranslation } from "react-i18next";
 import { fileBrowserActions } from "../../../redux/actions";
 import { capitalize } from "lodash";
 import { getPermissionLevelsText } from "../../../utils/utilities.js";
+import { getRtlPlacement } from "../../../i18n/direction";
 
 
 const PropertiesDrawer = () => {
+    const { t, i18n } = useTranslation();
     const dispatch = useDispatch();
     const [detailRecord, setDetailRecord] = useState(null);
     const [drawerVisible, setDrawerVisible] = useState(false);
@@ -44,13 +47,20 @@ const PropertiesDrawer = () => {
       }
     },[clickedContextMenuItem]);
     const getProperty = (text) => {
-      if (text === "Permissionlevel") {
-        return "Permission Level";
-      }
-      if (text === "Lastmodified") {
-        return "Last Modified";
-      }
-      return capitalize(text);
+      const propertyLabelMap = {
+        Permissionlevel: t("fileBrowser:PERMISSION_LEVEL"),
+        Lastmodified: t("fileBrowser:LAST_MODIFIED"),
+        Name: t("common:NAME"),
+        Path: t("fileBrowser:PATH"),
+        Type: t("common:TYPE"),
+        Title: t("common:TITLE"),
+        Extension: t("fileBrowser:EXTENSION"),
+        Description: t("common:DESCRIPTION"),
+        Public: t("fileBrowser:PUBLIC"),
+        Inherit: t("fileBrowser:INHERIT"),
+        Visible: t("fileBrowser:VISIBLE"),
+      };
+      return propertyLabelMap[text] || capitalize(text);
     };
     useEffect(() => {
       if(detailRecord){
@@ -63,16 +73,16 @@ const PropertiesDrawer = () => {
         )
         setData(tableData)
       }
-    }, [detailRecord])
+    }, [detailRecord, i18n.language])
     
     const columns = [
       {
-        title: "Property",
+        title: t("fileBrowser:PROPERTY"),
         dataIndex: 'Property',
         key: 'Property',
       },
       {
-        title: "Value",
+        title: t("common:VALUE"),
         dataIndex: 'PropertyValue',
         key: 'PropertyValue',
       },
@@ -87,7 +97,7 @@ const PropertiesDrawer = () => {
               ? detailRecord.name
               : detailRecord.title
           }
-          placement="right"
+          placement={getRtlPlacement("right")}
           onClose={() => setDrawerVisible(false)}
           visible={drawerVisible}
           destroyOnClose={true}

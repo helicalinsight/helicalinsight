@@ -1,4 +1,5 @@
 import React, { useContext, useState, useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Table,
   Input,
@@ -43,6 +44,7 @@ const EditableCell = ({
   handleSave,
   ...restProps
 }) => {
+  const { t } = useTranslation();
   const [editing, setEditing] = useState(false);
   const inputRef = useRef(null);
   const form = useContext(EditableContext);
@@ -79,7 +81,7 @@ const EditableCell = ({
         rules={[
           {
             required: true,
-            message: `${title} is required.`,
+            message: t("admin:FIELD_IS_REQUIRED", { field: title }),
           },
         ]}
       >
@@ -89,7 +91,7 @@ const EditableCell = ({
       <div
         className="editable-cell-value-wrap"
         style={{
-          paddingRight: 24,
+          paddingInlineEnd: 24,
         }}
         onClick={toggleEdit}
       >
@@ -102,6 +104,7 @@ const EditableCell = ({
 };
 
 const HIOrgEditableTable = (props) => {
+  const { t } = useTranslation();
   const { isLoading } = props;
   const orgData = useSelector((state) => state.admin.orgData);
   const dispatch = useDispatch();
@@ -178,8 +181,9 @@ const HIOrgEditableTable = (props) => {
           // ref={(node) => {
           //   this.searchInput = node;
           // }}
-          placeholder={`Search ${dataIndex === "orgName" ? "organization" : dataIndex
-            }`}
+          placeholder={t("admin:SEARCH_FIELD", {
+            field: dataIndex === "orgName" ? t("common:ORGANIZATION") : dataIndex,
+          })}
           value={selectedKeys[0]}
           onChange={(e) =>
             setSelectedKeys(e.target.value ? [e.target.value] : [])
@@ -196,7 +200,7 @@ const HIOrgEditableTable = (props) => {
             size="small"
             style={{ width: 90 }}
           >
-            Search
+            {t("common:SEARCH")}
           </Button>
           <Button
             onClick={() => {
@@ -206,7 +210,7 @@ const HIOrgEditableTable = (props) => {
             size="small"
             style={{ width: 90 }}
           >
-            Reset
+            {t("common:RESET")}
           </Button>
         </Space>
       </div>
@@ -241,7 +245,7 @@ const HIOrgEditableTable = (props) => {
 
   const columns = [
     {
-      title: () => <Tooltip data-testid ="hi-org-editable-table-sno" title="Serial No">S No</Tooltip>, // #4199
+      title: () => <Tooltip data-testid ="hi-org-editable-table-sno" title={t("admin:SERIAL_NO")}>{t("admin:S_NO")}</Tooltip>, // #4199
       dataIndex: "slno",
       className: "table-ellipsis",
       width: "6%",
@@ -255,7 +259,7 @@ const HIOrgEditableTable = (props) => {
     },
     {
       title: () => (
-        <Tooltip data-testid ="hi-org-editable-table-orgname" title="Organization Name">Organization Name</Tooltip>
+        <Tooltip data-testid ="hi-org-editable-table-orgname" title={t("admin:ORGANIZATION_NAME")}>{t("admin:ORGANIZATION_NAME")}</Tooltip>
       ), // #4199
       dataIndex: "name",
       width: "45%",
@@ -270,7 +274,7 @@ const HIOrgEditableTable = (props) => {
     },
     {
       title: () => (
-        <Tooltip data-testid ="hi-org-editable-table-des" title="Organization Description">Description</Tooltip>
+        <Tooltip data-testid ="hi-org-editable-table-des" title={t("admin:ORGANIZATION_DESCRIPTION")}>{t("common:DESCRIPTION")}</Tooltip>
       ), // #4199
       dataIndex: "description",
       className: "table-ellipsis",
@@ -283,17 +287,17 @@ const HIOrgEditableTable = (props) => {
       ),
     },
     {
-      title: () => <Tooltip data-testid ="hi-org-editable-table-action" title="Actions">Actions</Tooltip>, // #4199
+      title: () => <Tooltip data-testid ="hi-org-editable-table-action" title={t("common:ACTIONS")}>{t("common:ACTIONS")}</Tooltip>, // #4199
       dataIndex: "actions",
       className: "table-ellipsis",
       width: "10%",
       render: (_, record) =>
         orgData.length >= 1 ? (
           <Space>
-            <Tooltip placement="left" title="Delete Organization">
+            <Tooltip placement="left" title={t("admin:DELETE_ORGANIZATION")}>
               <Popconfirm
                 placement="left"
-                title ={<PopconfirmBody intent="delete" description={<span>Are you sure you want to delete <strong>{record.name}</strong> organization?</span>} />}
+                title ={<PopconfirmBody intent="delete" description={<span>{t("admin:CONFIRM_DELETE_ORG", { name: record.name })}</span>} />}
                 onConfirm={() => handleDelete(record.id)}
               >
                 <Button size="small" type="text" icon={<DeleteOutlined />} />

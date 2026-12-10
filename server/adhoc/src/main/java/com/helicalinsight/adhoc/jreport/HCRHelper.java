@@ -101,12 +101,20 @@ public class HCRHelper {
 			if(jsonElement!=null && jsonElement.isJsonArray()){
 				JsonArray jsonArray = urlParametersJson.get(name).getAsJsonArray();
 				if(!item.get("className").getAsString().equals("java.util.Collection")){
-					item.addProperty(name, jsonArray.get(0).getAsString());
-					item.addProperty("defaultExpression",jsonArray.get(0).getAsString());
-					connectionDetailsObject.addProperty(name, jsonArray.get(0).getAsString());
-				}else{
+					String value = jsonArray.size() > 0 ?  Optional.ofNullable(jsonArray.get(0))
+							.map(JsonElement::getAsString).orElse(null): null;
+					
+					if(StringUtils.isNotBlank(value)) {
+						item.addProperty(name, value);
+						item.addProperty("defaultExpression",value);
+						item.addProperty("value", value);
+						connectionDetailsObject.addProperty(name, jsonArray.get(0).getAsString());
+					}
+					
+				} else{
 					item.add(name, jsonElement);
 					item.add("defaultExpression", jsonElement);
+					item.add("value", jsonElement);
 					connectionDetailsObject.add(name, jsonElement);
 				}
 			}

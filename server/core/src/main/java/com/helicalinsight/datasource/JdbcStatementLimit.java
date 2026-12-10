@@ -16,6 +16,8 @@ public class JdbcStatementLimit {
 	private static final Logger logger = LoggerFactory.getLogger(JdbcStatementLimit.class);
 
 	private static final String FILE_NAME = "databaseLimits.properties";
+	private static final String STRATEGY_KEY = "default.jdbc.preview.row.limit.strategy";
+	private static final String JDBC_BATCH = "JDBC_BATCH";
 	private static volatile Map<String, String> flags = Collections.emptyMap();
 	private static volatile long loadedAt = Long.MIN_VALUE;
 
@@ -23,7 +25,9 @@ public class JdbcStatementLimit {
 	}
 
 	public static boolean useStatementLimit(String driverClass) {
-		return Boolean.parseBoolean(current().getOrDefault(driverClass, current().get("default")));
+		Map<String, String> limits = current();
+		String strategy = limits.getOrDefault(driverClass, limits.get(STRATEGY_KEY));
+		return JDBC_BATCH.equalsIgnoreCase(strategy);
 	}
 
 	private static Map<String, String> current() {

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { Table, Tooltip } from "antd";
 import { useSelector, useDispatch } from "react-redux";
 import "../index.scss";
@@ -7,6 +8,7 @@ import { VList } from "virtuallist-antd";
 import { fetchRolesData, getRolesEditTableData, getTableColumnSearchProps } from "../helperMethods.js";
 
 const HIRoleCheckboxTable = (props) => {
+  const { t } = useTranslation();
   const { getRoleIds } = props;
   const roleData = useSelector((state) => state.admin.roleData);
   const userData = useSelector((state) => state.admin.userData);
@@ -59,7 +61,7 @@ const HIRoleCheckboxTable = (props) => {
 
   const columns = [
     {
-      title: "ID",
+      title: t("admin:ID"),
       dataIndex: "id",
       className: "table-ellipsis",
       width: "10%",
@@ -70,7 +72,7 @@ const HIRoleCheckboxTable = (props) => {
       ),
     },
     {
-      title: "Name",
+      title: t("common:NAME"),
       dataIndex: "name",
       className: "table-ellipsis",
       ...getTableColumnSearchProps({ dataIndex: 'name', searchText, searchedColumn, searchInput, setSearchText, setSearchedColumn }),
@@ -88,7 +90,7 @@ const HIRoleCheckboxTable = (props) => {
     selections: [
       {
         key: "add",
-        text: "Add Role",
+        text: t("admin:ADD_ROLE"),
         onSelect: () => {
           dispatch(
             updateVisibleDrawers({

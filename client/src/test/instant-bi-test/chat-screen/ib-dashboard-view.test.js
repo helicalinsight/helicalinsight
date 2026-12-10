@@ -40,6 +40,8 @@ jest.mock("../../../components/hi-instant-bi/utils/save-instant-dashboard", () =
 jest.mock("../../../components/bridges/dashboard/dashboard-bridge", () => ({
   __esModule: true,
   DASHBOARD_CREATE_TILE: "dashboard-create-component",
+  withInstantDashboardGridSpacing: (config) => config,
+  applyInstantDashboardGridSpacing: jest.fn(),
 }));
 
 const IBDashboardView = require("../../../components/hi-instant-bi/components/chat-screen/ib-dashboard-view/ib-dashboard-view").default;

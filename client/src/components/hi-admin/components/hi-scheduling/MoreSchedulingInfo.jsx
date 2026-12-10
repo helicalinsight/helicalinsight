@@ -1,20 +1,8 @@
 import { Drawer, Table } from "antd";
 import "codemirror/mode/xml/xml";
 import { useEffect, useState } from "react";
-
-const parametersColumn = [
-  {
-    title: "Key",
-    id: "paramKey",
-    dataIndex: "paramKey",
-    width: "50%",
-  },
-  {
-    title: "Value",
-    id: "paramValue",
-    dataIndex: "paramValue",
-  },
-];
+import { useTranslation } from "react-i18next";
+import { getRtlPlacement } from "../../../../i18n/direction";
 
 const RenderEmailBody = ({ value }) => {
   useEffect(() => {
@@ -25,6 +13,20 @@ const RenderEmailBody = ({ value }) => {
 };
 
 const RenderReportParameters = ({ value }) => {
+  const { t } = useTranslation();
+  const parametersColumn = [
+    {
+      title: t("common:KEY"),
+      id: "paramKey",
+      dataIndex: "paramKey",
+      width: "50%",
+    },
+    {
+      title: t("common:VALUE"),
+      id: "paramValue",
+      dataIndex: "paramValue",
+    },
+  ];
   let parsedData = null;
   const [paramData, setParamData] = useState([]);
 
@@ -66,14 +68,15 @@ const RenderReportParameters = ({ value }) => {
 };
 
 const MoreSchedulingInfo = ({ visible, moreInfo, onCloseDrawer }) => {
+  const { t } = useTranslation();
   const moreInfoColumns = [
     {
-      title: "Key",
+      title: t("common:KEY"),
       id: "schedulingKey",
       dataIndex: "schedulingKey",
     },
     {
-      title: "Value",
+      title: t("common:VALUE"),
       id: "schedulingValue",
       dataIndex: "schedulingValue",
       className: "scheduling-more-info-table-cell",
@@ -91,8 +94,8 @@ const MoreSchedulingInfo = ({ visible, moreInfo, onCloseDrawer }) => {
   ];
   return (
     <Drawer
-      title="Schedule Details"
-      placement="right"
+      title={t("admin:SCHEDULE_DETAILS")}
+      placement={getRtlPlacement("right")}
       size="large"
       onClose={onCloseDrawer}
       visible={visible}

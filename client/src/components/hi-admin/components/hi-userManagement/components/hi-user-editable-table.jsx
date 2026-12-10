@@ -1,4 +1,5 @@
 import React, { useContext, useState, useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Table,
   Row,
@@ -61,6 +62,7 @@ const EditableCell = ({
   handleSave,
   ...restProps
 }) => {
+  const { t } = useTranslation();
   const [editing, setEditing] = useState(false);
   const inputRef = useRef(null);
   const form = useContext(EditableContext);
@@ -97,7 +99,7 @@ const EditableCell = ({
         rules={[
           {
             required: true,
-            message: `${title} is required.`,
+            message: t("admin:FIELD_IS_REQUIRED", { field: title }),
           },
         ]}
       >
@@ -107,7 +109,7 @@ const EditableCell = ({
       <div
         className="editable-cell-value-wrap"
         style={{
-          paddingRight: 24,
+          paddingInlineEnd: 24,
         }}
         onClick={toggleEdit}
       >
@@ -119,6 +121,7 @@ const EditableCell = ({
   return <td {...restProps}>{childNode}</td>;
 };
 const HIUserEditableTable = (props) => {
+  const { t } = useTranslation();
   const { isLoading } = props;
   const userData = useSelector((state) => state.admin.userData);
   const { applicationSettingsData, isAuthenticated } = useSelector(
@@ -196,8 +199,9 @@ const HIUserEditableTable = (props) => {
     }) => (
       <div style={{ padding: 8 }}>
         <Input
-          placeholder={`Search ${dataIndex === "orgName" ? "organization" : dataIndex
-            }`}
+          placeholder={t("admin:SEARCH_FIELD", {
+            field: dataIndex === "orgName" ? t("common:ORGANIZATION") : dataIndex,
+          })}
           value={selectedKeys[0]}
           onChange={(e) =>
             setSelectedKeys(e.target.value ? [e.target.value] : [])
@@ -213,7 +217,7 @@ const HIUserEditableTable = (props) => {
             size="small"
             style={{ width: 90 }}
           >
-            Search
+            {t("common:SEARCH")}
           </Button>
           <Button
             onClick={() => {
@@ -223,7 +227,7 @@ const HIUserEditableTable = (props) => {
             size="small"
             style={{ width: 90 }}
           >
-            Reset
+            {t("common:RESET")}
           </Button>
         </Space>
       </div>
@@ -272,7 +276,7 @@ const HIUserEditableTable = (props) => {
 
   const columns = [
     {
-      title: () => <Tooltip title="Serial No">S No</Tooltip>, // #4199
+      title: () => <Tooltip title={t("admin:SERIAL_NO")}>{t("admin:S_NO")}</Tooltip>, // #4199
       dataIndex: "slno",
       className: "table-ellipsis",
       width: "7%",
@@ -285,7 +289,7 @@ const HIUserEditableTable = (props) => {
       ),
     },
     {
-      title: () => <Tooltip title="User Name">User Name</Tooltip>, //#4199
+      title: () => <Tooltip title={t("admin:USER_NAME")}>{t("admin:USER_NAME")}</Tooltip>, //#4199
       dataIndex: "name",
       width: "20%",
       className: "table-ellipsis",
@@ -317,7 +321,7 @@ const HIUserEditableTable = (props) => {
       ),
     },
     {
-      title: () => <Tooltip data-testid="hi-user-editable-table-title" title="User Email">Email</Tooltip>, // #4199
+      title: () => <Tooltip data-testid="hi-user-editable-table-title" title={t("admin:USER_EMAIL")}>{t("common:EMAIL")}</Tooltip>, // #4199
       dataIndex: "email",
       width: "15%",
       className: "table-ellipsis",
@@ -331,7 +335,7 @@ const HIUserEditableTable = (props) => {
     },
     {
       title: () => (
-        <Tooltip title="Organization Name">Organization Name</Tooltip>
+        <Tooltip title={t("admin:ORGANIZATION_NAME")}>{t("admin:ORGANIZATION_NAME")}</Tooltip>
       ), // #4199
       dataIndex: "orgName",
       width: "20%",
@@ -345,7 +349,7 @@ const HIUserEditableTable = (props) => {
       ),
     },
     {
-      title: () => <Tooltip title="User Roles">Roles</Tooltip>, // #4199
+      title: () => <Tooltip title={t("admin:USER_ROLES")}>{t("admin:ROLES")}</Tooltip>, // #4199
       dataIndex: "roles",
       className: "table-ellipsis",
       width: "10%",
@@ -371,7 +375,7 @@ const HIUserEditableTable = (props) => {
       ),
     },
     {
-      title: () => <Tooltip title="User Profiles">Profiles</Tooltip>, // #4199
+      title: () => <Tooltip title={t("admin:USER_PROFILES")}>{t("admin:PROFILES")}</Tooltip>, // #4199
       dataIndex: "profiles",
       className: "table-ellipsis",
       width: "11%",
@@ -397,7 +401,7 @@ const HIUserEditableTable = (props) => {
       ),
     },
     {
-      title: () => <Tooltip title="Enable">Enable</Tooltip>, // #4199
+      title: () => <Tooltip title={t("admin:ENABLE")}>{t("admin:ENABLE")}</Tooltip>, // #4199
       dataIndex: "enabled",
       key: "enabled",
       className: "table-ellipsis",
@@ -410,14 +414,14 @@ const HIUserEditableTable = (props) => {
       ),
     },
     {
-      title: () => <Tooltip title="Actions">Actions</Tooltip>, // #4199
+      title: () => <Tooltip title={t("common:ACTIONS")}>{t("common:ACTIONS")}</Tooltip>, // #4199
       dataIndex: "actions",
       className: "table-ellipsis",
       width: "15%",
       render: (_, record) =>
         userData.length >= 1 ? (
           <Space>
-            <Tooltip placement="bottom" title="Edit User">
+            <Tooltip placement="bottom" title={t("admin:EDIT_USER")}>
               <Button
                 size="small"
                 type="text"
@@ -431,7 +435,7 @@ const HIUserEditableTable = (props) => {
                 icon={<EditOutlined />}
               ></Button>
             </Tooltip>
-            <Tooltip placement="bottom" title="Impersonate User">
+            <Tooltip placement="bottom" title={t("admin:IMPERSONATE_USER")}>
               <Button
                 onClick={() => {
                   loginHandlers({
@@ -462,9 +466,9 @@ const HIUserEditableTable = (props) => {
                 icon={<UserOutlined />}
               />
             </Tooltip>
-            <Tooltip placement="left" title="Delete User">
+            <Tooltip placement="left" title={t("admin:DELETE_USER")}>
               <Popconfirm
-                title={<PopconfirmBody intent="delete" description={<div>Are you sure you want to delete <strong>{record.name}</strong> user?</div>} />}
+                title={<PopconfirmBody intent="delete" description={<div>{t("admin:CONFIRM_DELETE_USER", { name: record.name })}</div>} />}
                 onConfirm={() => handleDelete(record.id)}
                 placement="left"
               >

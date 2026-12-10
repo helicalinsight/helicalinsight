@@ -103,11 +103,12 @@ function makeRelativeRangeParameters() {
     };
 }
 
-function applyFilterChange({ value, filter, prevFilters }) {
+function applyFilterChange({ value, filter, prevFilters, relativeChange }) {
     let updatedFilters;
     handleHcrFilterChange({
         value,
         filter,
+        relativeChange,
         setFilters: (updater) => {
             updatedFilters = updater(prevFilters);
         },
@@ -223,7 +224,7 @@ describe("HCR relative date filters", () => {
     });
 
     describe("handleHcrFilterChange", () => {
-        test("preserves the anchor when a non-range date filter value changes", () => {
+        test("clears relativePart when a non-range date filter value changes manually", () => {
             const anchor = {
                 anchorDate: ANCHOR_DATE,
                 isAnchor: true,
@@ -246,10 +247,42 @@ describe("HCR relative date filters", () => {
             });
 
             expect(result[0].values).toEqual(["2024-02-01"]);
+            expect(result[0].anchor).toEqual({
+                anchorDate: ANCHOR_DATE,
+                isAnchor: true,
+                relativePart: "",
+            });
+            expect(anchor.relativePart).toBe("month");
+        });
+
+        test("preserves relativePart when a non-range relative change is applied", () => {
+            const anchor = {
+                anchorDate: ANCHOR_DATE,
+                isAnchor: true,
+                relativePart: "month",
+                value: 1,
+                direction: "last",
+            };
+            const filter = {
+                uid: "date-1",
+                condition: "EQUALS",
+                dataType: "date",
+                anchor,
+            };
+            const prevFilters = [{ uid: "date-1", values: ["2024-01-01"] }];
+
+            const result = applyFilterChange({
+                value: "month-1",
+                filter,
+                prevFilters,
+                relativeChange: true,
+            });
+
+            expect(result[0].values).toEqual(["month-1"]);
             expect(result[0].anchor).toBe(anchor);
         });
 
-        test("preserves the anchor for date-part filters", () => {
+        test("clears relativePart for date-part filters when the change is not relative", () => {
             const anchor = {
                 anchorDate: ANCHOR_DATE,
                 relativePart: "year",
@@ -270,7 +303,10 @@ describe("HCR relative date filters", () => {
             });
 
             expect(result[0].values).toEqual(["2024"]);
-            expect(result[0].anchor).toBe(anchor);
+            expect(result[0].anchor).toEqual({
+                anchorDate: ANCHOR_DATE,
+                relativePart: "",
+            });
             expect(result[0].dateValuesType).toBe("select");
         });
 
@@ -291,7 +327,7 @@ describe("HCR relative date filters", () => {
             expect(result[0]).not.toHaveProperty("anchor");
         });
 
-        test("preserves the anchor and updates related filters for an IN_RANGE date filter", () => {
+        test("updates related filters and clears relativePart for a manual IN_RANGE change", () => {
             const anchor = {
                 anchorDate: ANCHOR_DATE,
                 isAnchor: true,
@@ -319,9 +355,53 @@ describe("HCR relative date filters", () => {
 
             expect(result[0].values).toEqual(["2024-04-01", "2024-06-30"]);
             expect(result[0].dateValuesType).toBe("datePicker");
-            expect(result[0].anchor).toBe(anchor);
+            expect(result[0].anchor).toEqual({
+                anchorDate: ANCHOR_DATE,
+                isAnchor: true,
+                relativePart: "",
+            });
             expect(result[1].values).toEqual(["2024-04-01"]);
             expect(result[2].values).toEqual(["2024-06-30"]);
+        });
+
+        test("preserves relativePart and updates related filters for a relative IN_RANGE change", () => {
+            const anchor = {
+                anchorDate: ANCHOR_DATE,
+                isAnchor: true,
+                relativePart: "quarter",
+                value: 1,
+                direction: "last",
+            };
+            const filter = {
+                uid: "range-1",
+                condition: "IN_RANGE",
+                dataType: "date",
+                dateValuesType: "datePicker",
+                range: ["start", "end"],
+                anchor,
+            };
+            const prevFilters = [
+                {
+                    uid: "range-1",
+                    values: ["2024-01-01", "2024-03-31"],
+                    relativeDateAnchors: [{ value: 1 }, { value: 1 }],
+                },
+                { uid: "start", label: "start", values: ["2023-01-01"] },
+                { uid: "end", label: "end", values: ["2023-03-31"] },
+            ];
+
+            const result = applyFilterChange({
+                value: ["2024-01-01", "2024-03-31"],
+                filter,
+                prevFilters,
+                relativeChange: true,
+            });
+
+            expect(result[0].values).toEqual(["2024-01-01", "2024-03-31"]);
+            expect(result[0].anchor).toBe(anchor);
+            expect(result[0]).not.toHaveProperty("relativeDateAnchors");
+            expect(result[1].values).toEqual(["2024-01-01"]);
+            expect(result[2].values).toEqual(["2024-03-31"]);
         });
 
         test("clears preserved range anchors when the range changes", () => {
@@ -509,7 +589,7 @@ describe("HCR relative date filters", () => {
             expect(formData).not.toHaveProperty("parameterAnchors");
         });
 
-        test("keeps the configured relative expressions for both range endpoints", () => {
+        test("generates inclusive relative expressions for both range endpoints", () => {
             const filters = getHcrParameterFilters({
                 parameters: makeRelativeRangeParameters(),
                 hcrDiagramNodesData: [],
@@ -530,7 +610,7 @@ describe("HCR relative date filters", () => {
                 "year-1"
             );
             expect(parameters.find((parameter) => parameter.name === "enddate").value).toBe(
-                "year+2"
+                "year+1"
             );
         });
     });

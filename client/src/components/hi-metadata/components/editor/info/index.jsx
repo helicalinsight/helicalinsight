@@ -2,9 +2,11 @@ import { EditOutlined } from '@ant-design/icons';
 import { Button, Col, Divider, Drawer, Input, Row, Table, Tag, Tooltip, Typography } from 'antd';
 import { isEqual } from 'lodash-es';
 import React, { useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import { metadataActions, updateTablesWithNewViews } from '../../../../../redux/actions';
 import CustomMetadataIcon from '../../../customMetadataIcon';
+import { getRtlPlacement } from "../../../../../i18n/direction";
 
 const { Paragraph } = Typography;
 const ChangeDataSource = React.lazy(() => import('./changeDataSource'))
@@ -12,6 +14,7 @@ const ChangeDataSource = React.lazy(() => import('./changeDataSource'))
 
 const { Text } = Typography
 export default function Info() {
+    const { t, i18n } = useTranslation();
     const dataSource = useSelector(state => state.metadata.present.dataSourcesAddedToMetadata, isEqual)
     const allDataSources = useSelector(state => state.metadata.present.allDataSources, isEqual)
     const saveDetails = useSelector(state => state.metadata.present.saveDetails, isEqual)
@@ -102,29 +105,29 @@ export default function Info() {
     const idTypeData = [
         {
             key: '1',
-            name: 'ID',
+            name: t('metadata:ID'),
             data: id || '',
         },
         {
             key: '2',
-            name: 'Type',
+            name: t('common:TYPE'),
             data: type || '',
         },
         {
             key: '3',
-            name: 'DataSourceType',
+            name: t('metadata:DATASOURCE_TYPE'),
             data: driver?.dataSourceType || dataSourceTypes.find(source => source.type === type)?.name || '',
         }
     ];
 
     const idTypeKeys = [
         {
-            title: 'Name',
+            title: t('common:NAME'),
             dataIndex: 'name',
             key: 'name',
         },
         {
-            title: 'Age',
+            title: t('common:VALUE'),
             dataIndex: 'data',
             key: 'data',
         },
@@ -138,8 +141,8 @@ export default function Info() {
                     {/* <Row className='hi-p10'>
                         {`Current Datasource${dataSource.length > 1 ? 's' : ''}`}
                     </Row> */}
-                    <Divider orientation="left" className='datasource-names-title'>
-                        Current DataSource(s){/*{`Current Datasource${dataSource.length > 1 ? 's' : ''}`}*/}
+                    <Divider orientation={getRtlPlacement("left", i18n.language)} className='datasource-names-title'>
+                        {t('metadata:CURRENT_DATASOURCES')}
                     </Divider>
                 </Col>
                 <Col span={24}>
@@ -156,7 +159,7 @@ export default function Info() {
                                     <Col
                                         span={20}
                                     >
-                                        <Tooltip title={ds.connId === activeDS ? (ds.datasourceName || ds?.driver?.name) : "Show Details"}>
+                                        <Tooltip title={ds.connId === activeDS ? (ds.datasourceName || ds?.driver?.name) : t('metadata:SHOW_DETAILS')}>
                                             <Tag onClick={() => { setActiveDS(activeDS !== ds.connId ? ds.connId : !!0) }}
                                                 color={ds.connId === activeDS ? "processing" : "default"}
                                                 className={`ds-conn-tag width100pcnt ${index > 2 ? 'hi-pt10' : ''}`}
@@ -200,8 +203,8 @@ export default function Info() {
             </Row>
         </Col >
         {activeDS && <Col span={24} className='hi-pt10'>
-            <Divider orientation="left">
-                {`Datasource Details`}
+            <Divider orientation={getRtlPlacement("left", i18n.language)}>
+                {t('metadata:DATASOURCE_DETAILS')}
             </Divider>
             <Row gutter={16}>
                 <Col span={24}>
@@ -218,30 +221,30 @@ export default function Info() {
                 <Col className="gutter-row" xs={24} sm={24} md={12} lg={showDsButton ? 6 : 8} xl={showDsButton ? 6 : 8}>
                     <Row>
                         <Col span={24}>
-                            Catalog Name
+                            {t('metadata:CATALOG_NAME')}
                         </Col>
                         <Col span={24}>
-                            <Input placeholder='Catalog Name' value={catalog} onChange={e => handleInputChange({ value: e.target.value, type: 'catalog' })} />
+                            <Input placeholder={t('metadata:CATALOG_NAME')} value={catalog} onChange={e => handleInputChange({ value: e.target.value, type: 'catalog' })} />
                         </Col>
                     </Row>
                 </Col>
                 <Col className="gutter-row" xs={24} sm={24} md={12} lg={showDsButton ? 6 : 8} xl={showDsButton ? 6 : 8}>
                     <Row>
                         <Col span={24}>
-                            Schema Name
+                            {t('metadata:SCHEMA_NAME')}
                         </Col>
                         <Col span={24}>
-                            <Input placeholder='Schema Name' value={schema} onChange={e => handleInputChange({ value: e.target.value, type: 'schema' })} />
+                            <Input placeholder={t('metadata:SCHEMA_NAME')} value={schema} onChange={e => handleInputChange({ value: e.target.value, type: 'schema' })} />
                         </Col>
                     </Row>
                 </Col>
                 <Col className="gutter-row" xs={24} sm={24} md={12} lg={showDsButton ? 6 : 8} xl={showDsButton ? 6 : 8}>
                     <Row justify='center'>
                         <Col span={24}>
-                            Database Name
+                            {t('metadata:DATABASE_NAME')}
                         </Col>
                         <Col span={24}>
-                            <Input placeholder='Database Name' disabled value={database} onChange={e => handleInputChange({ value: e.target.value, type: 'database' })} />
+                            <Input placeholder={t('metadata:DATABASE_NAME')} disabled value={database} onChange={e => handleInputChange({ value: e.target.value, type: 'database' })} />
                         </Col>
                     </Row>
                 </Col>
@@ -253,10 +256,10 @@ export default function Info() {
                         <Button type='primary' block onClick={handleDSChange}>
                             <Text
                                 // style={{ width: '100%', color: 'inherit' }}
-                                ellipsis={{ tooltip: 'Change Datasource' }}
+                                ellipsis={{ tooltip: t('metadata:CHANGE_DATASOURCE') }}
                                 className='change-ds-button-info-meta'
                             >
-                                Change Datasource
+                                {t('metadata:CHANGE_DATASOURCE')}
                             </Text>
                         </Button>
                     </Col>
@@ -264,8 +267,8 @@ export default function Info() {
             </Row>
         </Col>
         }
-        <Drawer title="Select Datasource" placement="right" size={'large'} onClose={onDrawerClose} visible={showDrawer}>
-            {showDrawer && <React.Suspense fallback={<div>Loading...</div>}>
+        <Drawer title={t('metadata:SELECT_DATASOURCE')} placement={getRtlPlacement("right", i18n.language)} size={'large'} onClose={onDrawerClose} visible={showDrawer}>
+            {showDrawer && <React.Suspense fallback={<div>{t('common:LOADING')}</div>}>
                 <ChangeDataSource activeDS={activeDS} onDrawerClose={onDrawerClose} apiRef={apiRef} />
             </React.Suspense>}
         </Drawer>

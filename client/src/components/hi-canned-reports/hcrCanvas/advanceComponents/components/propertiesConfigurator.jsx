@@ -1,14 +1,17 @@
 import { CheckOutlined, CloseOutlined, DeleteOutlined, EditOutlined } from '@ant-design/icons';
 import { Button, Col, Collapse, Drawer, Input, Row, Space, Tooltip } from 'antd';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { toCapitalize } from '../../../../../utils/text-utils';
 import FieldSelector from '../../fieldSelector';
+import { getRtlPlacement } from "../../../../../i18n/direction";
 
 const PropertiesConfigurator = (props = {}) => {
+    const { t, i18n } = useTranslation();
     const {
         visible,
         title = "",
-        panelLabel = "Parameters Mapping",
+        panelLabel = t("cannedReports:PARAMETERS_MAPPING"),
         size = "default",
         onClose = () => { },
         onEditProperty = () => { },
@@ -166,7 +169,7 @@ const PropertiesConfigurator = (props = {}) => {
     return (
         <Drawer
             title={title}
-            placement="right"
+            placement={getRtlPlacement("right", i18n.language)}
             onClose={onClose}
             open={visible}
             size={size}

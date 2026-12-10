@@ -290,6 +290,74 @@ public final class InstantBIUtils {
         return GsonUtility.parseString(botResponse, JsonObject.class);
     }
 
+    /**
+     * Wrap InstantBI Python output in the standard HI ajax envelope.
+     * Failures use {@link ControllerUtils#statusZeroJson(String)} so
+     * {@code response.message} is set the same way as the rest of the product.
+     * InstantBI fields ({@code error}, {@code chat_response}, …) are kept on
+     * {@code response}. Cancelled turns ({@code aborted: true}) stay status 1.
+     */
+    @NotNull
+    public static JsonObject buildStatusEnvelope(@Nullable JsonObject responseObject) {
+        JsonObject body = responseObject == null ? new JsonObject() : deepCopyObject(responseObject);
+        String errorMessage = extractErrorMessage(body);
+        boolean aborted = GsonUtility.optBooleanValue(body, "aborted", false);
+
+        if (StringUtils.isNotBlank(errorMessage) && !aborted) {
+            JsonObject envelope = ControllerUtils.statusZeroJson(errorMessage);
+            JsonObject response = envelope.getAsJsonObject("response");
+            for (java.util.Map.Entry<String, JsonElement> entry : body.entrySet()) {
+                if (!response.has(entry.getKey())) {
+                    response.add(entry.getKey(), entry.getValue());
+                }
+            }
+            return envelope;
+        }
+
+        JsonObject mainObject = new JsonObject();
+        mainObject.addProperty("status", 1);
+        mainObject.add("response", body);
+        return mainObject;
+    }
+
+    /**
+     * Read InstantBI Python {@code error} (string or message array). Message
+     * for the HI toast is applied via {@link ControllerUtils#statusZeroJson}.
+     */
+    @NotNull
+    public static String extractErrorMessage(@Nullable JsonObject payload) {
+        if (payload == null || !payload.has("error") || payload.get("error").isJsonNull()) {
+            return "";
+        }
+        JsonElement error = payload.get("error");
+        if (error.isJsonPrimitive()) {
+            return StringUtils.trimToEmpty(error.getAsString());
+        }
+        if (error.isJsonArray()) {
+            JsonArray parts = error.getAsJsonArray();
+            StringBuilder joined = new StringBuilder();
+            for (JsonElement part : parts) {
+                String text = part != null && part.isJsonPrimitive()
+                        ? StringUtils.trimToEmpty(part.getAsString())
+                        : "";
+                if (StringUtils.isBlank(text)) {
+                    continue;
+                }
+                if (joined.length() > 0) {
+                    joined.append("; ");
+                }
+                joined.append(text);
+            }
+            return joined.toString();
+        }
+        return StringUtils.trimToEmpty(error.toString());
+    }
+
+    @NotNull
+    private static JsonObject deepCopyObject(@NotNull JsonObject source) {
+        return GsonUtility.parseString(source.toString(), JsonObject.class);
+    }
+
     @NotNull
     public static JsonObject prepareDataInsightResponse(String botResponse) {
         JsonObject outputJson = GsonUtility.parseString(botResponse, JsonObject.class);

@@ -4,11 +4,12 @@ import { hcrImageFallback } from "../../hcr-constants";
 import { useEffect, useState } from "react";
 import requests from "../../../../base/requests";
 import { useDispatch } from "react-redux";
+import { useTranslation } from "react-i18next";
 
 const ImageNode = (props) => {
+  const { t } = useTranslation();
   const { data, isElementRender } = props;
   const {
-    label,
     fill = "#ffffff",
     fontFill = "#000000",
     verticalAlign = "middle",
@@ -176,8 +177,9 @@ const ImageNode = (props) => {
   };
 
   const containerStyle = {
-    width,
-    height,
+    width: isElementRender ? "auto" : width,
+    height: isElementRender ? "auto" : height,
+    minHeight: isElementRender ? 20 : undefined,
     display: "flex",
     backgroundColor:
       mode.toLowerCase() === "transparent"
@@ -186,7 +188,7 @@ const ImageNode = (props) => {
           ? fill
           : "transparent",
     alignItems,
-    justifyContent: isElementRender ? "none" : justifyContent,
+    justifyContent: isElementRender ? "flex-start" : justifyContent,
     color: fontFill,
     borderTop: borders.Top
       ? `${borders.Top.stroke}px ${borders.Top.style?.toLowerCase()} ${borders.Top.color
@@ -237,7 +239,7 @@ const ImageNode = (props) => {
         {isElementRender ? (
           <div className="element-wrapper">
             <FileImageOutlined className="ele-icn" />
-            <span>{label}</span>
+            <span>{t("cannedReports:IMAGE")}</span>
           </div>
         ) : !hasImage ? (
           <div

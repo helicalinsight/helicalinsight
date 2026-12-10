@@ -2,6 +2,7 @@ import { PlusCircleOutlined, CloseCircleTwoTone } from '@ant-design/icons';
 import { Button, Col, Empty, Row, Typography, Tooltip } from 'antd';
 import { cloneDeep, isEqual } from 'lodash-es';
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector, useStore } from 'react-redux';
 import metadataRequests from '../../../../../base/requests/metadata.requests';
 import { metadataActions, metadataUndoRedoPurpose } from '../../../../../redux/actions';
@@ -14,6 +15,7 @@ import ViewEditor from './viewEditor';
 const { Paragraph } = Typography;
 
 const Views = ({ }) => {
+    const { t } = useTranslation();
     const views = useSelector(state => state.metadata.present.views.filter(view => view.isDeleted !== false))
     const activeView = useSelector(state => state.metadata.present.activeView)
     const dataFetchedFor = useSelector(state => state.metadata.present.dataFetchedFor, isEqual)
@@ -74,7 +76,7 @@ const Views = ({ }) => {
         if (activeView && editViewsTempData[activeView] && !editViewsTempData[activeView]?.id && editViewsTempData[activeView]?.alias) {
             notify(dispatch).warning({
                 type: 'Validation',
-                message: `Please save current view to create new view`
+                message: t('metadata:SAVE_CURRENT_VIEW_FIRST')
             })
             return
         }
@@ -149,13 +151,13 @@ const Views = ({ }) => {
                     <Empty
                         description={
                             <span>
-                                {dataSourcesAddedToMetadata?.length > 1 ? 'Cannot use views with multiple connections' : 'No views available'}
+                                {dataSourcesAddedToMetadata?.length > 1 ? t('metadata:CANNOT_USE_VIEWS_MULTI_CONN') : t('metadata:NO_VIEWS_AVAILABLE')}
                             </span>
                         }
                         {...(dataSourcesAddedToMetadata?.length > 1 ? { image: <CloseCircleTwoTone style={{ fontSize: '60px' }} /> } : {})}
                     >
                         {(dataSourcesAddedToMetadata?.length < 2) && <Tooltip title="(Alt + N)">
-                            <Button icon={<PlusCircleOutlined />} ref={buttonAddNewRef} onClick={handleAddNewView} data-testid='view-button-to-add-new-view'>Add</Button>
+                            <Button icon={<PlusCircleOutlined />} ref={buttonAddNewRef} onClick={handleAddNewView} data-testid='view-button-to-add-new-view'>{t('common:ADD')}</Button>
                         </Tooltip>}
                     </Empty>
                 </Col>
@@ -169,8 +171,8 @@ const Views = ({ }) => {
                     <Col span={activeView ? 6 : 20}>
                         {!activeView && Array.isArray(views) &&
                             <>
-                                <Typography.Text strong ellipsis={true}>{`${views.filter(view => !view.isDeleted).length} View(s) found`}</Typography.Text>
-                                {isMultiConnection && <div><Typography.Text type="danger" italic>Views are not supported with multiple connections</Typography.Text></div>}
+                                <Typography.Text strong ellipsis={true}>{t('metadata:VIEWS_FOUND', { count: views.filter(view => !view.isDeleted).length })}</Typography.Text>
+                                {isMultiConnection && <div><Typography.Text type="danger" italic>{t('metadata:VIEWS_NOT_SUPPORTED_MULTI_CONN')}</Typography.Text></div>}
                             </>
                         }
 
@@ -178,7 +180,7 @@ const Views = ({ }) => {
                     {!activeView &&
                         <Col span={4}>
                             <Tooltip title="(Alt + N)">
-                                <Button block icon={<PlusCircleOutlined />} ref={buttonAddNewRef2} onClick={handleAddNewView}>Add</Button>
+                                <Button block icon={<PlusCircleOutlined />} ref={buttonAddNewRef2} onClick={handleAddNewView}>{t('common:ADD')}</Button>
                             </Tooltip>
                         </Col>
                     }
@@ -211,6 +213,7 @@ const Views = ({ }) => {
 }
 
 const RenderViewTab = ({ eachView, activeView, renderButton = true, isOption = false, isMultiConnection }) => {
+    const { t } = useTranslation();
     let activeProp = { type: "primary" }
     if (activeView !== eachView.uuid) {
         delete activeProp.type
@@ -256,7 +259,7 @@ const RenderViewTab = ({ eachView, activeView, renderButton = true, isOption = f
             handleFetchedView({ res, activeView: eachView })
         }, () => {
             Notify.error({
-                message: 'Failed fetching view',
+                message: t('metadata:FAILED_FETCHING_VIEW'),
                 type: 'error'
             })
             dispatch(metadataActions.setViewFetching({

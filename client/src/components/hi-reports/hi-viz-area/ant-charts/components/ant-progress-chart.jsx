@@ -2,6 +2,7 @@ import { RingProgress } from '@ant-design/plots';
 import { Row, Tooltip } from 'antd';
 import React from 'react';
 import { useDispatch } from 'react-redux';
+import { useTranslation } from "react-i18next";
 import { getFieldDisplayName } from '../../../../../utils/utilities';
 import { generateColorRange, generateColorsFromRange, getFieldData, getFieldName, getGridChartColorFormatScheme } from '../../../hi-editing-area/utils/property-utils';
 import { getPropertyElement } from '../../utils/utillities';
@@ -12,6 +13,7 @@ import AntGaugeChart from './ant-gauge-chart';
 
 
 const AntProgressChart = (props) => {
+    const { t } = useTranslation();
     let {
         data = [],
         report = {},
@@ -175,7 +177,7 @@ const AntProgressChart = (props) => {
             );
         default:
             return (
-                <h3>No Chart Found!</h3>
+                <h3>{t("reportTranslation:NO_CHART_FOUND")}</h3>
             )
     }
 }

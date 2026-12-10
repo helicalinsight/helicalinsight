@@ -1,4 +1,5 @@
 import { ShareFinalModal } from "../../hi-fileBrowser/components";
+import { useTranslation } from "react-i18next";
 import requests from "../../../base/requests";
 import notify from "../../hi-notifications/notify";
 import { useDispatch, useSelector } from "react-redux";
@@ -76,6 +77,7 @@ export const handleEdit = ({
 };
 
 const DataSourceConnection = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const isShareVisible = useSelector((store) => store.fileBrowser.isShareModalVisible);
   const clickedActiveDatabaseData = useSelector(
@@ -139,17 +141,17 @@ const DataSourceConnection = () => {
         <Col span={24} style={{ textAlign: "center" }}>
           <CheckCircleOutlined style={{ color: "green" }} />
           {connectionData.message.includes("updated") ? (
-            <p>Datasource Updated Successfully</p>
+            <p>{t("datasource:DATASOURCE_UPDATED_SUCCESSFULLY")}</p>
           ) : (
-            <p>Datasource Created Successfully</p>
+            <p>{t("datasource:DATASOURCE_CREATED_SUCCESSFULLY")}</p>
           )}
 
-          <p>You may choose one of the following options for further actions</p>
+          <p>{t("datasource:CHOOSE_FURTHER_ACTIONS")}</p>
         </Col>
         <Col span={8} onClick={handleCreateMetaData}>
           <Card hoverable style={isTestConnectionSuccess ? showCard : hideCard}>
             <InsertRowBelowOutlined />
-            <p>Create Metadata</p>
+            <p>{t("datasource:CREATE_METADATA")}</p>
           </Card>
         </Col>
         <Col
@@ -166,7 +168,7 @@ const DataSourceConnection = () => {
         >
           <Card hoverable style={showCard}>
             <EditOutlined />
-            <p>Edit</p>
+            <p>{t("common:EDIT")}</p>
           </Card>
         </Col>
         <Col span={8} onClick={handleShare}>
@@ -175,7 +177,7 @@ const DataSourceConnection = () => {
             style={activeData && activeData[0].permissionLevel < 5 ? hideCard : showCard}
           >
             <ShareAltOutlined />
-            <p>Share</p>
+            <p>{t("common:SHARE")}</p>
           </Card>
         </Col>
         {isShareVisible && (

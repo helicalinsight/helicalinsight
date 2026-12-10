@@ -1,6 +1,7 @@
 import { produce } from "immer";
 import { cloneDeep } from "lodash-es";
 import { v4 as uuidv4 } from "uuid";
+import i18n from "../../../i18n";
 import types from "../../../constants/metadata";
 import { setKeysPressed, setShotCutCurrentLocation } from "../../../redux/actions";
 import { dateConditions } from "../../../redux/reducers/hreport.reducer";
@@ -213,7 +214,7 @@ export const addFieldToReport = (payload, report, dispatch) => {
     column = table?.columns[column]
   }
   if ((!table || !column) && (genre !== "custom-formula")) {
-    dispatch && Notify.error({ type: "Frontend", message: "Please provide valid table or column" })
+    dispatch && Notify.error({ type: "Frontend", message: i18n.t("reportTranslation:PROVIDE_VALID_TABLE_OR_COLUMN") })
     return report
   } else if (column && (typeof column === 'object')) {
     column.name = columnName || column?.alias

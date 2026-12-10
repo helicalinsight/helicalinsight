@@ -38,7 +38,7 @@
   z-index: 2;
   padding: 4px 8px 8px;
   background: #fff;
-  text-align: left;
+  text-align: start;
   font-size: 13px;
   line-height: 1.45;
   font-weight: 400;
@@ -51,7 +51,7 @@
 
 .hr-explored-icons {
   position: absolute;
-  right: 8px;
+  inset-inline-end: 8px;
   z-index: 12;
   display: flex;
   align-items: center;
@@ -99,7 +99,7 @@
   .hr-cache-time {
     position: absolute;
     bottom: 0px;
-    right: 0px;
+    inset-inline-end: 0px;
 
     .hr-cache-time-text {
       display: none;
@@ -186,7 +186,7 @@
     // display: flex;
     // justify-content: flex-start;
     // align-items: flex-end;
-    margin-left: 10px;
+    margin-inline-start: 10px;
     margin-top: 5px;
     cursor: pointer;
   }
@@ -263,11 +263,12 @@
     white-space: pre;
 
     .ql-editor {
-      padding: 2px 0px 0px 10px;
+      padding-block: 2px 0px;
+      padding-inline: 10px 0px;
     }
 
     .ql-align-right {
-      text-align: right;
+      text-align: end;
     }
 
     .ql-align-center {
@@ -275,7 +276,7 @@
     }
 
     .ql-align-left {
-      text-align: left;
+      text-align: start;
     }
 
     margin: 0px !important;
@@ -285,7 +286,7 @@
   }
   em {
     display: inline-flex;
-    padding-right: 8px;
+    padding-inline-end: 8px;
   }
 
 }

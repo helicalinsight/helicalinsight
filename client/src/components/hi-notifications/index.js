@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Drawer, Card, Row, Col, Typography, Tooltip, Button } from "antd";
+import { useTranslation } from "react-i18next";
 import {
   CheckOutlined,
   CloseOutlined,
@@ -17,6 +18,7 @@ import {
 import "./index.scss";
 import HINoticationItem from "./notification-item";
 import { List, AutoSizer } from "react-virtualized";
+import { getRtlPlacement } from "../../i18n/direction";
 
 const successIcon = <CheckOutlined className="hi-success-icon" />;
 const errorIcon = <CloseOutlined className="hi-error-icon" />;
@@ -25,6 +27,7 @@ const warnIcon = <ExclamationOutlined className="hi-warn-icon" />;
 const { Text, Title } = Typography;
 
 const HINotifications = () => {
+  const { t } = useTranslation();
   const visible = useSelector(
     (state) => state.userActions.notificationDrawerStatus
   );
@@ -150,11 +153,11 @@ const HINotifications = () => {
                   }}
                   span={22}
                 >
-                  <Tooltip placement="top" title="Click to show more">
+                  <Tooltip placement="top" title={t("notifications:CLICK_TO_SHOW_MORE")}>
                     <Text
                       // type={item.status === "success" ? "success" : "danger"}
                       className="hi-notify-text"
-                      style={ellipsis ? { width: 400 } : undefined}
+                      style={ellipsis ? { maxWidth: "100%" } : undefined}
                       ellipsis={ellipsis}
                     >
                       {dataWithNumberOfOccurances[index]?.message}
@@ -170,15 +173,15 @@ const HINotifications = () => {
   }
 
   return (
-    <Drawer
+    <Drawer placement={getRtlPlacement("right")}
       onClose={() => {
         dispatch(toggleNotifications());
       }}
-      title={<span className="hi-drawer-title">Notifications</span>}
+      title={<span className="hi-drawer-title">{t("notifications:TITLE")}</span>}
       visible={visible}
       className="hi-notifications"
       extra={
-        <Tooltip placement="left" title="Clear All">
+        <Tooltip placement="left" title={t("notifications:CLEAR_ALL")}>
           <Button
             disabled={dataWithNumberOfOccurances.length > 0 ? false : true}
             style={{ backgroundColor: "white", borderColor: "white" }}
@@ -211,7 +214,7 @@ const HINotifications = () => {
           className="hi-title"
           level={5}
         >
-          No Notifications
+          {t("notifications:NO_NOTIFICATIONS")}
         </Title>
       )}
     </Drawer>

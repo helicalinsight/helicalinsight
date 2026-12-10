@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { useSelector, useDispatch } from "react-redux";
 import {
   Row,
@@ -24,6 +25,7 @@ const { Title, Text } = Typography;
 const { Option } = Select;
 
 const HIMetaDataGeneration = () => {
+  const { t } = useTranslation();
   const isFetched = useSelector(
     (state) => state.admin.isFetched.metadataGeneration
   );
@@ -80,7 +82,7 @@ const HIMetaDataGeneration = () => {
   return (
     <Row justify="center">
       <Col>
-        <Title level={4}>Metadata Generation</Title>
+        <Title level={4}>{t("admin:METADATA_GENERATION")}</Title>
       </Col>
       <Col span={24}>
         <Skeleton active loading={!isFetched} paragraph={{ rows: 12 }}>
@@ -270,11 +272,11 @@ const HIMetaDataGeneration = () => {
                     );
                   }}
                 >
-                  Back
+                  {t("common:BACK")}
                 </Button>
               </Col>
               <Col>
-                <Button htmlType="submit">Generate Metadata</Button>
+                <Button htmlType="submit">{t("admin:GENERATE_METADATA")}</Button>
               </Col>
             </Row>
           </Form>

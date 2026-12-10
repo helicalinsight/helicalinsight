@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import requests from "../../../../../base/requests";
 import { useDispatch, useSelector } from "react-redux";
 import {
@@ -10,10 +11,12 @@ import notify from "../../../../hi-notifications/notify";
 import { roleItem } from "../utils";
 import { Typography } from "antd";
 import "../index.scss";
+import { getRtlPlacement } from "../../../../../i18n/direction";
 
 const { Paragraph } = Typography;
 
 const HIAddRoleFormWithDrawer = (props) => {
+  const { t } = useTranslation();
   const visible = useSelector((state) => state.admin.visibleDrawersUM.addRole);
   const roleData = useSelector((state) => state.admin.roleData);
   const orgData = useSelector((state) => state.admin.orgData);
@@ -66,8 +69,8 @@ const HIAddRoleFormWithDrawer = (props) => {
   return (
     <Drawer
     data-testid = "hi-add-role-form-with-drawer"
-      title={<span className="hi-drawer-title">Add Role</span>}
-      placement="right"
+      title={<span className="hi-drawer-title">{t("admin:ADD_ROLE")}</span>}
+      placement={getRtlPlacement("right")}
       className="my-drawer"
       width={"30%"} // #4596 - fix
       visible={visible}
@@ -75,20 +78,6 @@ const HIAddRoleFormWithDrawer = (props) => {
         form.resetFields();
         dispatch(updateVisibleDrawers({ key: "addRole", status: false }));
       }}
-    // footer={
-    //   <Button
-    //     htmlType="submit"
-    //     type="primary"
-    //     // disabled={disabledButtonCheck}
-    //     onClick={() => {
-    //       submitOrgForm();
-    //       setIsLoading(true);
-    //       onClose();
-    //     }}
-    //   >
-    //     Save
-    //   </Button>
-    // }
     >
       <Form
         layout="vertical"
@@ -104,10 +93,10 @@ const HIAddRoleFormWithDrawer = (props) => {
         form={form}
       >
         {editRole ? null : (
-          <Form.Item name="organisation" label="Organization">
+          <Form.Item name="organisation" label={t("common:ORGANIZATION")}>
             <Select
               disabled={organization}
-              placeholder="--Search organization--"
+              placeholder={t("admin:SEARCH_ORGANIZATION_PLACEHOLDER")}
               allowClear
               showSearch 
                 filterOption={(input,option)=>
@@ -117,7 +106,7 @@ const HIAddRoleFormWithDrawer = (props) => {
               }
             >
               <Select.Option key={"default_value"} value={-1}>
-                --Search organization--
+                {t("admin:SEARCH_ORGANIZATION_PLACEHOLDER")}
               </Select.Option>
               {orgData?.length > 0 &&
                 orgData?.map((item) => (
@@ -132,14 +121,13 @@ const HIAddRoleFormWithDrawer = (props) => {
           rules={[
             {
               required: true,
-              message:
-                "Role name can only use A-Z, a-z, 0-9, ., —,–,$, _, @, ,, &, - , /, !, +, and can have spaces",
+              message: t("admin:ROLE_NAME_ALLOWED_CHARS"),
             },
             ({ getFieldValue }) => ({
               validator(_, value) {
                 if (value && getFieldValue("name").length < 3) {
                   return Promise.reject(
-                    new Error("Role name at least three characters")
+                    new Error(t("admin:ROLE_NAME_MIN_LENGTH"))
                   );
                 }
                 if (
@@ -148,7 +136,7 @@ const HIAddRoleFormWithDrawer = (props) => {
                   getFieldValue("name").length > 60
                 ) {
                   return Promise.reject(
-                    new Error("Role name not more than 60 characters")
+                    new Error(t("admin:ROLE_NAME_MAX_LENGTH"))
                   );
                 }
                 // #4179 - start
@@ -159,9 +147,7 @@ const HIAddRoleFormWithDrawer = (props) => {
                   !value.match(/^[A-Za-z0-9.@—\$–,_&\/!+ ]+$/)
                 ) {
                   return Promise.reject(
-                    new Error(
-                      "Role name can only use A-Z, a-z, 0-9, .,—,–, $, _, @, ,, &, - , /, !, +, and can have spaces"
-                    )
+                    new Error(t("admin:ROLE_NAME_ALLOWED_CHARS"))
                   );
                   // #4179 - end
                 }
@@ -169,16 +155,16 @@ const HIAddRoleFormWithDrawer = (props) => {
               },
             }),
           ]}
-          label="Name"
+          label={t("common:NAME")}
           name="name"
         >
-          <Input placeholder="Role Name" />
+          <Input placeholder={t("admin:ROLE_NAME_PLACEHOLDER")} />
         </Form.Item>
         {
           // #4207 - start
           <Form.Item>
             <Paragraph className="hi-important-info" type="danger">
-              * Mandatory fields
+              {t("admin:MANDATORY_FIELDS")}
             </Paragraph>
           </Form.Item>
           // #4207 - end
@@ -189,7 +175,7 @@ const HIAddRoleFormWithDrawer = (props) => {
             htmlType="submit"
             type="primary"
           >
-            Save
+            {t("common:SAVE")}
           </Button>
         </Form.Item>
       </Form>

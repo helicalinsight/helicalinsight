@@ -10,6 +10,7 @@ import {
 import { Collapse, Divider, Dropdown, Menu, Space, Tooltip, Typography } from 'antd';
 import { isEmpty } from 'lodash';
 import { useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import { hcrActions } from '../../../redux/actions';
 import notify from '../../hi-notifications/notify';
@@ -19,6 +20,7 @@ import { getActiveSubDSParameterType } from '../hcrCanvas/advanceComponents/util
 const { Paragraph } = Typography;
 
 export default function HcrDSSidebar() {
+    const { t } = useTranslation();
     const activeTab = useSelector(
         (state) =>
             state.cannedReports.present.hcrTabData.panes.find(
@@ -43,7 +45,7 @@ export default function HcrDSSidebar() {
     const dsPaneActions = ({ record, item, subDS = null }) => {
         const actionMenu = [
             {
-                label: 'Edit',
+                label: t('common:EDIT'),
                 key: 'edit',
                 icon: <EditOutlined />,
                 onClick: ({ domEvent: e }) => {
@@ -59,7 +61,7 @@ export default function HcrDSSidebar() {
                 },
             },
             {
-                label: 'Delete',
+                label: t('common:DELETE'),
                 key: 'delete',
                 icon: <DeleteOutlined />,
                 onClick: ({ domEvent: e }) => {
@@ -73,7 +75,7 @@ export default function HcrDSSidebar() {
                 },
             },
             (subDS && {
-                label: 'Add Parameter',
+                label: t('cannedReports:ADD_PARAMETER'),
                 key: 'add_parameter',
                 icon: <PlusOutlined />,
                 onClick: ({ domEvent: e }) => {
@@ -91,7 +93,7 @@ export default function HcrDSSidebar() {
         if (record.dataSourcePane === hcrDSParameter) {
             actionMenu.push({
                 key: 'type',
-                label: 'Type',
+                label: t('common:TYPE'),
                 children: Object.entries(parameters?.classNames || {}).map(
                     (paraType) => ({
                         key: paraType[1],
@@ -127,7 +129,7 @@ export default function HcrDSSidebar() {
         const { id: subDSId } = subDS || {}
         const actionMenu = [
             {
-                label: 'Edit',
+                label: t('common:EDIT'),
                 key: 'edit',
                 icon: <EditOutlined />,
                 onClick: ({ domEvent: e }) => {
@@ -149,7 +151,7 @@ export default function HcrDSSidebar() {
                 },
             },
             {
-                label: 'Delete',
+                label: t('common:DELETE'),
                 key: 'delete',
                 icon: <DeleteOutlined />,
                 onClick: ({ domEvent: e }) => {
@@ -164,7 +166,7 @@ export default function HcrDSSidebar() {
             },
             {
                 key: 'type',
-                label: 'Type',
+                label: t('common:TYPE'),
                 children: Object.entries(parameters?.classNames || {}).map(
                     (paraType) => ({
                         key: paraType[1],
@@ -222,7 +224,7 @@ export default function HcrDSSidebar() {
             return (
                 <Paragraph Paragraph className="ds-item-title" ellipsis>
                     {name}
-                    {info && <Tooltip title={"Sub Dataset"}><InfoCircleOutlined style={{ fontSize: 11, borderRadius: 4, marginLeft: 8, cursor: "pointer" }} /></Tooltip>}
+                    {info && <Tooltip title={t("cannedReports:SUB_DATASET")}><InfoCircleOutlined style={{ fontSize: 11, borderRadius: 4, marginInlineStart: 8, cursor: "pointer" }} /></Tooltip>}
                 </Paragraph>
             )
         }
@@ -395,7 +397,13 @@ export default function HcrDSSidebar() {
             <Collapse.Panel
                 header={
                     <div className="ds-pane-collapse-panel">
-                        <h4 className="ds-pane-title">{ele.dataSourcePane}</h4>
+                        <h4 className="ds-pane-title">
+                            {ele.dataSourcePane === hcrDSQuery
+                                ? t('cannedReports:QUERY')
+                                : ele.dataSourcePane === hcrDSParameter
+                                    ? t('cannedReports:PARAMETER')
+                                    : ele.dataSourcePane}
+                        </h4>
                         <PlusOutlined
                             onClick={(e) => {
                                 dispatch(

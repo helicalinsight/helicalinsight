@@ -1,6 +1,7 @@
 import requests from "../../../base/requests";
 import notify from "../../hi-notifications/notify";
 import { useState, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { Row, Col, Card, Progress, Tooltip } from "antd";
 import {
@@ -12,6 +13,7 @@ import {
 let driverLink;
 
 const UploadFile = (props) => {
+  const { t } = useTranslation();
   const { getData, onCloseDrawer } = props;
   const dispatch = useDispatch();
   const [progress, setProgress] = useState(0);
@@ -76,7 +78,7 @@ const UploadFile = (props) => {
         setIsUploading(false);
         Notify.success({
           type: "Network Call",
-          message: `The file ${fileUploaded.name} has been imported successfully`,
+          message: t("datasource:FILE_IMPORTED_SUCCESSFULLY", { fileName: fileUploaded.name }),
         });
         getData();
       },
@@ -101,9 +103,9 @@ const UploadFile = (props) => {
       <Col span={24}>
         <p className="upload-heading">
           {clickedActiveDatabaseData.name === "Ξ Add Driver Ξ" ? (
-            <p>You may upload other jdbc drivers</p>
+            <p>{t("datasource:UPLOAD_OTHER_JDBC_DRIVERS")}</p>
           ) : (
-            <p>Datasource Support Available</p>
+            <p>{t("datasource:DATASOURCE_SUPPORT_AVAILABLE")}</p>
           )}
         </p>
       </Col>
@@ -111,7 +113,7 @@ const UploadFile = (props) => {
         <a href={driverLink} target="_blank">
           <Card hoverable className="upload-card">
             <ArrowDownOutlined />
-            <p>Download relevant database driver</p>
+            <p>{t("datasource:DOWNLOAD_DATABASE_DRIVER")}</p>
           </Card>
         </a>
       </Col>
@@ -120,7 +122,7 @@ const UploadFile = (props) => {
         <Col xs={24} md={8} onClick={onDetectDriver}>
           <Card hoverable className="upload-card">
             <FileSearchOutlined />
-            <p>Detect the driver in lib/classpath</p>
+            <p>{t("datasource:DETECT_DRIVER_CLASSPATH")}</p>
           </Card>
         </Col>
       )}
@@ -135,11 +137,11 @@ const UploadFile = (props) => {
             style={{ display: "none" }}
           />
           <Tooltip
-            title="Note that if the driver jar is a single file then upload the jar file. If there are multiple dependency then put all the files into a folder. Zip the folder to file and upload"
+            title={t("datasource:UPLOAD_DRIVER_TOOLTIP")}
             placement="topLeft"
           >
             <UploadOutlined />
-            <p>Upload driver(.jar/.zip)</p>
+            <p>{t("datasource:UPLOAD_DRIVER_JAR_ZIP")}</p>
           </Tooltip>
           {isUploading && <Progress percent={progress} />}
         </Card>

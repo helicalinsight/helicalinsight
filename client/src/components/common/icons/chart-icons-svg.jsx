@@ -406,7 +406,7 @@ export const RelationChartSvg = () => {
             strokeWidth="1.5"
             // stroke-linecap="round"
             // stroke-linejoin="round"
-            style={{ marginLeft: '-6px' }}
+            style={{ marginInlineStart: '-6px' }}
         >
             <path d="m13.11 7.664 1.78 2.672" />
             <path d="m14.162 12.788-3.324 1.424" />
@@ -430,7 +430,7 @@ export const WordCloudSvg = () => {
             width="2em"
             height="1.2em"
             stroke="currentColor"
-            style={{ marginLeft: '-6px' }}
+            style={{ marginInlineStart: '-6px' }}
         >
             <path id="word--cloud_1_" d="M24,27.36H10c-5.161,0-9.36-4.199-9.36-9.36c0-5.162,4.199-9.36,9.36-9.36
 	c0.483,0,0.984,0.042,1.493,0.125C13.092,6.776,15.452,5.64,18,5.64c4.278,0,7.804,3.152,8.298,7.372

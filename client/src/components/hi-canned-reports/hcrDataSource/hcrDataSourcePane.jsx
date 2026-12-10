@@ -21,6 +21,7 @@ import {
     Table,
     Typography,
 } from 'antd';
+import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import {
     dsConnTabData,
@@ -30,10 +31,12 @@ import {
 import { hcrActions } from '../../../redux/actions';
 import requests from '../../../base/requests';
 import { hcrDSParameter, hcrDSQuery } from '../hcr-constants';
+import { getRtlPlacement } from '../../../i18n/direction';
 
 const { Paragraph } = Typography;
 
 export default function DataSourcePanes({ tabNum, contentTab }) {
+    const { t, i18n } = useTranslation();
     const activeTab =
         useSelector((state) =>
             state.cannedReports.present.hcrTabData.panes.find(
@@ -299,13 +302,13 @@ export default function DataSourcePanes({ tabNum, contentTab }) {
                                         // visible={true}
                                         content={
                                             <div>
-                                                Quotes{' '}
-                                                <Input placeholder="Open" />{' '}
-                                                <Input placeholder="Close" />
+                                                {t('cannedReports:QUOTES')}{' '}
+                                                <Input placeholder={t('common:OPEN')} />{' '}
+                                                <Input placeholder={t('common:CLOSE')} />
                                             </div>
                                         }
                                         trigger="click"
-                                        placement="bottomLeft"
+                                        placement={getRtlPlacement("bottomLeft", i18n.language)}
                                     >
                                         <Checkbox
                                             value={conn.name}

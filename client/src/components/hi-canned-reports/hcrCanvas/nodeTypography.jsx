@@ -1,5 +1,6 @@
 import { BoldOutlined, ItalicOutlined, StrikethroughOutlined, UnderlineOutlined } from "@ant-design/icons";
 import { Button, Divider } from "antd";
+import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import HorizontalVerticalAlign from "./horizontalVerticalAlign";
 import NodeColor from "./nodeColor";
@@ -9,6 +10,7 @@ const { getHcrPropertyTooltipInfo } = hcrCanvasPaneHelperMethods
 const directions = ['Top', 'Bottom', 'Left', 'Right'];
 
 export default function NodeTypography({ InputNumberFiled, SelectField, nodeValues, onPropertyChange, getTooltipInfo }) {
+    const { t } = useTranslation();
     const designerProperties = useSelector(state => state.cannedReports.present?.hCROldConfigurations?.HCR?.HCR?.designerProperties || {});
     const { fontName: fontNames = [] } = designerProperties || [];
     const HcrPropertiesConfiguration = useSelector(state => state.cannedReports.present?.hCROldConfigurations?.HcrPropertiesConfiguration || {});
@@ -28,10 +30,10 @@ export default function NodeTypography({ InputNumberFiled, SelectField, nodeValu
 
     return <>
         <div className="property-group-wrapper">
-            <div className="property-group">Fonts</div>
+            <div className="property-group">{t("cannedReports:FONTS")}</div>
             <div className="group-properties">
                 <SelectField
-                    label={<div className="property-label" >{getHcrPropertyTooltipInfo({ label: "Family", tooltip: tooltip_fontFamily })}</div>}
+                    label={<div className="property-label" >{getHcrPropertyTooltipInfo({ label: t("cannedReports:FAMILY"), tooltip: tooltip_fontFamily })}</div>}
                     value={nodeValues?.fontFamily}
                     options={fontNames.map(fontName => {
                         return {
@@ -45,7 +47,7 @@ export default function NodeTypography({ InputNumberFiled, SelectField, nodeValu
                     }}
                 />
                 <InputNumberFiled
-                    label={<div className="property-label">{getHcrPropertyTooltipInfo({ label: "Font Size", tooltip: tooltip_fontSize })}</div>}
+                    label={<div className="property-label">{getHcrPropertyTooltipInfo({ label: t("cannedReports:FONT_SIZE"), tooltip: tooltip_fontSize })}</div>}
                     value={nodeValues?.fontSize}
                     // width={224}
                     onChange={(value) => {
@@ -56,7 +58,7 @@ export default function NodeTypography({ InputNumberFiled, SelectField, nodeValu
         </div>
         <Divider className="group-divider" />
         <div className="property-group-wrapper">
-            <div className="property-group">{getHcrPropertyTooltipInfo({ label: "Styles", tooltip: tooltip_fontStyles })}</div>
+            <div className="property-group">{getHcrPropertyTooltipInfo({ label: t("cannedReports:STYLES"), tooltip: tooltip_fontStyles })}</div>
             <div className="property-group-wrapper-div">
                 {getHcrPropertyTooltipInfo({
                     label: <Button onClick={() => {

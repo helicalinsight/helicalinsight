@@ -159,6 +159,55 @@ public class InstantBIUtilsTest {
     }
 
     @Test
+    public void buildStatusEnvelopeUsesStatusOneForSuccess() {
+        JsonObject body = new JsonObject();
+        body.add("chat_response", new JsonObject());
+        JsonObject envelope = InstantBIUtils.buildStatusEnvelope(body);
+        assertEquals(1, envelope.get("status").getAsInt());
+        assertTrue(envelope.getAsJsonObject("response").has("chat_response"));
+        assertFalse(envelope.getAsJsonObject("response").has("message"));
+    }
+
+    @Test
+    public void buildStatusEnvelopeUsesControllerUtilsStatusZeroJsonForError() {
+        JsonObject body = new JsonObject();
+        body.addProperty("error", "LLM is not configured. Please set the provider credentials.");
+        body.add("chat_response", new JsonObject());
+        JsonObject envelope = InstantBIUtils.buildStatusEnvelope(body);
+        assertEquals(0, envelope.get("status").getAsInt());
+        JsonObject response = envelope.getAsJsonObject("response");
+        // message comes from ControllerUtils.statusZeroJson
+        assertEquals("LLM is not configured. Please set the provider credentials.",
+                response.get("message").getAsString());
+        assertEquals("LLM is not configured. Please set the provider credentials.",
+                response.get("error").getAsString());
+        assertTrue(response.has("chat_response"));
+    }
+
+    @Test
+    public void buildStatusEnvelopeJoinsErrorMessageArray() {
+        JsonObject body = new JsonObject();
+        JsonArray errors = new JsonArray();
+        errors.add("Failed to fetch model.");
+        errors.add("Connection refused");
+        body.add("error", errors);
+        JsonObject envelope = InstantBIUtils.buildStatusEnvelope(body);
+        assertEquals(0, envelope.get("status").getAsInt());
+        assertEquals("Failed to fetch model.; Connection refused",
+                envelope.getAsJsonObject("response").get("message").getAsString());
+    }
+
+    @Test
+    public void buildStatusEnvelopeKeepsStatusOneForAbortedTurn() {
+        JsonObject body = new JsonObject();
+        body.addProperty("error", "Request has been cancelled.");
+        body.addProperty("aborted", true);
+        JsonObject envelope = InstantBIUtils.buildStatusEnvelope(body);
+        assertEquals(1, envelope.get("status").getAsInt());
+        assertFalse(envelope.getAsJsonObject("response").has("message"));
+    }
+
+    @Test
     public void prepareSqlToReportModelResponsePassesReportModel() {
         String botResponse = "{\"report_model\":{\"data_model\":{\"columns\":[{\"alias\":\"region\"}],\"sql\":\"SELECT region FROM t\"},\"viz_model\":{\"chart\":{\"viz\":\"Bar\"}}}}";
         JsonObject response = InstantBIUtils.prepareSqlToReportModelResponse(botResponse);

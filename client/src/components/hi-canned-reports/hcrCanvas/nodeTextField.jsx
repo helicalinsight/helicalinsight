@@ -1,4 +1,5 @@
 import { Checkbox, Select } from "antd";
+import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import FieldSelector from "./fieldSelector";
 
@@ -17,6 +18,7 @@ export default function NodeTextField({
   groupEvalOptions = [],
   cascaderOptions = []
 }) {
+  const { t } = useTranslation();
   const HcrPropertiesConfiguration = useSelector(
     (state) =>
       state.cannedReports.present?.hCROldConfigurations
@@ -54,56 +56,56 @@ export default function NodeTextField({
 
   const selectTypes = [
     {
-      title: "Position",
+      title: t("cannedReports:POSITION"),
       options: positionType,
       key: "position",
       tooltip: tooltip_poition,
       allowClear: true
     },
     {
-      title: "Stretch",
+      title: t("cannedReports:STRETCH"),
       options: stretchType,
       key: "stretch",
       tooltip: tooltip_stretch,
       allowClear: true
     },
     {
-      title: "Rotation",
+      title: t("cannedReports:ROTATION"),
       options: rotationType,
       key: "rotation",
       tooltip: tooltip_rotationType,
       allowClear: true
     },
     {
-      title: "Mark Up",
+      title: t("cannedReports:MARK_UP"),
       options: markUp,
       key: "markUp",
       tooltip: tooltip_markUp,
       allowClear: true
     },
     {
-      title: "Eval Time",
+      title: t("cannedReports:EVAL_TIME"),
       options: evaluationTime,
       key: "evalTime",
       tooltip: tooltip_evalTime,
       allowClear: true
     },
     {
-      title: "Eval Group",
+      title: t("cannedReports:EVAL_GROUP"),
       options: nodeValues?.evalTime === "Group" ? groupEvalOptions : [],
       key: "evalGroup",
       tooltip: tooltip_evalGroupName,
       allowClear: true
     },
     {
-      title: "Style Name",
+      title: t("cannedReports:STYLE_NAME"),
       options: ["None", ...(customStyles.map((ele) => ele.styleName) || [])],
       key: "styleName",
       tooltip: tooltip_styleNameReference,
       allowClear: false
     },
     {
-      title: "Text Adjust",
+      title: t("cannedReports:TEXT_ADJUST"),
       options: ["StretchHeight", "ScaleFont", "CutText"],
       key: "textAdjust",
       tooltip: tooltip_textAdjust,
@@ -113,18 +115,18 @@ export default function NodeTextField({
 
   const inputTypes = [
     {
-      label: "Pattern",
+      label: t("cannedReports:PATTERN"),
       key: "pattern",
       tooltip: tooltip_pattern,
     },
     {
-      label: "Pattern Expression",
+      label: t("cannedReports:PATTERN_EXPRESSION"),
       key: "patternExp",
       tooltip: tooltip_patternExpression,
       expressionEditor: true
     },
     {
-      label: "Print When Expression",
+      label: t("cannedReports:PRINT_WHEN_EXPRESSION"),
       key: "printWhenExp",
       tooltip: tooltip_printWhenExpression,
       expressionEditor: true
@@ -133,32 +135,32 @@ export default function NodeTextField({
 
   const checkOptions = [
     {
-      label: "Print repeated values",
+      label: t("cannedReports:PRINT_REPEATED_VALUES"),
       key: "printRepeatedValues",
       tooltip: tooltip_printRepeatedValues,
     },
     {
-      label: "Remove line when blank",
+      label: t("cannedReports:REMOVE_LINE_WHEN_BLANK"),
       key: "removeLineWhenBlank",
       tooltip: tooltip_removeLineWhenBlank,
     },
     {
-      label: "Print in first whole section",
+      label: t("cannedReports:PRINT_IN_FIRST_WHOLE_SECTION"),
       key: "printInFirstWholeSection",
       tooltip: tooltip_printInFirstWholeBand,
     },
     {
-      label: "Print when record overflows",
+      label: t("cannedReports:PRINT_WHEN_RECORD_OVERFLOWS"),
       key: "printWhenRecordOverflows",
       tooltip: tooltip_printWhenDetailOverflows,
     },
     {
-      label: "Stretch with overflows",
+      label: t("cannedReports:STRETCH_WITH_OVERFLOWS"),
       key: "stretchWithOverflows",
       tooltip: tooltip_stretchWithOverflow,
     },
     {
-      label: "Blank when null",
+      label: t("cannedReports:BLANK_WHEN_NULL"),
       key: "blankWhenNull",
       tooltip: tooltip_blankWhenNull,
     },
@@ -264,7 +266,7 @@ export default function NodeTextField({
         return (
           <div>
             <Checkbox
-              style={{ marginLeft: 0 }}
+              style={{ marginInlineStart: 0 }}
               onChange={(e) => {
                 onChange(e.target.checked, ele.key);
               }}

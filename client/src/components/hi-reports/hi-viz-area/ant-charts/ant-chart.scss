@@ -28,12 +28,12 @@
             .ant-table-row {
                 .ant-table-cell {
                     padding: 2px 8px !important;
-                    // border-right: 1px solid #f0f0f0;
+                    // border-inline-end: 1px solid #f0f0f0;
                     border-bottom: none !important;
                 }
 
                 .ant-table-cell:last-child {
-                    border-right: none;
+                    border-inline-end: none;
                 }
             }
 

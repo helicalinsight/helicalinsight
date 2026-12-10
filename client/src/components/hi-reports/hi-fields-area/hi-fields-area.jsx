@@ -1,13 +1,15 @@
 import "./hi-fields.scss"
 import { useDispatch, useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import FieldDropArea from "./field-drop-area";
 import CustomQuery from "./custom-query";
 import FunctionsEditor from "./db-functions/editor";
 import { checkIfDrillThrough } from "../hi-viz-area/utils/utillities";
-const columnText = "Add Column or Double click this area to add Custom Column"
-const rowText = "Add row or Double click this area to add Custom Column"
 
 const FieldsArea = (props) => {
+    const { t } = useTranslation();
+    const columnText = t("reportTranslation:ADD_COLUMN_PLACEHOLDER");
+    const rowText = t("reportTranslation:ADD_ROW_PLACEHOLDER");
     const { fields, editingField, activeDrillthroughId = "", id = "", measures = {} } = useSelector(state => {
         let activeReport = state.hreport.present.reports.find(report => report.active)
         return activeReport

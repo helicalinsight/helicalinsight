@@ -15,6 +15,7 @@ import {
 } from "antd";
 import { cloneDeep, isObject } from "lodash";
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import useHCRCascadeSelector from "../../../hooks/useHCRCascadeSelector";
 import { vizListNew } from "../../hi-reports/hi-editing-area/utils/constants";
@@ -43,6 +44,7 @@ const ChartProperties = ({
   onNodeConfigChange = () => { },
   groupOptions = []
 }) => {
+  const { t } = useTranslation();
   const { InputFiled, InputNumberFiled, SelectField } = EditorPanels;
   const activeTab =
     useSelector((state) =>
@@ -147,8 +149,8 @@ const ChartProperties = ({
   let selectOptions = [
     {
       key: "xField",
-      label: "Category",
-      placeholder: "Select Category",
+      label: t("common:CATEGORY"),
+      placeholder: t("cannedReports:SELECT_CATEGORY"),
       options: cascaderOptions || [],
       value: xField,
       tooltip: tooltip_xField,
@@ -156,8 +158,8 @@ const ChartProperties = ({
     },
     {
       key: "yField",
-      label: "Value",
-      placeholder: "Select Value",
+      label: t("common:VALUE"),
+      placeholder: t("cannedReports:SELECT_VALUE"),
       options: cascaderOptions || [],
       value: yField,
       tooltip: tooltip_yField,
@@ -165,8 +167,8 @@ const ChartProperties = ({
     },
     {
       key: "colorField",
-      label: isArc ? "Key" : "Series",
-      placeholder: "Select Series",
+      label: isArc ? t("common:KEY") : t("cannedReports:SERIES"),
+      placeholder: t("cannedReports:SELECT_SERIES"),
       options: cascaderOptions || [],
       value: colorField,
       tooltip: tooltip_colorField,
@@ -175,8 +177,8 @@ const ChartProperties = ({
     // { key: "sizeField", label: "Size Field", placeholder: "Select Size Field", options: cascaderOptions || [], value: sizeField },
     {
       key: "labelField",
-      label: "Label",
-      placeholder: "Select Label",
+      label: t("common:LABEL"),
+      placeholder: t("cannedReports:SELECT_LABEL"),
       options: cascaderOptions || [],
       value: labelField,
       allowClear: labelField ? true : false,
@@ -185,8 +187,8 @@ const ChartProperties = ({
     },
     {
       key: "evaluationTime",
-      label: "Eval Time",
-      placeholder: "Select Evaluation Time",
+      label: t("cannedReports:EVAL_TIME"),
+      placeholder: t("cannedReports:SELECT_EVALUATION_TIME"),
       options:
         evalOptions.map((option) => ({ label: option, value: option })) || [],
       value: evaluationTime,
@@ -194,16 +196,16 @@ const ChartProperties = ({
     },
     {
       key: "evalGroup",
-      label: "Eval Group",
-      placeholder: "Select Evaluation Group",
+      label: t("cannedReports:EVAL_GROUP"),
+      placeholder: t("cannedReports:SELECT_EVALUATION_GROUP"),
       options: evaluationTime === "Group" ? groupOptions.map(({ name }) => ({ label: name, value: name }) || []) : [],
       value: evalGroup,
       tooltip: tooltip_evalGroupName,
     },
     {
       key: "renderType",
-      label: "Render Type",
-      placeholder: "Select Render Type",
+      label: t("cannedReports:RENDER_TYPE"),
+      placeholder: t("cannedReports:SELECT_RENDER_TYPE"),
       options:
         hcrChartRenderTypeOptions.map((option) => ({
           label: option,
@@ -221,8 +223,8 @@ const ChartProperties = ({
     selectOptions = [
       {
         key: "xField",
-        label: "Value",
-        placeholder: "Select Key Field",
+        label: t("common:VALUE"),
+        placeholder: t("cannedReports:SELECT_KEY_FIELD"),
         options: cascaderOptions || [],
         value: xField,
         tooltip: tooltip_keyField,
@@ -299,14 +301,14 @@ const ChartProperties = ({
     return (
       <div>
         <Divider className="group-divider" />
-        <div className="property-group">Fonts</div>
+        <div className="property-group">{t("cannedReports:FONTS")}</div>
         <div className="common-group">
           {hasFontName && (
             <SelectField
               label={
                 <div className="property-label">
                   {getHcrPropertyTooltipInfo({
-                    label: "Family",
+                    label: t("cannedReports:FAMILY"),
                     tooltip: tooltip_fontFamily,
                   })}
                 </div>
@@ -328,7 +330,7 @@ const ChartProperties = ({
             label={
               <div className="property-label">
                 {getHcrPropertyTooltipInfo({
-                  label: "Font Size",
+                  label: t("cannedReports:FONT_SIZE"),
                   tooltip: tooltip_fontSize,
                 })}
               </div>
@@ -343,7 +345,7 @@ const ChartProperties = ({
         <div className="property-group-wrapper">
           <div className="property-group">
             {getHcrPropertyTooltipInfo({
-              label: "Styles",
+              label: t("cannedReports:STYLES"),
               tooltip: tooltip_fontStyles,
             })}
           </div>
@@ -415,7 +417,7 @@ const ChartProperties = ({
         <span className="property-group">
           {" "}
           {getHcrPropertyTooltipInfo({
-            label: "Series Colors",
+            label: t("cannedReports:SERIES_COLORS"),
             tooltip: tooltip_seriesColors,
           })}
         </span>
@@ -451,13 +453,13 @@ const ChartProperties = ({
         className="node-property-collapse"
       >
         <Collapse.Panel
-          header={<span className="node-property-title">Chart</span>}
+          header={<span className="node-property-title">{t("cannedReports:CHART")}</span>}
           key={"chart"}
         >
           <div>
             <div className="property-label">
               {getHcrPropertyTooltipInfo({
-                label: "Query",
+                label: t("cannedReports:QUERY"),
                 tooltip: tooltip_query,
               })}
             </div>
@@ -480,7 +482,7 @@ const ChartProperties = ({
                     : {},
                 )
               }
-              placeholder="Please select query"
+              placeholder={t("cannedReports:PLEASE_SELECT_QUERY")}
               allowClear={selectedQueryID ? true : false}
             />
           </div>
@@ -488,7 +490,7 @@ const ChartProperties = ({
           <div>
             <div className="property-label">
               {getHcrPropertyTooltipInfo({
-                label: "Select Chart Type",
+                label: t("cannedReports:SELECT_CHART_TYPE"),
                 tooltip: tooltip_selectChartType,
               })}
             </div>
@@ -588,7 +590,7 @@ const ChartProperties = ({
 
         <Collapse size={"small"} className="node-property-collapse">
           <Collapse.Panel
-            header={<span className="node-property-title">Alignment</span>}
+            header={<span className="node-property-title">{t("common:ALIGNMENT")}</span>}
             key={"alignment"}
           >
             <NodeAlignment
@@ -598,12 +600,12 @@ const ChartProperties = ({
             />
           </Collapse.Panel>
           <Collapse.Panel
-            header={<span className="node-property-title">Title</span>}
+            header={<span className="node-property-title">{t("common:TITLE")}</span>}
             key={"chartTitle"}
           >
             <InputFiled
               label={getHcrPropertyTooltipInfo({
-                label: "Title",
+                label: t("common:TITLE"),
                 tooltip: tooltip_title,
               })}
               value={chartTitle.expression}
@@ -617,7 +619,7 @@ const ChartProperties = ({
               }
               clrVal={chartTitle?.color}
               keyWord={"color"}
-              label={"Color"}
+              label={t("common:COLOR")}
               tooltip={tooltip_textColor}
             />
             {fontProperties(chartTitle, ({ key, value }) =>
@@ -625,12 +627,12 @@ const ChartProperties = ({
             )}
           </Collapse.Panel>
           <Collapse.Panel
-            header={<span className="node-property-title">Sub Title</span>}
+            header={<span className="node-property-title">{t("cannedReports:SUB_TITLE")}</span>}
             key={"chartSubtitle"}
           >
             <InputFiled
               label={getHcrPropertyTooltipInfo({
-                label: "Subtitle",
+                label: t("cannedReports:SUBTITLE"),
                 tooltip: tooltip_subTitle,
               })}
               value={chartSubtitle.expression}
@@ -644,7 +646,7 @@ const ChartProperties = ({
               }
               clrVal={chartSubtitle?.color}
               keyWord={"color"}
-              label={"Color"}
+              label={t("common:COLOR")}
               tooltip={tooltip_textColor}
             />
             {fontProperties(chartSubtitle, ({ key, value }) =>
@@ -652,14 +654,14 @@ const ChartProperties = ({
             )}
           </Collapse.Panel>
           <Collapse.Panel
-            header={<span className="node-property-title">Legend</span>}
+            header={<span className="node-property-title">{t("cannedReports:LEGEND")}</span>}
             key={"chartLegend"}
           >
             <Space style={{ width: 150, alignItems: "flex-end" }}>
               <div className="parameter-label">
                 {" "}
                 {getHcrPropertyTooltipInfo({
-                  label: "Show Legend",
+                  label: t("cannedReports:SHOW_LEGEND"),
                   tooltip: tooltip_legendShowLegend,
                 })}
               </div>
@@ -675,7 +677,7 @@ const ChartProperties = ({
                 label={
                   <div className="property-label">
                     {getHcrPropertyTooltipInfo({
-                      label: "Position",
+                      label: t("cannedReports:POSITION"),
                       tooltip: tooltip_legendPosition,
                     })}
                   </div>
@@ -696,7 +698,7 @@ const ChartProperties = ({
                 }
                 clrVal={chartLegend?.foreColor}
                 keyWord={"foreColor"}
-                label={"Fore Color"}
+                label={t("cannedReports:FORE_COLOR")}
                 tooltip={tooltip_foreColor}
               />
               <NodeColorPicker
@@ -705,7 +707,7 @@ const ChartProperties = ({
                 }
                 clrVal={chartLegend?.backColor}
                 keyWord={"backColor"}
-                label={"Back Color"}
+                label={t("cannedReports:BACK_COLOR")}
                 tooltip={tooltip_backColor}
               />
             </div>
@@ -714,14 +716,14 @@ const ChartProperties = ({
             )}
           </Collapse.Panel>
           <Collapse.Panel
-            header={<span className="node-property-title">Label</span>}
+            header={<span className="node-property-title">{t("common:LABEL")}</span>}
             key={"chartItemLabel"}
           >
             <Space style={{ width: 150, alignItems: "flex-end" }}>
               <div className="parameter-label">
                 {" "}
                 {getHcrPropertyTooltipInfo({
-                  label: "Show Label",
+                  label: t("cannedReports:SHOW_LABEL"),
                   tooltip: tooltip_labelShowLabel,
                 })}
               </div>
@@ -740,7 +742,7 @@ const ChartProperties = ({
                 }
                 clrVal={chartItemLabel?.color}
                 keyWord={"color"}
-                label={"Color"}
+                label={t("common:COLOR")}
                 tooltip={tooltip_textColor}
               />
               <NodeColorPicker
@@ -749,7 +751,7 @@ const ChartProperties = ({
                 }
                 clrVal={chartItemLabel?.backgroundColor}
                 keyWord={"backgroundColor"}
-                label={"Background Color"}
+                label={t("cannedReports:BACKGROUND_COLOR")}
                 tooltip={tooltip_textBackColor}
               />
             </div>
@@ -764,7 +766,7 @@ const ChartProperties = ({
             header={
               <span className="node-property-title">
                 {getHcrPropertyTooltipInfo({
-                  label: "Color",
+                  label: t("common:COLOR"),
                   tooltip: tooltip_chartColor,
                 })}
               </span>
@@ -778,14 +780,14 @@ const ChartProperties = ({
                 }
                 clrVal={chartColors?.backColor}
                 keyWord={"backColor"}
-                label={"Back Color"}
+                label={t("cannedReports:BACK_COLOR")}
                 tooltip={tooltip_textBackColor}
               />
               <SelectField
                 label={
                   <div className="property-label">
                     {getHcrPropertyTooltipInfo({
-                      label: "Orientation",
+                      label: t("cannedReports:ORIENTATION"),
                       tooltip: tooltip_colorOrientation,
                     })}
                   </div>
@@ -799,12 +801,12 @@ const ChartProperties = ({
                 onChange={(value) =>
                   handleChangeProperties("chartColors", "orientation", value)
                 }
-                placeholder="Select Orientation"
+                placeholder={t("cannedReports:SELECT_ORIENTATION")}
               />
               <div>
                 <div className="property-label">
                   {getHcrPropertyTooltipInfo({
-                    label: "Background Alpha",
+                    label: t("cannedReports:BACKGROUND_ALPHA"),
                     tooltip: tooltip_colorBackgoundAlpha,
                   })}
                 </div>
@@ -829,7 +831,7 @@ const ChartProperties = ({
               <div>
                 <div className="property-label">
                   {getHcrPropertyTooltipInfo({
-                    label: "Foreground Alpha",
+                    label: t("cannedReports:FOREGROUND_ALPHA"),
                     tooltip: tooltip_foreGroundBackgoundAlpha,
                   })}
                 </div>
@@ -859,7 +861,7 @@ const ChartProperties = ({
 
         <Collapse size={"small"} className="node-property-collapse">
           <Collapse.Panel
-            header={<span className="node-property-title">Borders</span>}
+            header={<span className="node-property-title">{t("cannedReports:BORDERS")}</span>}
             key={"borders"}
           >
             <NodeBorders
@@ -872,7 +874,7 @@ const ChartProperties = ({
         </Collapse>
         <Collapse size={"small"} className="node-property-collapse">
           <Collapse.Panel
-            header={<span className="node-property-title">Padding</span>}
+            header={<span className="node-property-title">{t("cannedReports:PADDING")}</span>}
             key={"padding"}
           >
             <NodePadding
@@ -884,13 +886,13 @@ const ChartProperties = ({
         </Collapse>
         <Collapse size={"small"} className="node-property-collapse">
           <Collapse.Panel
-            header={<span className="node-property-title">Properties</span>}
+            header={<span className="node-property-title">{t("common:PROPERTIES")}</span>}
             key={"Properties"}
           >
             <ElementProperties
               InputFiled={InputFiled}
               getLabel={getHcrPropertyTooltipInfo}
-              component="Chart"
+              component={t("cannedReports:CHART")}
               properties={nodeValues.properties || []}
               componentId={nodeValues.id}
               onPropertyChange={(updatedProperties) => {

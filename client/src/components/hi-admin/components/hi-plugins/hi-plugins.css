@@ -21,7 +21,7 @@
 }
 
 .hi-admin-plugins-container .plugins-title {
-  padding-left: 10px;
+  padding-inline-start: 10px;
   display: -webkit-box;
   display: -ms-flexbox;
   display: flex;
@@ -35,7 +35,7 @@
 
 .hi-admin-plugins-container .plugins-refresh-button {
   text-align: end;
-  padding-right: 7px;
+  padding-inline-end: 7px;
 }
 
 .hi-admin-plugins-container .plugin-refresh-button {
@@ -56,7 +56,7 @@
 }
 
 .hi-admin-plugins-container .plugin-warning-icon {
-  margin-right: 5px;
+  margin-inline-end: 5px;
 }
 
 .hi-admin-plugins-container .table-row-color {

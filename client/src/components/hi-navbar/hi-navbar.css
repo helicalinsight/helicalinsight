@@ -36,7 +36,7 @@
     -webkit-box-shadow: -1.2px -0.2px 3px -1px inset;
             box-shadow: -1.2px -0.2px 3px -1px inset;
     border-radius: 10px;
-    border-right: none !important;
+    border-inline-end: none !important;
   }
   .hi-navbar {
     -webkit-box-pack: justify;
@@ -52,7 +52,7 @@
     left: 15px;
     height: auto;
     overflow: hidden;
-    border-right: none;
+    border-inline-end: none;
     z-index: 2;
   }
   .hi-navbar .hi-navbar-left .navbar-left-item {
@@ -85,7 +85,7 @@
   margin: 0 10px;
   overflow-x: auto;
   overflow-y: hidden;
-  border-right: 4px solid white;
+  border-inline-end: 4px solid white;
 }
 
 .hi-navbar-right .ant-list-items {
@@ -124,13 +124,13 @@
     height: 42px;
     width: 66%;
     background: #e2f2fb;
-    margin-right: auto;
+    margin-inline-end: auto;
   }
   .hi-navbar-left .navbar-left-item {
     border-radius: 0 20px 20px 0;
     -webkit-box-shadow: 4px 0 6px -3px #858385;
             box-shadow: 4px 0 6px -3px #858385;
-    margin-right: 5px;
+    margin-inline-end: 5px;
   }
   .hi-navbar-left .navbar-left-item .link-selected .link {
     color: white;
@@ -175,7 +175,7 @@
 }
 
 .hi-navbar .menu-icon {
-  margin-left: 15px;
+  margin-inline-start: 15px;
   border-radius: 8px;
 }
 

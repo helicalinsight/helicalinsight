@@ -55,6 +55,7 @@ import {
 } from "../utils/utillities";
 import "./grid-chart.scss";
 import GridTextChart from "./grid-text-chart";
+import i18n from "../../../../i18n";
 
 // const share = Muze.Operators.share;
 const composeLayers = Layer.Operators.compose;
@@ -369,7 +370,7 @@ const GridChart = (props) => {
       }
       if (!hmMessageVisible) {
         if (!colorField) {
-          Notify.warning({ message: "Generated heatmap may not display properly. Please add a measure field to the Color mark to visualize meaningful results." })
+          Notify.warning({ message: i18n.t("reportTranslation:HEATMAP_ADD_COLOR_MEASURE") })
           setHmMessageVisible(true);
         }
       }
@@ -1170,7 +1171,7 @@ const GridChart = (props) => {
   if (subVizType === "area" && isMeasureInColumn && !canvasRef?.current) {
     Notify.error({
       type: "Frontend",
-      message: "There is an issue with this generated chart. Please add Measure in rows to see the correct Area Chart",
+      message: i18n.t("reportTranslation:AREA_CHART_ADD_MEASURE_ROWS"),
     });
   }
 

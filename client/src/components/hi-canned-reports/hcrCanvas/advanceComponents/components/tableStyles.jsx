@@ -1,5 +1,6 @@
 import { Collapse, Divider, message } from 'antd'
 import React, { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import NodeTypography from '../../nodeTypography'
 import { getLabel } from '../../hcrCanvasPaneHelperMethods';
 import { useDispatch, useSelector } from 'react-redux';
@@ -8,6 +9,7 @@ import { hcrActions } from '../../../../../redux/actions';
 import notify from '../../../../hi-notifications/notify';
 
 const TableStyles = (props = {}) => {
+    const { t } = useTranslation();
     const {
         tableData = {},
         dispatch,
@@ -36,7 +38,7 @@ const TableStyles = (props = {}) => {
         if (styleNames.includes(localStyles.styleName)) {
             Notify.warning({
                 type: "Frontend",
-                message: "Style name is already present."
+                message: t("cannedReports:STYLE_NAME_ALREADY_PRESENT")
             })
             return;
         }
@@ -48,7 +50,7 @@ const TableStyles = (props = {}) => {
         }))
         Notify.success({
             type: "Frontend",
-            message: "Style updated successfully.",
+            message: t("cannedReports:STYLE_UPDATED_SUCCESSFULLY"),
         });
         setSaveButtonDisabled(true)
     }

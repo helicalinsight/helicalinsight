@@ -6,6 +6,7 @@ import {
   Switch,
   Tooltip
 } from "antd";
+import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import cannedReport from "../../../base/requests/cannedReports.request";
 import { fileBrowserActions, hcrActions } from "../../../redux/actions";
@@ -28,6 +29,7 @@ export default function ImageProperties({
   nodeConfig,
   groupOptions = [],
 }) {
+  const { t } = useTranslation();
   const { InputFiled, Position, InputNumberFiled, Size, SelectField } =
     EditorPanels;
   const designerProperties = useSelector(
@@ -156,12 +158,12 @@ export default function ImageProperties({
         className="node-property-collapse"
       >
         <Collapse.Panel
-          header={<span className="node-property-title">Appearence</span>}
+          header={<span className="node-property-title">{t("cannedReports:APPEARANCE")}</span>}
           key={"appearence"}
         >
 
           <Space style={{ width: 200, alignItems: 'flex-end' }}>
-            <div className="parameter-label">{getLabel({ label: "Enable Custom Expression", tooltip: { content: [{ displayContent: "Add custom image expression." }] } })}</div>
+            <div className="parameter-label">{getLabel({ label: t("cannedReports:ENABLE_CUSTOM_EXPRESSION"), tooltip: { content: [{ displayContent: t("cannedReports:ADD_CUSTOM_IMAGE_EXPRESSION") }] } })}</div>
             <Switch
               checked={nodeValues.customExpressionToggle}
               onChange={(value) => {
@@ -173,7 +175,7 @@ export default function ImageProperties({
             <>
               <InputFiled
                 style={{ width: 100 }}
-                label={<div className="property-label">File Name</div>}
+                label={<div className="property-label">{t("cannedReports:FILE_NAME")}</div>}
                 value={nodeValues.fileName}
                 onChange={(value) => {
                   onPropertyChange({ key: "imagePath", value });
@@ -181,7 +183,7 @@ export default function ImageProperties({
               />
               <Tooltip
                 title={
-                  <span style={{ fontSize: "10px" }}>Open the file browser </span>
+                  <span style={{ fontSize: "10px" }}>{t("cannedReports:OPEN_FILE_BROWSER")} </span>
                 }
               >
                 <Button
@@ -194,7 +196,7 @@ export default function ImageProperties({
                   }}
                   onClick={onSelectImage}
                 >
-                  Select the image
+                  {t("cannedReports:SELECT_THE_IMAGE")}
                 </Button>
               </Tooltip>
             </> :
@@ -218,7 +220,7 @@ export default function ImageProperties({
             }}
           /> */}
           <div>
-            {getLabel({ label: "Print When Expression", tooltip: tooltip_printWhenExpression })}
+            {getLabel({ label: t("cannedReports:PRINT_WHEN_EXPRESSION"), tooltip: tooltip_printWhenExpression })}
             <FieldSelector
               onChange={(valueObj = {}) => {
                 const { value } = valueObj || {}
@@ -252,7 +254,7 @@ export default function ImageProperties({
       </Collapse>
       <Collapse size={"small"} className="node-property-collapse">
         <Collapse.Panel
-          header={<span className="node-property-title">Padding</span>}
+          header={<span className="node-property-title">{t("cannedReports:PADDING")}</span>}
           key={"padding"}
         >
           <NodePadding
@@ -264,7 +266,7 @@ export default function ImageProperties({
       </Collapse>
       <Collapse size={"small"} className="node-property-collapse">
         <Collapse.Panel
-          header={<span className="node-property-title">Borders</span>}
+          header={<span className="node-property-title">{t("cannedReports:BORDERS")}</span>}
           key={"borders"}
         >
           <NodeBorders
@@ -277,7 +279,7 @@ export default function ImageProperties({
       </Collapse>
       <Collapse size={"small"} className="node-property-collapse">
         <Collapse.Panel
-          header={<span className="node-property-title">Image</span>}
+          header={<span className="node-property-title">{t("cannedReports:IMAGE")}</span>}
           key={"image"}
         >
           <NodeImage
@@ -291,13 +293,13 @@ export default function ImageProperties({
       </Collapse>
       <Collapse size={"small"} className="node-property-collapse">
         <Collapse.Panel
-          header={<span className="node-property-title">Properties</span>}
+          header={<span className="node-property-title">{t("common:PROPERTIES")}</span>}
           key={"Properties"}
         >
           <ElementProperties
             InputFiled={InputFiled}
             getLabel={getLabel}
-            component="Image"
+            component={t("cannedReports:IMAGE")}
             properties={nodeValues.properties || []}
             componentId={nodeValues.id}
             onPropertyChange={(updatedProperties) => {

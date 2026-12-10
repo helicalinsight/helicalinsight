@@ -1,6 +1,7 @@
 import { BarChartOutlined, CheckCircleTwoTone, ShareAltOutlined } from '@ant-design/icons';
 import { Col, Row, Typography } from 'antd';
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from "react-redux";
 import { routesUrl } from "../../../../../app/constants";
 // import metadataRequests from '../../../../../base/requests/metadata.requests';
@@ -9,7 +10,7 @@ import { appActions } from "../../../../../redux/actions";
 
 const { Title } = Typography;
 function SaveActions({ handleShare }) {
-
+    const { t } = useTranslation();
     const saveDetails = useSelector(state => state.metadata.present.saveDetails)
     const dispatch = useDispatch()
 
@@ -45,10 +46,10 @@ function SaveActions({ handleShare }) {
                 <CheckCircleTwoTone twoToneColor="#52c41a" />
             </Col>
             <Col span={24} className='tac'>
-                <Title level={3}>Metadata Saved Successfully</Title>
+                <Title level={3}>{t('metadata:METADATA_SAVED_SUCCESSFULLY')}</Title>
             </Col>
             <Col span={24} className='tac'>
-                <Title level={4}>Please choose possible option to go to next step</Title>
+                <Title level={4}>{t('metadata:CHOOSE_NEXT_STEP_OPTION')}</Title>
             </Col>
             <Col span={24}>
                 <Row gutter={8}>
@@ -62,7 +63,7 @@ function SaveActions({ handleShare }) {
                             <Col span={24} className='save-action-box-chartIcon'>
                                 <span><BarChartOutlined /></span>
                                 <span className='metadata-use-in-report-default' >
-                                    Create Report
+                                    {t('metadata:CREATE_REPORT')}
                                 </span>
                             </Col>
                             {/* <Col span={16}>
@@ -77,7 +78,7 @@ function SaveActions({ handleShare }) {
                             <Col span={24} className='save-action-box-chartIcon'>
                                 <span><ShareAltOutlined /></span>
                                 <span className='metadata-use-in-report-default' >
-                                    Share
+                                    {t('common:SHARE')}
                                 </span>
                             </Col>
                             {/* <Col span={16}>

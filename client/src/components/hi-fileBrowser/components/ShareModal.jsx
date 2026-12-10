@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { useSelector, useDispatch } from "react-redux";
+import { useTranslation } from "react-i18next";
 import {
   convertToBase64,
   getPermissionLevelsText,
@@ -45,6 +46,7 @@ const ShareTable = ({
   tableFor,
   selectedPermissionRowKeys, setSelectedPermissionRowKeys, selectedRowKeys, setSelectedRowKeys
 }) => {
+  const { t } = useTranslation();
   const [form] = Form.useForm();
   const [validations, setValidations] = useState([]);
   console.log(selectedPermissionRowKeys, 'lul')
@@ -90,7 +92,7 @@ const ShareTable = ({
   }, [validations]);
 
   const permissionColumn = {
-    title: "Premission Level",
+    title: t("fileBrowser:PERMISSION_LEVEL"),
     // align: "center",
     dataIndex: "id",
     width: 350,
@@ -107,12 +109,12 @@ const ShareTable = ({
             rules={[
               {
                 required: validate ? validate.isError : false,
-                message: "Please choose permission level",
+                message: t("fileBrowser:CHOOSE_PERMISSION_LEVEL"),
               },
             ]}
           >
             <Select
-              placeholder="Choose..."
+              placeholder={t("fileBrowser:CHOOSE_PLACEHOLDER")}
               style={{ width: 120 }}
               onChange={(e) => handleChange(e, record)}
               defaultValue={
@@ -273,6 +275,7 @@ const ShareData = ({ columnValues, tabKey, shareOptions, setShareOptions, select
 };
 
 const ShareModalTabs = (props) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const Notify = notify(dispatch);
   const applicationSettingsData = useSelector((state) => state.app.applicationSettingsData);
@@ -323,26 +326,26 @@ const ShareModalTabs = (props) => {
   }, []);
 
   const userColumns = [
-    ["User", "name"],
-    ["Organization", "orgName"],
+    [t("common:USER"), "name"],
+    [t("common:ORGANIZATION"), "orgName"],
   ];
   const roleColumns = [
-    ["Role", "name"],
-    ["Organization", "orgName"],
+    [t("common:ROLE"), "name"],
+    [t("common:ORGANIZATION"), "orgName"],
   ];
   const orgColumns = [
-    ["Name", "name"],
-    ["Description", "description"],
+    [t("common:NAME"), "name"],
+    [t("common:DESCRIPTION"), "description"],
   ];
   return (
     <Tabs defaultActiveKey="1">
-      <TabPane tab="Users" key="1">
+      <TabPane tab={t("common:USERS")} key="1">
         <ShareData {...props} columnValues={userColumns} tabKey="user" />
       </TabPane>
-      <TabPane tab="Roles" key="2">
+      <TabPane tab={t("common:ROLES")} key="2">
         <ShareData {...props} columnValues={roleColumns} tabKey="role" />
       </TabPane>
-      <TabPane tab="Organizations" key="3">
+      <TabPane tab={t("fileBrowser:ORGANIZATIONS")} key="3">
         <ShareData {...props} columnValues={orgColumns} tabKey="organization" />
       </TabPane>
     </Tabs>
@@ -350,6 +353,7 @@ const ShareModalTabs = (props) => {
 };
 
 const ShareModal = (props) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const Notify = notify(dispatch);
   const applicationSettingsData = useSelector((state) => state.app.applicationSettingsData);
@@ -379,7 +383,7 @@ const ShareModal = (props) => {
   const onShare = () => {
     if (!checkIfChecked(selectedPermissionRowKeys, selectedRowKeys)) {
       Notify.error({
-        message: "Please select the checkbox to share or revoke",
+        message: t("fileBrowser:SELECT_CHECKBOX_SHARE_REVOKE"),
         type: "Network Call",
       });
       return;
@@ -390,7 +394,7 @@ const ShareModal = (props) => {
       "core/share/update",
       (res) => {
         Notify.success({
-          message: "The selected folder privileges are updated successfully",
+          message: t("fileBrowser:FOLDER_PRIVILEGES_UPDATED"),
           type: "Network Call",
         });
         handleCancel();
@@ -421,10 +425,11 @@ const ShareModal = (props) => {
       bodyStyle={{ paddingTop: 0 }}
       // style={{ height: 'calc(100vh - 200px)' }}
       // bodyStyle={{ overflowY: 'scroll' }}
-      title={"Share Options"}
+      title={t("fileBrowser:SHARE_OPTIONS")}
       visible={isShareVisible}
       onOk={onShare}
-      okText={"Share"}
+      okText={t("fileBrowser:SHARE")}
+      cancelText={t("common:CANCEL")}
       onCancel={handleCancel}
       width={800}
       destroyOnClose={true}

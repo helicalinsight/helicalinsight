@@ -34,7 +34,7 @@ const App = ({ intial_hreport_state }) => {
 describe("Database functions editor", () => {
     test("render db functions area", async () => {
         const container = await waitFor(() => render(<App intial_hreport_state={intialStore} />))
-        let inputBox = container.getByPlaceholderText("search for functions")
+        let inputBox = container.getByPlaceholderText("Search Functions")
         expect(inputBox).toBeTruthy();
         // expect(inputBox).toHaveFocus();
 

@@ -1,5 +1,6 @@
 import { CopyOutlined, DeleteOutlined, EditOutlined, MoreOutlined, PlusOutlined } from "@ant-design/icons";
 import { Button, Popover, Tooltip } from "antd";
+import i18n from "../../../../i18n";
 import { cloneDeep, isEmpty } from "lodash";
 import moment from "moment";
 import { copyColorPaletteToOtherReports, deleteCustomChartColorPalette } from "../../../../redux/actions/hreport.actions";
@@ -1060,89 +1061,89 @@ export const getPropertyItems = ({
   const crosstabItems = [
     {
       key: "showGrandTotals",
-      label: "Show Grand Totals",
+      label: i18n.t("reportTranslation:PROP_SHOW_GRAND_TOTALS"),
       value: crosstab?.showGrandTotals,
       elementType: "Switch",
       groupId: "crosstab",
-      tooltip: "Show grand total is a property that enables or disables the display of the grand total value in a report.",
+      tooltip: i18n.t("reportTranslation:PROP_TIP_SHOW_GRAND_TOTALS"),
       showWarning: isMeasureValuePresent,
-      warningMessage: "This is not a valid case to use CrossTab properties with the Measure Value field. However, you may still proceed if desired."
+      warningMessage: i18n.t("reportTranslation:PROP_WARN_CROSSTAB_MEASURE")
     },
     {
       key: "showRowGrandTotals",
-      label: "Show Row Grand Totals",
+      label: i18n.t("reportTranslation:PROP_SHOW_ROW_GRAND_TOTALS"),
       value: crosstab?.showRowGrandTotals,
       elementType: "Switch",
       groupId: "crosstab",
-      tooltip: "Show row grand total is a property that enables or disables the display of the grand total value for each row in a report.",
+      tooltip: i18n.t("reportTranslation:PROP_TIP_SHOW_ROW_GRAND_TOTALS"),
       showWarning: isMeasureValuePresent,
-      warningMessage: "This is not a valid case to use CrossTab properties with the Measure Value field. However, you may still proceed if desired."
+      warningMessage: i18n.t("reportTranslation:PROP_WARN_CROSSTAB_MEASURE")
     },
     {
       key: "showColumnGrandTotals",
-      label: "Show Column Grand Totals",
+      label: i18n.t("reportTranslation:PROP_SHOW_COL_GRAND_TOTALS"),
       value: crosstab?.showColumnGrandTotals,
       elementType: "Switch",
       groupId: "crosstab",
-      tooltip: "Show column grand total is a property that enables or disables the display of the grand total value for each column in a report.",
+      tooltip: i18n.t("reportTranslation:PROP_TIP_SHOW_COL_GRAND_TOTALS"),
       showWarning: isMeasureValuePresent,
-      warningMessage: "This is not a valid case to use CrossTab properties with the Measure Value field. However, you may still proceed if desired."
+      warningMessage: i18n.t("reportTranslation:PROP_WARN_CROSSTAB_MEASURE")
     },
     {
       key: "showSubTotals",
-      label: "Show Sub Totals",
+      label: i18n.t("reportTranslation:PROP_SHOW_SUB_TOTALS"),
       value: crosstab?.showSubTotals,
       elementType: "Switch",
       groupId: "crosstab",
-      tooltip: "Show sub total is a property that enables or disables the display of the sub total value for each group or category in a report.",
+      tooltip: i18n.t("reportTranslation:PROP_TIP_SHOW_SUB_TOTALS"),
       showWarning: isMeasureValuePresent,
-      warningMessage: "This is not a valid case to use CrossTab properties with the Measure Value field. However, you may still proceed if desired."
+      warningMessage: i18n.t("reportTranslation:PROP_WARN_CROSSTAB_MEASURE")
     },
     {
       key: "showRowSubTotals",
-      label: "Show Row Sub Totals ",
+      label: i18n.t("reportTranslation:PROP_SHOW_ROW_SUB_TOTALS"),
       value: crosstab?.showRowSubTotals,
       elementType: "Switch",
       groupId: "crosstab",
-      tooltip: "Show sub total row is a property that enables or disables the display of the sub total value for each row in a report.",
+      tooltip: i18n.t("reportTranslation:PROP_TIP_SHOW_ROW_SUB_TOTALS"),
       showWarning: isMeasureValuePresent,
-      warningMessage: "This is not a valid case to use CrossTab properties with the Measure Value field. However, you may still proceed if desired."
+      warningMessage: i18n.t("reportTranslation:PROP_WARN_CROSSTAB_MEASURE")
     },
     {
       key: "showColumnSubTotals",
-      label: "Show Column Sub Totals ",
+      label: i18n.t("reportTranslation:PROP_SHOW_COL_SUB_TOTALS"),
       value: crosstab?.showColumnSubTotals,
       elementType: "Switch",
       groupId: "crosstab",
-      tooltip: "Show sub total column is a property that enables or disables the display of the sub total value for each column in a report.",
+      tooltip: i18n.t("reportTranslation:PROP_TIP_SHOW_COL_SUB_TOTALS"),
       showWarning: isMeasureValuePresent,
-      warningMessage: "This is not a valid case to use CrossTab properties with the Measure Value field. However, you may still proceed if desired."
+      warningMessage: i18n.t("reportTranslation:PROP_WARN_CROSSTAB_MEASURE")
     },
     {
       key: "grandTotalsPosition",
-      label: "Grand Totals position",
+      label: i18n.t("reportTranslation:PROP_GRAND_TOTALS_POSITION"),
       value: crosstab?.grandTotalsPosition,
       elementType: "Select",
       groupId: "crosstab",
       values: [
-        { key: "Top", label: "Top" },
-        { key: "Bottom", label: "Bottom" },
+        { key: "Top", label: i18n.t("reportTranslation:PROP_TOP") },
+        { key: "Bottom", label: i18n.t("reportTranslation:PROP_BOTTOM") },
       ],
-      tooltip: "Grand total position is a property that determines where the grand total value is displayed in a report: at the top, or bottom."
+      tooltip: i18n.t("reportTranslation:PROP_TIP_GRAND_TOTALS_POSITION")
     },
     {
       key: "crosstabCollapse",
-      label: "Collapse",
+      label: i18n.t("reportTranslation:PROP_COLLAPSE"),
       value: crosstab?.crosstabCollapse,
       elementType: "Select",
       groupId: "crosstab",
       values: [
-        { key: "All", label: "All" },
-        { key: "Columns", label: "Columns" },
-        { key: "Rows", label: "Rows" },
-        { key: "None", label: "None" },
+        { key: "All", label: i18n.t("reportTranslation:PROP_ALL") },
+        { key: "Columns", label: i18n.t("reportTranslation:PROP_COLUMNS") },
+        { key: "Rows", label: i18n.t("reportTranslation:PROP_ROWS") },
+        { key: "None", label: i18n.t("reportTranslation:PROP_NONE") },
       ],
-      tooltip: "Collpase Cross Tab"
+      tooltip: i18n.t("reportTranslation:PROP_TIP_COLLAPSE_CROSSTAB")
     },
     // {
     //   key: "subTotalsPosition",
@@ -1164,43 +1165,43 @@ export const getPropertyItems = ({
   const filterItems = [
     {
       key: "filterHeaderBGColor",
-      label: "Header Background Color",
+      label: i18n.t("reportTranslation:PROP_HEADER_BG_COLOR"),
       value: filter.filterHeaderBGColor,
       elementType: "ColorPicker",
       groupId: "filter",
-      tooltip: "This property will change the background color of the filter header."
+      tooltip: i18n.t("reportTranslation:PROP_TIP_HEADER_BG_COLOR")
     },
     {
       key: "filterHeaderTitleColor",
-      label: "Header Text Color",
+      label: i18n.t("reportTranslation:PROP_HEADER_TEXT_COLOR"),
       value: filter.filterHeaderTitleColor,
       elementType: "ColorPicker",
       groupId: "filter",
-      tooltip: "This property will change the text color of the filter header."
+      tooltip: i18n.t("reportTranslation:PROP_TIP_HEADER_TEXT_COLOR")
     },
     {
       key: "filterHeaderFontSize",
-      label: "Header Font Size",
+      label: i18n.t("reportTranslation:PROP_HEADER_FONT_SIZE"),
       value: filter.filterHeaderFontSize,
       elementType: "InputNumber",
       groupId: "filter",
-      tooltip: "This property will change the font size of the filter header."
+      tooltip: i18n.t("reportTranslation:PROP_TIP_HEADER_FONT_SIZE")
     },
     {
       key: "filterBGColor",
-      label: "Filter Background Color",
+      label: i18n.t("reportTranslation:PROP_FILTER_BG_COLOR"),
       value: filter.filterBGColor,
       elementType: "ColorPicker",
       groupId: "filter",
-      tooltip: "This property will change the background color of the filter."
+      tooltip: i18n.t("reportTranslation:PROP_TIP_FILTER_BG_COLOR")
     },
     {
       key: "filterListItemColor",
-      label: "List Text Color",
+      label: i18n.t("reportTranslation:PROP_LIST_TEXT_COLOR"),
       value: filter.filterListItemColor,
       elementType: "ColorPicker",
       groupId: "filter",
-      tooltip: "This property will change the text color of the filter list items."
+      tooltip: i18n.t("reportTranslation:PROP_TIP_LIST_TEXT_COLOR")
     },
     // {
     //   key: "filterListItemTickColor",
@@ -1211,25 +1212,25 @@ export const getPropertyItems = ({
     // },
     {
       key: "filterListItemFontSize",
-      label: "List Font Size",
+      label: i18n.t("reportTranslation:PROP_LIST_FONT_SIZE"),
       value: filter.filterListItemFontSize,
       elementType: "InputNumber",
       groupId: "filter",
-      tooltip: "This property will change the font size of the filter list items."
+      tooltip: i18n.t("reportTranslation:PROP_TIP_LIST_FONT_SIZE")
     },
   ]
 
   const items = [
     {
       key: "show",
-      label: "Show",
+      label: i18n.t("reportTranslation:PROP_SHOW"),
       value: title.show,
       elementType: "Switch",
       groupId: "title",
     },
     {
       key: "value",
-      label: "Text",
+      label: i18n.t("reportTranslation:PROP_TEXT"),
       placeHolder: "Enter title",
       value: title.value,
       elementType: "Input",
@@ -1237,59 +1238,59 @@ export const getPropertyItems = ({
     },
     {
       key: "padding",
-      label: "Padding",
+      label: i18n.t("reportTranslation:PROP_PADDING"),
       value: title.padding,
       elementType: "InputNumber",
       groupId: "title",
     },
     {
       key: "fontSize",
-      label: "Font Size",
-      tooltip: "Font Size in px",
+      label: i18n.t("reportTranslation:PROP_FONT_SIZE"),
+      tooltip: i18n.t("reportTranslation:PROP_TIP_FONT_SIZE_PX"),
       value: title.fontSize,
       elementType: "InputNumber",
       groupId: "title",
     },
     {
       key: "fontColor",
-      label: "Font Color",
+      label: i18n.t("reportTranslation:PROP_FONT_COLOR"),
       value: title.fontColor,
       elementType: "ColorPicker",
       groupId: "title",
     },
     {
       key: "alignment",
-      label: "Alignment",
+      label: i18n.t("reportTranslation:PROP_ALIGNMENT"),
       value: title.alignment,
       elementType: "Select",
       groupId: "title",
       values: [
-        { key: "left", label: "Left" },
-        { key: "right", label: "Right" },
-        { key: "center", label: "Center" },
+        { key: "left", label: i18n.t("reportTranslation:PROP_LEFT") },
+        { key: "right", label: i18n.t("reportTranslation:PROP_RIGHT") },
+        { key: "center", label: i18n.t("reportTranslation:PROP_CENTER") },
       ],
     },
     {
       key: "position",
-      label: "Position",
+      label: i18n.t("reportTranslation:PROP_POSITION"),
       value: title.position,
       elementType: "Select",
       groupId: "title",
       values: [
-        { key: "top", label: "Top" },
-        { key: "bottom", label: "Bottom" },
+        { key: "top", label: i18n.t("reportTranslation:PROP_TOP") },
+        { key: "bottom", label: i18n.t("reportTranslation:PROP_BOTTOM") },
       ],
     },
     {
       key: "show",
-      label: "Show",
+      label: i18n.t("reportTranslation:PROP_SHOW"),
       value: subTitle.show,
       elementType: "Switch",
       groupId: "subTitle",
     },
     {
       key: "value",
-      label: "Text",
+      label: i18n.t("reportTranslation:PROP_TEXT"),
       placeHolder: "Enter sub title",
       value: subTitle.value,
       elementType: "Input",
@@ -1297,78 +1298,78 @@ export const getPropertyItems = ({
     },
     {
       key: "padding",
-      label: "Padding",
+      label: i18n.t("reportTranslation:PROP_PADDING"),
       value: subTitle.padding,
       elementType: "InputNumber",
       groupId: "subTitle",
     },
     {
       key: "fontSize",
-      label: "Font Size",
-      tooltip: "Font Size in px",
+      label: i18n.t("reportTranslation:PROP_FONT_SIZE"),
+      tooltip: i18n.t("reportTranslation:PROP_TIP_FONT_SIZE_PX"),
       value: subTitle.fontSize,
       elementType: "InputNumber",
       groupId: "subTitle",
     },
     {
       key: "fontColor",
-      label: "Font Color",
+      label: i18n.t("reportTranslation:PROP_FONT_COLOR"),
       value: subTitle.fontColor,
       elementType: "ColorPicker",
       groupId: "subTitle",
     },
     {
       key: "alignment",
-      label: "Alignment",
+      label: i18n.t("reportTranslation:PROP_ALIGNMENT"),
       value: subTitle.alignment,
       elementType: "Select",
       groupId: "subTitle",
       values: [
-        { key: "left", label: "Left" },
-        { key: "right", label: "Right" },
-        { key: "center", label: "Center" },
+        { key: "left", label: i18n.t("reportTranslation:PROP_LEFT") },
+        { key: "right", label: i18n.t("reportTranslation:PROP_RIGHT") },
+        { key: "center", label: i18n.t("reportTranslation:PROP_CENTER") },
       ],
     },
     {
       key: "position",
-      label: "Position",
+      label: i18n.t("reportTranslation:PROP_POSITION"),
       value: subTitle.position,
       elementType: "Select",
       groupId: "subTitle",
       values: [
-        { key: "top", label: "Top" },
-        { key: "bottom", label: "Bottom" },
+        { key: "top", label: i18n.t("reportTranslation:PROP_TOP") },
+        { key: "bottom", label: i18n.t("reportTranslation:PROP_BOTTOM") },
       ],
     },
     {
       key: "isCacheEnabled",
-      label: "Cache",
+      label: i18n.t("reportTranslation:PROP_CACHE"),
       value: cache.isCacheEnabled,
       elementType: "Switch",
       groupId: "cache",
-      tooltip: "Set how often the report data is refreshed from the source. This affects the data accuracy and freshness in open and dashboard modes. No effect in edit mode."
+      tooltip: i18n.t("reportTranslation:PROP_TIP_CACHE")
     },
     {
       key: "interval",
-      label: "Interval",
+      label: i18n.t("reportTranslation:PROP_INTERVAL"),
       value: cache.interval,
       elementType: "TimePicker",
       defaultValue: "00:00:01",
       showNow: false,
       groupId: "cache",
-      tooltip: "The report will be refreshed after predefined interval(HH:MM:SS).",
+      tooltip: i18n.t("reportTranslation:PROP_TIP_INTERVAL"),
     },
     {
       key: "showAllFormatFields",
-      label: "Show all fields",
+      label: i18n.t("reportTranslation:PROP_SHOW_ALL_FIELDS"),
       value: showAllFormatFields,
       elementType: "Switch",
       groupId: "format",
-      tooltip: "On enable, it will show all fields of the report in field dropdown."
+      tooltip: i18n.t("reportTranslation:PROP_TIP_SHOW_ALL_FIELDS")
     },
     {
       key: "field",
-      label: "Field",
+      label: i18n.t("reportTranslation:PROP_FIELD"),
       value: fieldId,
       elementType: "Select",
       groupId: "format",
@@ -1377,69 +1378,69 @@ export const getPropertyItems = ({
     },
     {
       key: "apply",
-      label: "Apply",
-      tooltip: "Apply On",
+      label: i18n.t("reportTranslation:PROP_APPLY"),
+      tooltip: i18n.t("reportTranslation:PROP_APPLY_ON"),
       value: activeField?.values?.apply ? activeField.values.apply : [],
       elementType: "Select",
       groupId: "format",
       multiSelect: true,
       values: [
-        { key: "axis", label: "Axis" },
-        { key: "pane", label: "Pane" },
-        { key: "tooltip", label: "Tooltip" },
-        { key: "label", label: "Label" },
-        { key: "actions", label: "Actions" },
-        { key: "legend", label: "Legend" },
+        { key: "axis", label: i18n.t("reportTranslation:PROP_AXIS") },
+        { key: "pane", label: i18n.t("reportTranslation:PROP_PANE") },
+        { key: "tooltip", label: i18n.t("reportTranslation:PROP_TOOLTIP") },
+        { key: "label", label: i18n.t("reportTranslation:PROP_LABEL") },
+        { key: "actions", label: i18n.t("reportTranslation:PROP_ACTIONS") },
+        { key: "legend", label: i18n.t("reportTranslation:PROP_LEGEND") },
       ],
     },
     {
       key: "formatDatatype",
-      label: "Data Type",
-      tooltip: "Data Type",
+      label: i18n.t("reportTranslation:PROP_DATA_TYPE"),
+      tooltip: i18n.t("reportTranslation:PROP_DATA_TYPE"),
       value: !isPresent ? "" : formatDatatype ? formatDatatype : format.formatDatatype,
       elementType: "Select",
       groupId: "format",
       disabled: true,
       values: [
-        { key: "numeric", label: "Number" },
-        { key: "varchar", label: "VARCHAR" },
-        { key: "date", label: "Date" },
-        { key: "time", label: "Time" },
-        { key: "dateTime", label: "DateTime" },
+        { key: "numeric", label: i18n.t("reportTranslation:PROP_NUMBER") },
+        { key: "varchar", label: i18n.t("reportTranslation:PROP_VARCHAR") },
+        { key: "date", label: i18n.t("reportTranslation:PROP_DATE") },
+        { key: "time", label: i18n.t("reportTranslation:PROP_TIME") },
+        { key: "dateTime", label: i18n.t("reportTranslation:PROP_DATETIME") },
       ],
     },
     (fieldId && {
       key: "enableCustomFormatting",
-      label: "Enable Custom Formatting",
+      label: i18n.t("reportTranslation:PROP_ENABLE_CUSTOM_FORMATTING"),
       value: enableCustomFormatting,
       elementType: "Switch",
       groupId: "format",
-      tooltip: "Allow custom formatting to be applied to the field value.",
+      tooltip: i18n.t("reportTranslation:PROP_TIP_ENABLE_CUSTOM_FORMATTING"),
     }),
     ...((fieldId && enableCustomFormatting) ? [
       {
         key: "selectedFormat",
-        label: "Formats",
+        label: i18n.t("reportTranslation:PROP_FORMATS"),
         value: activeField.values.selectedFormat,
         elementType: "Select",
         groupId: "format",
-        tooltip: "Select from the list of available formats.",
+        tooltip: i18n.t("reportTranslation:PROP_TIP_FORMATS"),
         options: formatGroupOptions,
         isGroupType: true,
         allowClear:true
       },
       {
         key: "customFormat",
-        label: "Custom Format",
+        label: i18n.t("reportTranslation:PROP_CUSTOM_FORMAT"),
         value: customFormat,
         elementType: "Input",
         groupId: "format",
-        tooltip: "Enter a custom format for the field. For example: #,##0.00;(#,##0.00)",
+        tooltip: i18n.t("reportTranslation:PROP_TIP_CUSTOM_FORMAT"),
       }
     ] : []),
     {
       key: "formatColorField",
-      label: "Field",
+      label: i18n.t("reportTranslation:PROP_FIELD"),
       value: formatColorField,
       elementType: "Select",
       groupId: "color",
@@ -1450,182 +1451,182 @@ export const getPropertyItems = ({
     },
     {
       key: "formatColorStyle",
-      label: "Format Style",
+      label: i18n.t("reportTranslation:PROP_FORMAT_STYLE"),
       value: formatColorStyle,
       elementType: "Select",
       groupId: "color",
       values: [
-        { key: "gradient", label: "Gradient" },
-        { key: "fieldValue", label: "Field Value" },
+        { key: "gradient", label: i18n.t("reportTranslation:PROP_GRADIENT") },
+        { key: "fieldValue", label: i18n.t("reportTranslation:PROP_FIELD_VALUE") },
       ],
     },
     {
       key: "barType",
-      label: "Type",
+      label: i18n.t("reportTranslation:PROP_TYPE"),
       value: bar.barType,
       elementType: "Select",
       groupId: "bar",
       values: [
-        { key: "stacked", label: "Stacked", tooltip: "This is the standard bar mode. You can use it for any chart type." },
-        { key: "grouped", label: "Grouped", tooltip: "To observe the effect, apply color marks to the chart." },
-        { key: "percentage", label: "Percentage", tooltip: "To view the percentage chart, select the chart option and apply color marks." },
+        { key: "stacked", label: i18n.t("reportTranslation:PROP_STACKED"), tooltip: i18n.t("reportTranslation:PROP_TIP_BAR_STACKED") },
+        { key: "grouped", label: i18n.t("reportTranslation:PROP_GROUPED"), tooltip: i18n.t("reportTranslation:PROP_TIP_BAR_GROUPED") },
+        { key: "percentage", label: i18n.t("reportTranslation:PROP_PERCENTAGE"), tooltip: i18n.t("reportTranslation:PROP_TIP_BAR_PERCENTAGE") },
       ],
-      tooltip: "A bar chart shows values or frequencies of categories or groups using rectangular bars. It can support percentage, stacked, or grouped modes."
+      tooltip: i18n.t("reportTranslation:PROP_TIP_BAR_TYPE")
     },
     {
       key: "showRadial",
-      label: "Show Percentage in Label",
+      label: i18n.t("reportTranslation:PROP_SHOW_PERCENTAGE_IN_LABEL"),
       value: radial?.showRadial,
       elementType: "Switch",
       groupId: "radial",
-      tooltip: "For radial charts such as arc or doughnut, you can use this property. It displays the data as percentages in the chart. For best visualization, use color marks."
+      tooltip: i18n.t("reportTranslation:PROP_TIP_SHOW_PERCENTAGE_IN_LABEL")
     },
     {
       key: "showRadialLabel",
-      label: "Arc Legend",
+      label: i18n.t("reportTranslation:PROP_ARC_LEGEND"),
       value: radial?.showRadialLabel,
       elementType: "Switch",
       groupId: "radial",
-      tooltip: "On enabling this property, it'll display the arc legend in chart."
+      tooltip: i18n.t("reportTranslation:PROP_TIP_ARC_LEGEND")
     },
     {
       key: "showRadialValue",
-      label: "Arc Value",
+      label: i18n.t("reportTranslation:PROP_ARC_VALUE"),
       value: radial?.showRadialValue,
       elementType: "Switch",
       groupId: "radial",
-      tooltip: "On enabling this property, it'll display the data(value) in label in chart. Note: if label field is available then that field value will be displayed."
+      tooltip: i18n.t("reportTranslation:PROP_TIP_ARC_VALUE")
     },
     {
       key: "chartType",
-      label: "Chart Type",
+      label: i18n.t("reportTranslation:PROP_CHART_TYPE"),
       value: radial?.chartType,
       elementType: "Select",
       groupId: "radial",
-      tooltip: "Select Chart Type for Radial Chart, if Arc/Doughnut is selected , in that case whatever is selected(Arc or Doughnut) in marks, will be generated.",
+      tooltip: i18n.t("reportTranslation:PROP_TIP_RADIAL_CHART_TYPE"),
       values: [
-        { key: "arc", label: "Arc/Doughnut" },
-        { key: "rose", label: "Rose" },
-        { key: "radial bar", label: "Radial Bar" },
+        { key: "arc", label: i18n.t("reportTranslation:PROP_ARC_DOUGHNUT") },
+        { key: "rose", label: i18n.t("reportTranslation:PROP_ROSE") },
+        { key: "radial bar", label: i18n.t("reportTranslation:PROP_RADIAL_BAR") },
       ]
     },
     {
       key: "showDoughnutTitle",
-      label: "Show Title",
+      label: i18n.t("reportTranslation:PROP_SHOW_TITLE"),
       value: showDoughnutTitle,
       elementType: "Switch",
       groupId: "radial",
-      tooltip: "Show Title in Doughnut Chart. Select Chart option to see the effect. This option will be disabled in case of arc chart.",
+      tooltip: i18n.t("reportTranslation:PROP_TIP_DOUGHNUT_TITLE"),
       disabled: ['arc'].includes(subVizType)
     },
     {
       key: "legendPosition",
-      label: "Position",
+      label: i18n.t("reportTranslation:PROP_POSITION"),
       value: legend.legendPosition,
       elementType: "Select",
       groupId: "legend",
       values: [
-        { key: "top", label: "Top" },
-        { key: "right", label: "Right" },
-        { key: "left", label: "Left" },
-        { key: "bottom", label: "Bottom" },
-        { key: "none", label: "None" },
+        { key: "top", label: i18n.t("reportTranslation:PROP_TOP") },
+        { key: "right", label: i18n.t("reportTranslation:PROP_RIGHT") },
+        { key: "left", label: i18n.t("reportTranslation:PROP_LEFT") },
+        { key: "bottom", label: i18n.t("reportTranslation:PROP_BOTTOM") },
+        { key: "none", label: i18n.t("reportTranslation:PROP_NONE") },
       ],
-      tooltip: "You can choose where to place the legend from the following options: right, left, top, bottom, or none."
+      tooltip: i18n.t("reportTranslation:PROP_TIP_LEGEND_POSITION")
     },
     {
       key: "gridLines",
-      label: "Gridlines",
+      label: i18n.t("reportTranslation:PROP_GRIDLINES"),
       value: gridLines,
       elementType: "Select",
       groupId: "axisRange",
       multiSelect: true,
       values: [
-        { key: "x", label: "x-axis" },
-        { key: "y", label: "y-axis" },
+        { key: "x", label: i18n.t("reportTranslation:PROP_X_AXIS") },
+        { key: "y", label: i18n.t("reportTranslation:PROP_Y_AXIS") },
       ],
-      tooltip: "Gridline settings show or hide lines from axes to plot area . They align with tick marks and make data easier to read . Gridlines are disabled by default for both the axes."
+      tooltip: i18n.t("reportTranslation:PROP_TIP_GRIDLINES")
     },
     {
       key: "showAxisName",
-      label: "Show Axis Name (Chart)",
+      label: i18n.t("reportTranslation:PROP_SHOW_AXIS_NAME_CHART"),
       value: showAxisName,
       elementType: "Switch",
       groupId: "axisRange",
-      tooltip: "Show chart axis name, if this property is disabled, x and y axis's names will be hidden."
+      tooltip: i18n.t("reportTranslation:PROP_TIP_SHOW_AXIS_NAME_CHART")
     },
     {
       key: "showGridChartAxisName",
-      label: "Show Axis Name (Grid Chart)",
+      label: i18n.t("reportTranslation:PROP_SHOW_AXIS_NAME_GRID"),
       value: showGridChartAxisName,
       elementType: "Switch",
       groupId: "axisRange",
-      tooltip: "Show grid chart axis name, if this property is disabled, x and y axis's names will be hidden."
+      tooltip: i18n.t("reportTranslation:PROP_TIP_SHOW_AXIS_NAME_GRID")
     },
     {
       key: "applyRangeOn",
-      label: "Axis",
+      label: i18n.t("reportTranslation:PROP_AXIS"),
       value: axisRangeId,
       elementType: "Select",
       groupId: "axisRange",
       values: getFields(report, false, "axisRange"),
-      tooltip: "Axis selection setting lets you choose an axis on which the settings will be applied.",
+      tooltip: i18n.t("reportTranslation:PROP_TIP_AXIS_SELECTION"),
       dropdownTooltipEnabled: true
     },
     {
       key: "synchronize",
-      label: "Synchronize",
+      label: i18n.t("reportTranslation:PROP_SYNCHRONIZE"),
       value: synchronize,
       elementType: "Switch",
       groupId: "axisRange",
-      tooltip: "Synchronize axis allows you to use the same scale for two different measures on a combined chart."
+      tooltip: i18n.t("reportTranslation:PROP_TIP_SYNCHRONIZE_AXIS")
     },
     {
       key: "showTitle",
-      label: "Show Title",
+      label: i18n.t("reportTranslation:PROP_SHOW_TITLE"),
       value: showCardTitle,
       elementType: "Switch",
       groupId: "card",
-      tooltip: "Display Card Title"
+      tooltip: i18n.t("reportTranslation:PROP_DISPLAY_CARD_TITLE")
     },
     {
       key: "cardTitle",
-      label: "Title",
+      label: i18n.t("reportTranslation:PROP_TITLE"),
       value: cardTitle,
       elementType: "Input",
       groupId: "card",
     },
     {
       key: "prefixType",
-      label: "Prefix Type",
+      label: i18n.t("reportTranslation:PROP_PREFIX_TYPE"),
       value: cardPrefixType,
       elementType: "Select",
       groupId: "card",
       values: [
-        { key: "selectIcon", label: "Select" },
-        { key: "staticValue", label: "Static Value" },
-        { key: "url", label: "URL" },
-        { key: "svg", label: "SVG" },
+        { key: "selectIcon", label: i18n.t("reportTranslation:PROP_SELECT") },
+        { key: "staticValue", label: i18n.t("reportTranslation:PROP_STATIC_VALUE") },
+        { key: "url", label: i18n.t("reportTranslation:PROP_URL") },
+        { key: "svg", label: i18n.t("reportTranslation:PROP_SVG") },
       ],
-      tooltip: "Select Prefix Type for Card. It can be Static Value, Select Icon, URL or SVG."
+      tooltip: i18n.t("reportTranslation:PROP_TIP_PREFIX_TYPE")
     },
     {
       key: "suffixType",
-      label: "Suffix Type",
+      label: i18n.t("reportTranslation:PROP_SUFFIX_TYPE"),
       value: cardSuffixType,
       elementType: "Select",
       groupId: "card",
       values: [
-        { key: "selectIcon", label: "Select" },
-        { key: "staticValue", label: "Static Value" },
-        { key: "url", label: "URL" },
-        { key: "svg", label: "SVG" },
+        { key: "selectIcon", label: i18n.t("reportTranslation:PROP_SELECT") },
+        { key: "staticValue", label: i18n.t("reportTranslation:PROP_STATIC_VALUE") },
+        { key: "url", label: i18n.t("reportTranslation:PROP_URL") },
+        { key: "svg", label: i18n.t("reportTranslation:PROP_SVG") },
       ],
-      tooltip: "Select Suffix Type for Card. It can be Static Value, Select Icon, URL or SVG."
+      tooltip: i18n.t("reportTranslation:PROP_TIP_SUFFIX_TYPE")
     },
     {
       key: "prefix",
-      label: "Prefix",
+      label: i18n.t("reportTranslation:PROP_PREFIX"),
       value: cardPrefix,
       elementType: getCardPrefixElementType(cardPrefixType),
       groupId: "card",
@@ -1634,7 +1635,7 @@ export const getPropertyItems = ({
     },
     {
       key: "suffix",
-      label: "Suffix",
+      label: i18n.t("reportTranslation:PROP_SUFFIX"),
       value: cardSuffix,
       elementType: getCardPrefixElementType(cardSuffixType),
       groupId: "card",
@@ -1643,75 +1644,75 @@ export const getPropertyItems = ({
     },
     {
       key: "prefixColor",
-      label: "Prefix Color",
+      label: i18n.t("reportTranslation:PROP_PREFIX_COLOR"),
       value: cardPrefixColor,
       elementType: "ColorPicker",
       groupId: "card",
     },
     {
       key: "suffixColor",
-      label: "Suffix Color",
+      label: i18n.t("reportTranslation:PROP_SUFFIX_COLOR"),
       value: cardSuffixColor,
       elementType: "ColorPicker",
       groupId: "card",
     },
     {
       key: "trendPagination",
-      label: "Table Records",
+      label: i18n.t("reportTranslation:PROP_TABLE_RECORDS"),
       placeHolder: "Enter Number",
       value: trendPagination,
       elementType: "InputNumber",
       groupId: "card",
-      tooltip: "This is the number of records visbile in card table. -1 means all trend records. By default it is 2.",
+      tooltip: i18n.t("reportTranslation:PROP_TIP_TABLE_RECORDS"),
     },
     {
       key: "rotateLabels",
-      label: "Rotate Labels",
+      label: i18n.t("reportTranslation:PROP_ROTATE_LABELS"),
       value: labels?.rotateLabels,
       elementType: "Switch",
       groupId: "labels",
-      tooltip: "To turn the labels to 90 degrees, select the rotate option. To observe the effect, apply labels to the chart."
+      tooltip: i18n.t("reportTranslation:PROP_TIP_ROTATE_LABELS")
     },
     {
       key: "labelsColor",
-      label: "Color",
+      label: i18n.t("reportTranslation:PROP_COLOR"),
       value: labels?.labelsColor,
       elementType: "ColorPicker",
       groupId: "labels",
-      tooltip: "Pick color for chart labels",
+      tooltip: i18n.t("reportTranslation:PROP_TIP_LABEL_COLOR"),
       remove: true
     },
     {
       key: "recordsPerPage",
-      label: "Pagination Option",
+      label: i18n.t("reportTranslation:PROP_PAGINATION_OPTION"),
       value: recordsPerPage,
       elementType: "Input",
       groupId: "table",
-      tooltip: "Configure pagination settings. This will influence the 'per page' options list. If the configuration exists, it will be disregarded; if not, it will be included. After apply this property , you will be able to see the added option in page size dropdown and you can select it from there. Previously, this was referred to as 'Records per page'.",
+      tooltip: i18n.t("reportTranslation:PROP_TIP_PAGINATION_OPTION"),
     },
     {
       key: "horizontalScroll",
-      label: "Horizontal Scroll",
+      label: i18n.t("reportTranslation:PROP_HORIZONTAL_SCROLL"),
       value: horizontalScroll,
       elementType: "Switch",
       groupId: "table",
-      tooltip: "Enable horizontal scroll in the table. If number of columns in table are greater, then you can enable horizontal scroll."
+      tooltip: i18n.t("reportTranslation:PROP_TIP_HORIZONTAL_SCROLL")
     },
     {
       key: "fetchAllRecords",
-      label: "Fetch All Records",
+      label: i18n.t("reportTranslation:PROP_FETCH_ALL_RECORDS"),
       value: fetchAllRecords,
       elementType: "Switch",
       groupId: "table",
-      tooltip: "Fetch all records in one go. Applying the 'Fetch All Records' option for generating reports with large data sets may decrease performance and result in longer loading times."
+      tooltip: i18n.t("reportTranslation:PROP_TIP_FETCH_ALL_RECORDS")
     },
     {
       key: "disableDefaultOptions",
-      label: "Disable Default Pagination Options",
+      label: i18n.t("reportTranslation:PROP_DISABLE_DEFAULT_PAGINATION"),
       value: disableDefaultOptions,
       elementType: "Switch",
       groupId: "table",
-      tooltip: "Disable Default Pagination Options"
+      tooltip: i18n.t("reportTranslation:PROP_DISABLE_DEFAULT_PAGINATION")
     },
     // {
     //   key: "mapType",
@@ -1727,81 +1728,81 @@ export const getPropertyItems = ({
     // },
     {
       key: "mapStyle",
-      label: "Map Style",
+      label: i18n.t("reportTranslation:PROP_MAP_STYLE"),
       value: mapStyle,
       elementType: "Select",
       groupId: "map",
       values: [
-        { key: 'normal', label: 'Normal' },
-        { key: 'dark', label: 'Dark' },
-        { key: 'light', label: 'Light' },
+        { key: 'normal', label: i18n.t("reportTranslation:PROP_NORMAL") },
+        { key: 'dark', label: i18n.t("reportTranslation:PROP_DARK") },
+        { key: 'light', label: i18n.t("reportTranslation:PROP_LIGHT") },
       ],
-      tooltip: "Choose a style for the map: Dark, Light, or Normal. Dark and Light change the map's background color, while Normal is the default style."
+      tooltip: i18n.t("reportTranslation:PROP_TIP_MAP_STYLE")
     },
     {
       key: "smooth",
-      label: "Smooth",
+      label: i18n.t("reportTranslation:PROP_SMOOTH"),
       value: smooth,
       elementType: "Switch",
       groupId: "line",
       tooltip:
-        "Transform your line chart into a spline chart. When you enable this option, it will connect the data points with smooth curves.",
+        i18n.t("reportTranslation:PROP_TIP_SMOOTH"),
     },
     {
       key: "longitude",
-      label: "Longitude",
+      label: i18n.t("reportTranslation:PROP_LONGITUDE"),
       value: longitude,
       elementType: "InputNumber",
       groupId: "map",
-      tooltip: "Set the longitude for the center of map.(longitude range varies from -180 to 180)",
+      tooltip: i18n.t("reportTranslation:PROP_TIP_LONGITUDE"),
       step: "0.000001",
       stringMode: true
     },
     {
       key: "latitude",
-      label: "Latitude",
+      label: i18n.t("reportTranslation:PROP_LATITUDE"),
       value: latitude,
       elementType: "InputNumber",
       groupId: "map",
-      tooltip: "Set the latitude for the center of map.(latitude range varies from -90 to 90)",
+      tooltip: i18n.t("reportTranslation:PROP_TIP_LATITUDE"),
       step: "0.000001",
       stringMode: true
     },
     {
       key: "zoom",
-      label: "Zoom",
+      label: i18n.t("reportTranslation:PROP_ZOOM"),
       value: mapZoom,
       elementType: "InputNumber",
       groupId: "map",
-      tooltip: "Set the zoom level of the map.(zoom range varies from 0 to 22)",
+      tooltip: i18n.t("reportTranslation:PROP_TIP_ZOOM"),
       step: "0.01",
       stringMode: true
     },
     {
       key: "isStatic",
-      label: "Static Target",
+      label: i18n.t("reportTranslation:PROP_STATIC_TARGET"),
       value: isProgressTargetStatic,
       elementType: "Switch",
       groupId: "progress",
-      tooltip: "Set static or field target for progress chart, by default it is static.",
+      tooltip: i18n.t("reportTranslation:PROP_TIP_STATIC_TARGET"),
     },
 
     {
       key: "chartType",
-      label: "Type",
-      tooltip: "Available types for progress chart. Note: Ring and Gauge did not support tooltip so interactivity won't work for them.",
+      label: i18n.t("reportTranslation:PROP_TYPE"),
+      tooltip: i18n.t("reportTranslation:PROP_TIP_PROGRESS_TYPE"),
       elementType: "Select",
       value: progressChartType,
       groupId: "progress",
       values: [
-        { key: "ring", label: "Ring" },
-        { key: "gauge", label: "Gauge" },
-        { key: "bullet", label: "Bullet" },
+        { key: "ring", label: i18n.t("reportTranslation:PROP_RING") },
+        { key: "gauge", label: i18n.t("reportTranslation:PROP_GAUGE") },
+        { key: "bullet", label: i18n.t("reportTranslation:PROP_BULLET") },
       ],
     }, {
       key: "target",
-      label: "Target",
-      tooltip: "Set target for progress chart.",
+      label: i18n.t("reportTranslation:PROP_TARGET"),
+      tooltip: i18n.t("reportTranslation:PROP_TIP_TARGET"),
       value: progressTarget,
       elementType: isProgressTargetStatic ? "InputNumber" : "Select",
       groupId: "progress",
@@ -1817,26 +1818,26 @@ export const getPropertyItems = ({
     // },
     {
       key: "statisticType",
-      label: "Statistic Label Type",
+      label: i18n.t("reportTranslation:PROP_STATISTIC_LABEL_TYPE"),
       value: statisticType,
       elementType: "Select",
       groupId: "progress",
-      tooltip: "Set statistic label type for ring and gauge chart. By default it is percentage.",
+      tooltip: i18n.t("reportTranslation:PROP_TIP_STATISTIC_LABEL_TYPE"),
       values: [
-        { key: "percentage", label: "Percentage" },
-        { key: "numeric", label: "Numeric" },
+        { key: "percentage", label: i18n.t("reportTranslation:PROP_PERCENTAGE") },
+        { key: "numeric", label: i18n.t("reportTranslation:PROP_NUMERIC") },
       ],
     },
     {
       key: "radarChartType",
-      label: "Chart Type",
-      tooltip: "Selecte type of the radar chart.",
+      label: i18n.t("reportTranslation:PROP_CHART_TYPE"),
+      tooltip: i18n.t("reportTranslation:PROP_TIP_RADAR_TYPE"),
       value: radarChartType,
       elementType: "Select",
       groupId: "radar",
       values: [
-        { key: "area", label: "area" },
-        { key: "line", label: "line" },
+        { key: "area", label: i18n.t("reportTranslation:PROP_AREA_LOWER") },
+        { key: "line", label: i18n.t("reportTranslation:PROP_LINE_LOWER") },
       ],
     },
     // {
@@ -1849,72 +1850,72 @@ export const getPropertyItems = ({
     // },
     {
       key: "mapDefaultShape",
-      label: "Default Shape",
+      label: i18n.t("reportTranslation:PROP_DEFAULT_SHAPE"),
       value: mapDefaultShape,
       elementType: "Select",
       groupId: "shape",
       values: [
-        { key: "circle", label: "Circle" },
-        { key: "square", label: "Square" },
-        { key: "hexagon", label: "Hexagon" },
-        { key: "triangle", label: "Triangle" },
-        { key: "pentagon", label: "Pentagon" },
-        { key: "octogon", label: "Octogon" },
-        { key: "hexagram", label: "Hexagram" },
-        { key: "rhombus", label: "Rhombus" },
-        { key: "vesica", label: "Vesica" },
-        { key: "dot", label: "Dot" },
+        { key: "circle", label: i18n.t("reportTranslation:PROP_CIRCLE") },
+        { key: "square", label: i18n.t("reportTranslation:PROP_SQUARE") },
+        { key: "hexagon", label: i18n.t("reportTranslation:PROP_HEXAGON") },
+        { key: "triangle", label: i18n.t("reportTranslation:PROP_TRIANGLE") },
+        { key: "pentagon", label: i18n.t("reportTranslation:PROP_PENTAGON") },
+        { key: "octogon", label: i18n.t("reportTranslation:PROP_OCTAGON") },
+        { key: "hexagram", label: i18n.t("reportTranslation:PROP_HEXAGRAM") },
+        { key: "rhombus", label: i18n.t("reportTranslation:PROP_RHOMBUS") },
+        { key: "vesica", label: i18n.t("reportTranslation:PROP_VESICA") },
+        { key: "dot", label: i18n.t("reportTranslation:PROP_DOT") },
       ],
-      tooltip: "Default point shape for map chart. If Shape field is present in marks then this won't apply."
+      tooltip: i18n.t("reportTranslation:PROP_TIP_DEFAULT_SHAPE")
     },
     {
       key: "mapShowAllShapes",
-      label: "Show All",
+      label: i18n.t("reportTranslation:PROP_SHOW_ALL"),
       value: mapShowAllShapes,
       elementType: "Switch",
       groupId: "shape",
-      tooltip: "Show all the values of Mark's Shape field. Please regenerate report after adding urls."
+      tooltip: i18n.t("reportTranslation:PROP_TIP_SHAPE_SHOW_ALL")
     },
     {
       key: "position",
-      label: "Position",
+      label: i18n.t("reportTranslation:PROP_POSITION"),
       value: labels?.position || 'middle',
       elementType: "Select",
       groupId: "labels",
-      tooltip: "Select position for labels for bar.",
+      tooltip: i18n.t("reportTranslation:PROP_TIP_BAR_LABEL_POS"),
       values: [
-        { key: "middle", label: "Middle" },
-        { key: "top", label: "Top" },
+        { key: "middle", label: i18n.t("reportTranslation:PROP_MIDDLE") },
+        { key: "top", label: i18n.t("reportTranslation:PROP_TOP") },
       ],
     },
     {
       key: "offsetX",
-      label: "OffsetX",
-      tooltip: "Set offsetX for labels for bar.",
+      label: i18n.t("reportTranslation:PROP_OFFSET_X"),
+      tooltip: i18n.t("reportTranslation:PROP_TIP_OFFSET_X"),
       value: labels?.offsetX,
       elementType: "InputNumber",
       groupId: "labels",
     },
     {
       key: "offsetY",
-      label: "OffsetY",
-      tooltip: "Set offsetY for labels for bar.",
+      label: i18n.t("reportTranslation:PROP_OFFSET_Y"),
+      tooltip: i18n.t("reportTranslation:PROP_TIP_OFFSET_Y"),
       value: labels?.offsetY,
       elementType: "InputNumber",
       groupId: "labels",
     },
     {
       key: "fontSize",
-      label: "Font Size",
-      tooltip: "Set font size for labels for bar.",
+      label: i18n.t("reportTranslation:PROP_FONT_SIZE"),
+      tooltip: i18n.t("reportTranslation:PROP_TIP_BAR_LABEL_FONT_SIZE"),
       value: labels?.fontSize,
       elementType: "InputNumber",
       groupId: "labels",
     },
     {
       key: "maxBarWidth",
-      label: "Max Width",
-      tooltip: "Set max width for bar. This is not the actual width that will get apply to bar but the max width that bar can have if sufficient space is present.",
+      label: i18n.t("reportTranslation:PROP_MAX_WIDTH"),
+      tooltip: i18n.t("reportTranslation:PROP_TIP_BAR_MAX_WIDTH"),
       value: bar?.maxBarWidth,
       elementType: "InputNumber",
       groupId: "bar",
@@ -1929,27 +1930,27 @@ export const getPropertyItems = ({
     // },
     {
       key: "colorPalette",
-      label: "Color palette",
+      label: i18n.t("reportTranslation:PROP_COLOR_PALETTE"),
       value: chartTheme?.colorPalette || [],
       elementType: "Select",
       multiSelect: true,
       isGroupType: true,
       groupId: "chartTheme",
-      tooltip: "Select color palette for chart. This option enables the custom colors for charts, you can select multiple colors from this dropdown and colors will get applied on the charts accordingly.",
+      tooltip: i18n.t("reportTranslation:PROP_TIP_COLOR_PALETTE"),
       options: getColorSelectOptions({ data: colorPaletteColors, chartColorPalette, onEdit: handleColorPaletteEdit, onDelete: handleColorPaletteDelete, onCopy: handleColorPaletteCopy })
     },
     {
       key: "enableCustomColors",
-      label: "Add Custom Colors Palette",
-      tooltip: "Add custom colors for chart. You can add 10 colors only. After adding custom color palette you can choose from the dropdown.",
+      label: i18n.t("reportTranslation:PROP_ADD_CUSTOM_PALETTE"),
+      tooltip: i18n.t("reportTranslation:PROP_TIP_ADD_CUSTOM_PALETTE"),
       value: enableCustomColors,
       elementType: "Switch",
       groupId: "chartTheme",
     },
     {
       key: "enablePagination",
-      label: "Enable Pagination",
-      tooltip: "Enable slider for chart. This option will add the slider in the chart in x axis , it is only applicable for charts with axes and for Chart type visualization only. This property is for percentage (0-100%) of records shown as per data.",
+      label: i18n.t("reportTranslation:PROP_ENABLE_PAGINATION"),
+      tooltip: i18n.t("reportTranslation:PROP_TIP_CHART_SLIDER"),
       value: enablePagination,
       elementType: "Switch",
       groupId: "charts",
@@ -1958,85 +1959,85 @@ export const getPropertyItems = ({
     // relation chart items
     {
       key: "chartType",
-      label: "Type",
-      tooltip: "Available types for relation charts. Note: for sankey chart , label mark wont't work.",
+      label: i18n.t("reportTranslation:PROP_TYPE"),
+      tooltip: i18n.t("reportTranslation:PROP_TIP_RELATION_TYPE"),
       elementType: "Select",
       value: relationChartType,
       groupId: "relationChart",
       values: [
-        { key: "treemap", label: "Treemap" },
-        { key: "circlePacking", label: "Circle Packing" },
-        { key: "sunburst", label: "Sunburst" },
-        { key: "sankey", label: "Sankey Chart" },
+        { key: "treemap", label: i18n.t("reportTranslation:PROP_TREEMAP") },
+        { key: "circlePacking", label: i18n.t("reportTranslation:PROP_CIRCLE_PACKING") },
+        { key: "sunburst", label: i18n.t("reportTranslation:PROP_SUNBURST") },
+        { key: "sankey", label: i18n.t("reportTranslation:PROP_SANKEY_CHART") },
       ],
     },
     {
       key: "view",
-      label: "View",
-      tooltip: "Choose a view for the visualization area, and it will adjust accordingly. Fit Width adapts to the page width or a specified custom width. Fit Height adjusts to the page height or a specified custom height. Entire View ensures the visualization fits both width and height.",
+      label: i18n.t("reportTranslation:PROP_VIEW"),
+      tooltip: i18n.t("reportTranslation:PROP_TIP_CANVAS_VIEW"),
       value: canvasView,
       elementType: "Select",
       groupId: "canvas",
       values: [
-        { key: "standard", label: "Entire View" },
-        { key: "fitWidth", label: "Fit Width" },
-        { key: "fitHeight", label: "Fit Height" },
-        { key: "entireView", label: "Standard" },
+        { key: "standard", label: i18n.t("reportTranslation:PROP_ENTIRE_VIEW") },
+        { key: "fitWidth", label: i18n.t("reportTranslation:PROP_FIT_WIDTH") },
+        { key: "fitHeight", label: i18n.t("reportTranslation:PROP_FIT_HEIGHT") },
+        { key: "entireView", label: i18n.t("reportTranslation:PROP_STANDARD") },
       ],
     },
     {
       key: "align",
-      label: "Align",
-      tooltip: "Select alignment for visualization area. It will adjust accordingly.",
+      label: i18n.t("reportTranslation:PROP_ALIGN"),
+      tooltip: i18n.t("reportTranslation:PROP_TIP_CANVAS_ALIGN"),
       value: canvasAlign,
       elementType: "Select",
       groupId: "canvas",
       values: [
-        { key: "left", label: "Left" },
-        { key: "center", label: "Center" },
-        { key: "right", label: "Right" },
-        { key: "top", label: "Top" },
-        { key: "bottom", label: "Bottom" },
-        { key: "topLeft", label: "Top Left" },
-        { key: "topRight", label: "Top Right" },
-        { key: "bottomLeft", label: "Bottom Left" },
-        { key: "bottomRight", label: "Bottom Right" },
+        { key: "left", label: i18n.t("reportTranslation:PROP_LEFT") },
+        { key: "center", label: i18n.t("reportTranslation:PROP_CENTER") },
+        { key: "right", label: i18n.t("reportTranslation:PROP_RIGHT") },
+        { key: "top", label: i18n.t("reportTranslation:PROP_TOP") },
+        { key: "bottom", label: i18n.t("reportTranslation:PROP_BOTTOM") },
+        { key: "topLeft", label: i18n.t("reportTranslation:PROP_TOP_LEFT") },
+        { key: "topRight", label: i18n.t("reportTranslation:PROP_TOP_RIGHT") },
+        { key: "bottomLeft", label: i18n.t("reportTranslation:PROP_BOTTOM_LEFT") },
+        { key: "bottomRight", label: i18n.t("reportTranslation:PROP_BOTTOM_RIGHT") },
       ],
     },
     {
       key: "cardView",
-      label: "Card View",
-      tooltip: "Choose a view for the card visualization , and it will adjust accordingly. Fit Width adapts to the page width or a specified custom width. Fit Height adjusts to the page height or a specified custom height. Entire View ensures the visualization fits both width and height.",
+      label: i18n.t("reportTranslation:PROP_CARD_VIEW"),
+      tooltip: i18n.t("reportTranslation:PROP_TIP_CARD_VIEW"),
       value: cardView,
       elementType: "Select",
       groupId: "card",
       values: [
-        { key: "entireView", label: "Entire View" },
-        { key: "fitWidth", label: "Fit Width" },
-        { key: "fitHeight", label: "Fit Height" },
-        { key: "standard", label: "Standard" },
+        { key: "entireView", label: i18n.t("reportTranslation:PROP_ENTIRE_VIEW") },
+        { key: "fitWidth", label: i18n.t("reportTranslation:PROP_FIT_WIDTH") },
+        { key: "fitHeight", label: i18n.t("reportTranslation:PROP_FIT_HEIGHT") },
+        { key: "standard", label: i18n.t("reportTranslation:PROP_STANDARD") },
       ],
     },
     {
       key: "isTrend",
-      label: "Trend",
+      label: i18n.t("reportTranslation:PROP_TREND"),
       value: isTrend,
       elementType: "Switch",
       groupId: "card",
-      tooltip: "Enable trend for card. If enabled, trend record along with the details and value will be added in the card. By default first value of first record of the data will be considered as primary value."
+      tooltip: i18n.t("reportTranslation:PROP_TIP_CARD_TREND")
     },
     {
       key: "showTooltip",
-      label: "Show Tooltips",
-      tooltip: "This enables the tooltips in the visualization. Important: Disabling this option will also disable interactivity for Chart, Map, and Card components.",
+      label: i18n.t("reportTranslation:PROP_SHOW_TOOLTIPS"),
+      tooltip: i18n.t("reportTranslation:PROP_TIP_SHOW_TOOLTIPS"),
       value: showTooltip,
       elementType: "Switch",
       groupId: "tooltip",
     },
     {
       key: "enableTemplate",
-      label: "Enable Tooltip Template",
-      tooltip: "This enables the tooltip template in the visualization. You can create your own template and apply it to the tooltip.",
+      label: i18n.t("reportTranslation:PROP_ENABLE_TOOLTIP_TEMPLATE"),
+      tooltip: i18n.t("reportTranslation:PROP_TIP_ENABLE_TOOLTIP_TEMPLATE"),
       value: enableTemplate,
       elementType: "Switch",
       groupId: "tooltip",
@@ -2044,14 +2045,14 @@ export const getPropertyItems = ({
     },
     {
       key: "tooltipOpenTemplate",
-      label: "Tooltip Template",
-      title: "Open Template",
+      label: i18n.t("reportTranslation:PROP_TOOLTIP_TEMPLATE"),
+      title: i18n.t("reportTranslation:PROP_OPEN_TEMPLATE"),
       icon: true,
       value: '',
       onClick: onOpenTooltipTemplateDrawer,
       elementType: "Button",
       groupId: "tooltip",
-      tooltip: "Click to open tooltip template in drawer.",
+      tooltip: i18n.t("reportTranslation:PROP_TIP_OPEN_TEMPLATE"),
       disabled: !showTooltip || !enableTemplate
     },
     ...crosstabItems,
@@ -2060,21 +2061,21 @@ export const getPropertyItems = ({
 
   const backgroundColorItem = {
     key: "backgroundColor",
-    label: "Background",
+    label: i18n.t("reportTranslation:PROP_BACKGROUND"),
     value: formatColor.backgroundColor,
     elementType: "Switch",
     groupId: "color",
-    tooltip: "The color will be applied as background instead of foreground color.This property is applicable to only Table and Crosstab."
+    tooltip: i18n.t("reportTranslation:PROP_TIP_COLOR_BACKGROUND")
   }
 
   const customColorPaletteItems = [
     {
       key: "paletteName",
-      label: "Name",
+      label: i18n.t("reportTranslation:PROP_NAME"),
       value: customColorPaletteName || '',
       elementType: "Input",
       groupId: "chartTheme",
-      tooltip: "Enter custom color palette name.",
+      tooltip: i18n.t("reportTranslation:PROP_TIP_PALETTE_NAME"),
     },
     {
       key: "customColors",
@@ -2082,20 +2083,20 @@ export const getPropertyItems = ({
       value: customColors || [],
       elementType: "MultipleColorPicker",
       groupId: "chartTheme",
-      tooltip: "Select custom colors for chart. You can select 10 colors only (Min and Max).",
+      tooltip: i18n.t("reportTranslation:PROP_TIP_PALETTE_COLORS"),
       selectedColor: selectedMColor,
       handleColorChange: (color) => setSelectedMColor(color)
     },
     {
       key: "paletteButton",
       label: "",
-      title: "Add",
+      title: i18n.t("reportTranslation:PROP_ADD"),
       icon: <PlusOutlined />,
       value: '',
       onClick: onCustomColorPaletteAdd,
       elementType: "Button",
       groupId: "chartTheme",
-      tooltip: "Add this color theme to your custom color collection.",
+      tooltip: i18n.t("reportTranslation:PROP_TIP_ADD_COLOR_THEME"),
     },
   ]
 
@@ -2103,79 +2104,79 @@ export const getPropertyItems = ({
     backgroundColorItem,
     {
       key: "minimum",
-      label: "Minimum",
+      label: i18n.t("reportTranslation:PROP_MINIMUM"),
       value: formatMinColor,
       elementType: "ColorPicker",
       groupId: "color",
-      tooltip: "Minimun color from where gradient color range will start generating.",
+      tooltip: i18n.t("reportTranslation:PROP_TIP_GRADIENT_MIN"),
     },
     {
       key: "maximum",
-      label: "Maximum",
+      label: i18n.t("reportTranslation:PROP_MAXIMUM"),
       value: formatMaxColor,
       elementType: "ColorPicker",
       groupId: "color",
-      tooltip: "Maximum color to where gradient color range will end.",
+      tooltip: i18n.t("reportTranslation:PROP_TIP_GRADIENT_MAX"),
     },
     {
       key: "enableReverse",
-      label: "Reverse",
+      label: i18n.t("reportTranslation:PROP_REVERSE"),
       value: formatColorEnableReverse,
       elementType: "Switch",
       groupId: "color",
-      tooltip: "Reverse the gradient color. Minimum will become maximum and Maximum will become minimum and vice versa.",
+      tooltip: i18n.t("reportTranslation:PROP_TIP_GRADIENT_REVERSE"),
     },
     ...(["numeric"].includes(formatColorFieldType) ? [
       {
         key: "enableSteps",
-        label: "Enable Steps",
+        label: i18n.t("reportTranslation:PROP_ENABLE_STEPS"),
         value: formatColorEnableSteps,
         elementType: "Switch",
         groupId: "color",
-        tooltip: "Enable steps for gradient color range. Color will be divided into equal steps. Note: this property is applicable on numeric fields only.",
+        tooltip: i18n.t("reportTranslation:PROP_TIP_ENABLE_STEPS"),
       },
       ...(formatColorEnableSteps ? [
         {
           key: "steps",
-          label: "Steps",
+          label: i18n.t("reportTranslation:PROP_STEPS"),
           value: formatColorSteps || data.length,
           elementType: "InputNumber",
           groupId: "color",
-          tooltip: "Number of steps for gradient color range. Default value is field's data count. Color range will be generated based on the value provided into steps. If min, max and center value is not provided through advance step options, then these values will be calculated at runtime. Note: min value required is 2.",
+          tooltip: i18n.t("reportTranslation:PROP_TIP_STEPS"),
           minInput: 2,
         },
         {
           key: "enableAdvanceSteps",
-          label: "Advance Step Options",
+          label: i18n.t("reportTranslation:PROP_ADVANCE_STEP_OPTIONS"),
           value: enableAdvanceSteps,
           elementType: "Switch",
           groupId: "color",
-          tooltip: "Enable advance step options for gradient color (start, end and center value for color range).",
+          tooltip: i18n.t("reportTranslation:PROP_TIP_ADVANCE_STEP_OPTIONS"),
         },
         ...(enableAdvanceSteps ? [
           {
             key: "minValue",
-            label: "Start",
+            label: i18n.t("reportTranslation:PROP_START"),
             value: formatColorMinValue || 0,
             elementType: "InputNumber",
             groupId: "color",
-            tooltip: "Starting value, from where color range will start apply.",
+            tooltip: i18n.t("reportTranslation:PROP_TIP_STEP_START"),
           },
           {
             key: "maxValue",
-            label: "End",
+            label: i18n.t("reportTranslation:PROP_END"),
             value: formatColorMaxValue || 0,
             elementType: "InputNumber",
             groupId: "color",
-            tooltip: "Ending value, where color range will end.",
+            tooltip: i18n.t("reportTranslation:PROP_TIP_STEP_END"),
           },
           {
             key: "centerValue",
-            label: "Center",
+            label: i18n.t("reportTranslation:PROP_CENTER"),
             value: formatColorCenterValue || 0,
             elementType: "InputNumber",
             groupId: "color",
-            tooltip: "Center value, where color range will be divided into equal steps.",
+            tooltip: i18n.t("reportTranslation:PROP_TIP_STEP_CENTER"),
           },
         ] : [])
       ] : [])
@@ -2187,14 +2188,14 @@ export const getPropertyItems = ({
     backgroundColorItem,
     {
       key: "defaultColor",
-      label: "Default",
+      label: i18n.t("reportTranslation:PROP_DEFAULT"),
       value: formatColor.defaultColor,
       elementType: "ColorPicker",
       groupId: "color",
     },
     {
       key: "showAll",
-      label: "Show all",
+      label: i18n.t("reportTranslation:PROP_SHOW_ALL_LOWER"),
       value: showAllColorFields,
       elementType: "Switch",
       groupId: "color",
@@ -2205,40 +2206,40 @@ export const getPropertyItems = ({
     let doughnutItems = [
       {
         key: "doughnutTitle",
-        label: "Title",
+        label: i18n.t("reportTranslation:PROP_TITLE"),
         value: doughnutTitle,
         elementType: "Input",
         groupId: "radial",
       },
       {
         key: "doughnutPrefixType",
-        label: "Prefix Type",
+        label: i18n.t("reportTranslation:PROP_PREFIX_TYPE"),
         value: doughnutPrefixType,
         elementType: "Select",
         groupId: "radial",
         values: [
-          { key: "selectIcon", label: "Select" },
-          { key: "staticValue", label: "Static Value" },
-          { key: "url", label: "URL" },
-          { key: "svg", label: "SVG" },
+          { key: "selectIcon", label: i18n.t("reportTranslation:PROP_SELECT") },
+          { key: "staticValue", label: i18n.t("reportTranslation:PROP_STATIC_VALUE") },
+          { key: "url", label: i18n.t("reportTranslation:PROP_URL") },
+          { key: "svg", label: i18n.t("reportTranslation:PROP_SVG") },
         ],
       },
       {
         key: "doughnutSuffixType",
-        label: "Suffix Type",
+        label: i18n.t("reportTranslation:PROP_SUFFIX_TYPE"),
         value: doughnutSuffixType,
         elementType: "Select",
         groupId: "radial",
         values: [
-          { key: "selectIcon", label: "Select" },
-          { key: "staticValue", label: "Static Value" },
-          { key: "url", label: "URL" },
-          { key: "svg", label: "SVG" },
+          { key: "selectIcon", label: i18n.t("reportTranslation:PROP_SELECT") },
+          { key: "staticValue", label: i18n.t("reportTranslation:PROP_STATIC_VALUE") },
+          { key: "url", label: i18n.t("reportTranslation:PROP_URL") },
+          { key: "svg", label: i18n.t("reportTranslation:PROP_SVG") },
         ],
       },
       {
         key: "doughnutPrefix",
-        label: "Prefix",
+        label: i18n.t("reportTranslation:PROP_PREFIX"),
         value: doughnutPrefix,
         elementType: getCardPrefixElementType(doughnutPrefixType),
         groupId: "radial",
@@ -2246,7 +2247,7 @@ export const getPropertyItems = ({
       },
       {
         key: "doughnutSuffix",
-        label: "Suffix",
+        label: i18n.t("reportTranslation:PROP_SUFFIX"),
         value: doughnutSuffix,
         elementType: getCardPrefixElementType(doughnutSuffixType),
         groupId: "radial",
@@ -2260,36 +2261,36 @@ export const getPropertyItems = ({
     axisItems = [
       {
         key: "hide",
-        label: "Hide",
+        label: i18n.t("reportTranslation:PROP_HIDE"),
         value: activeAxisRangeField.data.hide,
         elementType: "Switch",
         groupId: "axisRange",
-        tooltip: "Axis hide setting lets you hide an axis from the chart."
+        tooltip: i18n.t("reportTranslation:PROP_TIP_AXIS_HIDE")
       },
       {
         key: "rotate",
-        label: "Rotate",
+        label: i18n.t("reportTranslation:PROP_ROTATE"),
         value: activeAxisRangeField.data.rotate,
         elementType: "InputNumber",
         groupId: "axisRange",
-        tooltip: "Axis rotate setting lets you change the direction of the axis labels. The options are in degrees, such as 0, 90, or 270."
+        tooltip: i18n.t("reportTranslation:PROP_TIP_AXIS_ROTATE")
       },
       {
         key: "fontColor",
-        label: "Tick Color",
+        label: i18n.t("reportTranslation:PROP_TICK_COLOR"),
         value: activeAxisRangeField.data.fontColor,
         elementType: "ColorPicker",
         groupId: "axisRange",
-        tooltip: "Change the font color of the axis ticks.",
+        tooltip: i18n.t("reportTranslation:PROP_TIP_TICK_COLOR"),
         remove: true
       },
       {
         key: "fontSize",
-        label: "Tick Size",
+        label: i18n.t("reportTranslation:PROP_TICK_SIZE"),
         value: activeAxisRangeField.data.fontSize,
         elementType: "InputNumber",
         groupId: "axisRange",
-        tooltip: "Change the font size of the axis ticks."
+        tooltip: i18n.t("reportTranslation:PROP_TIP_TICK_SIZE")
       }
     ]
     const axisRangeItems = [
@@ -2321,14 +2322,14 @@ export const getPropertyItems = ({
     numericItems = [
       {
         key: "thousandSperator",
-        label: "Thousand Separator",
+        label: i18n.t("reportTranslation:PROP_THOUSAND_SEPARATOR"),
         value: activeField.values.thousandSperator,
         elementType: "Switch",
         groupId: "format",
       },
       {
         key: "decimalPlace",
-        label: "Decimal Place",
+        label: i18n.t("reportTranslation:PROP_DECIMAL_PLACE"),
         placeHolder: "Enter Number",
         value: activeField.values.decimalPlace,
         elementType: "InputNumber",
@@ -2336,7 +2337,7 @@ export const getPropertyItems = ({
       },
       {
         key: "prefix",
-        label: "Prefix",
+        label: i18n.t("reportTranslation:PROP_PREFIX"),
         placeHolder: "Enter prefix",
         value: activeField.values.prefix,
         elementType: "Input",
@@ -2344,7 +2345,7 @@ export const getPropertyItems = ({
       },
       {
         key: "suffix",
-        label: "Suffix",
+        label: i18n.t("reportTranslation:PROP_SUFFIX"),
         placeHolder: "Enter suffix",
         value: activeField?.values?.suffix ? activeField.values.suffix === "%" && !isPercentageEnabled ? "" : activeField.values.suffix : isPercentageEnabled ? "%" : "",
         elementType: "Input",
@@ -2352,33 +2353,33 @@ export const getPropertyItems = ({
       },
       {
         key: "spaceBeforeDisplayUnits",
-        label: "Space Before Display Units",
+        label: i18n.t("reportTranslation:PROP_SPACE_BEFORE_UNITS"),
         value: spaceBeforeDisplayUnits,
         elementType: "Switch",
         groupId: "format",
-        tooltip: "It'll add a space before the display units."
+        tooltip: i18n.t("reportTranslation:PROP_TIP_SPACE_BEFORE_UNITS")
       },
       {
         key: "displayUnits",
-        label: "Display Units",
+        label: i18n.t("reportTranslation:PROP_DISPLAY_UNITS"),
         value: activeField.values.displayUnits,
         elementType: "Select",
         groupId: "format",
         values: [
-          { key: "auto", label: "Auto" },
-          { key: "k", label: "Thousands" },
-          { key: "m", label: "Millions" },
-          { key: "b", label: "Billions" },
-          { key: "none", label: "None" },
+          { key: "auto", label: i18n.t("reportTranslation:PROP_AUTO") },
+          { key: "k", label: i18n.t("reportTranslation:PROP_THOUSANDS") },
+          { key: "m", label: i18n.t("reportTranslation:PROP_MILLIONS") },
+          { key: "b", label: i18n.t("reportTranslation:PROP_BILLIONS") },
+          { key: "none", label: i18n.t("reportTranslation:PROP_NONE") },
         ],
       },
       {
         key: "percentage",
-        label: "Percentage",
+        label: i18n.t("reportTranslation:PROP_PERCENTAGE"),
         value: isPercentageEnabled,
         elementType: "Switch",
         groupId: "format",
-        tooltip: "On Enable/Disable the percentage , whatever values are updated in the format properties will reamain as it is, only suffix value will get update with % if it is not updated already."
+        tooltip: i18n.t("reportTranslation:PROP_TIP_PERCENTAGE_FORMAT")
       },
       // {
       //   key: "numberCustom",
@@ -2393,70 +2394,70 @@ export const getPropertyItems = ({
     dateItems = [
       {
         key: "day",
-        label: "Day",
+        label: i18n.t("reportTranslation:PROP_DAY"),
         value: activeField.values.day,
         elementType: "Select",
         groupId: "format",
         values: [
-          { key: "dayNumber", label: "Number" },
-          { key: "dayNumWithZero", label: "Number starts with zero" },
-          { key: "none", label: "None" },
+          { key: "dayNumber", label: i18n.t("reportTranslation:PROP_NUMBER") },
+          { key: "dayNumWithZero", label: i18n.t("reportTranslation:PROP_NUM_STARTS_ZERO") },
+          { key: "none", label: i18n.t("reportTranslation:PROP_NONE") },
         ],
       },
       {
         key: "week",
-        label: "Week",
+        label: i18n.t("reportTranslation:PROP_WEEK"),
         value: activeField.values.week,
         elementType: "Select",
         groupId: "format",
         values: [
-          { key: "weekNumber", label: "Number" },
-          { key: "weekAbbrevation", label: "Abbreviation" },
-          { key: "weekFull", label: "Full" },
-          { key: "none", label: "None" },
+          { key: "weekNumber", label: i18n.t("reportTranslation:PROP_NUMBER") },
+          { key: "weekAbbrevation", label: i18n.t("reportTranslation:PROP_ABBREVIATION") },
+          { key: "weekFull", label: i18n.t("reportTranslation:PROP_FULL") },
+          { key: "none", label: i18n.t("reportTranslation:PROP_NONE") },
         ],
       },
       {
         key: "month",
-        label: "Month",
+        label: i18n.t("reportTranslation:PROP_MONTH"),
         value: activeField.values.month,
         elementType: "Select",
         groupId: "format",
         values: [
-          { key: "monthNum", label: "Number" },
-          { key: "monthNumWithZero", label: "Number starts with zero" },
-          { key: "monthAbbrevation", label: "Abbreviation" },
-          { key: "monthFull", label: "Full" },
-          { key: "none", label: "None" },
+          { key: "monthNum", label: i18n.t("reportTranslation:PROP_NUMBER") },
+          { key: "monthNumWithZero", label: i18n.t("reportTranslation:PROP_NUM_STARTS_ZERO") },
+          { key: "monthAbbrevation", label: i18n.t("reportTranslation:PROP_ABBREVIATION") },
+          { key: "monthFull", label: i18n.t("reportTranslation:PROP_FULL") },
+          { key: "none", label: i18n.t("reportTranslation:PROP_NONE") },
         ],
       },
       {
         key: "quarter",
-        label: "Quarter",
+        label: i18n.t("reportTranslation:PROP_QUARTER"),
         value: activeField.values.quarter,
         elementType: "Select",
         groupId: "format",
         values: [
-          { key: "quaterNumber", label: "Number" },
-          { key: "quaterAbbrevation", label: "Abbreviation" },
-          { key: "none", label: "None" },
+          { key: "quaterNumber", label: i18n.t("reportTranslation:PROP_NUMBER") },
+          { key: "quaterAbbrevation", label: i18n.t("reportTranslation:PROP_ABBREVIATION") },
+          { key: "none", label: i18n.t("reportTranslation:PROP_NONE") },
         ],
       },
       {
         key: "year",
-        label: "Year",
+        label: i18n.t("reportTranslation:PROP_YEAR"),
         value: activeField.values.year,
         elementType: "Select",
         groupId: "format",
         values: [
-          { key: "4digit", label: "4 Digit" },
-          { key: "2digit", label: "2 Digit" },
-          { key: "none", label: "None" },
+          { key: "4digit", label: i18n.t("reportTranslation:PROP_4_DIGIT") },
+          { key: "2digit", label: i18n.t("reportTranslation:PROP_2_DIGIT") },
+          { key: "none", label: i18n.t("reportTranslation:PROP_NONE") },
         ],
       },
       {
         key: "dateSeperator",
-        label: "Date Separator",
+        label: i18n.t("reportTranslation:PROP_DATE_SEPARATOR"),
         value: activeField.values.dateSeperator,
         elementType: "Select",
         groupId: "format",
@@ -2480,52 +2481,52 @@ export const getPropertyItems = ({
     timeItems = [
       {
         key: "hour",
-        label: "Hour",
+        label: i18n.t("reportTranslation:PROP_HOUR"),
         value: activeField.values.hour,
         elementType: "Select",
         groupId: "format",
         values: [
-          { key: "12hr", label: "12 Hr" },
-          { key: "24hr", label: "24 Hr" },
-          { key: "none", label: "None" },
+          { key: "12hr", label: i18n.t("reportTranslation:PROP_12_HR") },
+          { key: "24hr", label: i18n.t("reportTranslation:PROP_24_HR") },
+          { key: "none", label: i18n.t("reportTranslation:PROP_NONE") },
         ],
       },
       {
         key: "minute",
-        label: "Minute",
+        label: i18n.t("reportTranslation:PROP_MINUTE"),
         value: activeField.values.minute,
         elementType: "Select",
         groupId: "format",
         values: [
-          { key: "mintuesNumber", label: "Number" },
-          { key: "none", label: "None" },
+          { key: "mintuesNumber", label: i18n.t("reportTranslation:PROP_NUMBER") },
+          { key: "none", label: i18n.t("reportTranslation:PROP_NONE") },
         ],
       },
       {
         key: "second",
-        label: "Second",
+        label: i18n.t("reportTranslation:PROP_SECOND"),
         value: activeField.values.second,
         elementType: "Select",
         groupId: "format",
         values: [
-          { key: "secondsNumber", label: "Number" },
-          { key: "none", label: "None" },
+          { key: "secondsNumber", label: i18n.t("reportTranslation:PROP_NUMBER") },
+          { key: "none", label: i18n.t("reportTranslation:PROP_NONE") },
         ],
       },
       {
         key: "milliSecond",
-        label: "Millisecond",
+        label: i18n.t("reportTranslation:PROP_MILLISECOND"),
         value: activeField.values.milliSecond,
         elementType: "Select",
         groupId: "format",
         values: [
-          { key: "milliSecondsNumber", label: "Number" },
-          { key: "none", label: "None" },
+          { key: "milliSecondsNumber", label: i18n.t("reportTranslation:PROP_NUMBER") },
+          { key: "none", label: i18n.t("reportTranslation:PROP_NONE") },
         ],
       },
       {
         key: "timeSeperator",
-        label: "Time Separator",
+        label: i18n.t("reportTranslation:PROP_TIME_SEPARATOR"),
         value: activeField.values.timeSeperator,
         elementType: "Select",
         groupId: "format",
@@ -2535,19 +2536,19 @@ export const getPropertyItems = ({
 
     autoFormattingProperty.push({
       key: "autoFormatting",
-      label: "Auto Formatting",
+      label: i18n.t("reportTranslation:PROP_AUTO_FORMATTING"),
       value: activeField?.values?.autoFormatting ?? isCreateMode,
       elementType: "Switch",
       groupId: "format",
-      tooltip: "Auto Formatting is enabled by default for new reports, while it remains disabled for older reports.",
+      tooltip: i18n.t("reportTranslation:PROP_TIP_AUTO_FORMATTING"),
     })
   }
 
   if (reportFields?.length && fetchAllRecords) {
     let newTableField = {
       key: 'showHiddenFields',
-      label: 'Show Hidden Fields',
-      tooltip: "This will show all hidden fields in the table's Show Total menu.",
+      label: i18n.t("reportTranslation:PROP_SHOW_HIDDEN_FIELDS"),
+      tooltip: i18n.t("reportTranslation:PROP_TIP_SHOW_HIDDEN_FIELDS"),
       value: table.showHiddenFields,
       elementType: 'Switch',
       groupId: "table",
@@ -2563,14 +2564,14 @@ export const getPropertyItems = ({
         groupId: "table",
         multiSelect: true,
         values: [
-          { key: "sort", label: "Sort" },
-          { key: "search", label: "Search" },
-          { key: "filter", label: "Filter" },
-          { key: "hide", label: "Hide" },
+          { key: "sort", label: i18n.t("reportTranslation:PROP_SORT") },
+          { key: "search", label: i18n.t("reportTranslation:PROP_SEARCH") },
+          { key: "filter", label: i18n.t("reportTranslation:PROP_FILTER") },
+          { key: "hide", label: i18n.t("reportTranslation:PROP_HIDE") },
         ],
       }
       if (type !== "discrete") {
-        tempProps.values.push({ key: "total", label: "Total" });
+        tempProps.values.push({ key: "total", label: i18n.t("reportTranslation:PROP_TOTAL") });
       }
       return tempProps;
     })
@@ -2633,38 +2634,38 @@ export const getPropertyItems = ({
   // }
   let visualizationWidth = {
     key: "width",
-    label: "Width",
+    label: i18n.t("reportTranslation:PROP_WIDTH"),
     value: canvasWidth,
     elementType: "InputNumber",
     groupId: "canvas",
-    tooltip: "This will be the width of the visaulization area in pixels."
+    tooltip: i18n.t("reportTranslation:PROP_TIP_CANVAS_WIDTH")
   }
 
   let visualizationHeight = {
     key: "height",
-    label: "Height",
+    label: i18n.t("reportTranslation:PROP_HEIGHT"),
     value: canvasHeight,
     elementType: "InputNumber",
     groupId: "canvas",
-    tooltip: "This will be the height of the visaulization area in pixels."
+    tooltip: i18n.t("reportTranslation:PROP_TIP_CANVAS_HEIGHT")
   }
 
   let cardVizWidth = {
     key: "cardWidth",
-    label: "Width",
+    label: i18n.t("reportTranslation:PROP_WIDTH"),
     value: cardWidth,
     elementType: "InputNumber",
     groupId: "card",
-    tooltip: "This will be the width of the visaulization area in pixels."
+    tooltip: i18n.t("reportTranslation:PROP_TIP_CANVAS_WIDTH")
   }
 
   let cardVizHeight = {
     key: "cardHeight",
-    label: "Height",
+    label: i18n.t("reportTranslation:PROP_HEIGHT"),
     value: cardHeight,
     elementType: "InputNumber",
     groupId: "card",
-    tooltip: "This will be the height of the visaulization area in pixels."
+    tooltip: i18n.t("reportTranslation:PROP_TIP_CANVAS_HEIGHT")
   }
 
   if (canvasView) {
@@ -2706,8 +2707,8 @@ export const getPropertyItems = ({
       ...finalItems,
       {
         key: "starts",
-        label: "Start",
-        tooltip: "This property set, 'from' how much percentage you want to see data. By default it is 0",
+        label: i18n.t("reportTranslation:PROP_START"),
+        tooltip: i18n.t("reportTranslation:PROP_TIP_SLIDER_START"),
         value: charts?.starts,
         elementType: "InputNumber",
         groupId: "charts",
@@ -2716,8 +2717,8 @@ export const getPropertyItems = ({
       },
       {
         key: "ends",
-        label: "End",
-        tooltip: "This property set, 'to' how much percentage you want to see data. By default it is 10%",
+        label: i18n.t("reportTranslation:PROP_END"),
+        tooltip: i18n.t("reportTranslation:PROP_TIP_SLIDER_END"),
         value: charts?.ends,
         elementType: "InputNumber",
         groupId: "charts",
@@ -2749,37 +2750,37 @@ export const getPropertyItems = ({
       // },
       {
         key: "displayTrend",
-        label: "Display",
+        label: i18n.t("reportTranslation:PROP_DISPLAY"),
         value: displayTrend,
         elementType: "Select",
         groupId: "card",
         multiSelect: true,
         values: [
-          { key: 'trend', label: 'Trend' },
-          { key: 'value', label: 'Value' },
+          { key: 'trend', label: i18n.t("reportTranslation:PROP_TREND") },
+          { key: 'value', label: i18n.t("reportTranslation:PROP_VALUE") },
         ],
-        tooltip: "Select what needs to be display in the trend table/chart. By default both trend and value will be displayed."
+        tooltip: i18n.t("reportTranslation:PROP_TIP_TREND_DISPLAY")
       },
       {
         key: "trendPrefix",
-        label: "Trend Prefix",
+        label: i18n.t("reportTranslation:PROP_TREND_PREFIX"),
         placeHolder: "Enter trend prefix",
         value: trendPrefix,
         elementType: "Input",
         groupId: "card",
-        tooltip: "Trend prefix will be displayed in the trend table/chart. By default it is vs."
+        tooltip: i18n.t("reportTranslation:PROP_TIP_TREND_PREFIX")
       },
       {
         key: "trendPrefixPosition",
-        label: "Position",
+        label: i18n.t("reportTranslation:PROP_POSITION"),
         value: trendPrefixPosition,
         elementType: "Select",
         groupId: "card",
-        tooltip: "Set the position of the trend prefix. By default it is center. Start means before trend, center means after trend and before detail, end means after detail.",
+        tooltip: i18n.t("reportTranslation:PROP_TIP_TREND_PREFIX_POS"),
         values: [
-          { key: 'start', label: 'Start' },
-          { key: 'center', label: 'Center' },
-          { key: 'end', label: 'End' },
+          { key: 'start', label: i18n.t("reportTranslation:PROP_START") },
+          { key: 'center', label: i18n.t("reportTranslation:PROP_CENTER") },
+          { key: 'end', label: i18n.t("reportTranslation:PROP_END") },
         ],
       }
     ]
@@ -2997,9 +2998,9 @@ export const getTooltipForSelectComp = ({
 
   const content = (
     <div>
-      <Tooltip zIndex={6000} title="Edit"> <Button size="small" type="default" onClick={handleClick} style={{ border: "unset" }} icon={<EditOutlined />} /></Tooltip>
-      <Tooltip zIndex={6000} title="Delete"> <Button size="small" type="default" onClick={handleDelete} style={{ border: "unset" }} icon={<DeleteOutlined />} /></Tooltip>
-      <Tooltip zIndex={6000} title="Copy to all the open reports"> <Button size="small" type="default" onClick={handleCopy} style={{ border: "unset" }} icon={<CopyOutlined />} /></Tooltip>
+      <Tooltip zIndex={6000} title={i18n.t("common:EDIT")}> <Button size="small" type="default" onClick={handleClick} style={{ border: "unset" }} icon={<EditOutlined />} /></Tooltip>
+      <Tooltip zIndex={6000} title={i18n.t("common:DELETE")}> <Button size="small" type="default" onClick={handleDelete} style={{ border: "unset" }} icon={<DeleteOutlined />} /></Tooltip>
+      <Tooltip zIndex={6000} title={i18n.t("reportTranslation:COPY_TO_ALL_OPEN_REPORTS")}> <Button size="small" type="default" onClick={handleCopy} style={{ border: "unset" }} icon={<CopyOutlined />} /></Tooltip>
     </div>
   );
 
@@ -3011,7 +3012,7 @@ export const getTooltipForSelectComp = ({
         )
       })}
       {showEditButton && <Popover placement="bottom" content={content} zIndex={5000}>
-        <Tooltip title="Actions"><Button size="small" type="default" style={{ border: "unset" }} icon={<MoreOutlined />} /></Tooltip>
+        <Tooltip title={i18n.t("common:ACTIONS")}><Button size="small" type="default" style={{ border: "unset" }} icon={<MoreOutlined />} /></Tooltip>
       </Popover>}
 
 

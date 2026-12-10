@@ -3,6 +3,7 @@ import { createJoinAction, deleteInvalidJoinsAction, deleteSelectedJoinsAction, 
 import { uuid } from "../../../../utils/uuid"
 import notify from "../../../hi-notifications/notify";
 import {checkInvalidJoins} from "./utils";
+import i18n from "../../../../i18n";
 
 export const utilsJoinsActions = ({dispatch, joins}) => {
     const handleJoinCreate = () => {
@@ -37,7 +38,7 @@ export const utilsJoinsActions = ({dispatch, joins}) => {
 
     const handleDeleteSelectedJoins = ({selectedJoins}) => {
         if (!selectedJoins.length) {
-            notify(dispatch).warn('Validation', 'Please select join(s) to delete')
+            notify(dispatch).warn(i18n.t('metadata:VALIDATION'), i18n.t('metadata:SELECT_JOINS_TO_DELETE'))
         }
         dispatch && dispatch(deleteSelectedJoinsAction(selectedJoins))
     }
@@ -46,7 +47,7 @@ export const utilsJoinsActions = ({dispatch, joins}) => {
         const invalidJoins = checkInvalidJoins(joins, tables)
 
         if (!invalidJoins.length) {
-            notify(dispatch).warn('Validation', 'No invalid joins present')
+            notify(dispatch).warn(i18n.t('metadata:VALIDATION'), i18n.t('metadata:NO_INVALID_JOINS_PRESENT'))
         } else {
             dispatch && dispatch(deleteInvalidJoinsAction(invalidJoins.map(join => join.id)))
         }

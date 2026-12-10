@@ -2,6 +2,7 @@
 import { Button, Card, Checkbox, InputNumber, Radio, Row, Space, Table, Tooltip } from 'antd';
 import { useEffect, useRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
+import { useTranslation } from 'react-i18next';
 import { fileBrowserActions } from '../../../../../redux/actions';
 import { changeOptions } from "../../../../../redux/actions/hreport.actions";
 import HITooltip from "../../../../common/components/hi-tooltip";
@@ -11,6 +12,7 @@ import { reportHasRawSql } from '../../../utils/base';
 import { InfoCircleFilled, InfoCircleOutlined, InfoOutlined } from '@ant-design/icons';
 
 const Settings = ({ openFileBrowser }) => {
+    const { t } = useTranslation();
     const dispatch = useDispatch()
     const changeMdRef = useRef()
     const keysPressed = useSelector(store => store.app.keysPressed)
@@ -42,7 +44,7 @@ const Settings = ({ openFileBrowser }) => {
     const toggleAlias = (e) => {
         dispatch(changeOptions({ sample, limitBy, prependTableNameToAlias: e.target.checked }))
     }
-    let { metadataDir, metadataName } = metadata || { metadataDir: "Please Select Metadata", metadataName: "Please Select Metadata" }
+    let { metadataDir, metadataName } = metadata || { metadataDir: t("reportTranslation:PLEASE_SELECT_METADATA"), metadataName: t("reportTranslation:PLEASE_SELECT_METADATA") }
     let columns = [
         {
             title: 'key',
@@ -72,33 +74,33 @@ const Settings = ({ openFileBrowser }) => {
         }
     ]
     let dataSource = [
-        { key: "Location", value: metadataDir },
-        { key: "Name", value: metadataName },
+        { key: t("reportTranslation:LOCATION"), value: metadataDir },
+        { key: t("common:NAME"), value: metadataName },
     ]
     return (
         <div>
-            <Card data-testid="hi-report-settings" size="small" title="Sample Size"  >
+            <Card data-testid="hi-report-settings" size="small" title={t("reportTranslation:SAMPLE_SIZE")}  >
                 <Row className="sample-row" >
 
-                    <Radio checked={sample === "sample"} onChange={() => toggleSample("sample")} >Sample</Radio>
+                    <Radio checked={sample === "sample"} onChange={() => toggleSample("sample")} >{t("reportTranslation:SAMPLE")}</Radio>
                 </Row>
                 {sample === "sample" && <Row className="sample-row" >
                     <InputNumber data-testid="hr-sample-iput" min={0} value={limitBy} onChange={onChange} />
                 </Row>}
                 <Row className="sample-row" >
                     <Space>
-                        <Radio checked={sample === "full"} onChange={() => toggleSample("full")}><Tooltip title="Selecting the 'Full' option for generating reports with large data sets may decrease performance and result in longer loading times.">Full</Tooltip></Radio>
+                        <Radio checked={sample === "full"} onChange={() => toggleSample("full")}><Tooltip title={t("reportTranslation:FULL_SAMPLE_WARNING")}>{t("reportTranslation:FULL")}</Tooltip></Radio>
                     </Space>
                 </Row>
                 <Row className="sample-row" >
                     <Space>
                         <Checkbox onChange={toggleAlias} checked={prependTableNameToAlias} >
-                            prepend table names while generating alias
+                            {t("reportTranslation:PREPEND_TABLE_NAMES")}
                         </Checkbox>
                     </Space>
                 </Row>
             </Card>
-            <Card size="small" title="Current metadata file" className="change-metadata" >
+            <Card size="small" title={t("reportTranslation:CURRENT_METADATA_FILE")} className="change-metadata" >
                 <Row>
                     <Table className={"hr-selected-md-info"} dataSource={dataSource} columns={columns} pagination={false} showHeader={false} />
                     <ShortCutText text="C" scLocation="HR ST">
@@ -110,12 +112,12 @@ const Settings = ({ openFileBrowser }) => {
                                 openFileBrowser("metadata", true)
                             }}
                             icon={
-                                isRAWFunctionUsed ? <Tooltip title="This report uses Native Queries. Before changing the report Metadata, ensure the Native Queries are updated accordingly to avoid breaking the report.">
+                                isRAWFunctionUsed ? <Tooltip title={t("reportTranslation:NATIVE_QUERIES_METADATA_WARNING")}>
                                     <InfoCircleOutlined />
                                 </Tooltip> : null
                             }
                         >
-                            Change Metadata
+                            {t("reportTranslation:CHANGE_METADATA")}
                         </Button>
                     </ShortCutText>
                 </Row>

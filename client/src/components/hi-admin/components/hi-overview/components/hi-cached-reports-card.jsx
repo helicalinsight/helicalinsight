@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { Row, Col, Card, Tooltip, Skeleton, Drawer, Table, Button, Popconfirm } from "antd";
 import { useSelector, useDispatch } from "react-redux";
 import {
@@ -18,8 +19,10 @@ import notify from "../../../../hi-notifications/notify";
 import LoadingBar from "../../../../common/components/hi-loading-bar";
 import PopconfirmBody from "../../../../common/components/Hi-Popconfirm";
 import CacheDataCard from "../../../../common/custom-icons/CustomSkeletons/CachedDataCard";
+import { getRtlPlacement } from "../../../../../i18n/direction";
 
 const HICachedReportsCard = ({ handleAbort, apiRef }) => {
+  const { t } = useTranslation();
   const cachedReports = useSelector((state) => state.admin?.cachedReports);
   const isFetched = useSelector(
     (state) => state.admin?.isFetched?.cachedReports
@@ -93,7 +96,7 @@ const HICachedReportsCard = ({ handleAbort, apiRef }) => {
 
   const columns = [
     {
-      title: () => <Tooltip title="File">File</Tooltip>,
+      title: () => <Tooltip title={t("admin:FILE")}>{t("admin:FILE")}</Tooltip>,
       dataIndex: "path",
       className: "table-ellipsis",
       render: (path) => (
@@ -143,7 +146,7 @@ const HICachedReportsCard = ({ handleAbort, apiRef }) => {
               <Col>
                 <Row gutter={[16, 16]}>
                   <Col>
-                    <Tooltip placement="left" title="View cached reports">
+                    <Tooltip placement="left" title={t("admin:VIEW_CACHED_REPORTS")}>
                       <SmallDashOutlined
                         data-testid="hi-cached-reports-card-button"
                         onClick={() => {
@@ -153,9 +156,9 @@ const HICachedReportsCard = ({ handleAbort, apiRef }) => {
                     </Tooltip>
                     <Drawer
                       title={
-                        <span className="hi-drawer-title">Cached Reports</span>
+                        <span className="hi-drawer-title">{t("admin:CACHED_REPORTS")}</span>
                       }
-                      placement="right"
+                      placement={getRtlPlacement("right")}
                       width={"60%"}
                       onClose={onClose}
                       visible={visible}
@@ -183,16 +186,16 @@ const HICachedReportsCard = ({ handleAbort, apiRef }) => {
                               >
                                 {!selectedPaths.length
                                   ? cachedReports?.length
-                                    ? "Delete All"
-                                    : `Delete Selected (${selectedPaths.length})`
-                                  : `Delete Selected (${selectedPaths.length})`}
+                                    ? t("admin:DELETE_ALL")
+                                    : t("admin:DELETE_SELECTED_COUNT", { count: selectedPaths.length })
+                                  : t("admin:DELETE_SELECTED_COUNT", { count: selectedPaths.length })}
                               </Button>
                             </Popconfirm>
                             : <Button
                               disabled={disabledButtonCheck}
 
                             >
-                              {`Delete Selected (${selectedPaths.length})`}
+                              {t("admin:DELETE_SELECTED_COUNT", { count: selectedPaths.length })}
                             </Button>}</>
                       }
 
@@ -215,7 +218,7 @@ const HICachedReportsCard = ({ handleAbort, apiRef }) => {
                     </Drawer>
                   </Col>
                   <Col>
-                    <Tooltip placement="left" title="Delete all cached reports">
+                    <Tooltip placement="left" title={t("admin:DELETE_ALL_CACHED_REPORTS")}>
                       <Popconfirm
                         title={<PopconfirmBody intent="delete" />}
                         onConfirm={() => {
@@ -234,7 +237,7 @@ const HICachedReportsCard = ({ handleAbort, apiRef }) => {
                     </Tooltip>
                   </Col>
                   <Col>
-                    <Tooltip placement="left" title="Refresh">
+                    <Tooltip placement="left" title={t("common:REFRESH")}>
                       <SyncOutlined
                         data-testid="hi-data-cached-reports-card-refresh-icon"
                         onClick={() => {
@@ -259,7 +262,7 @@ const HICachedReportsCard = ({ handleAbort, apiRef }) => {
               data-testid="hi-cached-reports-title"
               className="hi-overview-main-heading"
             >
-              Cached reports
+              {t("admin:CACHED_REPORTS")}
             </p>
           </Card>
         )

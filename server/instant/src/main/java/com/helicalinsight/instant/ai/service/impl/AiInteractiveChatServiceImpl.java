@@ -45,12 +45,11 @@ public class AiInteractiveChatServiceImpl implements IInstantBIService {
             String botResponse = InstantBIServiceFactory.getHttpService().executeCancellableCall(
                     request, bodyPreparer, "/interactive");
             JsonObject responseObject = InstantBIUtils.prepareResponse(input, botResponse, null);
-
-            JsonObject mainObject = new JsonObject();
-            mainObject.addProperty("status", 1);
-            mainObject.add("response", responseObject);
-
-            InstantBIUtils.sendResponse(response, ControllerUtils.isAjax(request), mainObject);
+            // status 0 + response.message so the axios interceptor toasts automatically
+            InstantBIUtils.sendResponse(
+                    response,
+                    ControllerUtils.isAjax(request),
+                    InstantBIUtils.buildStatusEnvelope(responseObject));
         } catch (EfwServiceException exception) {
             if (InstantBIUtils.isAbortException(exception)) {
                 logger.info("Interactive chat request aborted for requestId={}", InstantBIUtils.resolveRequestId(request));

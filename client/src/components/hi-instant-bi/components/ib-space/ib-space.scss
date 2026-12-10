@@ -21,7 +21,7 @@ $spaces: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10;
       @each $space in $spaces {
         &__#{$space} {
           & > * + * {
-            margin-left: var(--ib-spacing-#{$space});
+            margin-inline-start: var(--ib-spacing-#{$space});
           }
         }
       }
@@ -31,7 +31,7 @@ $spaces: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10;
       @each $space in $spaces {
         &__#{$space} {
           & > * + * {
-            margin-right: var(--ib-spacing-#{$space});
+            margin-inline-end: var(--ib-spacing-#{$space});
           }
         }
       }
@@ -43,7 +43,7 @@ $spaces: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10;
       @each $space in $spaces {
         &__#{$space} {
           & > * + * {
-            margin-left: unset;
+            margin-inline-start: unset;
             margin-top: var(--ib-spacing-#{$space});
           }
         }
@@ -54,7 +54,7 @@ $spaces: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10;
       @each $space in $spaces {
         &__#{$space} {
           & > * + * {
-            margin-left: unset;
+            margin-inline-start: unset;
             margin-bottom: var(--ib-spacing-#{$space});
           }
         }

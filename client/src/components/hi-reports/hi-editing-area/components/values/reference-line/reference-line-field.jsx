@@ -1,6 +1,7 @@
 import { Collapse, Typography } from 'antd';
 import React from 'react';
 import { useDispatch } from 'react-redux';
+import { useTranslation } from 'react-i18next';
 import { getFieldDisplayName } from '../../../../../../utils/utilities';
 import ReferenceLineList from './reference-line-list';
 import ReferenceLineMark from './reference-line-mark';
@@ -10,12 +11,13 @@ const { Text } = Typography;
 
 
 const ReferenceLineField = (props) => {
+    const { t } = useTranslation();
     const { referenceLineList, fields } = props || {}
     const dispatch = useDispatch()
     const handleSelect = () => { }
     return (
         <div className='hr-reference-line-container'>
-            <Text level={6}>Reference</Text>
+            <Text level={6}>{t("reportTranslation:REFERENCE")}</Text>
             <Collapse>
                 {referenceLineList?.map(rField => {
                     let field = fields.find(field => field.id === rField.id)

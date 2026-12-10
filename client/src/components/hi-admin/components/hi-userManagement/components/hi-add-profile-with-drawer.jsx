@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import requests from "../../../../../base/requests";
 import { useDispatch, useSelector } from "react-redux";
 import {
@@ -8,8 +9,10 @@ import {
 import { Drawer, Form, Input, Button } from "antd";
 import { profileItem } from "../utils";
 import notify from "../../../../hi-notifications/notify";
+import { getRtlPlacement } from "../../../../../i18n/direction";
 
 const HIAddProfileFormWithDrawer = () => {
+  const { t } = useTranslation();
   const userData = useSelector((state) => state.admin.userData);
   const visible = useSelector(
     (state) => state.admin.visibleDrawersUM.addProfile
@@ -50,8 +53,8 @@ const HIAddProfileFormWithDrawer = () => {
   return (
     <Drawer
     data-testid ="hi-add-profile-with-drawer"
-      title={<span className="hi-drawer-title">Add Profile</span>}
-      placement="right"
+      title={<span className="hi-drawer-title">{t("admin:ADD_PROFILE")}</span>}
+      placement={getRtlPlacement("right")}
       width={"30%"}
       className="my-drawer"
       visible={visible}
@@ -72,14 +75,13 @@ const HIAddProfileFormWithDrawer = () => {
           rules={[
             {
               required: true,
-              message:
-                "Profile name can only use A-Z, a-z, @, 0-9, ,,. and _ and spaces",
+              message: t("admin:PROFILE_NAME_ALLOWED_CHARS"),
             },
             ({ getFieldValue }) => ({
               validator(_, value) {
                 if (value && getFieldValue("name").length < 3) {
                   return Promise.reject(
-                    new Error("Profile name at least three characters long")
+                    new Error(t("admin:PROFILE_NAME_MIN_LENGTH"))
                   );
                 }
                 if (
@@ -89,42 +91,37 @@ const HIAddProfileFormWithDrawer = () => {
                   !value.match(/^[a-zA-Z0-9@,._\s]+$/)
                 ) {
                   return Promise.reject(
-                    new Error(
-                      "Profile name can only use A-Z, a-z, @, 0-9, ,, ., _ and spaces"
-                    )
+                    new Error(t("admin:PROFILE_NAME_ALLOWED_CHARS"))
                   );
                 }
                 return Promise.resolve();
               },
             }),
           ]}
-          label="Name"
+          label={t("common:NAME")}
           name="name"
           wrapperCol={{ span: 12 }}
         >
-          <Input placeholder="Profile Name" />
+          <Input placeholder={t("admin:PROFILE_NAME_PLACEHOLDER")} />
         </Form.Item>
         <Form.Item
           rules={[
             {
               required: true,
-              message:
-                "Profile value can only use A-Z, a-z, @, 0-9, ,, .,`,' and _ and spaces",
+              message: t("admin:PROFILE_VALUE_ALLOWED_CHARS"),
             },
             () => ({
               validator(_, value) {
                 if (value && !value.match(/^[a-zA-Z0-9@`',._\s]+$/)) {
                   return Promise.reject(
-                    new Error(
-                      "Profile value can only use A-Z, a-z, @, 0-9, ,, ., `,', _ and spaces"
-                    )
+                    new Error(t("admin:PROFILE_VALUE_ALLOWED_CHARS"))
                   );
                 }
                 return Promise.resolve();
               },
             }),
           ]}
-          label="Value"
+          label={t("common:VALUE")}
           name="value"
           wrapperCol={{ span: 12 }}
         >
@@ -132,7 +129,7 @@ const HIAddProfileFormWithDrawer = () => {
         </Form.Item>
         <Form.Item data-testid ="hi-add-profile-with-drawer-save-btn">
           <Button  htmlType="submit" type="primary">
-            Save
+            {t("common:SAVE")}
           </Button>
         </Form.Item>
       </Form>

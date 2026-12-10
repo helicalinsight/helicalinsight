@@ -2,6 +2,8 @@ import { Layout } from "antd";
 import { isEmpty } from "lodash";
 import { useEffect, useState } from "react";
 import { Responsive, WidthProvider } from "react-grid-layout";
+import { useTranslation } from "react-i18next";
+import { mirrorGridLayoutsForRtl } from "../../i18n/direction";
 import { useDispatch, useSelector } from "react-redux";
 import { useWindowSize } from "../../customHooks/useWindowSize";
 import { updateInstantBILayout } from "../../redux/actions/instant-bi.actions";
@@ -20,6 +22,7 @@ const styles = {
 }
 
 const HIInstantBIModule = (props) => {
+  const { t, i18n } = useTranslation();
   const { activeReport = {}, reportId, isMetadataPresent, connectMetadata = () => { }, slashMode = false, environment, exploreOnActiveTab = false } = props || {};
   const [width, height] = useWindowSize();
   const [savedLayout, setSavedLayout] = useState(null);
@@ -40,8 +43,8 @@ const HIInstantBIModule = (props) => {
   if (!isEmpty(metadata)) {
     metadataInfoPaneIcon = true
     metadataTooltip = (<div style={{ fontSize: 12 }}>
-      <div><span>Name:</span> <span>{metadata?.formData?.title ?? metadata?.metadataName}</span></div>
-      <div><span>Location:</span> <span>{metadata?.formData?.path}</span></div>
+      <div><span>{t("common:NAME")}:</span> <span>{metadata?.formData?.title ?? metadata?.metadataName}</span></div>
+      <div><span>{t("instantBi:LOCATION")}:</span> <span>{metadata?.formData?.path}</span></div>
     </div>)
   }
 
@@ -117,13 +120,13 @@ const HIInstantBIModule = (props) => {
             setSavedLayout({ prev: savedLayout.current, current: layout });
           }
         }}
-        layouts={gridItems}
+        layouts={mirrorGridLayoutsForRtl(gridItems, gridProps.cols, i18n.dir() === "rtl")}
         {...gridProps}
       >
         {metadataShelf && !isOpenMode &&
           <div style={styles} key="metadata-area">
             <InfoContainer
-              pane="Metadata"
+              pane={t("instantBi:METADATA")}
               onClose={() => handleShelf('metadataShelf')}
               icon={metadataInfoPaneIcon}
               iconTooltip={metadataTooltip}
@@ -142,7 +145,7 @@ const HIInstantBIModule = (props) => {
         }
         {previewShelf && !isOpenMode ?
           <div style={styles} key="preview-area">
-            <InfoContainer pane="Previews" onClose={() => handleShelf('previewShelf')} />
+            <InfoContainer pane={t("instantBi:PREVIEWS")} onClose={() => handleShelf('previewShelf')} />
             <InstantBIPreview {...chatProps} />
           </div> : null
         }

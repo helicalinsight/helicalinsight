@@ -22,25 +22,26 @@ import { appActions, setKeysPressed, setShotCutCurrentLocation, updateDashboardV
 import {
   designerShortcuts,
 } from "./keyboard-shortcuts-designer";
+import i18n from "../../../i18n";
 
 const getNotfiyMsg = ({ compType, reportName }) => {
   switch (compType) {
     case "filter":
-      return "Filter added successfully";
+      return i18n.t("dashboard:FILTER_ADDED_SUCCESS");
     case "dashboard-designer-component":
-      return `${reportName} added successfully`;
+      return i18n.t("dashboard:REPORT_ADDED_SUCCESS", { reportName });
     case "text":
-      return "Text component added successfully";
+      return i18n.t("dashboard:TEXT_COMPONENT_ADDED_SUCCESS");
     case "image":
-      return "Image component added successfully";
+      return i18n.t("dashboard:IMAGE_COMPONENT_ADDED_SUCCESS");
     case "grouped-component":
-      return "Grouped component created successfully";
+      return i18n.t("dashboard:GROUPED_COMPONENT_CREATED_SUCCESS");
     case "tab":
-      return "Tab component created successfully";
+      return i18n.t("dashboard:TAB_COMPONENT_CREATED_SUCCESS");
     case "html-component":
-      return "HTML component created successfully";
+      return i18n.t("dashboard:HTML_COMPONENT_CREATED_SUCCESS");
     case "select-dropdown":
-      return "Dropdown component created successfully";
+      return i18n.t("dashboard:DROPDOWN_COMPONENT_CREATED_SUCCESS");
     default:
       return null;
   }
@@ -350,39 +351,39 @@ export const gridItemsGroup = ({
   const transparent = freeFloatFilterSettings?.values?.['transparent']
   let gridItemsGroup = [
     {
-      label: <Tooltip title="Set advanced properties">Advance</Tooltip>,
+      label: <Tooltip title={i18n.t("dashboard:SET_ADVANCED_PROPERTIES")}>{i18n.t("dashboard:ADVANCE")}</Tooltip>,
       key: "advanced",
       children: [
         {
-          label: <Tooltip title="Set CSS">CSS</Tooltip>,
+          label: <Tooltip title={i18n.t("dashboard:SET_CSS")}>{i18n.t("dashboard:CSS")}</Tooltip>,
           key: "css",
         },
         {
-          label: <Tooltip title="Set HTML">HTML</Tooltip>,
+          label: <Tooltip title={i18n.t("dashboard:SET_HTML")}>{i18n.t("dashboard:HTML")}</Tooltip>,
           key: "html",
         },
 
         {
-          label: <Tooltip title="Set javascript">JS</Tooltip>,
+          label: <Tooltip title={i18n.t("dashboard:SET_JAVASCRIPT")}>{i18n.t("dashboard:JS")}</Tooltip>,
           key: "javascript",
         },
       ],
     },
     {
-      label: <Tooltip title="Set background">Background</Tooltip>,
+      label: <Tooltip title={i18n.t("dashboard:SET_BACKGROUND")}>{i18n.t("dashboard:BACKGROUND")}</Tooltip>,
       key: "background",
     },
     {
-      label: <Tooltip title="Set border">Border</Tooltip>,
+      label: <Tooltip title={i18n.t("dashboard:SET_BORDER")}>{i18n.t("dashboard:BORDER")}</Tooltip>,
       key: "border",
     },
 
     {
-      label: <Tooltip title="Set header">Header</Tooltip>,
+      label: <Tooltip title={i18n.t("dashboard:SET_HEADER")}>{i18n.t("dashboard:HEADER")}</Tooltip>,
       key: "header",
     },
     {
-      label: <Tooltip title="Set shadow">Shadow</Tooltip>,
+      label: <Tooltip title={i18n.t("dashboard:SET_SHADOW")}>{i18n.t("dashboard:SHADOW")}</Tooltip>,
       key: "shadow",
     },
     { type: "divider", key: "divider1" },
@@ -390,7 +391,7 @@ export const gridItemsGroup = ({
       ? [
         {
           label: (
-            <Tooltip title="Add filter(s) to dashboard">Filters</Tooltip>
+            <Tooltip title={i18n.t("dashboard:ADD_FILTER_S_TO_DASHBOARD")}>{i18n.t("dashboard:FILTERS")}</Tooltip>
           ),
           key: "parameters",
           children: filtersGridItemsConfig,
@@ -400,19 +401,19 @@ export const gridItemsGroup = ({
     ...(compType === "grouped-component" || compType === "tab"
       ? [
         {
-          label: "Grid Settings",
+          label: i18n.t("dashboard:GRID_SETTINGS"),
           key: "gridsettings",
           children: [
             {
-              label: <Tooltip title={"Set breakpoints"}>Breakpoints</Tooltip>,
+              label: <Tooltip title={i18n.t("dashboard:SET_BREAKPOINTS")}>{i18n.t("dashboard:BREAKPOINTS")}</Tooltip>,
               key: "breakpoints",
             },
             {
-              label: <Tooltip title={"Set columns"}>Columns</Tooltip>,
+              label: <Tooltip title={i18n.t("dashboard:SET_COLUMNS")}>{i18n.t("dashboard:COLUMNS")}</Tooltip>,
               key: "columns",
             },
             {
-              label: <Tooltip title={"Configure grid"}>Grid</Tooltip>,
+              label: <Tooltip title={i18n.t("dashboard:CONFIGURE_GRID")}>{i18n.t("dashboard:GRID")}</Tooltip>,
               key: "grid",
             },
           ],
@@ -421,10 +422,10 @@ export const gridItemsGroup = ({
       : []),
     {
       key: "settings",
-      label: <Tooltip title="Settings">Settings</Tooltip>,
+      label: <Tooltip title={i18n.t("common:SETTINGS")}>{i18n.t("common:SETTINGS")}</Tooltip>,
       children: [
         {
-          label: <Tooltip title="Pin to dashboard"><span style={layout.static ? { color: "#3da1fd" } : {}}>Pin</span></Tooltip>,
+          label: <Tooltip title={i18n.t("dashboard:PIN_TO_DASHBOARD")}><span style={layout.static ? { color: "#3da1fd" } : {}}>{i18n.t("dashboard:PIN")}</span></Tooltip>,
           key: "pin",
           onClick: () => {
             dispatch(changeIsDraggableInGridItem(id));
@@ -436,7 +437,7 @@ export const gridItemsGroup = ({
         ...(!isTabChild && compType !== "tab"
           ? [
             {
-              label: <Tooltip title="Tag this item for grouping">Group</Tooltip>,
+              label: <Tooltip title={i18n.t("dashboard:TAG_FOR_GROUPING")}>{i18n.t("common:GROUP")}</Tooltip>,
               key: "group",
               onClick: () => {
                 dispatch(changeIsSelectedInGridItem(id));
@@ -445,7 +446,7 @@ export const gridItemsGroup = ({
           ] : []
         ),
         {
-          label: <Tooltip title="Delete grid item">Delete</Tooltip>,
+          label: <Tooltip title={i18n.t("dashboard:DELETE_GRID_ITEM")}>{i18n.t("common:DELETE")}</Tooltip>,
           key: "delete",
           onClick: () => {
             dispatch(deleteGridItem(id));
@@ -453,7 +454,7 @@ export const gridItemsGroup = ({
         },
         ...(compType === "filter-component" && !applyResetCreated ? [
           {
-            label: <Tooltip title="Add Apply and Reset button">Add Apply Reset button</Tooltip>,
+            label: <Tooltip title={i18n.t("dashboard:ADD_APPLY_RESET_BUTTON_TOOLTIP")}>{i18n.t("dashboard:ADD_APPLY_RESET_BUTTON")}</Tooltip>,
             key: "ApplyReset",
             onClick: () => {
               addItem({ dispatch, compType: "apply-reset" });
@@ -464,7 +465,7 @@ export const gridItemsGroup = ({
         ...(tabItems.length > 0 && compType !== "tab" && !isTabChild
           ? [
             {
-              label: <Tooltip title="Add grid item to tab">Add To Tab</Tooltip>,
+              label: <Tooltip title={i18n.t("dashboard:ADD_GRID_ITEM_TO_TAB")}>{i18n.t("dashboard:ADD_TO_TAB")}</Tooltip>,
               key: "addToTab",
               children: getTabContextChildren(dispatch, tabItems, gridItemsData.find(item => item.id === id)),
             },
@@ -477,19 +478,19 @@ export const gridItemsGroup = ({
               groupKey: "griditemsettings",
               key: "export",
               label: (
-                <Tooltip title="Enable exporting option">Export</Tooltip>
+                <Tooltip title={i18n.t("dashboard:ENABLE_EXPORTING_OPTION")}>{i18n.t("common:EXPORT")}</Tooltip>
               ),
             },
             {
               groupKey: "griditemsettings",
               key: "editReport",
-              label: <Tooltip title="Enable editing">Edit Report</Tooltip>,
+              label: <Tooltip title={i18n.t("dashboard:ENABLE_EDITING")}>{i18n.t("dashboard:EDIT_REPORT")}</Tooltip>,
             },
             {
               groupKey: "griditemsettings",
               label: (
-                <Tooltip title="Enable maximize and minimize">
-                  Maximize
+                <Tooltip title={i18n.t("dashboard:ENABLE_MAXIMIZE_MINIMIZE")}>
+                  {i18n.t("dashboard:MAXIMIZE")}
                 </Tooltip>
               ),
               key: "maximize",
@@ -501,18 +502,18 @@ export const gridItemsGroup = ({
     ...(compType === "text" || compType === "image" || compType === "tab" || compType === "html-component" || compType === "select-dropdown"
       ? [
         { type: "divider", key: "divider6" },
-        { label: "Edit", key: "edit", tooltip: "Edit" },
+        { label: i18n.t("common:EDIT"), key: "edit", tooltip: i18n.t("common:EDIT") },
         { type: "divider", key: "divider7" },
       ]
       : []),
     {
-      label: <Tooltip title="Set alignment">Alignment</Tooltip>,
+      label: <Tooltip title={i18n.t("dashboard:SET_ALIGNMENT")}>{i18n.t("dashboard:ALIGNMENT")}</Tooltip>,
       key: "alignment",
     },
     ...(compType === "filter-component" ? [
       {
-        label: <Tooltip title="Bring To Front">
-          <span style={filterBringToFront ? { color: "#3da1fd" } : {}}>Bring To Front</span>
+        label: <Tooltip title={i18n.t("dashboard:BRING_TO_FRONT")}>
+          <span style={filterBringToFront ? { color: "#3da1fd" } : {}}>{i18n.t("dashboard:BRING_TO_FRONT")}</span>
         </Tooltip>,
         groupKey: "filterComponentSettings",
         key: "bringToFront",
@@ -526,8 +527,8 @@ export const gridItemsGroup = ({
         },
       },
       {
-        label: <Tooltip title="Send To Back">
-          <span style={!filterBringToFront ? { color: "#3da1fd" } : {}}>Send To Back</span>
+        label: <Tooltip title={i18n.t("dashboard:SEND_TO_BACK")}>
+          <span style={!filterBringToFront ? { color: "#3da1fd" } : {}}>{i18n.t("dashboard:SEND_TO_BACK")}</span>
         </Tooltip>,
         groupKey: "bringToFront",
         key: "sendToBack",
@@ -541,8 +542,8 @@ export const gridItemsGroup = ({
         },
       },
       {
-        label: <Tooltip title="This will make the filter component transparent. Note: Filter should also be transparent from hreoprt using filter properties.">
-          <span style={transparent ? { color: "#3da1fd" } : {}}>Transparent</span>
+        label: <Tooltip title={i18n.t("dashboard:TRANSPARENT_FILTER_TOOLTIP")}>
+          <span style={transparent ? { color: "#3da1fd" } : {}}>{i18n.t("dashboard:TRANSPARENT")}</span>
         </Tooltip>,
         groupKey: "transparent",
         key: "transparent",
@@ -651,18 +652,18 @@ export const getTabContextChildren = (dispatch, tabItems, item) => {
     let title = headerValues.title.replace(/<\/?.*?>/g, '');
     // }
     return {
-      label: <Tooltip title="Add grid item to tab">
+      label: <Tooltip title={i18n.t("dashboard:ADD_GRID_ITEM_TO_TAB")}>
         {title}
       </Tooltip>,
       key: "addToSubTab-" + tabItem.id,
       children: tabItem.tabsInfo.map(tab => {
         return {
-          label: <Tooltip title="Add grid item to tab">{tab.name}</Tooltip>,
+          label: <Tooltip title={i18n.t("dashboard:ADD_GRID_ITEM_TO_TAB")}>{tab.name}</Tooltip>,
           key: "addToSubTab-" + tab.tabId,
           onClick: () => {
             dispatch(addToTab({ tabItemId: tabItem.id, tabId: tab.tabId, item }));
             Notify.success({
-              message: `Item added to ${tab.name} successfully`,
+              message: i18n.t("dashboard:ITEM_ADDED_TO_TAB_SUCCESS", { tabName: tab.name }),
               type: "Frontend",
             })
           }

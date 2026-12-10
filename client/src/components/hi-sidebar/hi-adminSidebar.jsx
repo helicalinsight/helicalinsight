@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 
 import { BulbOutlined, DownOutlined } from "@ant-design/icons";
 import { Collapse, List, Typography } from "antd";
@@ -7,67 +8,68 @@ const { Panel } = Collapse;
 
 const gettingStartedData = [
   {
-    name: "Helical Insight",
+    nameKey: "sidebar:HELICAL_INSIGHT",
     url: "https://www.helicalinsight.com/getting-started-hi/",
   },
   {
-    name: "User & Role Managment",
+    nameKey: "sidebar:USER_ROLE_MANAGEMENT",
     url: "https://www.helicalinsight.com/user-role-management/",
   },
   {
-    name: "Adhoc Designer",
+    nameKey: "sidebar:ADHOC_DESIGNER",
     url: "https://www.helicalinsight.com/getting-start-with-adhoc-designer/",
   },
   {
-    name: "Dashboard Designer",
+    nameKey: "sidebar:DASHBOARD_DESIGNER",
     url: "https://www.helicalinsight.com/dashboard-designer-overview/",
   },
   {
-    name: "User Repository",
+    nameKey: "sidebar:USER_REPOSITORY",
     url: "https://www.helicalinsight.com/repository-ui-introduction/",
   },
 ];
 const connectingToData = [
   {
-    name: "Create,Edit and Share Data Source",
+    nameKey: "sidebar:CREATE_EDIT_SHARE_DATASOURCE",
     url: "https://www.helicalinsight.com/adhoc-datasource/",
   },
 ];
 const metaData = [
   {
-    name: "Create & Edit Meta Data",
+    nameKey: "sidebar:CREATE_EDIT_METADATA",
     url: "https://helicalinsight.com/create-and-edit-metadata/",
   },
-  { name: "Views", url: "https://www.helicalinsight.com/usage-of-views/" },
+  { nameKey: "sidebar:VIEWS", url: "https://www.helicalinsight.com/usage-of-views/" },
   {
-    name: "Data Security",
+    nameKey: "sidebar:DATA_SECURITY",
     url: "https://www.helicalinsight.com/data-security/",
   },
 ];
 const creatingReports = [
   {
-    name: "Report",
+    nameKey: "sidebar:REPORT",
     url: "https://www.helicalinsight.com/adhoc-interface-overview/",
   },
   {
-    name: "Create Reports",
+    nameKey: "sidebar:CREATE_REPORTS",
     url: "https://www.helicalinsight.com/adhoc-reports/",
   },
   {
-    name: "Applying Filters",
+    nameKey: "sidebar:APPLYING_FILTERS",
     url: "https://www.helicalinsight.com/filters-usage/",
   },
   {
-    name: "Custom Column",
+    nameKey: "sidebar:CUSTOM_COLUMN",
     url: "https://www.helicalinsight.com/custom-column/",
   },
   {
-    name: "Exporting Reports",
+    nameKey: "sidebar:EXPORTING_REPORTS",
     url: "https://www.helicalinsight.com/exporting-report/",
   },
 ];
 
 const HIAdminSidebarContent = () => {
+  const { t } = useTranslation();
   const handleDashboardClick = () => {
     window.open("https://www.helicalinsight.com/dashboard-designer-overview/", "_blank");
   };
@@ -87,14 +89,14 @@ const HIAdminSidebarContent = () => {
         ghost
         defaultActiveKey={['1']}
       >
-        <Panel data-testid = "hi-admin-sidebar" className="hi-custom-panel" header="Discover" key="1">
+        <Panel data-testid = "hi-admin-sidebar" className="hi-custom-panel" header={t("sidebar:DISCOVER")} key="1">
           <Collapse
             className="hi-custom-collapse"
             expandIcon={() => <BulbOutlined />}            
             ghost
           >
-            <p className="hi-tiny-text">Training</p>
-            <Panel className="hi-medium-text" header="Getting Started" key="1">
+            <p className="hi-tiny-text">{t("sidebar:TRAINING")}</p>
+            <Panel className="hi-medium-text" header={t("sidebar:GETTING_STARTED")} key="1">
               <List
                 size="small"
                 className="hi-custom-list"
@@ -102,7 +104,7 @@ const HIAdminSidebarContent = () => {
                 renderItem={(item) => (
                   <List.Item>
                     <a href={item.url} target="_blank" rel="noreferrer">
-                      <Typography.Text>&bull; {item.name}</Typography.Text>
+                      <Typography.Text>&bull; {t(item.nameKey)}</Typography.Text>
                     </a>
                   </List.Item>
                 )}
@@ -110,7 +112,7 @@ const HIAdminSidebarContent = () => {
             </Panel>
             <Panel
               className="hi-medium-text"
-              header="Connecting to Data"
+              header={t("sidebar:CONNECTING_TO_DATA")}
               key="2"
             >
               <List
@@ -119,7 +121,7 @@ const HIAdminSidebarContent = () => {
                 renderItem={(item) => (
                   <List.Item>
                     <a href={item.url} target="_blank" rel="noreferrer">
-                      <Typography.Text>&bull; {item.name}</Typography.Text>
+                      <Typography.Text>&bull; {t(item.nameKey)}</Typography.Text>
                     </a>
                   </List.Item>
                 )}
@@ -127,7 +129,7 @@ const HIAdminSidebarContent = () => {
             </Panel>
             <Panel
               className="hi-medium-text"
-              header="Creating Metadata"
+              header={t("sidebar:CREATING_METADATA")}
               key="3"
             >
               <List
@@ -136,20 +138,20 @@ const HIAdminSidebarContent = () => {
                 renderItem={(item) => (
                   <List.Item>
                     <a href={item.url} target="_blank" rel="noreferrer">
-                      <Typography.Text>&bull; {item.name}</Typography.Text>
+                      <Typography.Text>&bull; {t(item.nameKey)}</Typography.Text>
                     </a>
                   </List.Item>
                 )}
               />
             </Panel>
-            <Panel className="hi-medium-text" header="Creating Reports" key="4">
+            <Panel className="hi-medium-text" header={t("sidebar:CREATING_REPORTS")} key="4">
               <List
                 className="hi-custom-list"
                 dataSource={creatingReports}
                 renderItem={(item) => (
                   <a href={item.url} target="_blank" rel="noreferrer">
                     <List.Item>
-                      <Typography.Text>&bull; {item.name}</Typography.Text>
+                      <Typography.Text>&bull; {t(item.nameKey)}</Typography.Text>
                     </List.Item>
                   </a>
                 )}
@@ -158,14 +160,14 @@ const HIAdminSidebarContent = () => {
             <div style ={{marginTop:"4px" ,display:"flex",flexDirection:"column",gap:"8px"}}>
             <div className="hi-medium-text hi-custom-list">
               <a href={"https://www.helicalinsight.com/dashboard-designer-overview/"} target="_blank" rel="noreferrer">
-                <BulbOutlined style={{ color: "#222425", fontSize: "12px" ,marginLeft:"5px", marginRight: "12px"}} />
-                <Typography.Text>Creating Dashboard</Typography.Text>
+                <BulbOutlined style={{ color: "#222425", fontSize: "12px", marginInlineStart: "5px", marginInlineEnd: "12px"}} />
+                <Typography.Text>{t("sidebar:CREATING_DASHBOARD")}</Typography.Text>
               </a>
             </div>
             <div className="hi-medium-text hi-custom-list">
               <a href={"https://www.helicalinsight.com/learn/"} target="_blank" rel="noreferrer">
-                <BulbOutlined style={{ color: "#222425", fontSize: "12px",marginLeft:"5px", marginRight: "13px"}} />
-                <Typography.Text>Learn More</Typography.Text>
+                <BulbOutlined style={{ color: "#222425", fontSize: "12px", marginInlineStart: "5px", marginInlineEnd: "13px"}} />
+                <Typography.Text>{t("sidebar:LEARN_MORE")}</Typography.Text>
               </a>
             </div>
             </div>

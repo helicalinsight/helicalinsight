@@ -1,4 +1,5 @@
 import { Row, Col, Form, Tooltip, Input, Space, Button } from "antd";
+import { useTranslation } from "react-i18next";
 import { fileBrowserActions } from "../../../redux/actions";
 import { HIFileBrowser } from "../..";
 import { useSelector, useDispatch } from "react-redux";
@@ -18,6 +19,7 @@ import { v4 as uuidv4 } from "uuid";
 require("codemirror/mode/groovy/groovy");
 
 const DataSourceAdvancedFiles = (props) => {
+  const { t } = useTranslation();
   const {
     editable,
     activeKey,
@@ -94,7 +96,7 @@ const DataSourceAdvancedFiles = (props) => {
 
   const renderEditorForGroovy = () => {
     return (
-      <Form.Item label={["Groovy"]}>
+      <Form.Item label={[t("datasource:GROOVY")]}>
         <CodeMirror
           ref={editorRef}
           options={{
@@ -134,20 +136,20 @@ const DataSourceAdvancedFiles = (props) => {
                   : {})}
                   htmlFor={null}
                 label={[
-                  "Datasource Name",
-                  <Tooltip title="Please enter a name of your choice to save the datasource">
+                  t("datasource:DATASOURCE_NAME"),
+                  <Tooltip title={t("datasource:DATASOURCE_NAME_TOOLTIP")}>
                     &nbsp;
                     <QuestionCircleOutlined
-                      style={{ marginLeft: "5px", fontSize: "10px" }}
+                      style={{ marginInlineStart: "5px", fontSize: "10px" }}
                     />
                   </Tooltip>,
                 ]}
                 rules={[
-                  { required: true, message: "Please enter datasource Name" },
+                  { required: true, message: t("datasource:PLEASE_ENTER_DATASOURCE_NAME") },
                 ]}
                 data-testid="hi-advanced-tab-datasource-name"
               >
-                <Input id= {uuidv4()} placeholder="Please enter DataSource Name" />
+                <Input id= {uuidv4()} placeholder={t("datasource:PLEASE_ENTER_DATASOURCE_NAME")} />
               </Form.Item>
             </Col>
           )}
@@ -158,7 +160,7 @@ const DataSourceAdvancedFiles = (props) => {
             >
               <Row>
                 <Col span={editable ? 24 : 15}>
-                  <Form.Item label="Location">
+                  <Form.Item label={t("datasource:LOCATION")}>
                     <Input disabled value={fileBrowserFolder.path} />
                   </Form.Item>
                 </Col>
@@ -172,7 +174,7 @@ const DataSourceAdvancedFiles = (props) => {
                         }
                         icon={<FolderOpenOutlined />}
                       >
-                        Browse
+                        {t("datasource:BROWSE")}
                       </Button>
                     </Form.Item>
                   </Col>
@@ -198,7 +200,7 @@ const DataSourceAdvancedFiles = (props) => {
                     )
                   }
                 >
-                  Test Connection
+                  {t("datasource:TEST_CONNECTION")}
                 </Button>
               </Form.Item>
               <Form.Item>
@@ -212,7 +214,7 @@ const DataSourceAdvancedFiles = (props) => {
                     )
                   }
                 >
-                  {editable ? "Update Datasource" : "Save Datasource"}
+                  {editable ? t("datasource:UPDATE_DATASOURCE") : t("datasource:SAVE_DATASOURCE")}
                 </Button>
               </Form.Item>
             </Space>
@@ -225,7 +227,7 @@ const DataSourceAdvancedFiles = (props) => {
             append: false,
             options: [
               {
-                name: "Use This Folder",
+                name: t("datasource:USE_THIS_FOLDER"),
                 types: ["folder"],
                 icon: <EditOutlined />,
                 callback: (rec) => {

@@ -25,8 +25,7 @@ public class SparkJdbcExecutorTest {
 	
 	@Test
 	public void testJdbcServiceImpl() {
-		JdbcServiceImpl imp = new JdbcServiceImpl();
-		imp.setLimit(11);
+		new JdbcServiceImpl();
 	}
 	//@Test
 	public void testGlobalXmlReader() {

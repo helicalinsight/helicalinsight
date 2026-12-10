@@ -1,3 +1,4 @@
+import i18n from "../../../../i18n";
 import {
     AreaChartOutlined,
     BarChartOutlined,
@@ -25,7 +26,7 @@ export const vizList = [
         "title": "Table",
         "scDisplay": "T",
         "scLocation": "HR VZ",
-        "tooltip": "Displays the data in a row wise table. Rows and columns configuration will be ignored while visualizing.",
+        get tooltip() { return i18n.t("reportTranslation:VIZ_TIP_TABLE"); },
     },
     {
         "type": "S2Chart",
@@ -34,7 +35,7 @@ export const vizList = [
         "subVizType": "Column",
         "scDisplay": "O",
         "scLocation": "HR VZ",
-        "tooltip": "Grid Table reports summarize data in a tabular format across multiple dimensions.",
+        get tooltip() { return i18n.t("reportTranslation:VIZ_TIP_S2CHART"); },
     },
     {
         "type": "GridChart",
@@ -43,7 +44,7 @@ export const vizList = [
         "subVizType": "bar",
         "scDisplay": "G",
         "scLocation": "HR VZ",
-        "tooltip": "Grid charts allow to visualize data from rows and columns in a graphical format after rearranging and summarizing it.",
+        get tooltip() { return i18n.t("reportTranslation:VIZ_TIP_GRIDCHART"); },
     },
     {
         "type": "Antcharts",
@@ -52,7 +53,7 @@ export const vizList = [
         "scDisplay": "M",
         "scLocation": "HR VZ",
         "subVizType": "bar",
-        "tooltip": "Chart allows to visualize data from rows and columns in a basic graphical formats like pie, bar, line etc.",
+        get tooltip() { return i18n.t("reportTranslation:VIZ_TIP_ANTCHARTS"); },
     },
     {
         "type": "MapChart",
@@ -61,7 +62,7 @@ export const vizList = [
         "scDisplay": "X",
         "scLocation": "HR VZ",
         "subVizType": "point",
-        "tooltip": "Maps allows you to visualize data in the form of map.",
+        get tooltip() { return i18n.t("reportTranslation:VIZ_TIP_MAPCHART"); },
     },
     {
         "type": "VF",
@@ -70,7 +71,7 @@ export const vizList = [
         "scDisplay": "V",
         "scLocation": "HR VZ",
         "subVizType": "point",
-        "tooltip": "Create your custom chart.",
+        get tooltip() { return i18n.t("reportTranslation:VIZ_TIP_VF"); },
     },
     {
         "type": "Card",
@@ -79,7 +80,7 @@ export const vizList = [
         "scDisplay": "K",
         "scLocation": "HR VZ",
         "subVizType": "bar",
-        "tooltip": "Card help highlight key performance indicators by showing a single summarized value with optional trends or comparisons.",
+        get tooltip() { return i18n.t("reportTranslation:VIZ_TIP_CARD"); },
     },
 ];
 
@@ -92,7 +93,7 @@ export const vizListNew = [
         subVizType: "bar",
         scDisplay: "G",
         scLocation: "HR VZ",
-        tooltip: "Grid charts allow to visualize data from rows and columns in a graphical format after rearranging and summarizing it.",
+        get tooltip() { return i18n.t("reportTranslation:VIZ_TIP_GRIDCHART"); },
         icon: <BarChartOutlined />,
         children: [
             {
@@ -100,63 +101,63 @@ export const vizListNew = [
                 title: "bar",
                 key: "grid-bar",
                 icon: <BarChartOutlined />,
-                tooltip: "at least 1 dimension and 1 measure is required"
+                get tooltip() { return i18n.t("reportTranslation:VIZ_REQ_1DIM_1MEAS"); }
             },
             {
                 name: "line",
                 title: "line",
                 key: "grid-line",
                 icon: <LineChartOutlined />,
-                tooltip: "at least 1 dimension and 1 measure is required"
+                get tooltip() { return i18n.t("reportTranslation:VIZ_REQ_1DIM_1MEAS"); }
             },
             {
                 name: "area",
                 title: "area",
                 key: "grid-area",
                 icon: <AreaChartOutlined />,
-                tooltip: "at least 1 dimension and 1 measure is required"
+                get tooltip() { return i18n.t("reportTranslation:VIZ_REQ_1DIM_1MEAS"); }
             },
             {
                 name: "point",
                 title: "point",
                 key: "grid-point",
                 icon: <DotChartOutlined />,
-                tooltip: "at least 1 dimension and 1 measure is required"
+                get tooltip() { return i18n.t("reportTranslation:VIZ_REQ_1DIM_1MEAS"); }
             },
             {
                 name: "tick",
                 title: "tick",
                 key: "grid-tick",
                 icon: <ChartIcon name="tick-chart" />,
-                tooltip: "at least 1 dimension and 1 measure is required"
+                get tooltip() { return i18n.t("reportTranslation:VIZ_REQ_1DIM_1MEAS"); }
             },
             {
                 name: "arc",
                 title: "arc",
                 key: "grid-arc",
                 icon: <PieChartOutlined />,
-                tooltip: "at least 1 measure is required"
+                get tooltip() { return i18n.t("reportTranslation:VIZ_REQ_1MEAS"); }
             },
             {
                 name: "doughnut",
                 title: "doughnut",
                 key: "grid-doughnut",
                 icon: <ChartIcon name="doughnut-chart" />,
-                tooltip: "at least 1 measure is required"
+                get tooltip() { return i18n.t("reportTranslation:VIZ_REQ_1MEAS"); }
             },
             {
                 name: "heatmap",
                 title: "heatmap",
                 key: "grid-heatmap",
                 icon: <HeatMapOutlined />,
-                tooltip: "at least 1 dimension is required columns and 1 in rows"
+                get tooltip() { return i18n.t("reportTranslation:VIZ_REQ_1DIM_COL_ROW"); }
             },
             {
                 name: "text",
                 title: "text",
                 key: "grid-text",
                 icon: <FileTextOutlined />,
-                tooltip: "at least 1 dimension in columns and 1 dimension in rows is required"
+                get tooltip() { return i18n.t("reportTranslation:VIZ_REQ_1DIM_COL_ROW"); }
             },
         ]
     },
@@ -168,21 +169,21 @@ export const vizListNew = [
         scDisplay: "M",
         scLocation: "HR VZ",
         subVizType: "bar",
-        tooltip: "Chart allows to visualize data from rows and columns in a basic graphical formats like pie, bar, line etc.",
+        get tooltip() { return i18n.t("reportTranslation:VIZ_TIP_ANTCHARTS"); },
         icon: <AreaChartOutlined />,
         children: [
-            { key: "ant-bar", title: "bar", name: "bar", icon: <BarChartOutlined />, tooltip: "1 dimension and at least 1 measure is required" },
-            { key: "ant-line", title: "line", name: "line", icon: <LineChartOutlined />, tooltip: "1 dimension and at least 1 measure is required" },
-            { key: "ant-text", title: "word Cloud", name: "text", icon: <ChartIcon name="word-cloud" />, tooltip: 'only 1 dimension is required' },
-            { key: "ant-arc", title: "arc", name: "arc", icon: <PieChartOutlined />, tooltip: "at least 1 measure is required" },
-            { key: "ant-area", title: "area", name: "area", icon: <AreaChartOutlined />, tooltip: "1 dimension and at least 1 measure is required" },
-            { key: "ant-doughnut", title: "doughnut", name: "doughnut", icon: <ChartIcon name="doughnut-chart" />, tooltip: "1 measure is required" },
-            { key: "ant-point", title: "point", name: "point", icon: <DotChartOutlined />, tooltip: "1 dimension and at least 1 measure is required" },
-            { key: "ant-waterfall", title: "waterfall", name: "waterfall", icon: <SlidersOutlined />, tooltip: "at least 1 dimension and 1 measure is required" },
-            { key: "ant-radar", title: "radar", name: "radar", icon: <RadarChartOutlined />, tooltip: "at least 1 dimension and 1 measure is required" },
-            { key: "ant-progress", title: "progress", name: "progress", icon: <Loading3QuartersOutlined />, tooltip: "at least 1 measure is required" },
-            { key: "ant-relation", title: "relation", name: "relation", icon: <ChartIcon name="relation-chart" />, tooltip: "at least 1 dimension and 1 measure is required" },
-            { key: "ant-calendar", title: "calendar", name: "calendar", icon: <CalendarOutlined />, tooltip: "at least 1 date column is required in columns " }
+            { key: "ant-bar", title: "bar", name: "bar", icon: <BarChartOutlined />, get tooltip() { return i18n.t("reportTranslation:VIZ_REQ_EXACT_1DIM_1MEAS"); } },
+            { key: "ant-line", title: "line", name: "line", icon: <LineChartOutlined />, get tooltip() { return i18n.t("reportTranslation:VIZ_REQ_EXACT_1DIM_1MEAS"); } },
+            { key: "ant-text", title: "word Cloud", name: "text", icon: <ChartIcon name="word-cloud" />, get tooltip() { return i18n.t("reportTranslation:VIZ_REQ_ONLY_1DIM"); } },
+            { key: "ant-arc", title: "arc", name: "arc", icon: <PieChartOutlined />, get tooltip() { return i18n.t("reportTranslation:VIZ_REQ_1MEAS"); } },
+            { key: "ant-area", title: "area", name: "area", icon: <AreaChartOutlined />, get tooltip() { return i18n.t("reportTranslation:VIZ_REQ_EXACT_1DIM_1MEAS"); } },
+            { key: "ant-doughnut", title: "doughnut", name: "doughnut", icon: <ChartIcon name="doughnut-chart" />, get tooltip() { return i18n.t("reportTranslation:VIZ_REQ_ONLY_1MEAS"); } },
+            { key: "ant-point", title: "point", name: "point", icon: <DotChartOutlined />, get tooltip() { return i18n.t("reportTranslation:VIZ_REQ_EXACT_1DIM_1MEAS"); } },
+            { key: "ant-waterfall", title: "waterfall", name: "waterfall", icon: <SlidersOutlined />, get tooltip() { return i18n.t("reportTranslation:VIZ_REQ_1DIM_1MEAS"); } },
+            { key: "ant-radar", title: "radar", name: "radar", icon: <RadarChartOutlined />, get tooltip() { return i18n.t("reportTranslation:VIZ_REQ_1DIM_1MEAS"); } },
+            { key: "ant-progress", title: "progress", name: "progress", icon: <Loading3QuartersOutlined />, get tooltip() { return i18n.t("reportTranslation:VIZ_REQ_1MEAS"); } },
+            { key: "ant-relation", title: "relation", name: "relation", icon: <ChartIcon name="relation-chart" />, get tooltip() { return i18n.t("reportTranslation:VIZ_REQ_1DIM_1MEAS"); } },
+            { key: "ant-calendar", title: "calendar", name: "calendar", icon: <CalendarOutlined />, get tooltip() { return i18n.t("reportTranslation:VIZ_REQ_1DATE_COL"); } }
         ]
     },
     {
@@ -193,12 +194,12 @@ export const vizListNew = [
         scDisplay: "X",
         scLocation: "HR VZ",
         subVizType: "point",
-        tooltip: "Maps allows you to visualize data in the form of map.",
+        get tooltip() { return i18n.t("reportTranslation:VIZ_TIP_MAPCHART"); },
         icon: <ChartIcon name="map-chart" />,
         children: [
-            { key: "map-line", title: "line", name: "line", icon: <LineChartOutlined />, tooltip: 'at least 1 geographic dimension is required' },
-            { key: "map-point", title: "point", name: "point", icon: <DotChartOutlined />, tooltip: 'at least 1 geographic dimension is required' },
-            { key: "map-heatmap", title: "heatmap", name: "heatmap", icon: <HeatMapOutlined />, tooltip: 'at least 1 geographic dimension is required' },
+            { key: "map-line", title: "line", name: "line", icon: <LineChartOutlined />, get tooltip() { return i18n.t("reportTranslation:VIZ_REQ_1GEO_DIM"); } },
+            { key: "map-point", title: "point", name: "point", icon: <DotChartOutlined />, get tooltip() { return i18n.t("reportTranslation:VIZ_REQ_1GEO_DIM"); } },
+            { key: "map-heatmap", title: "heatmap", name: "heatmap", icon: <HeatMapOutlined />, get tooltip() { return i18n.t("reportTranslation:VIZ_REQ_1GEO_DIM"); } },
         ]
     },
     {
@@ -208,7 +209,7 @@ export const vizListNew = [
         displayName: "Table",
         scDisplay: "T",
         scLocation: "HR VZ",
-        tooltip: "Displays the data in a row wise table. Rows and columns configuration will be ignored while visualizing.",
+        get tooltip() { return i18n.t("reportTranslation:VIZ_TIP_TABLE"); },
         icon: <TableOutlined />,
         children: [
             {
@@ -216,7 +217,7 @@ export const vizListNew = [
                 title: "table",
                 key: "table",
                 icon: <TableOutlined />,
-                tooltip: "Displays the data in a row wise table. Rows and columns configuration will be ignored while visualizing."
+                get tooltip() { return i18n.t("reportTranslation:VIZ_TIP_TABLE"); }
             },
         ]
     },
@@ -228,7 +229,7 @@ export const vizListNew = [
         subVizType: "Column",
         scDisplay: "O",
         scLocation: "HR VZ",
-        tooltip: "Grid Table reports summarize data in a tabular format across multiple dimensions.",
+        get tooltip() { return i18n.t("reportTranslation:VIZ_TIP_S2CHART"); },
         icon: <ChartIcon name="s2-table-new" />,
         children: [
             {
@@ -236,7 +237,7 @@ export const vizListNew = [
                 title: "Grid Table",
                 key: "s2",
                 icon: <ChartIcon name="s2-table-new" />,
-                tooltip: "Grid Table reports summarize data in a tabular format across multiple dimensions."
+                get tooltip() { return i18n.t("reportTranslation:VIZ_TIP_S2CHART"); }
             }
         ]
     },
@@ -248,11 +249,11 @@ export const vizListNew = [
         scDisplay: "K",
         scLocation: "HR VZ",
         subVizType: "KPI",
-        tooltip: "Card help highlight key performance indicators by showing a single summarized value with optional trends or comparisons.",
+        get tooltip() { return i18n.t("reportTranslation:VIZ_TIP_CARD"); },
         icon: <CreditCardOutlined />,
         children: [
-            { key: "KPI", title: "KPI", capitalize: false, name: "bar", activeNames: ["bar", "line", "area", "table"], icon: <CreditCardOutlined />, tooltip: "only 1 measure is required" },
-            { key: "KPI-trend", title: "Trend", name: "table", activeNames: ["table", "trend"], icon: <RiseOutlined />, tooltip: "only 1 measure is required" },
+            { key: "KPI", title: "KPI", capitalize: false, name: "bar", activeNames: ["bar", "line", "area", "table"], icon: <CreditCardOutlined />, get tooltip() { return i18n.t("reportTranslation:VIZ_REQ_ONLY_1MEAS"); } },
+            { key: "KPI-trend", title: "Trend", name: "table", activeNames: ["table", "trend"], icon: <RiseOutlined />, get tooltip() { return i18n.t("reportTranslation:VIZ_REQ_ONLY_1MEAS"); } },
         ]
     },
     {
@@ -263,7 +264,7 @@ export const vizListNew = [
         scDisplay: "V",
         scLocation: "HR VZ",
         subVizType: "point",
-        tooltip: "Create your custom chart.",
+        get tooltip() { return i18n.t("reportTranslation:VIZ_TIP_VF"); },
         icon: <ChartIcon name="vf-new" />,
         children: [
             {
@@ -271,7 +272,7 @@ export const vizListNew = [
                 title: "vf",
                 key: "vf",
                 icon: <ChartIcon name="vf-new" />,
-                tooltip: "Create your custom chart."
+                get tooltip() { return i18n.t("reportTranslation:VIZ_TIP_VF"); }
             }
         ]
     },
@@ -931,7 +932,7 @@ export const applicableVizForColumnsAndRowsMap = {
 
 export const formatGroupOptions = [
     {
-        label: 'Number',
+        get label() { return i18n.t("reportTranslation:PROP_NUMBER"); },
         options: [
             {
                 value: '#,##0',
@@ -948,7 +949,7 @@ export const formatGroupOptions = [
         ],
     },
     {
-        label: 'Percentage',
+        get label() { return i18n.t("reportTranslation:PROP_PERCENTAGE"); },
         options: [
             {
                 value: '0%',
@@ -961,7 +962,7 @@ export const formatGroupOptions = [
         ],
     },
     {
-        label: 'Date and Time',
+        get label() { return i18n.t("reportTranslation:FMT_GROUP_DATE_AND_TIME"); },
         options: [
             {
                 value: 'dd-mm-yyyy hh:mm:ss',
@@ -1010,43 +1011,43 @@ export const formatGroupOptions = [
         ],
     },
     {
-        label: 'Fraction',
+        get label() { return i18n.t("reportTranslation:FMT_GROUP_FRACTION"); },
         options: [
             {
                 value: '# ?/?',
-                label: 'Up to onc Digit (1/4)',
+                get label() { return i18n.t("reportTranslation:FMT_OPT_UP_TO_1_DIGIT"); },
             },
             {
                 value: '# ??/??',
-                label: 'Up to tow Digits (21/25)',
+                get label() { return i18n.t("reportTranslation:FMT_OPT_UP_TO_2_DIGITS"); },
             },
             {
                 value: '# ???/???',
-                label: 'Up to three Digits (312/943)',
+                get label() { return i18n.t("reportTranslation:FMT_OPT_UP_TO_3_DIGITS"); },
             },
             {
                 value: '# ?/2',
-                label: 'As halves (1/2)',
+                get label() { return i18n.t("reportTranslation:FMT_OPT_HALVES"); },
             },
             {
                 value: '# ?/4',
-                label: 'As quarters (2/4)',
+                get label() { return i18n.t("reportTranslation:FMT_OPT_QUARTERS"); },
             },
             {
                 value: '# ?/8',
-                label: 'As eights (4/8)',
+                get label() { return i18n.t("reportTranslation:FMT_OPT_EIGHTHS"); },
             },
             {
                 value: '# ?/16',
-                label: 'As sixteenths (8/16)',
+                get label() { return i18n.t("reportTranslation:FMT_OPT_SIXTEENTHS"); },
             },
             {
                 value: '# ?/10',
-                label: 'As tenths (3/10)',
+                get label() { return i18n.t("reportTranslation:FMT_OPT_TENTHS"); },
             },
             {
                 value: '# ?/100',
-                label: 'As hundredths (30/100)',
+                get label() { return i18n.t("reportTranslation:FMT_OPT_HUNDREDTHS"); },
             },
         ],
     },

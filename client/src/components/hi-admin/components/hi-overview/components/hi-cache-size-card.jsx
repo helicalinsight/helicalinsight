@@ -1,4 +1,5 @@
 import React, { useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { Row, Col, Card, Tooltip, Skeleton, Popconfirm } from "antd";
 import { useSelector, useDispatch } from "react-redux";
 import { SyncOutlined, DeleteOutlined,ExclamationCircleFilled } from "@ant-design/icons";
@@ -16,6 +17,7 @@ import PopconfirmBody from "../../../../common/components/Hi-Popconfirm";
 import CacheCard from "../../../../common/custom-icons/CustomSkeletons/CustomSkeletonCacheCard";
 
 const HICacheSizeCard = ({ handleAbort, apiRef }) => {
+  const { t } = useTranslation();
   const cacheSize = useSelector((state) => state.admin?.cacheSize);
   const isFetched = useSelector((state) => state.admin?.isFetched?.cacheSize);
   const dispatch = useDispatch();
@@ -72,12 +74,12 @@ const HICacheSizeCard = ({ handleAbort, apiRef }) => {
       >
           <Row justify="space-between">
             <Col className="hi-overview-main-heading hi-overview-cache" span={14}>
-              <span data-testid="hi-cache-size-title">Cache</span>
+              <span data-testid="hi-cache-size-title">{t("admin:CACHE_LABEL")}</span>
             </Col>
             <Col>
               <Row gutter={[16, 16]}>
                 <Col>
-                  <Tooltip title="Delete all in-memory cache" placement="left">
+                  <Tooltip title={t("admin:DELETE_ALL_IN_MEMORY_CACHE")} placement="left">
                   <Popconfirm
                   title ={<PopconfirmBody intent="delete"/>}
                   onConfirm={() => {
@@ -95,7 +97,7 @@ const HICacheSizeCard = ({ handleAbort, apiRef }) => {
                   </Tooltip>
                 </Col>
                 <Col>
-                  <Tooltip title="Refresh" placement="left">
+                  <Tooltip title={t("common:REFRESH")} placement="left">
                     <SyncOutlined
                       onClick={() => {
                         dispatch(
@@ -115,7 +117,7 @@ const HICacheSizeCard = ({ handleAbort, apiRef }) => {
           >
             {isFetched ? cacheSize?.size : "---"}
           </p>
-          <p className="hi-overview-main-heading">Resources in memory</p>
+          <p className="hi-overview-main-heading">{t("admin:RESOURCES_IN_MEMORY")}</p>
        
       </Card>
   )}

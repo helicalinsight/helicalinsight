@@ -19,6 +19,7 @@ import { launchIntoFullscreen } from "../../utils/dom-utils";
 import { generateReport } from "./utils/base";
 import { exportReport } from "../../utils/utilities";
 import notify from "../hi-notifications/notify";
+import i18n from "../../i18n";
 
 export const handleFullScreenClick = () => {
   launchIntoFullscreen(document.body);
@@ -67,7 +68,7 @@ const getHrTaskBarItems = ({
       handleToggle('preview', !preview)
     } else {
       const Notify = notify(dispatch);
-      Notify.warning({ type: "Frontend", message: "Please generate any report." });
+      Notify.warning({ type: "Frontend", message: i18n.t("reportTranslation:PLEASE_GENERATE_REPORT") });
     }
   };
   const toggleFieldsAreaShelf = () => {
@@ -128,7 +129,7 @@ const getHrTaskBarItems = ({
 
   const taskBarItems = [
     {
-      tooltip: "Generate",
+      tooltip: i18n.t("common:GENERATE"),
       tutorialKey: "hr-generate-report",
       icon: <LineChartOutlined />,
       callBack: handleGenerate,
@@ -150,9 +151,9 @@ const getHrTaskBarItems = ({
     // },
     ...(isSavingInProgress ? [{
       icon: <LoadingOutlined />,
-      tooltip: "Please wait while we save your report. This may take a few moments.",
+      tooltip: i18n.t("reportTranslation:SAVING_REPORT_WAIT"),
     }] : [{
-      tooltip: "Save",
+      tooltip: i18n.t("common:SAVE"),
       tutorialKey: "hr-save",
       icon: <SaveOutlined />,
       id: "hr-save",
@@ -161,8 +162,8 @@ const getHrTaskBarItems = ({
       ref: refs.saveDropDown,
       dropdown: [
         {
-          tooltip: "Save",
-          name: "Save",
+          tooltip: i18n.t("common:SAVE"),
+          name: i18n.t("common:SAVE"),
           icon: <SaveOutlined />,
           callBack: onSave,
           scText: "1",
@@ -170,8 +171,8 @@ const getHrTaskBarItems = ({
           shortCut: "Ctrl+S"
         },
         {
-          tooltip: "Save As",
-          name: "Save As",
+          tooltip: i18n.t("common:SAVE_AS"),
+          name: i18n.t("common:SAVE_AS"),
           icon: <SaveFilled />,
           callBack: onSaveAs,
           scText: "2",
@@ -180,7 +181,7 @@ const getHrTaskBarItems = ({
       ],
     },]),
     {
-      tooltip: "Export",
+      tooltip: i18n.t("common:EXPORT"),
       id: "hr-export",
       tutorialKey: "hr-export",
       icon: <ExportOutlined />,
@@ -190,7 +191,7 @@ const getHrTaskBarItems = ({
       dropdown: getDropdownOptions("hreport", (format) => handleExport(format)),
     },
     {
-      tooltip: "Cache Refresh",
+      tooltip: i18n.t("reportTranslation:CACHE_REFRESH"),
       tutorialKey: "hr-cache-refresh",
       icon: <SyncOutlined />,
       callBack: handleRefreshData,
@@ -199,7 +200,7 @@ const getHrTaskBarItems = ({
       scLocation: "HR"
     },
     {
-      tooltip: "Share",
+      tooltip: i18n.t("common:SHARE"),
       tutorialKey: "hr-report-share",
       icon: <HIIcon name="hi-share" />,
       callBack: handleShare,
@@ -208,7 +209,7 @@ const getHrTaskBarItems = ({
       scLocation: "HR"
     },
     {
-      tooltip: "Layout",
+      tooltip: i18n.t("reportTranslation:LAYOUT"),
       tutorialKey: "hr-layout",
       icon: <LayoutOutlined />,
       scText: "L",
@@ -217,24 +218,24 @@ const getHrTaskBarItems = ({
       ref: refs.dropDown,
       dropdown: [
         {
-          tooltip: "Metadata Shelf",
-          name: "Metadata Shelf",
+          tooltip: i18n.t("reportTranslation:METADATA_SHELF"),
+          name: i18n.t("reportTranslation:METADATA_SHELF"),
           icon: metadataShelf ? <CheckOutlined /> : null,
           callBack: toggleMetadataShelf,
           scText: "1",
           scLocation: "HR LY",
         },
         {
-          tooltip: "Tools Shelf ",
-          name: "Tools Shelf",
+          tooltip: i18n.t("reportTranslation:TOOLS_SHELF"),
+          name: i18n.t("reportTranslation:TOOLS_SHELF"),
           icon: toolsAreaShelf ? <CheckOutlined /> : null,
           callBack: () => toggleToolsAreaShelf(dispatch, toolsAreaShelfCb),
           scText: "2",
           scLocation: "HR LY",
         },
         {
-          tooltip: "Fields Shelf",
-          name: "Fields Shelf",
+          tooltip: i18n.t("reportTranslation:FIELDS_SHELF"),
+          name: i18n.t("reportTranslation:FIELDS_SHELF"),
           icon: fieldsAreaShelf ? <CheckOutlined /> : null,
           callBack: toggleFieldsAreaShelf,
           scText: "3",
@@ -243,7 +244,7 @@ const getHrTaskBarItems = ({
       ],
     },
     {
-      tooltip: "Preview",
+      tooltip: i18n.t("common:PREVIEW"),
       tutorialKey: "hr-preview",
       icon: <HIIcon color={preview ? "#1890ff" : "currentColor"} name="hi-preview" />,
       callBack: handlePreviewClick,
@@ -251,7 +252,7 @@ const getHrTaskBarItems = ({
       scLocation: "HR",
     },
     {
-      tooltip: "FullScreen",
+      tooltip: i18n.t("common:FULLSCREEN"),
       tutorialKey: "hr-presentation",
       icon: <FullscreenOutlined />,
       callBack: handleFullScreenClick,
@@ -259,7 +260,7 @@ const getHrTaskBarItems = ({
       scLocation: "HR",
     },
     {
-      tooltip: "Undo",
+      tooltip: i18n.t("common:UNDO"),
       tutorialKey: "hi-hreport-undo",
       dataTestId: "hi-hreport-undo-click",
       icon: <UndoOutlined style={hreportPast?.length ? { opacity: 1 } : { cursor: "not-allowed", opacity: 0.5 }} data-testid="hi-report-undo" className="taskbar-icon" />,
@@ -268,7 +269,7 @@ const getHrTaskBarItems = ({
       scLocation: "HR",
       shortCut: "Ctrl+Z"
     }, {
-      tooltip: "Redo",
+      tooltip: i18n.t("common:REDO"),
       tutorialKey: "hi-hreport-redo",
       dataTestId: "hi-hreport-redo-click",
       icon: <RedoOutlined style={hreportFuture?.length ? { opacity: 1 } : { cursor: "not-allowed", opacity: 0.5 }} data-testid="hi-report-redo" className="taskbar-icon" />,

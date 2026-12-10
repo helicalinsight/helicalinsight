@@ -25,33 +25,34 @@
     height: 30px;
 
     .field-heading {
-      border-right: 1px solid #ddd;
+      border-inline-end: 1px solid #ddd;
       width: 12%;
       height: 30px;
-      padding: 4px 4px 4px 3px;
+      padding-block: 4px;
+      padding-inline: 3px 4px;
       position: relative;
-      float: left;
+      float: inline-start;
       cursor: pointer;
 
       .canvas-fields-icon {
-        float: left;
-        margin-right: 3px;
+        float: inline-start;
+        margin-inline-end: 3px;
       }
 
       .field-heading-label {
-        float: left;
+        float: inline-start;
         width: 67%;
       }
 
       .canvas-fields-dropdown-icon {
-        float: right;
+        float: inline-end;
       }
     }
 
     .fields-list {
       overflow: hidden;
       width: 88%;
-      float: left;
+      float: inline-start;
       margin-top: 3px;
 
       .filter-rename-input {
@@ -75,7 +76,7 @@
     .scroll-items {
       position: absolute;
       bottom: 3px;
-      right: 0px;
+      inset-inline-end: 0px;
       background: #fff;
       cursor: pointer;
       display: none;
@@ -175,7 +176,7 @@
   }
 
   .CodeMirror-sizer {
-    // margin-left: 30px !important
+    // margin-inline-start: 30px !important
   }
 }
 
@@ -198,7 +199,7 @@
 
 .custom-column-chip {
   .custom-column-chip-icon {
-    margin-right: 7px;
+    margin-inline-end: 7px;
   }
 
   .custom-column-chip-placeholder {

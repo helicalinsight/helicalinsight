@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Route, Switch, useRouteMatch } from "react-router-dom";
 
 import { Row, Col, Switch as Toggler, Skeleton } from "antd";
@@ -11,6 +12,7 @@ import { appActions } from "../../../../../redux/actions";
 const { updateRoute } = appActions;
 
 const Middleware = () => {
+  const { t } = useTranslation();
   const middleWareData = useSelector((store) => store.admin.managementData);
   const dispatch = useDispatch();
   const [isMiddlewareClicked, setIsMiddlewareClicked] = useState(false);
@@ -45,7 +47,7 @@ const Middleware = () => {
           {middleWareData ? (
             <Row>
               <Col xs={24} md={7} lg={4}>
-                Disable
+                {t("admin:DISABLE")}
               </Col>
               <Col xs={10} md={7} lg={4}>
                 <Toggler
@@ -56,7 +58,7 @@ const Middleware = () => {
                 />
               </Col>
               <Col xs={24} md={7} lg={4}>
-                Enable
+                {t("admin:ENABLE")}
               </Col>
             </Row>
           ) : (
@@ -75,11 +77,7 @@ const Middleware = () => {
           </Col>
         ) : (
           <Col span={24} className="alert-info">
-            Helical Insight supports middleware such as Apache Drill to work with flat files (csv,
-            tsv, psv, json, parquet etc). You need to have separately installed Apache drill
-            software in same/different machine. Please make sure that the Apache Drill software is
-            up and running. Please Enable this button to integrate the middleware with Helical
-            Insight w.r.t Apache Drill installation.
+            {t("admin:MIDDLEWARE_INFO_DESCRIPTION")}
           </Col>
         )}
       </Row>
