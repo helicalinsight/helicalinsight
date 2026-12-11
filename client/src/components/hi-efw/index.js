@@ -3,8 +3,10 @@ import { Row, Col } from 'antd';
 import { getResources, getResources__test } from '../../base/service';
 import './index.scss'
 import { useDispatch } from 'react-redux'
+import { useTranslation } from 'react-i18next'
 
 const  HIEfwLoader = ({ dir = null, file = null, mode = 'dashboard' }) => {
+    const { t } = useTranslation()
     const dispatch = useDispatch()
     const [error, setError] = useState(false)
     const [loaded, setLoaded] = useState(false)
@@ -33,7 +35,7 @@ const  HIEfwLoader = ({ dir = null, file = null, mode = 'dashboard' }) => {
             <Row>
                 <Col span={24}>
                     {loaded && reportData && !error && <iframe className='hi-efw-viewer-iframe' srcDoc={reportData} />}
-                    {loaded && error && <div>Failed loading report - valid error to be shown here</div>}
+                    {loaded && error && <div>{t('fileBrowser:FAILED_LOADING_REPORT')}</div>}
                 </Col>
             </Row>
         </div>

@@ -13,6 +13,9 @@ import "./app-print.scss";
 import qs from "qs";
 import ErrorBoundry from "../errorBoundry/ErrorBoundry";
 import HIAxios from "./HiAxios";
+import I18nProvider from "../i18n/I18nProvider";
+import i18n from "../i18n";
+import { normalizeLanguage } from "../i18n/direction";
 
 var r = document.querySelector(":root");
 function LightenDarkenColor(col, amt) {
@@ -30,11 +33,21 @@ r.style.setProperty(
   LightenDarkenColor(mainColor, 40)
 );
 
-const App = ({ auth, report, baseURL, intial_hreport_state }) => {
+const App = ({ auth, report, baseURL, intial_hreport_state, locale }) => {
   const [isAuthDetailsCheck, setIsAuthDetailsCheck] = useState(false);
   const queryString = window.location.hash?.split("?")[1] || "";
   let parameters = qs.parse(queryString);
   let { authToken, ...rest } = parameters;
+
+  useEffect(() => {
+    const requestedLocale = locale || parameters?.locale || parameters?.lang;
+    if (requestedLocale) {
+      const normalized = normalizeLanguage(requestedLocale);
+      if (i18n.language !== normalized) {
+        i18n.changeLanguage(normalized);
+      }
+    }
+  }, [locale, parameters?.locale, parameters?.lang]);
   // if (authToken && authToken.startsWith("Bearer")) {
   //   auth = { type: "jwt", authToken: authToken, embedMode: false, rest };
   //   report = { dir: rest.dir, file: rest.file };
@@ -83,13 +96,15 @@ const App = ({ auth, report, baseURL, intial_hreport_state }) => {
   }, []);
 
   return isAuthDetailsCheck ? (
-    <DndProvider backend={HTML5Backend}>
-      <Provider store={store}>
-        <ErrorBoundry>
-          <HIRouter report={report} auth={auth} />
-        </ErrorBoundry>
-      </Provider>
-    </DndProvider>
+    <I18nProvider>
+      <DndProvider backend={HTML5Backend}>
+        <Provider store={store}>
+          <ErrorBoundry>
+            <HIRouter report={report} auth={auth} />
+          </ErrorBoundry>
+        </Provider>
+      </DndProvider>
+    </I18nProvider>
   ) : (
     <></>
   );

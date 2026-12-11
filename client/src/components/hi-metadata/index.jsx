@@ -2,6 +2,8 @@ import { Row } from 'antd';
 import React, { useEffect, useRef, useState } from 'react';
 import { Responsive, WidthProvider } from "react-grid-layout";
 import { useDispatch, useSelector, useStore } from "react-redux";
+import { useTranslation } from "react-i18next";
+import { mirrorGridLayoutsForRtl } from "../../i18n/direction";
 import { HIMetadatSidebar } from '../hi-sidebar/hi-metadataSidebar';
 import Editor from './components/editor/index';
 import { MetadataSection } from './components/metadata-section';
@@ -18,6 +20,7 @@ const ResponsiveGridLayout = WidthProvider(Responsive);
 // let cancleTimeoutId = '';
 
 function Metadata({ openFB, handleShare, filebrowserFor, setFilebrowserFor, saveType, onEditMetadata, isAlreadyFetched }) {
+    const { i18n } = useTranslation();
     const dispatch = useDispatch();
     const store = useStore()
     const getDataSourceServiceStatus = useSelector(state => state.metadata.present.dataFetchedFor.getDatasource, isEqual)
@@ -258,11 +261,37 @@ function Metadata({ openFB, handleShare, filebrowserFor, setFilebrowserFor, save
         margin: [0, 10],
         // useCSSTransforms:false
     }
+    const isRtl = i18n.dir() === "rtl";
+    const gridContainerRef = useRef(null);
+    const rglRef = useRef(null);
+    const lastContainerWidthRef = useRef(null);
+
+    useEffect(() => {
+        const node = gridContainerRef.current;
+        if (!node || typeof ResizeObserver === "undefined") return undefined;
+        const syncWidth = () => {
+            const nextWidth = node.clientWidth;
+            if (nextWidth > 0 && lastContainerWidthRef.current !== nextWidth) {
+                lastContainerWidthRef.current = nextWidth;
+                rglRef.current?.onWindowResize?.();
+            }
+        };
+        const observer = new ResizeObserver(syncWidth);
+        observer.observe(node);
+        const rafId = window.requestAnimationFrame(syncWidth);
+        return () => {
+            window.cancelAnimationFrame(rafId);
+            observer.disconnect();
+        };
+    }, [isRtl]);
+
     return (
-        <Row className="height100percent" onClick={() => { dispatch(metadataOutsideClicked(true)) }}>
+        <Row ref={gridContainerRef} className="height100percent" onClick={() => { dispatch(metadataOutsideClicked(true)) }}>
             <ResponsiveGridLayout
+                ref={rglRef}
                 {...layoutProps}
-                layouts={storedLayouts}
+                resizeHandles={isRtl ? ["sw"] : ["se"]}
+                layouts={mirrorGridLayoutsForRtl(storedLayouts, layoutProps.cols, isRtl)}
                 onLayoutChange={(layout) => {
                     if (!savedLayout)
                         setSavedLayout({ prev: undefined, current: layout });

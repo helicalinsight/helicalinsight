@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { AutoComplete, Dropdown, Input, Menu, Modal, Tag, Tooltip, Typography } from "antd";
 import {
@@ -27,6 +28,7 @@ import instantBI, {
   uriConfig,
 } from "../../../../../base/requests/instantbi.requests";
 import "./diagnostic-capabilities-panel.scss";
+import { getRtlPlacement } from "../../../../../i18n/direction";
 
 const { Paragraph } = Typography;
 
@@ -249,21 +251,24 @@ const normalizeUseEntry = (entry, idx, operationsByName = {}) => {
   };
 };
 
-const CAPABILITY_AI_CONTEXT_FIELDS = [
+const getCapabilityAiContextFields = (t) => [
   {
     fieldName: "description",
-    label: "Description",
-    placeholder: "Phrases that refer to this capability, e.g. travel spend review, cost investigation",
+    label: t("common:DESCRIPTION"),
+    tooltipLabel: "Description",
+    placeholder: t("agent:CAPABILITY_DESC_PLACEHOLDER"),
   },
   {
     fieldName: "instructions",
-    label: "Instructions",
-    placeholder: "How the semantic model should use this capability",
+    label: t("agent:INSTRUCTIONS"),
+    tooltipLabel: "Instructions",
+    placeholder: t("agent:CAPABILITY_INSTRUCTIONS_PLACEHOLDER"),
   },
   {
     fieldName: "example",
-    label: "Examples",
-    placeholder: "Question template, e.g. Why did travel cost rise?",
+    label: t("agent:EXAMPLES"),
+    tooltipLabel: "Examples",
+    placeholder: t("agent:CAPABILITY_EXAMPLES_PLACEHOLDER"),
   },
 ];
 
@@ -438,7 +443,7 @@ const strategyDetailRows = (op) =>
     .map(([key, value]) => [formatLabel(key), strategyDetailValue(value)]);
 
 /** Strategy details shown on hover. Dropped uses show the description only. */
-const operationTooltipTitle = (op, { descriptionOnly = false } = {}) => {
+const operationTooltipTitle = (op, { descriptionOnly = false, noneLabel = "None" } = {}) => {
   if (!op) return null;
   const description = strategyDetailValue(op.description);
   if (descriptionOnly) {
@@ -458,7 +463,7 @@ const operationTooltipTitle = (op, { descriptionOnly = false } = {}) => {
       {rows.map(([label, value]) => (
         <div key={label} className="diagnostic-operation-tooltip-row">
           <span className="diagnostic-operation-tooltip-label">{label}</span>
-          <span className="diagnostic-operation-tooltip-value">{value || "None"}</span>
+          <span className="diagnostic-operation-tooltip-value">{value || noneLabel}</span>
         </div>
       ))}
     </div>
@@ -525,6 +530,7 @@ const customOperationPayload = (operations = []) =>
   operations.map((entry) => normalizeCustomOperation(entry));
 
 function CapabilityNameMenu({ capability, onChangeAi, onDelete }) {
+  const { t } = useTranslation();
   const [openKey, setOpenKey] = useState(null);
   return (
     <Menu
@@ -538,10 +544,10 @@ function CapabilityNameMenu({ capability, onChangeAi, onDelete }) {
               onMouseDown={(event) => event.stopPropagation()}
             >
               <AgentAiContextTree
-                fields={CAPABILITY_AI_CONTEXT_FIELDS}
+                fields={getCapabilityAiContextFields(t)}
                 draft={aiDraftFromContext(capability.aiContext || emptyAiContext())}
                 onDraftChange={(next) => onChangeAi?.(aiContextFromDraft(next))}
-                clearFieldTooltip="Clear field values"
+                clearFieldTooltip={t("agent:CLEAR_FIELD_VALUES")}
                 openKey={openKey}
                 onOpenKeyChange={setOpenKey}
               />
@@ -552,7 +558,7 @@ function CapabilityNameMenu({ capability, onChangeAi, onDelete }) {
           key: "delete",
           label: (
             <span className="cube-bv-delete-menu-label">
-              <span className="cube-fields-menu-action-label">Delete</span>
+              <span className="cube-fields-menu-action-label">{t("common:DELETE")}</span>
             </span>
           ),
           onClick: ({ domEvent }) => {
@@ -566,6 +572,7 @@ function CapabilityNameMenu({ capability, onChangeAi, onDelete }) {
 }
 
 function StrategyNameList({ label, values = [], onChange }) {
+  const { t } = useTranslation();
   const [draft, setDraft] = useState("");
   const commitDraft = () => {
     const text = draft.trim();
@@ -597,7 +604,7 @@ function StrategyNameList({ label, values = [], onChange }) {
             size="small"
             bordered={false}
             value={draft}
-            placeholder={values.length ? "Add another input" : "Type an input name"}
+            placeholder={values.length ? t("agent:ADD_ANOTHER_INPUT") : t("agent:TYPE_INPUT_NAME")}
             onChange={(event) => setDraft(event.target.value)}
             onPressEnter={(event) => {
               event.preventDefault();
@@ -612,6 +619,7 @@ function StrategyNameList({ label, values = [], onChange }) {
 }
 
 function CustomStrategyMenu({ operation, onPatch, onDelete }) {
+  const { t } = useTranslation();
   const [openKey, setOpenKey] = useState(null);
   const textField = (fieldKey, label, value, onChange, placeholder) => (
     <AgentRightSubmenuTextField
@@ -619,7 +627,7 @@ function CustomStrategyMenu({ operation, onPatch, onDelete }) {
       label={label}
       value={value}
       placeholder={placeholder}
-      clearFieldTooltip="Clear field values"
+      clearFieldTooltip={t("agent:CLEAR_FIELD_VALUES")}
       openKey={openKey}
       onOpenKeyChange={setOpenKey}
       onChange={onChange}
@@ -633,37 +641,37 @@ function CustomStrategyMenu({ operation, onPatch, onDelete }) {
           key: "preconditions",
           label: textField(
             "preconditions",
-            "Preconditions",
+            t("agent:PRECONDITIONS"),
             listToText(operation.preconditions),
             (next) => onPatch({ preconditions: splitCommaList(next) }),
-            "What must be true before this strategy runs",
+            t("agent:PRECONDITIONS_PLACEHOLDER"),
           ),
         },
         {
           key: "limitations",
           label: textField(
             "limitations",
-            "Limitations",
+            t("agent:LIMITATIONS"),
             listToText(operation.limitations),
             (next) => onPatch({ limitations: splitCommaList(next) }),
-            "What this strategy does not cover",
+            t("agent:LIMITATIONS_PLACEHOLDER"),
           ),
         },
         {
           key: "outputFields",
           label: textField(
             "output-fields",
-            "Output fields",
+            t("agent:OUTPUT_FIELDS"),
             listToText(operation.outputFields),
             (next) => onPatch({ outputFields: splitCommaList(next) }),
-            "Fields this strategy returns",
+            t("agent:OUTPUT_FIELDS_PLACEHOLDER"),
           ),
         },
         {
           key: "execution",
           label: textField(
             "execution",
-            "Execution",
+            t("agent:EXECUTION"),
             operation.execution?.logic || "",
             (next) =>
               onPatch({
@@ -672,24 +680,24 @@ function CustomStrategyMenu({ operation, onPatch, onDelete }) {
                   logic: next,
                 },
               }),
-            "How the strategy is calculated",
+            t("agent:EXECUTION_PLACEHOLDER"),
           ),
         },
         {
           key: "visualizations",
           label: textField(
             "visualizations",
-            "Visualizations",
+            t("agent:VISUALIZATIONS"),
             listToText(operation.dashboardVisualizations),
             (next) => onPatch({ dashboardVisualizations: splitCommaList(next) }),
-            "Charts that fit this strategy",
+            t("agent:VISUALIZATIONS_PLACEHOLDER"),
           ),
         },
         {
           key: "delete",
           label: (
             <span className="cube-bv-delete-menu-label">
-              <span className="cube-fields-menu-action-label">Delete</span>
+              <span className="cube-fields-menu-action-label">{t("common:DELETE")}</span>
             </span>
           ),
           onClick: ({ domEvent }) => {
@@ -712,6 +720,7 @@ function DiagnosticInputSlot({
   onAppend,
   onRemove,
 }) {
+  const { t } = useTranslation();
   const [draft, setDraft] = useState("");
   const draftRef = useRef("");
   const selectingRef = useRef(false);
@@ -802,8 +811,8 @@ function DiagnosticInputSlot({
               bordered={false}
               placeholder={
                 values.length
-                  ? "Drop or type another"
-                  : `Drop field or type ${label}`
+                  ? t("agent:DROP_OR_TYPE_ANOTHER")
+                  : t("agent:DROP_FIELD_OR_TYPE", { label })
               }
             />
           </AutoComplete>
@@ -819,6 +828,7 @@ export function DiagnosticCapabilitiesPanel({
   onCustomOperationsChange,
   active = true,
 }) {
+  const { t, i18n } = useTranslation();
   const dispatch = useDispatch();
   const metadataTablesData = useSelector(
     (state) => state.agent?.metadataTablesData || {},
@@ -915,7 +925,7 @@ export function DiagnosticCapabilitiesPanel({
           setOperationsError(
             Array.isArray(payload.error)
               ? payload.error.join("; ")
-              : payload.error || "Failed to load analytical operations",
+              : payload.error || t("agent:FAILED_TO_LOAD_OPERATIONS"),
           );
         }
       },
@@ -925,7 +935,7 @@ export function DiagnosticCapabilitiesPanel({
         setInputTooltips({});
         setOperationsLoading(false);
         setOperationsError(
-          err?.message || "Failed to load analytical operations",
+          err?.message || t("agent:FAILED_TO_LOAD_OPERATIONS"),
         );
       },
     });
@@ -1261,7 +1271,7 @@ export function DiagnosticCapabilitiesPanel({
         trigger={["contextMenu"]}
         destroyPopupOnHide
       >
-        <Tooltip title={operationTooltipTitle(op)} {...strategyTooltipProps}>
+        <Tooltip title={operationTooltipTitle(op, { noneLabel: t("common:NONE") })} {...strategyTooltipProps}>
           <div className="business-view-context-trigger diagnostic-operation-item diagnostic-custom-strategy-row">
           <AimOutlined className="diagnostic-use-op-icon" />
           <span className="diagnostic-operation-name">
@@ -1270,7 +1280,7 @@ export function DiagnosticCapabilitiesPanel({
           <EditOutlined
             className="diagnostic-custom-strategy-edit"
             role="button"
-            aria-label={`Edit ${op.operation}`}
+            aria-label={t("agent:EDIT_ITEM", { name: op.operation })}
             onMouseDown={(event) => event.stopPropagation()}
             onClick={(event) => {
               event.stopPropagation();
@@ -1328,7 +1338,7 @@ export function DiagnosticCapabilitiesPanel({
             {isCollapsed ? <PlusOutlined /> : <MinusOutlined />}
           </span>
           <Dropdown
-            overlay={deleteOnlyMenu(() => removeUse(cap.key, useKey))}
+            overlay={deleteOnlyMenu(() => removeUse(cap.key, useKey), t("common:DELETE"))}
             trigger={["contextMenu"]}
           >
             <Tooltip
@@ -1339,7 +1349,7 @@ export function DiagnosticCapabilitiesPanel({
                 { descriptionOnly: true },
               )}
               {...strategyTooltipProps}
-              placement="right"
+              placement={getRtlPlacement("right", i18n.language)}
             >
               <span className="business-view-context-trigger business-view-agent-topic-hierarchy-name">
                 <AimOutlined className="diagnostic-use-op-icon" />
@@ -1393,7 +1403,7 @@ export function DiagnosticCapabilitiesPanel({
             {isCollapsed ? <CaretRightOutlined /> : <CaretDownOutlined />}
           </span>
           <Tooltip
-            title="Measures this capability investigates for a matching question."
+            title={t("agent:APPLICABLE_MEASURES_TOOLTIP")}
             placement="top"
           >
             <CalculatorOutlined className="business-view-type-icon business-view-type-icon--topic" />
@@ -1403,14 +1413,14 @@ export function DiagnosticCapabilitiesPanel({
             style={{ display: "inline-flex", alignItems: "center", gap: 6, flexWrap: "nowrap" }}
           >
             <span className="business-view-topic-title row-title">
-              Applicable Measures
+              {t("agent:APPLICABLE_MEASURES")}
             </span>
-            <Tooltip title="Add applicable measure" placement="top">
+            <Tooltip title={t("agent:ADD_APPLICABLE_MEASURE")} placement="top">
               <span
                 className="business-view-action-btn business-view-action-btn--primary business-view-add-topic-beside-edit"
                 role="button"
                 tabIndex={0}
-                aria-label="Add applicable measure"
+                aria-label={t("agent:ADD_APPLICABLE_MEASURE")}
                 onClick={(e) => {
                   e.stopPropagation();
                   openAddInput(cap, "applicableTo");
@@ -1420,7 +1430,7 @@ export function DiagnosticCapabilitiesPanel({
               </span>
             </Tooltip>
             <Tooltip
-              title="Measures this capability investigates for a matching question."
+              title={t("agent:APPLICABLE_MEASURES_TOOLTIP")}
               placement="top"
             >
               <InfoCircleOutlined className="cube-info-icon" />
@@ -1430,14 +1440,14 @@ export function DiagnosticCapabilitiesPanel({
         {!isCollapsed && (
           <div
             className="business-view-agent-topic-fields"
-            style={{ display: "flex", flexDirection: "column", gap: 2, paddingLeft: 20 }}
+            style={{ display: "flex", flexDirection: "column", gap: 2, paddingInlineStart: 20 }}
           >
             {addInputFor === sectionKey ? (
               <div className="diagnostic-add-input">
                 <Input
                   size="small"
                   autoFocus
-                  placeholder="Measure name, press Enter"
+                  placeholder={t("agent:MEASURE_NAME_ENTER_PLACEHOLDER")}
                   onPressEnter={(e) => {
                     addApplicableMeasure(cap.key, e.target.value);
                     setAddInputFor(null);
@@ -1449,14 +1459,15 @@ export function DiagnosticCapabilitiesPanel({
             ) : null}
             {names.length === 0 ? (
               <p className="business-view-agent-topic-fields-empty">
-                Drop applicable measures here
+                {t("agent:DROP_APPLICABLE_MEASURES_HERE")}
               </p>
             ) : (
               names.map((name) => (
                 <div key={name} className="business-view-agent-topic-field-row">
                   <Dropdown
-                    overlay={deleteOnlyMenu(() =>
-                      removeApplicableMeasure(cap.key, name),
+                    overlay={deleteOnlyMenu(
+                      () => removeApplicableMeasure(cap.key, name),
+                      t("common:DELETE"),
                     )}
                     trigger={["contextMenu"]}
                   >
@@ -1472,12 +1483,12 @@ export function DiagnosticCapabilitiesPanel({
                           margin: 0,
                         }}
                         editable={{
-                          tooltip: "Edit",
+                          tooltip: t("common:EDIT"),
                           text: name,
                           icon: (
                             <EditOutlined
                               role="button"
-                              aria-label={`Edit ${name}`}
+                              aria-label={t("agent:EDIT_ITEM", { name })}
                             />
                           ),
                           onChange: (val) =>
@@ -1527,7 +1538,7 @@ export function DiagnosticCapabilitiesPanel({
             {isCollapsed ? <CaretRightOutlined /> : <CaretDownOutlined />}
           </span>
           <Tooltip
-            title="Analytical strategies applied to those measures."
+            title={t("agent:USES_TOOLTIP")}
             placement="top"
           >
             <BranchesOutlined className="business-view-type-icon business-view-type-icon--topic" />
@@ -1536,9 +1547,9 @@ export function DiagnosticCapabilitiesPanel({
             className="business-view-entry-label business-view-entry-label--with-add"
             style={{ display: "inline-flex", alignItems: "center", gap: 6, flexWrap: "nowrap" }}
           >
-            <span className="business-view-topic-title row-title">Uses</span>
+            <span className="business-view-topic-title row-title">{t("agent:USES")}</span>
             <Tooltip
-              title="Analytical strategies applied to those measures."
+              title={t("agent:USES_TOOLTIP")}
               placement="top"
             >
               <InfoCircleOutlined className="cube-info-icon" />
@@ -1548,11 +1559,11 @@ export function DiagnosticCapabilitiesPanel({
         {!isCollapsed && (
           <div
             className="business-view-agent-topic-fields"
-            style={{ display: "flex", flexDirection: "column", gap: 2, paddingLeft: 20 }}
+            style={{ display: "flex", flexDirection: "column", gap: 2, paddingInlineStart: 20 }}
           >
             {(cap.uses || []).length === 0 ? (
               <p className="business-view-agent-topic-fields-empty">
-                Drop analytical operations here
+                {t("agent:DROP_ANALYTICAL_OPERATIONS_HERE")}
               </p>
             ) : (
               (cap.uses || []).map((useEntry) => renderUseRow(cap, useEntry))
@@ -1566,12 +1577,12 @@ export function DiagnosticCapabilitiesPanel({
   return (
     <div className="business-view-hierarchy diagnostic-business-hierarchy">
       <div className="cube-business-view-toolbar">
-        <Tooltip title="Add capability" placement="left">
+        <Tooltip title={t("agent:ADD_CAPABILITY")} placement={getRtlPlacement("left", i18n.language)}>
           <span
             className="business-view-action-btn business-view-action-btn--primary cube-bv-toolbar-action"
             role="button"
             tabIndex={0}
-            aria-label="Add capability"
+            aria-label={t("agent:ADD_CAPABILITY")}
             onClick={handleAddCapability}
           >
             <PlusOutlined className="cube-add-metric-icon" />
@@ -1584,12 +1595,10 @@ export function DiagnosticCapabilitiesPanel({
         {capabilities.length === 0 ? (
           <div className="business-view-empty">
             <p className="business-view-empty-title">
-              Diagnostics plans the analytical answer
+              {t("agent:DIAGNOSTICS_EMPTY_TITLE")}
             </p>
             <p className="business-view-empty-desc">
-              Each capability has a name, applicable measures, and strategies
-              it uses. Drag a strategy into Uses to configure its inputs.
-              Click + to add a capability.
+              {t("agent:DIAGNOSTICS_EMPTY_DESC")}
             </p>
           </div>
         ) : (
@@ -1628,7 +1637,7 @@ export function DiagnosticCapabilitiesPanel({
                       )}
                     </span>
                     <Tooltip
-                      title="Names the investigation this capability runs when a question matches."
+                      title={t("agent:CAPABILITY_NAME_TOOLTIP")}
                       placement="top"
                     >
                       <AppstoreOutlined
@@ -1673,7 +1682,7 @@ export function DiagnosticCapabilitiesPanel({
                               padding: 0,
                             }}
                             editable={{
-                              tooltip: "Edit capability name",
+                              tooltip: t("agent:EDIT_CAPABILITY_NAME"),
                               text: cap.capability,
                               icon: <EditOutlined role="button" />,
                               onChange: (val) => {
@@ -1693,7 +1702,7 @@ export function DiagnosticCapabilitiesPanel({
                         </span>
                       </Dropdown>
                       <Tooltip
-                        title="Names the investigation this capability runs when a question matches."
+                        title={t("agent:CAPABILITY_NAME_TOOLTIP")}
                         placement="top"
                       >
                         <InfoCircleOutlined className="cube-info-icon" />
@@ -1708,7 +1717,7 @@ export function DiagnosticCapabilitiesPanel({
                         display: "flex",
                         flexDirection: "column",
                         gap: 4,
-                        paddingLeft: 20,
+                        paddingInlineStart: 20,
                       }}
                     >
                       {renderApplicableSection(cap)}
@@ -1724,7 +1733,7 @@ export function DiagnosticCapabilitiesPanel({
           <div className="diagnostic-operations-catalog-header">
             <ExperimentOutlined />
             <span className="diagnostic-operations-catalog-title">
-              Analytical Operations
+              {t("agent:ANALYTICAL_OPERATIONS")}
             </span>
             <Dropdown
               trigger={["click"]}
@@ -1739,18 +1748,18 @@ export function DiagnosticCapabilitiesPanel({
                     size="small"
                     allowClear
                     autoFocus
-                    placeholder="Search strategy"
+                    placeholder={t("agent:SEARCH_STRATEGY")}
                     value={operationFilter}
                     onChange={(event) => setOperationFilter(event.target.value)}
                   />
                 </div>
               }
             >
-              <Tooltip title="Search strategy" placement="left">
+              <Tooltip title={t("agent:SEARCH_STRATEGY")} placement={getRtlPlacement("left", i18n.language)}>
                 <span
                   role="button"
                   tabIndex={0}
-                  aria-label="Search strategy"
+                  aria-label={t("agent:SEARCH_STRATEGY")}
                   className={`ant-table-filter-trigger diagnostic-operations-filter-trigger${
                     operationFilter.trim() ? " active" : ""
                   }`}
@@ -1759,12 +1768,12 @@ export function DiagnosticCapabilitiesPanel({
                 </span>
               </Tooltip>
             </Dropdown>
-            <Tooltip title="Add custom strategy" placement="left">
+            <Tooltip title={t("agent:ADD_CUSTOM_STRATEGY")} placement={getRtlPlacement("left", i18n.language)}>
               <span
                 className="business-view-action-btn"
                 role="button"
                 tabIndex={0}
-                aria-label="Add custom strategy"
+                aria-label={t("agent:ADD_CUSTOM_STRATEGY")}
                 onClick={(event) => {
                   event.stopPropagation();
                   addCustomStrategy();
@@ -1794,7 +1803,7 @@ export function DiagnosticCapabilitiesPanel({
                         <CaretRightOutlined />
                       )}
                     </span>
-                    Custom
+                    {t("common:CUSTOM")}
                   </div>
                   {categoryIsOpen("custom") ? (
                     <div className="diagnostic-operation-group-items">
@@ -1831,7 +1840,7 @@ export function DiagnosticCapabilitiesPanel({
                               operation={op}
                             >
                               <Tooltip
-                                title={operationTooltipTitle(op)}
+                                title={operationTooltipTitle(op, { noneLabel: t("common:NONE") })}
                                 {...strategyTooltipProps}
                               >
                                 <div className="diagnostic-operation-item">
@@ -1848,11 +1857,11 @@ export function DiagnosticCapabilitiesPanel({
                   );
                 })}
               {operationsLoading ? (
-                <p className="business-view-agent-topic-fields-empty">Loading…</p>
+                <p className="business-view-agent-topic-fields-empty">{t("common:LOADING")}</p>
               ) : null}
               {!operationsLoading && !filteredOperations.length ? (
                 <p className="business-view-agent-topic-fields-empty">
-                  No operations found
+                  {t("agent:NO_OPERATIONS_FOUND")}
                 </p>
               ) : null}
             </div>
@@ -1861,12 +1870,15 @@ export function DiagnosticCapabilitiesPanel({
       </div>
       <Modal
         title={
-          customStrategyDraft?.isNew ? "Add custom strategy" : "Edit custom strategy"
+          customStrategyDraft?.isNew
+            ? t("agent:ADD_CUSTOM_STRATEGY")
+            : t("agent:EDIT_CUSTOM_STRATEGY")
         }
         visible={Boolean(customStrategyDraft)}
         onCancel={() => setCustomStrategyDraft(null)}
         onOk={saveCustomStrategy}
-        okText="Save"
+        okText={t("common:SAVE")}
+        cancelText={t("common:CANCEL")}
         okButtonProps={{
           disabled: !String(customStrategyDraft?.operation || "").trim(),
         }}
@@ -1876,10 +1888,10 @@ export function DiagnosticCapabilitiesPanel({
         {customStrategyDraft ? (
           <div className="diagnostic-custom-strategy-modal">
             <label className="diagnostic-custom-strategy-field">
-              <span>Name</span>
+              <span>{t("common:NAME")}</span>
               <Input
                 value={customStrategyDraft.operation}
-                placeholder="Strategy name"
+                placeholder={t("agent:STRATEGY_NAME_PLACEHOLDER")}
                 onChange={(event) =>
                   setCustomStrategyDraft((prev) =>
                     prev ? { ...prev, operation: event.target.value } : prev,
@@ -1888,11 +1900,11 @@ export function DiagnosticCapabilitiesPanel({
               />
             </label>
             <label className="diagnostic-custom-strategy-field">
-              <span>Description</span>
+              <span>{t("common:DESCRIPTION")}</span>
               <Input.TextArea
                 autoSize={{ minRows: 3, maxRows: 6 }}
                 value={customStrategyDraft.description}
-                placeholder="What this strategy answers"
+                placeholder={t("agent:STRATEGY_DESC_PLACEHOLDER")}
                 onChange={(event) =>
                   setCustomStrategyDraft((prev) =>
                     prev ? { ...prev, description: event.target.value } : prev,
@@ -1901,7 +1913,7 @@ export function DiagnosticCapabilitiesPanel({
               />
             </label>
             <StrategyNameList
-              label="Inputs"
+              label={t("agent:INPUTS")}
               values={customStrategyDraft.inputs}
               onChange={(inputs) =>
                 setCustomStrategyDraft((prev) =>

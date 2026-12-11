@@ -1,4 +1,5 @@
 import React, { useState, useRef, useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Table,
   Typography,
@@ -53,6 +54,7 @@ import { formats, rgbaToHex, toolbarOptions } from "./utils/react-quill-configur
 import { useDispatch, useSelector } from "react-redux";
 import { setShowMoreIcons } from "../../../redux/actions/property-pane.actions";
 import JsDrawer from "../../hi-dashboard-designer/components/js-drawer.jsx";
+import { getRtlPlacement } from "../../../i18n/direction";
 
 dayjs.extend(customParseFormat)
 
@@ -62,6 +64,7 @@ const { Option } = Select;
 const { TextArea } = Input;
 
 const HIPropertyPane = (props) => {
+  const { t, i18n } = useTranslation();
   let {
     items,
     group,
@@ -177,7 +180,7 @@ const HIPropertyPane = (props) => {
       return (<div>
         {menu}
         <div style={{ padding: '3px', color: showMoreCardIcons ? "blue" : "gray", textAlign: 'center', cursor: "pointer", }} onClick={onShowMoreClick}>
-          Show More
+          {t("common:SHOW_MORE")}
         </div>
       </div>)
     }
@@ -290,7 +293,7 @@ const HIPropertyPane = (props) => {
               return <Option key={item?.key} value={item?.key}>
                 <Tooltip
                   title={record?.dropdownTooltipEnabled ? item?.label : item?.tooltip}
-                  placement="left"
+                  placement={getRtlPlacement("left", i18n.language)}
                 >
                   {(item?.space && selecteDropdownOpen) ? spaces : null}
                   {item?.label}
@@ -361,7 +364,7 @@ const HIPropertyPane = (props) => {
       case "ColorPicker": {
         let presetColors = ['#FFFFFF', '#D0021B', '#F5A623', '#F8E71C', '#8B572A', '#7ED321', '#417505', '#BD10E0', '#9013FE', '#4A90E2', '#50E3C2', '#B8E986', '#000000', '#4A4A4A', '#9B9B9B'];
         if (record?.remove) {
-          presetColors.push({ color: '#fafafa', title: "None" });
+          presetColors.push({ color: '#fafafa', title: t("common:NONE") });
         }
         const isValidColor = record?.value && ('r' in record.value && 'g' in record.value && 'b' in record.value);
         return (
@@ -413,7 +416,7 @@ const HIPropertyPane = (props) => {
                   B:${record.value?.b}
                   A:${record.value?.a} `}
                     </span>
-                  </Tooltip> : <span className="hi-color-picker-text">None</span>}
+                  </Tooltip> : <span className="hi-color-picker-text">{t("common:NONE")}</span>}
                 </Button>
               </Col>
             </Row>
@@ -427,7 +430,7 @@ const HIPropertyPane = (props) => {
               size={record.size ? record.size : "small"}
               icon={<UploadOutlined />}
             >
-              Click to Upload
+              {t("settings:CLICK_TO_UPLOAD")}
             </Button>
           </Upload>
         );
@@ -467,7 +470,7 @@ const HIPropertyPane = (props) => {
               }}
               disabled={record.disabled ?? false}
             />
-            {record.showWarning ? <Tooltip title={record?.warningMessage} placement="left"><WarningOutlined style={{ color: "orange", marginLeft: 8 }} /></Tooltip> : null}
+            {record.showWarning ? <Tooltip title={record?.warningMessage} placement={getRtlPlacement("left", i18n.language)}><WarningOutlined style={{ color: "orange", marginInlineStart: 8 }} /></Tooltip> : null}
           </>
         );
       case "TextEditor":
@@ -545,10 +548,11 @@ const HIPropertyPane = (props) => {
           </div>
         );
       case "MultipleColorPicker": {
-        let presetColors = ['#FFFFFF', '#D0021B', '#F5A623', '#F8E71C', '#8B572A', '#7ED321', '#417505', '#BD10E0', '#9013FE', '#4A90E2', '#50E3C2', '#B8E986', '#000000', '#4A4A4A', { color: 'transparent', title: 'OK' }];
-        let node = document.querySelector('[title="OK"]');
+        const okLabel = t("common:OK");
+        let presetColors = ['#FFFFFF', '#D0021B', '#F5A623', '#F8E71C', '#8B572A', '#7ED321', '#417505', '#BD10E0', '#9013FE', '#4A90E2', '#50E3C2', '#B8E986', '#000000', '#4A4A4A', { color: 'transparent', title: okLabel }];
+        let node = document.querySelector(`[title="${okLabel}"]`);
         if (node) {
-          node.innerText = "OK";
+          node.innerText = okLabel;
           node.style.width = 'max-content';
           node.style.height = '125%';
           node.style.padding = '0 12px';
@@ -624,7 +628,7 @@ const HIPropertyPane = (props) => {
             icon={record?.icon || null}
             disabled={record?.disabled || false}
             >
-            <Tooltip title={record.tooltip} placement="left">{record?.title || ''}</Tooltip>
+            <Tooltip title={record.tooltip} placement={getRtlPlacement("left", i18n.language)}>{record?.title || ''}</Tooltip>
 
           </Button>
         )
@@ -636,7 +640,7 @@ const HIPropertyPane = (props) => {
 
   const columns = [
     {
-      title: "Name",
+      title: t("common:NAME"),
       dataIndex: "label",
       key: "name",
       ellipsis: true,
@@ -646,7 +650,7 @@ const HIPropertyPane = (props) => {
           <>
             <Tooltip
               title={record?.tooltip ? record.tooltip : text}
-              placement="topLeft"
+              placement={getRtlPlacement("topLeft", i18n.language)}
             >
               <Text strong>
                 {text}
@@ -659,7 +663,7 @@ const HIPropertyPane = (props) => {
       },
     },
     {
-      title: "Value",
+      title: t("common:VALUE"),
       // ellipsis: true,
       dataIndex: "elementType",
       key: "value",
@@ -785,7 +789,7 @@ const HIPropertyPane = (props) => {
             {currentInfoItem && (
               <Col span={8}>
                 <Tooltip
-                  placement="leftBottom"
+                  placement={getRtlPlacement("leftBottom", i18n.language)}
                   title={
                     <Row>
                       {currentInfoItem?.infos.map((info, index) => (
@@ -810,8 +814,8 @@ const HIPropertyPane = (props) => {
               span={currentInfoItem ? 8 : 12}
             >
               <Tooltip
-                placement="leftBottom"
-                title="Sort properties by name">
+                placement={getRtlPlacement("leftBottom", i18n.language)}
+                title={t("settings:SORT_PROPERTIES_BY_NAME")}>
                 <Button
                   onClick={() => {
                     sortingFunc();
@@ -842,12 +846,12 @@ const HIPropertyPane = (props) => {
                 id="hi-popover-padding-0"
                 content={
                   <Input
-                    placeholder="Search..."
+                    placeholder={t("common:SEARCH_PLACEHOLDER")}
                     allowClear
                     onChange={(e) => setSearchTerm(e.target.value)}
                   />
                 }
-                placement="leftBottom"
+                placement={getRtlPlacement("leftBottom", i18n.language)}
                 trigger="click"
               >
                 <Button
@@ -860,8 +864,8 @@ const HIPropertyPane = (props) => {
                   icon={
                     <ShortCutText text={search?.text} scLocation={search?.scLocation}>
                       <Tooltip
-                        placement="leftBottom"
-                        title="Search">
+                        placement={getRtlPlacement("leftBottom", i18n.language)}
+                        title={t("common:SEARCH")}>
                         <SearchOutlined
                           className={
                             searchTerm ? "hi-icon hi-selected" : "hi-icon"
@@ -912,7 +916,7 @@ const HIPropertyPane = (props) => {
         <Col>
           {props.showApply ? (
             <ShortCutText text={apply?.text} scLocation={apply?.scLocation} isButton={true}>
-              <Tooltip title="The apply button saves the current values of the properties and updates the display accordingly." >
+              <Tooltip title={t("settings:PROPERTY_PANE_APPLY_TOOLTIP")} >
 
                 <Button
                   onClick={() => {
@@ -923,7 +927,7 @@ const HIPropertyPane = (props) => {
                   ref={apply?.ref && apply.ref}
                   type="primary"
                 >
-                  Apply
+                  {t("common:APPLY")}
                 </Button>
               </Tooltip>
 
@@ -933,8 +937,8 @@ const HIPropertyPane = (props) => {
         <Col>
           <ShortCutText text={reset?.text} scLocation={reset?.scLocation} isButton={true}>
             <Tooltip
-              placement="topLeft"
-              title="The reset button discards any changes made to the properties and restores them to their applied state. Be cautious while doing this as you may lose some important data."
+              placement={getRtlPlacement("topLeft", i18n.language)}
+              title={t("settings:PROPERTY_PANE_RESET_TOOLTIP")}
             >
 
               <Button
@@ -944,7 +948,7 @@ const HIPropertyPane = (props) => {
                 }}
                 ref={reset?.ref && reset.ref}
               >
-                Reset
+                {t("common:RESET")}
               </Button>
             </Tooltip>
 

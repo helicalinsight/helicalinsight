@@ -3,6 +3,7 @@ import {
 } from "@ant-design/flowchart";
 import { Drawer } from 'antd';
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { useDispatch } from "react-redux";
 import { getCellsFromCrosstab } from "../utils";
 import CalculationProperties from "./calculationProperties";
@@ -16,6 +17,7 @@ import ParameterProperties from "./parameterProperties";
 import TableOutlineProperties from "./TableOutlineProperties";
 import TableStyles from "./tableStyles";
 import ConditionalStyles from "./conditionalStyles";
+import { getRtlPlacement } from "../../../../../i18n/direction";
 const Wrapper = ({ children }) => {
     return (
         <div className="property-wrapper xflow-json-schema-form-body">
@@ -23,7 +25,7 @@ const Wrapper = ({ children }) => {
         </div>
     )
 }
-const resolveActivePanel = (data = {}) => {
+const resolveActivePanel = (data = {}, t) => {
     const {
         selectedCells = [],
         selectedNodes = [],
@@ -39,22 +41,23 @@ const resolveActivePanel = (data = {}) => {
         selectedConditionalStyle = []
     } = data;
 
-    if (selectedCells.length) return { active: "cell", title: "Cell Properties" };
-    if (selectedNodes.length) return { active: "element", title: "Property Pane" };
-    if (outlineDsSelectedField) return { active: "dsField", title: "Field Properties" };
-    if (selectedTable) return { active: "table", title: "Table" };
-    if (selectedCalculation.length) return { active: "calculation", title: "Calculation" };
-    if (selectedGroup.length) return { active: "group", title: "Group" };
-    if (selectedParameter.length) return { active: "parameter", title: "Parameter" };
-    if (selectedStyle.length) return { active: "styles", title: "Styles" };
-    if (selectedCTGroup.length) return { active: "ctGroup", title: "Crosstab Group" };
-    if (selectedCTMeasure.length) return { active: "ctMeasure", title: "Crosstab Measure" };
-    if (selectedCrosstab) return { active: "table", title: "Crosstab" };
-    if (selectedConditionalStyle.length) return { active: "conditionalStyles", title: "Conditional Styles" };
-    return { active: "default", title: "Property Pane" };
+    if (selectedCells.length) return { active: "cell", title: t("cannedReports:CELL_PROPERTIES") };
+    if (selectedNodes.length) return { active: "element", title: t("cannedReports:PROPERTY_PANE") };
+    if (outlineDsSelectedField) return { active: "dsField", title: t("cannedReports:FIELD_PROPERTIES") };
+    if (selectedTable) return { active: "table", title: t("cannedReports:TABLE") };
+    if (selectedCalculation.length) return { active: "calculation", title: t("cannedReports:CALCULATION") };
+    if (selectedGroup.length) return { active: "group", title: t("common:GROUP") };
+    if (selectedParameter.length) return { active: "parameter", title: t("cannedReports:PARAMETER") };
+    if (selectedStyle.length) return { active: "styles", title: t("cannedReports:STYLES") };
+    if (selectedCTGroup.length) return { active: "ctGroup", title: t("cannedReports:CROSSTAB_GROUP") };
+    if (selectedCTMeasure.length) return { active: "ctMeasure", title: t("cannedReports:CROSSTAB_MEASURE") };
+    if (selectedCrosstab) return { active: "table", title: t("cannedReports:CROSSTAB") };
+    if (selectedConditionalStyle.length) return { active: "conditionalStyles", title: t("cannedReports:CONDITIONAL_STYLES") };
+    return { active: "default", title: t("cannedReports:PROPERTY_PANE") };
 }
 
 const SidebarPanel = (props = {}) => {
+    const { t, i18n } = useTranslation();
     const {
         open,
         onClose = () => { },
@@ -84,7 +87,7 @@ const SidebarPanel = (props = {}) => {
     const isCrosstab = category === "crosstabv2"
     const dispatch = useDispatch()
 
-    const { active, title } = useMemo(() => resolveActivePanel(data), [data]);
+    const { active, title } = useMemo(() => resolveActivePanel(data, t), [data, t]);
 
     const renderActivePanel = () => {
         if (!open) return null;
@@ -246,14 +249,14 @@ const SidebarPanel = (props = {}) => {
     return (
         <Drawer
             title={title}
-            placement="right"
+            placement={getRtlPlacement("right", i18n.language)}
             closable={true}
             onClose={onClose}
             open={open}
             getContainer={false}
             style={{
                 position: 'fixed',
-                right: 25,
+                insetInlineEnd: 25,
                 top: 40,
             }}
             mask={false}

@@ -2,7 +2,7 @@
 
 .ibm-root {
   color: $hi-text-color;
-  padding-right: 10px;
+  padding-inline-end: 10px;
   box-sizing: border-box;
 }
 
@@ -70,7 +70,7 @@
 .ibm-pills-measure {
   position: absolute;
   top: 0;
-  left: 0;
+  inset-inline-start: 0;
   visibility: hidden;
   pointer-events: none;
   height: 0;
@@ -122,7 +122,7 @@
 .ibm-reason-measure {
   position: absolute;
   top: 0;
-  left: 0;
+  inset-inline-start: 0;
   visibility: hidden;
   pointer-events: none;
   height: 0;
@@ -200,7 +200,7 @@
 
 .ibm-show-more {
   flex-shrink: 0;
-  margin-left: auto;
+  margin-inline-start: auto;
   padding: 0;
   border: none;
   background: none;
@@ -236,7 +236,7 @@
 
 // Refactored the semantic block for Slash: one field per line so words are not split across two columns.
 .ibm-root--stack {
-  padding-right: 0;
+  padding-inline-end: 0;
 
   .ibm-pair-row {
     grid-template-columns: 1fr;

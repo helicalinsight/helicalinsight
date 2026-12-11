@@ -1,6 +1,7 @@
 import { Tooltip, Modal, Typography } from "antd";
 import { TableOutlined } from "@ant-design/icons";
 import React, { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { appActions, fileBrowserActions } from "../../../redux/actions";
 import { HIFileBrowser } from "../../hi-fileBrowser/hi-fileBrowser";
@@ -19,6 +20,7 @@ import "./agent-sidebar.scss";
 const { Text } = Typography;
 
 export function AgentMetadataShelf({ urlObj = {}, className = "", ...props }) {
+  const { t } = useTranslation();
   const agentState = useSelector((store) => store.agent);
   const { metadataTablesData, metadataDetails } = agentState;
   const { fileName, path } = metadataDetails;
@@ -185,7 +187,7 @@ export function AgentMetadataShelf({ urlObj = {}, className = "", ...props }) {
         {
           icon: <TableOutlined/>,
           id: "use",
-          name: "Use This Metadata",
+          name: t("agent:USE_THIS_METADATA"),
           types: ["file"],
           extensions: ["metadata"],
           disabled: false,
@@ -220,8 +222,8 @@ export function AgentMetadataShelf({ urlObj = {}, className = "", ...props }) {
       <div className="agent-sidebar-shell">
         <TutorialInfo elementKey="hi-agent-metadata-shelf">
           <div className="hi-instant-bi-info-container">
-            <div type="secondary" style={{ whiteSpace: "nowrap", marginRight: 4 }}>
-              Metadata:{" "}
+            <div type="secondary" style={{ whiteSpace: "nowrap", marginInlineEnd: 4 }}>
+              {t("agent:METADATA_LABEL")}:{" "}
             </div>
             <Tooltip
               title={`${metadataDetails?.path || ""}/${
@@ -266,7 +268,12 @@ export function AgentMetadataShelf({ urlObj = {}, className = "", ...props }) {
         />
       )}
       <Modal
-        title={`Open another ${pendingEditRecord ? "model" : "metadata"} file?`}        open={metadataChangeModalVisible}
+        title={
+          pendingEditRecord
+            ? t("agent:OPEN_ANOTHER_MODEL_TITLE")
+            : t("agent:OPEN_ANOTHER_METADATA_TITLE")
+        }
+        open={metadataChangeModalVisible}
         onOk={handleMetadataModalOkClick}
         onCancel={() => {
           setMetadataToBeChanged(null);
@@ -275,7 +282,9 @@ export function AgentMetadataShelf({ urlObj = {}, className = "", ...props }) {
         }}
       >
         <Text>
-          {`Are you sure you want to open another ${pendingEditRecord ? "model" : "metadata"} file? All your changes will be lost.`}
+          {pendingEditRecord
+            ? t("agent:OPEN_ANOTHER_MODEL_CONFIRM")
+            : t("agent:OPEN_ANOTHER_METADATA_CONFIRM")}
         </Text>
       </Modal>
     </div>

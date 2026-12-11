@@ -1,7 +1,9 @@
 import { Checkbox } from "antd";
+import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 
 export default function NodeImage({ SelectField, getLabel, onPropertyChange, nodeValues, groupOptions }) {
+    const { t } = useTranslation();
     const HcrPropertiesConfiguration = useSelector(state => state.cannedReports.present?.hCROldConfigurations?.HcrPropertiesConfiguration || {});
     const { tooltipInfo = {} } = HcrPropertiesConfiguration || {};
     const { tooltip_fillImage, tooltip_styleNameReference, tooltip_scaleImage, tooltip_onErrorType, tooltip_isLazy, tooltip_isUsingCache, tooltip_evalTime, tooltip_evalGroupName } = tooltipInfo || {};
@@ -13,47 +15,47 @@ export default function NodeImage({ SelectField, getLabel, onPropertyChange, nod
     const customStyles = [...(pageStyles?.options || []), ...(tableStyles || [])];
 
     const selectTypes = [{
-        title: "Fill",
+        title: t("cannedReports:FILL"),
         options: fill,
         key: "fillType",
         tooltip: tooltip_fillImage
     }, {
-        title: "Scale Image",
+        title: t("cannedReports:SCALE_IMAGE"),
         options: scaleImage,
         key: 'scaleImage',
         tooltip: tooltip_scaleImage
     }, {
-        title: "On Error Type",
+        title: t("cannedReports:ON_ERROR_TYPE"),
         options: onErrorType,
         key: 'onErrorType',
         tooltip: tooltip_onErrorType
     }, {
-        title: "Style Name",
+        title: t("cannedReports:STYLE_NAME"),
         options: ["None", ...(customStyles.map((ele) => ele.styleName) || [])],
         key: 'styleName',
         tooltip: tooltip_styleNameReference
     },
     {
-        title: "Eval Time",
+        title: t("cannedReports:EVAL_TIME"),
         options: evaluationTime,
         key: "evalTime",
         tooltip: tooltip_evalTime,
     },
     {
         key: "evalGroup",
-        title: "Eval Group",
+        title: t("cannedReports:EVAL_GROUP"),
         options: nodeValues.evalTime === "Group" ? (groupOptions || []) : [],
         tooltip: tooltip_evalGroupName,
     }];
 
     const checkOptions = [
         {
-            label: 'Is lazy',
+            label: t('cannedReports:IS_LAZY'),
             key: 'isLazy',
             tooltip: tooltip_isLazy
         },
         {
-            label: 'Is using cache',
+            label: t('cannedReports:IS_USING_CACHE'),
             key: 'isUsingCache',
             tooltip: tooltip_isUsingCache
         },
@@ -107,7 +109,7 @@ export default function NodeImage({ SelectField, getLabel, onPropertyChange, nod
         </div>
         {checkOptions.map(ele => {
             return <div>
-                <Checkbox style={{ marginLeft: 0 }} onChange={(e) => { onChange(e.target.checked, ele.key) }} checked={nodeValues[ele.key]}>
+                <Checkbox style={{ marginInlineStart: 0 }} onChange={(e) => { onChange(e.target.checked, ele.key) }} checked={nodeValues[ele.key]}>
                     {getLabel({ label: ele.label, tooltip: ele.tooltip })}
                 </Checkbox>
             </div>

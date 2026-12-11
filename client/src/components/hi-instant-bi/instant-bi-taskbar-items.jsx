@@ -1,4 +1,5 @@
 import { SaveOutlined, SaveFilled, LoadingOutlined, EyeOutlined, TableOutlined, LayoutOutlined, CheckOutlined, UndoOutlined, RedoOutlined, SettingOutlined, FolderOpenOutlined } from "@ant-design/icons";
+import i18n from "../../i18n";
 import HIIcon from "../common/icons/hi-icons";
 import { CustomIcon } from "../common/custom-icons/CustomIcon";
 import { updateInstantBILayout } from "../../redux/actions/instant-bi.actions";
@@ -21,7 +22,7 @@ const getInstantBITaskBarItems = ({
   if (isSaving) {
     loadingItem = [
       {
-        tooltip:"Please wait while we save your Instant file. This may take few moments.",
+        tooltip: i18n.t("instantBi:SAVING_INSTANT_FILE"),
         icon: <LoadingOutlined />,
       },
     ];
@@ -38,19 +39,19 @@ const getInstantBITaskBarItems = ({
   const taskBarItems = [
     ...loadingItem,
     {
-      tooltip: "Save",
+      tooltip: i18n.t("common:SAVE"),
       tutorialKey: "hi-instant-bi-save",
       /*mt-05*/ icon: <SaveOutlined className="taskbar-icon" />,
       dropdown: [
         {
-          tooltip: "Save",
-          name: "Save",
+          tooltip: i18n.t("common:SAVE"),
+          name: i18n.t("common:SAVE"),
           icon: <SaveOutlined />,
           callBack: onSave,
         },
         {
-          tooltip: "Save As",
-          name: "Save As",
+          tooltip: i18n.t("common:SAVE_AS"),
+          name: i18n.t("common:SAVE_AS"),
           icon: <SaveFilled />,
           callBack: onSaveAs,
         },
@@ -79,19 +80,19 @@ const getInstantBITaskBarItems = ({
     //   ]
     // },
     {
-      tooltip: 'Settings',
+      tooltip: i18n.t("common:SETTINGS"),
       tutorialKey: 'hi-instant-bi-settings',
       icon: <SettingOutlined />,
       callBack: () => null
     },
     {
-      tooltip: "Open Instant (Edit)",
+      tooltip: i18n.t("instantBi:OPEN_INSTANT_EDIT"),
       tutorialKey: "hi-instant-bi-open-instant",
       icon: <FolderOpenOutlined />,
       callBack: openInstantFileBrowser,
     },
     {
-      tooltip: 'Connect Semantic Model',
+      tooltip: i18n.t("instantBi:CONNECT_SEMANTIC_MODEL"),
       tutorialKey: 'hi-instant-bi-metadata',
       icon: (
         <span className={!isMetadataPresent ? "" : "instant-bi-metadata-selected"}>
@@ -101,7 +102,7 @@ const getInstantBITaskBarItems = ({
       callBack: openFileBrowser
     },
     {
-      tooltip: "Share",
+      tooltip: i18n.t("common:SHARE"),
       tutorialKey: "hr-report-share",
       icon: <HIIcon name="hi-share" />,
       callBack: handleShare,

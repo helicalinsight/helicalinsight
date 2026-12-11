@@ -1,3 +1,5 @@
+import i18n from "../../../i18n";
+
 /**
  * Small SSE handler for InstantBI activity streams.
  * Java wraps complete as { status: 1, response } — same as buffered JSON.
@@ -42,7 +44,7 @@ export class InstantBIStreamHandler {
         return { error: data };
       }
     }
-    return { error: "Unknown stream error" };
+    return { error: i18n.t("instantBi:UNKNOWN_STREAM_ERROR") };
   }
 }
 

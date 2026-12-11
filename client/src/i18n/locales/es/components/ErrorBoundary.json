@@ -1,0 +1,23 @@
+{
+  "SOMETHING_WENT_WRONG": "Algo salió mal",
+  "RELOAD_PAGE": "Recargar página",
+  "BACK_HOME": "Volver al inicio",
+  "ERROR_403_TITLE": "403",
+  "ERROR_403_SUBTITLE": "Lo sentimos, no está autorizado para acceder a esta página.",
+  "ERROR_404_TITLE": "404",
+  "ERROR_404_SUBTITLE": "Lo sentimos, la página que visitó no existe.",
+  "ERROR_500_TITLE": "500",
+  "ERROR_500_SUBTITLE": "Lo sentimos, algo salió mal.",
+  "GO_HOME": "Ir al inicio",
+  "SUCCESS_TITLE": "Proceso completado con éxito",
+  "SUCCESS_SUBTITLE": "La operación se realizó correctamente",
+  "INFO_TITLE": "Su operación ha sido ejecutada",
+  "WARNING_TITLE": "Hay algunos problemas con su operación.",
+  "ERROR_403_LONG_SUBTITLE": "Lo sentimos, no cuenta con la autorización necesaria para acceder a esta aplicación.",
+  "TECH_ERROR_TITLE": "¡Ocurrió un error técnico!",
+  "TECH_ERROR_SUBTITLE": "Por favor vuelva más tarde.",
+  "INVALID_STATUS": "Por favor verifique el estado enviado.",
+  "INVALID_URL": "Esta URL no es válida",
+  "GO_TO_HOMEPAGE": "Ir a la página de inicio",
+  "ACCESS_DENIED_SUBTITLE": "Acceso denegado. No tiene suficientes privilegios para acceder al recurso solicitado."
+}

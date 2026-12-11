@@ -41,7 +41,7 @@ describe("Rendering HICachedReportsCard", () => {
     );
     expect(screen.queryByTestId(/hi-cached-reports-title/i)).toBeTruthy();
     expect(screen.queryByTestId(/hi-cached-reports-title/i).innerHTML).toBe(
-      "Cached reports"
+      "Cached Reports"
     );
     expect(screen.queryByTestId(/hi-cached-reports-size/i)).toBeTruthy();
     expect(screen.queryByTestId(/hi-cached-reports-size/i).innerHTML).toBe("0");

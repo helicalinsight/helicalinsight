@@ -113,7 +113,7 @@ export const UiFormGenerator = ({
         style={{
           marginBottom: dense ? 12 : 20,
           paddingTop: dense ? 4 : 8,
-          marginLeft: sectionDepth * 16,
+          marginInlineStart: sectionDepth * 16,
         }}
       >
         {!hideSectionTitles && (sectionTitle || section.description) && (

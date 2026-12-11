@@ -3,6 +3,7 @@ import { DownOutlined } from "@ant-design/icons";
 import { useDrag } from "react-dnd";
 import { useSelector } from "react-redux";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 export const FieldItem = ({ field }) => {
     const canvasMargin = useSelector(state => state.cannedReports.present.hcrTabData.panes.find(pane => pane.key === state.cannedReports.present.hcrTabData.activeKey)?.canvasProperties?.margin || {});
@@ -43,6 +44,7 @@ const getFieldsMenu = ({ modifiedFields }) => {
 }
 
 const HCRFields = ({ selectedQuery, modifiedFields, setModifiedFields }) => {
+    const { t } = useTranslation();
     const { id, executeQueryData } = selectedQuery || {};
     const { field } = executeQueryData || {}
 
@@ -73,7 +75,7 @@ const HCRFields = ({ selectedQuery, modifiedFields, setModifiedFields }) => {
         trigger={['click']}
         overlay={getFieldsMenu({ modifiedFields })}
     >
-        <Space style={{ fontSize: 12 }}>Fields <DownOutlined /></Space>
+        <Space style={{ fontSize: 12 }}>{t("cannedReports:FIELDS")} <DownOutlined /></Space>
     </Dropdown>
 
 }

@@ -11,6 +11,7 @@ import { Button, Card, Checkbox, Col, Dropdown, Input, Menu, Row, Tooltip } from
 import _ from "lodash";
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import {
   addCustomDisplayDateFormat,
   changeDateFilterFormat,
@@ -31,6 +32,7 @@ import List from "./list";
 import { useDrop } from "react-dnd";
 
 const Advanced = (props) => {
+  const { t } = useTranslation();
   const { metadata, filters, fields, databaseFunctions, functions } = useSelector((state) => {
     let activeReport = state.hreport.present.reports.find((report) => report.active);
     return activeReport;
@@ -190,7 +192,7 @@ const Advanced = (props) => {
     if (displayDateFormats?.some(format => format.key === customFormat)) {
       Notify.warning({
         type: "Frontend",
-        message: "Format already exists",
+        message: t("reportTranslation:FORMAT_ALREADY_EXISTS"),
       });
       return;
     };
@@ -373,9 +375,9 @@ const Advanced = (props) => {
                 <Button
                   type="primary"
                   onClick={addCustomFormat}
-                  style={{ marginLeft: 8 }}
+                  style={{ marginInlineStart: 8 }}
                 >
-                  Add
+                  {t("common:ADD")}
                 </Button>
               </div>
             </Menu.Item>
@@ -389,7 +391,7 @@ const Advanced = (props) => {
     >
       <div>
         <Button className="advance-mode-label">
-          {filter?.format || 'Select'}
+          {filter?.format || t("reportTranslation:SELECT")}
         </Button>
 
       </div>
@@ -399,28 +401,28 @@ const Advanced = (props) => {
   return (
     <div className="filter-advanced-mode" data-testid={"filter-advanced-mode"} >
       <Card
-        title={"Advance"}
+        title={t("reportTranslation:ADVANCE")}
         className="main-card"
         extra={
           <div>
             <span data-testid={`unique-filter-${reportId}-${filter.uid}`}>
-              <HITooltip customClassName='unique-filter' placement='topRight' title="If enabled It will generate unique result set">
+              <HITooltip customClassName='unique-filter' placement='topRight' title={t("reportTranslation:UNIQUE_FILTER_TOOLTIP")}>
                 <Checkbox onChange={handleFilterUnique} checked={unique}>
-                  Unique
+                  {t("reportTranslation:UNIQUE")}
                 </Checkbox>
               </HITooltip>
             </span>
             <span data-testid={`hide-filter-${reportId}-${filter.uid}`}>
-              <HITooltip customClassName='hide-filter' placement='topRight' title="If enabled, this filter will not be visible in open mode to change. User can change this filter via url method">
+              <HITooltip customClassName='hide-filter' placement='topRight' title={t("reportTranslation:HIDE_FILTER_TOOLTIP")}>
                 <Checkbox onChange={handleVisibility} checked={hideInViewMode}>
-                  Hide
+                  {t("reportTranslation:HIDE")}
                 </Checkbox>
               </HITooltip>
             </span>
             <span data-testid={`ignore-filter-${reportId}-${filter.uid}`} >
-              <HITooltip customClassName='ignore-filter' placement='topRight' title="Use this option, if you are managing the filter values by yourself. This can be done using dynamic view.">
+              <HITooltip customClassName='ignore-filter' placement='topRight' title={t("reportTranslation:IGNORE_FILTER_TOOLTIP")}>
                 <Checkbox onChange={handleDynamicFilter} checked={ignore}>
-                  Ignore
+                  {t("reportTranslation:IGNORE")}
                 </Checkbox>
               </HITooltip>
             </span>
@@ -433,11 +435,11 @@ const Advanced = (props) => {
         <div className="advanced-mode-tabs" >
           <div onClick={() => handleTypeChange("column")}
             className={type === "column" ? "item selected" : "item"}>
-            Column
+            {t("reportTranslation:COLUMN")}
           </div>
           <div onClick={() => handleTypeChange("cascade")}
             className={type === "cascade" ? "item selected" : "item"}>
-            Cascade
+            {t("reportTranslation:CASCADE")}
           </div>
         </div>
         {type === "column" && (
@@ -446,10 +448,10 @@ const Advanced = (props) => {
               type="inner"
               title={
                 <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
-                  <Tooltip title="Drag and drop a field from the Metadata panel to change the display column.">
+                  <Tooltip title={t("reportTranslation:DRAG_DROP_DISPLAY_COLUMN")}>
                     <InfoCircleOutlined style={{ fontSize: 12, marginBottom: 2, cursor:"pointer"}} />
                   </Tooltip>
-                  <span>Display</span>
+                  <span>{t("reportTranslation:DISPLAY")}</span>
                 </div>
               }
               ref={displayDropRef}
@@ -526,10 +528,10 @@ const Advanced = (props) => {
               type="inner"
               title={
                 <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
-                  <Tooltip title="Drag and drop a field from the Metadata panel to change the value column.">
+                  <Tooltip title={t("reportTranslation:DRAG_DROP_VALUE_COLUMN")}>
                     <InfoCircleOutlined style={{ fontSize: 12, marginBottom: 2, cursor: "pointer" }} />
                   </Tooltip>
-                  <span>Value</span>
+                  <span>{t("common:VALUE")}</span>
                 </div>
               }
               ref={valueDropRef}
@@ -604,7 +606,7 @@ const Advanced = (props) => {
           <>
             <Row>
               <Checkbox onChange={toggleCascade} checked={cascade.isEnabled}>
-                Cascade Filters
+                {t("reportTranslation:CASCADE_FILTERS")}
               </Checkbox>
               {cascade.isEnabled && (
                 <span onClick={handleAddFilterForCascade}>

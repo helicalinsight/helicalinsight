@@ -4,6 +4,7 @@ import "codemirror/lib/codemirror.css";
 import "codemirror/theme/dracula.css";
 import "codemirror/theme/material.css";
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Controlled as ControlledEditor } from "react-codemirror2";
 import { useDispatch, useSelector } from 'react-redux';
 import metadataRequests from '../../../../../base/requests/metadata.requests';
@@ -42,6 +43,7 @@ let applyTimeOutId = '';
 let validateTimeOutId = '';
 
 export default function Security() {
+    const { t } = useTranslation();
     const [form] = Form.useForm();
     const [isModalVisible, setIsModalVisible] = useState(false);
     const { tables, selectedTableOrColumnKey, securityConstants, mode, edit, isValidatedTableShow, securityTableData, addOneMoreSecurity, saveDetails, isFirstRender, securityFormData: formData, accessType, entityNames, executionType, expressionName, expressionType, isApplyDisabled, isInfoShow, securityKeysChecked, doResetFormData, isGetSecurityCallDone, conditionAndFilterValue } = useSelector(state => state.metadata.present);
@@ -476,7 +478,7 @@ export default function Security() {
 
     return (
         showContent ? (isInfoShow ? (
-            <Tag className='security-info' icon={<InfoCircleFilled className='security-info-icon' />} color="#D9EDF7">Please select Table/Column/View to apply security.</Tag>
+            <Tag className='security-info' icon={<InfoCircleFilled className='security-info-icon' />} color="#D9EDF7">{t('metadata:SELECT_ENTITY_TO_APPLY_SECURITY')}</Tag>
         ) : (Object.keys(securityConstants).length) ? ((edit || addOneMoreSecurity || !isValidatedTableShow) ? (
             <>
                 <Form data-testid="hi-metadata-security" className="edit-security-form" labelCol={{ span: 5 }} wrapperCol={{ span: 15 }} form={form} autoComplete="off" onFinish={(formValues) => {
@@ -501,53 +503,53 @@ export default function Security() {
                         setAccTypeInput(allValues["Access Type"]);
                     }}
                 >
-                    <Form.Item className="security-form-item" tooltip="Provide a unique name to identify this expression." label={["Expression Name"]} name="Expression Name" rules={[{ validator: securityValidations }]}>
-                        <Input placeholder='Please enter expression name' />
+                    <Form.Item className="security-form-item" tooltip={t('metadata:EXPRESSION_NAME_TOOLTIP')} label={[t('metadata:EXPRESSION_NAME')]} name="Expression Name" rules={[{ validator: securityValidations }]}>
+                        <Input placeholder={t('metadata:ENTER_EXPRESSION_NAME')} />
                     </Form.Item>
-                    <Form.Item className="security-form-item entity-name-err-wrap mb-6" tooltip="Select any entity (table, column or view) from metadata pane. On the selected entities the security will be applied except in the case of global expression type." label={["Entity Name(s)"]} name="Entity Names" htmlFor={null} rules={[{ validator: (rule, value) => securityValidations(rule, value, edit) }]}>
-                        <Input disabled={true} placeholder={!entityNames.length ? ((edit) ? 'Please select entity name by clicking Add more...' : 'Please select Table/Column/View to apply security') : ''} value={entityNames.length ? entityNames.reduce((acc, cur) => (acc ? `${acc},` : '') + cur.entityName, '') : ''} />
+                    <Form.Item className="security-form-item entity-name-err-wrap mb-6" tooltip={t('metadata:ENTITY_NAMES_TOOLTIP')} label={[t('metadata:ENTITY_NAMES')]} name="Entity Names" htmlFor={null} rules={[{ validator: (rule, value) => securityValidations(rule, value, edit) }]}>
+                        <Input disabled={true} placeholder={!entityNames.length ? ((edit) ? t('metadata:SELECT_ENTITY_ADD_MORE') : t('metadata:SELECT_ENTITY_TO_APPLY_SECURITY_SHORT')) : ''} value={entityNames.length ? entityNames.reduce((acc, cur) => (acc ? `${acc},` : '') + cur.entityName, '') : ''} />
                         <Button size='small' className={`security-form-add-more`} onClick={() => { prevCheckedKeys = [...securityKeysChecked]; setIsModalVisible(true); }}>
-                            Add more...
+                            {t('metadata:ADD_MORE')}
                         </Button>
                     </Form.Item>
-                    <Form.Item className="security-form-item mb-3" tooltip="Choose the type of expression from global, table or column. If global type is selected then irrespective of entity selection the security will be applied globally. In case of table and column the security will be applied on table entities." label={["Expression Type"]} name="Expression Type" htmlFor={null}>
+                    <Form.Item className="security-form-item mb-3" tooltip={t('metadata:EXPRESSION_TYPE_TOOLTIP')} label={[t('metadata:EXPRESSION_TYPE')]} name="Expression Type" htmlFor={null}>
                         <Radio.Group name="expressionGroup">
-                            {filteredExpressions?.map((ele) => <Radio key={ele} value={ele}>{ele}</Radio>)}
+                            {filteredExpressions?.map((ele) => <Radio key={ele} value={ele}>{t(`metadata:EXPR_TYPE_${ele.toUpperCase()}`, ele)}</Radio>)}
                         </Radio.Group>
                     </Form.Item>
-                    <Form.Item className="security-form-item mb-3" tooltip="Choose required expression to either allow or deny access." label={["Access Type"]} name="Access Type" htmlFor={null}>
+                    <Form.Item className="security-form-item mb-3" tooltip={t('metadata:ACCESS_TYPE_TOOLTIP')} label={[t('metadata:ACCESS_TYPE')]} name="Access Type" htmlFor={null}>
                         <Radio.Group name="accessGroup">
-                            {securityConstants.access?.map(ele => <Radio key={ele} value={ele}>{ele}</Radio>)}
+                            {securityConstants.access?.map(ele => <Radio key={ele} value={ele}>{t(`metadata:ACCESS_TYPE_${ele.toUpperCase()}`, ele)}</Radio>)}
                         </Radio.Group>
                     </Form.Item>
                     <Form.Item className="security-form-item mb-3" tooltip={{
-                        title: "Choose between different options to provide the expression. For more information click on this help icon.",
+                        title: t('metadata:EXECUTION_TYPE_TOOLTIP'),
                         icon: <QuestionCircleOutlined style={{ cursor: "pointer" }} />,
                         onClick: () => window.open("https://www.helicalinsight.com/metadata-security-overview/")
                     }}
-                        label={["Execution Type"]} name="Execution Type" htmlFor={null}>
+                        label={[t('metadata:EXECUTION_TYPE')]} name="Execution Type" htmlFor={null}>
                         <Radio.Group name="executionGroup">
                             {securityConstants.type?.map(ele => <Popconfirm
                                 overlayClassName='execution-popconfirmation'
                                 disabled={exeTypeInput === ele}
-                                title='Changing the Execution Type will discard any changes in Filter and/or Condition. Is that what you want to do?'
+                                title={t('metadata:CHANGE_EXECUTION_TYPE_CONFIRM')}
                                 onConfirm={() => confirm(ele)}
                                 onCancel={() => {
                                     setFieldsValue({
                                         "Execution Type": exeTypeInput,
                                     })
                                 }}
-                                okText="Yes"
-                                cancelText="No"
+                                okText={t('common:YES')}
+                                cancelText={t('common:NO')}
                             ><Radio key={ele} value={ele}>{ele}</Radio>
                             </Popconfirm>)}
                         </Radio.Group>
                     </Form.Item>
                     <Form.Item className="security-form-item mb-4" tooltip={{
-                        title: "Provide the condition, If the condition is met then the expression will be applied. For more information click on this help icon",
+                        title: t('metadata:CONDITION_TOOLTIP'),
                         icon: <QuestionCircleOutlined style={{ cursor: "pointer" }} />,
                         onClick: () => window.open("https://www.helicalinsight.com/metadata-security-overview/")
-                    }} label={["Condition"]} >
+                    }} label={[t('metadata:CONDITION')]} >
                         <ControlledEditor
                             onBeforeChange={(a, b, val) => {
                                 let key = '';
@@ -570,13 +572,13 @@ export default function Security() {
                                 autoCloseBrackets: true,
                             }}
                         />
-                        {!conditionAndFilterValue[exeTypeInput]?.condition.value?.trim() && <p className="code-validator">Please enter condition expression</p>}
+                        {!conditionAndFilterValue[exeTypeInput]?.condition.value?.trim() && <p className="code-validator">{t('metadata:ENTER_CONDITION_EXPRESSION')}</p>}
                     </Form.Item>
                     {(accTypeInput !== 'deny') && <Form.Item className="security-form-item mb-4" tooltip={{
-                        title: "Provide the filter condition which will be applied if the condition is met. This is helpful when you are interested in restricting the data (row level). The filter expression will filter the data before presenting it to the end user. For more information click on this help icon",
+                        title: t('metadata:FILTER_TOOLTIP'),
                         icon: <QuestionCircleOutlined style={{ cursor: "pointer" }} />,
                         onClick: () => window.open("https://www.helicalinsight.com/metadata-security-overview/")
-                    }} label={["Filter"]}>
+                    }} label={[t('common:FILTER')]}>
                         <ControlledEditor
                             onBeforeChange={(a, b, val) => {
                                 let key = '';
@@ -600,7 +602,7 @@ export default function Security() {
                                 // autofocus: true,
                             }}
                         />
-                        {!conditionAndFilterValue[exeTypeInput]?.filter.value?.trim() && <p className="code-validator">Please enter filter expression</p>}
+                        {!conditionAndFilterValue[exeTypeInput]?.filter.value?.trim() && <p className="code-validator">{t('metadata:ENTER_FILTER_EXPRESSION')}</p>}
                     </Form.Item>}
                     <Form.Item className="security-form-item security-form-actions">
                         <Space>
@@ -618,26 +620,26 @@ export default function Security() {
                                 }
                             }}
                             >
-                                Cancel
+                                {t('common:CANCEL')}
                             </Button>
                             <Button className='reset-btn' onClick={() => { dispatch(setDoResetFormData()) }}>
-                                Reset
+                                {t('common:RESET')}
                             </Button>
                             <Button className='validate-btn' loading={isValidateServiceProcessing} onClick={form.submit}>
-                                Validate
+                                {t('common:VALIDATE')}
                             </Button>
                             <Button type='primary' loading={isApplyServiceProcessing} className={`apply-btn ${isApplyDisabled && 'apply-disable'}`} disabled={isApplyDisabled} onClick={() => {
                                 handleApplyCall();
                             }}>
-                                Apply
+                                {t('common:APPLY')}
                             </Button>
                         </Space>
                     </Form.Item>
                 </Form>
-                <Modal className='security-modal' title="Select Entity Name(s)" visible={isModalVisible} onOk={handleOk} onCancel={handleCancel}>
+                <Modal className='security-modal' title={t('metadata:SELECT_ENTITY_NAMES')} visible={isModalVisible} onOk={handleOk} onCancel={handleCancel}>
                     <Form className="security-modal-form" labelCol={{ span: 5 }} wrapperCol={{ span: 16 }} autoComplete="off" >
-                        <Form.Item className="security-modal-form-item" label={["Search"]}>
-                            <Search className='security-modal-search' placeholder='Search Phrase...' onChange={(e) => {
+                        <Form.Item className="security-modal-form-item" label={[t('common:SEARCH')]}>
+                            <Search className='security-modal-search' placeholder={t('metadata:SEARCH_PHRASE_PLACEHOLDER')} onChange={(e) => {
                                 if (!e.target.value) {
                                     setIsSearching(true)
                                 }
@@ -648,7 +650,7 @@ export default function Security() {
                                 } else {
                                     Notify.warning({
                                         type: "Frontend Notification",
-                                        message: "please provide the search phrase",
+                                        message: t('metadata:PROVIDE_SEARCH_PHRASE'),
                                     });
                                 }
                             }} />} />
@@ -660,6 +662,13 @@ export default function Security() {
                                 expandedKeys={keysExpanded}
                                 checkedKeys={securityKeysChecked}
                                 titleRender={(nodeData) => {
+                                    const tooltipLabelMap = {
+                                        Name: t('common:NAME'),
+                                        Alias: t('metadata:ALIAS'),
+                                        Datasource: t('metadata:DATASOURCE'),
+                                        Id: t('metadata:ID'),
+                                        Original: t('metadata:ORIGINAL'),
+                                    };
                                     let tooltipArr = ['Name', 'Alias'];
                                     if (nodeData.category === 'table')
                                         tooltipArr = [...tooltipArr, ...['Datasource', 'Id']];
@@ -667,8 +676,8 @@ export default function Security() {
                                         tooltipArr.push('Original');
                                     return <Tooltip title={<table>
                                         <tbody>
-                                            {tooltipArr.map(ele => <tr key={nodeData.key}>
-                                                <td>{ele} :&nbsp;</td>
+                                            {tooltipArr.map(ele => <tr key={ele}>
+                                                <td>{tooltipLabelMap[ele] || ele} :&nbsp;</td>
                                                 <td>{ele === 'Alias' ? nodeData.title : nodeData[ele]}</td>
                                             </tr>)}
                                         </tbody>
@@ -694,7 +703,7 @@ export default function Security() {
                                     });
                                 }}
                                 treeData={treeData}
-                            /> : <Text data-testid="hi-metadata-security-text">No entities found.</Text>}
+                            /> : <Text data-testid="hi-metadata-security-text">{t('metadata:NO_ENTITIES_FOUND')}</Text>}
                         </Form.Item>
                     </Form>
                 </Modal>

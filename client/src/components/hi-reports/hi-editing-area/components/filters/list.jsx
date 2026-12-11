@@ -6,6 +6,7 @@ import produce from "immer"
 import _ from "lodash"
 import { useDispatch } from "react-redux"
 import { useSelector } from "react-redux"
+import { useTranslation } from "react-i18next"
 import { getDBFunctionObject, getColumnbject } from "../../../../../utils/filter-utils"
 import { removeAggregateForAdvanceFilter, updateFilterMapping } from "../../../../../redux/actions/hreport.actions"
 import { extractDatabaseFunctions1, getFieldDisplayName } from "../../../../../utils/utilities"
@@ -13,6 +14,7 @@ import notify from "../../../../hi-notifications/notify"
 import { checkForDisplayDBMonthFunction } from "../../utils/filter-utils"
 
 const List = props => {
+    const { t } = useTranslation();
     const [open, setOpen] = useState(false)
     const [search, setSearch] = useState("")
     const dispatch = useDispatch()
@@ -216,9 +218,9 @@ const List = props => {
                     return (
                         <Tooltip title={
                             (isDbFunc && key !== "none") ? <>
-                                <span>Description : {item?.description}</span>
+                                <span>{t("common:DESCRIPTION")} : {item?.description}</span>
                                 <br />
-                                <span>Signature : {item?.signature}</span>
+                                <span>{t("reportTranslation:SIGNATURE")} : {item?.signature}</span>
                             </>
                                 : null
                         }>

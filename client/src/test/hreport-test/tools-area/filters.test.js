@@ -105,12 +105,12 @@ describe("Rendering filters pane", () => {
         expect(chipLabels).toHaveLength(2);
         expect(chipLabels[0].textContent).toBe('meeting_date');
         fireEvent.click(chipLabels[0]);
-        expect(await screen.findByText('Group by')).toBeTruthy();
+        expect(await screen.findByText('Group By')).toBeTruthy();
         expect(screen.getByText('Aggregate')).toBeTruthy();
         expect(screen.getByText('Functions')).toBeTruthy();
         expect(screen.getByText('Order By')).toBeTruthy();
         const initialDefaultFunction = getTestFilter().mapping.displayColumn.defaultFunction;
-        fireEvent.click(screen.getByText('Group by'));
+        fireEvent.click(screen.getByText('Group By'));
         await waitFor(() => {
             expect(getTestFilter().mapping.displayColumn.defaultFunction).not.toBe(initialDefaultFunction);
         });

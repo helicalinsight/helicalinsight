@@ -1,5 +1,6 @@
 import { Collapse } from 'antd'
 import React, { useEffect } from 'react'
+import { useTranslation } from 'react-i18next'
 import CanvasCalculations from '../../canvasProperty/hcrCanvasCalculations'
 import { getLabel } from '../../hcrCanvasPaneHelperMethods'
 import { useSelector } from 'react-redux'
@@ -7,6 +8,7 @@ import { hcrActions } from '../../../../../redux/actions'
 import notify from '../../../../hi-notifications/notify'
 
 const CalculationProperties = (props = {}) => {
+    const { t } = useTranslation();
     const { EditorPanels, tableData: { id }, dispatch, selectedCalculation = [], onClose = () => { }, selectedSubDS = {} } = props || {}
     const { InputFiled, SelectField } = EditorPanels || {}
     const { calculations = [], fields = [], id: subDSId, groups = [] } = selectedSubDS || {}
@@ -53,7 +55,7 @@ const CalculationProperties = (props = {}) => {
         }
         dispatch(hcrActions.hcrUpdateSubdataSets(payload))
         reset()
-        Notify.success({ message: 'Calculation updated succesfully.' });
+        Notify.success({ message: t('cannedReports:CALCULATION_UPDATED_SUCCESSFULLY') });
     }
 
     const handleDeleteCalculation = (calId) => {
@@ -63,7 +65,7 @@ const CalculationProperties = (props = {}) => {
             calculations: calculations.filter((cal) => cal.id !== calId)
         }))
         reset()
-        Notify.success({ message: 'Calculation deleted succesfully.' });
+        Notify.success({ message: t('cannedReports:CALCULATION_DELETED_SUCCESSFULLY') });
     }
 
     useEffect(() => {
@@ -74,7 +76,7 @@ const CalculationProperties = (props = {}) => {
     return (
         <Collapse size={"small"} className="canvas-property-collapse" defaultActiveKey={"calculations"}>
             <Collapse.Panel
-                header={<span className="canvas-property-title">Calculations</span>}
+                header={<span className="canvas-property-title">{t("cannedReports:CALCULATIONS")}</span>}
                 key={"calculations"}
             >
                 <CanvasCalculations

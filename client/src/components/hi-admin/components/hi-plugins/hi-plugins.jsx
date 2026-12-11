@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useSelector, useDispatch } from "react-redux";
 import { useDebounce } from "../../../../hooks";
 import { VList } from "virtuallist-antd";
@@ -33,11 +34,13 @@ import PopconfirmBody from "../../../common/components/Hi-Popconfirm";
 import formatDate from "../../../common/components/formatDate";
 import PluginsSkeleton from "../../../common/custom-icons/CustomSkeletons/plugins/PluginSkeleton"
 import { addSpacesInCamelCase } from "./helperMethods";
+import { getRtlPlacement } from "../../../../i18n/direction";
 
 const { Search } = Input;
 let tableVirtualProps = {};
 
 const HIPlugins = ({ apiRef, handleAbort }) => {
+  const { t } = useTranslation();
   const pluginsDataSource = useSelector((store) => store.admin.pluginsData);
   const [visible, setVisible] = useState(false);
   const [activeInfo, setActiveInfo] = useState({});
@@ -137,13 +140,13 @@ const HIPlugins = ({ apiRef, handleAbort }) => {
     setActiveInfo(record);
     const moreDetails = record.details;
 
-    convertedMoreDetails.push({ pluginKey: "Name", pluginValue: record.name });
+    convertedMoreDetails.push({ pluginKey: t("common:NAME"), pluginValue: record.name });
     convertedMoreDetails.push({
-      pluginKey: "Temporary Name",
+      pluginKey: t("admin:TEMPORARY_NAME"),
       pluginValue: record.temporaryName,
     });
     convertedMoreDetails.push({
-      pluginKey: "Plugin Type",
+      pluginKey: t("admin:PLUGIN_TYPE"),
       pluginValue: record.pluginType,
     });
     Object.keys(moreDetails).map((key) => {
@@ -154,11 +157,11 @@ const HIPlugins = ({ apiRef, handleAbort }) => {
       setMoreInfo(convertedMoreDetails);
     });
     convertedMoreDetails.push({
-      pluginKey: "Status",
+      pluginKey: t("common:STATUS"),
       pluginValue: record.status,
     });
     convertedMoreDetails.push({
-      pluginKey: "Id",
+      pluginKey: t("admin:ID"),
       pluginValue: uuidv4().substring(0, 10),
     });
   };
@@ -169,7 +172,7 @@ const HIPlugins = ({ apiRef, handleAbort }) => {
 
   const pluginDataColumns = [
     {
-      title: "Plugin Name",
+      title: t("admin:PLUGIN_NAME"),
       dataIndex: "temporaryName",
       key: "name",
       className: "table-ellipsis",
@@ -177,7 +180,7 @@ const HIPlugins = ({ apiRef, handleAbort }) => {
       render: (title, record) => {
         return (
           <span>
-            <Tooltip title="This is a temporary plugin name. This may change if the plugin is used">
+            <Tooltip title={t("admin:TEMP_PLUGIN_NAME_TOOLTIP")}>
               <WarningOutlined className="plugin-warning-icon" />
             </Tooltip>
             <Tooltip title={title}>{title}</Tooltip>
@@ -186,7 +189,7 @@ const HIPlugins = ({ apiRef, handleAbort }) => {
       },
     },
     {
-      title: "Installed Date",
+      title: t("admin:INSTALLED_DATE"),
       dataIndex: "installedDate",
       key: "installedDate",
       className: "table-ellipsis",
@@ -198,30 +201,30 @@ const HIPlugins = ({ apiRef, handleAbort }) => {
       }
     },
     {
-      title: "Status",
+      title: t("common:STATUS"),
       dataIndex: "status",
       key: "status",
       className: "table-ellipsis",
       filters: [
         {
-          text: "Enabled",
+          text: t("common:ENABLED"),
           value: "Enabled",
         },
         {
-          text: "Disabled",
+          text: t("common:DISABLED"),
           value: "Disabled",
         },
       ],
       onFilter: (value, record) => record.status.indexOf(value) === 0,
     },
     {
-      title: "Actions",
+      title: t("common:ACTIONS"),
       key: "action",
       className: "table-ellipsis",
       render: (_, record) => {
         return pluginsDataSource.length >= 1 ? (
           <>
-            <Tooltip title="More Info" placement="left">
+            <Tooltip title={t("admin:MORE_INFO")} placement="left">
               <Button
                 type="text"
                 icon={<InfoCircleOutlined />}
@@ -231,10 +234,10 @@ const HIPlugins = ({ apiRef, handleAbort }) => {
             </Tooltip>
 
             <Popconfirm
-            title ={<PopconfirmBody intent="delete" description={"Uninstalling this plugin may have severe impact"} />}
+            title ={<PopconfirmBody intent="delete" description={t("admin:UNINSTALL_PLUGIN_WARNING")} />}
             onConfirm={() => onClickDeletePlugin(record)}
             >
-              <Tooltip title="uninstall" placement="right">
+              <Tooltip title={t("admin:UNINSTALL")} placement="right">
                 <Button
                   type="text"
                   icon={<DeleteOutlined />}
@@ -250,13 +253,13 @@ const HIPlugins = ({ apiRef, handleAbort }) => {
 
   const moreInfoColumns = [
     {
-      title: "Key",
+      title: t("common:KEY"),
       id: 30,
       key: "key",
       dataIndex: "pluginKey",
     },
     {
-      title: "Value",
+      title: t("common:VALUE"),
       id: 40,
       key: "value",
       dataIndex: "pluginValue",
@@ -277,9 +280,9 @@ const HIPlugins = ({ apiRef, handleAbort }) => {
   const content = (
     <>
       <span className="plugins-alert">
-        To add/remove a new plugin , go to
+        {t("admin:PLUGIN_FOLDER_HELP_PREFIX")}
         <span className="plugins-code">/hi/hi-repository/System</span>
-        location and add/remove plugin in 'Driver' or 'Plugins' folder
+        {t("admin:PLUGIN_FOLDER_HELP_SUFFIX")}
       </span>
     </>
   );
@@ -294,7 +297,7 @@ const HIPlugins = ({ apiRef, handleAbort }) => {
               <Row align="middle">
                 <Col className="plugins-title">
                   <Space>
-                    <span>Plugins</span>
+                    <span>{t("admin:PLUGINS")}</span>
                     <span>({pluginsDataSource === null ? 0 : pluginsDataSource.length})</span>
                     <Popover content={content} placement="right" trigger="hover">
                       <InfoCircleOutlined />
@@ -307,13 +310,13 @@ const HIPlugins = ({ apiRef, handleAbort }) => {
               <Row justify="end" align="middle">
                 <Col xs={19} lg={10}>
                   <Search
-                    placeholder="search plugins"
+                    placeholder={t("admin:SEARCH_PLUGINS")}
                     allowClear
                     onChange={(e) => setUserSearch(e.target.value)}
                   />
                 </Col>
                 <Col xs={5} lg={2} className="plugins-refresh-button">
-                  <Tooltip title="Refresh">
+                  <Tooltip title={t("common:REFRESH")}>
                     <Button icon={<SyncOutlined />} onClick={onClickRefresh} />
                   </Tooltip>
                 </Col>
@@ -350,7 +353,7 @@ const HIPlugins = ({ apiRef, handleAbort }) => {
       <Drawer
       data-testid = "hi-plugins-drawer"
         title={`${activeInfo.temporaryName}`}
-        placement="right"
+        placement={getRtlPlacement("right")}
         size="large"
         onClose={onCloseDrawer}
         visible={visible}

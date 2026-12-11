@@ -1,18 +1,21 @@
 import { ArrowLeftOutlined, InfoCircleOutlined } from '@ant-design/icons'
 import { Tooltip } from 'antd'
+import { useTranslation } from 'react-i18next'
 import './info-container.scss'
 
 const InfoContainer = (props = {}) => {
-    const { pane = "", onClose = () => { }, tooltip = "Minimize this pane", icon = false, iconTooltip = null } = props || {}
+    const { t } = useTranslation()
+    const { pane = "", onClose = () => { }, tooltip, icon = false, iconTooltip = null } = props || {}
+    const resolvedTooltip = tooltip || t("instantBi:MINIMIZE_THIS_PANE")
     return (
         <div className='hi-instant-bi-info-container'>
             <div>
                 <span>{pane}
-                    {icon && <Tooltip placement='topLeft' title={iconTooltip}><InfoCircleOutlined size={10} style={{ marginLeft: 4, cursor: 'pointer', }} /></Tooltip>}
+                    {icon && <Tooltip placement='topLeft' title={iconTooltip}><InfoCircleOutlined size={10} style={{ marginInlineStart: 4, cursor: 'pointer', }} /></Tooltip>}
                 </span>
             </div>
             <div>
-                <Tooltip title={tooltip}>
+                <Tooltip title={resolvedTooltip}>
                     <span onClick={onClose} className='hi-ib-close'>
                         <ArrowLeftOutlined />
                     </span>

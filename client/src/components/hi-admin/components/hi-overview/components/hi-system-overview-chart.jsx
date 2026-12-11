@@ -3,6 +3,7 @@ import { Card, Col, Row, Tooltip } from "antd";
 import { SyncOutlined } from "@ant-design/icons";
 import { useDispatch, useSelector } from "react-redux";
 import { Column } from "@ant-design/plots";
+import { useTranslation } from "react-i18next";
 import "../index.scss";
 import requests from "../../../../../base/requests";
 import { uriConfig } from "../../../../../base/requests/admin.request";
@@ -16,6 +17,7 @@ import CustomSkeletonCard from "../../../../common/custom-icons/CustomSkeletons/
 import { getColumnConfig } from "../utils/overview-chart-utils";
 
 const HISystemOverviewChart = ({ handleAbort, apiRef }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const diskData = useSelector((state) => state.admin?.diskData);
   const jvmData = useSelector((state) => state.admin?.jvmData);
@@ -103,37 +105,37 @@ const HISystemOverviewChart = ({ handleAbort, apiRef }) => {
 
   const chartData = [
     {
-      category: "Disk Used (GB)",
+      category: t("admin:DISK_USED_GB"),
       value: parseInt(diskData.usedSpace / 1024) || 0,
       displayValue: `${parseInt(diskData.usedSpace / 1024) || 0} GB`,
     },
     {
-      category: "JVM Used (MB)",
+      category: t("admin:JVM_USED_MB"),
       value: parseInt(jvmData.usedMemory) || 0,
       displayValue: `${jvmData.usedMemory || 0} ${jvmData.unit || "MB"}`,
     },
     {
-      category: "Cache Items",
+      category: t("admin:CACHE_ITEMS"),
       value: parseInt(cacheSize?.size) || 0,
       displayValue: `${cacheSize?.size || 0}`,
     },
     {
-      category: "Cached Reports",
+      category: t("admin:CACHED_REPORTS"),
       value: cachedReports?.length || 0,
       displayValue: `${cachedReports?.length || 0}`,
     },
     {
-      category: "Cached DS",
+      category: t("admin:CACHED_DATA_SOURCES"),
       value: cachedDataSources?.dataSources?.length || 0,
       displayValue: `${cachedDataSources?.dataSources?.length || 0}`,
     },
     {
-      category: "Total Reports",
+      category: t("admin:TOTAL_REPORTS"),
       value: parseInt(reportStats?.reportsCount) || 0,
       displayValue: `${reportStats?.reportsCount || 0}`,
     },
     {
-      category: "Data Sources",
+      category: t("admin:DATA_SOURCES"),
       value: parseInt(dataSourceCount?.dataSourceCount) || 0,
       displayValue: `${dataSourceCount?.dataSourceCount || 0}`,
     },
@@ -143,9 +145,9 @@ const HISystemOverviewChart = ({ handleAbort, apiRef }) => {
     <Card
       size="small"
       className="hi-overview hi-overview-dashboard-chart"
-      title={<div data-testid="hi-system-overview-chart-title">System Overview</div>}
+      title={<div data-testid="hi-system-overview-chart-title">{t("admin:SYSTEM_OVERVIEW")}</div>}
       extra={
-        <Tooltip title="Refresh dashboard metrics" placement="left">
+        <Tooltip title={t("admin:REFRESH_DASHBOARD_METRICS")} placement="left">
           <SyncOutlined
             data-testid="hi-system-overview-chart-refresh"
             onClick={refreshDashboard}

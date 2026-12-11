@@ -70,12 +70,13 @@
 		.login-logo-container {
 			margin-bottom: 4%;
 			display: flex;
-			justify-content: left;
+			justify-content: flex-start;
 			align-items: center;
 
 			.login-form-logo-text {
 				font-size: 11px;
-				margin: 0 0 0 1% !important;
+				margin: 0 !important;
+				margin-inline-start: 1% !important;
 			}
 		}
 
@@ -138,8 +139,8 @@
 					display: inline-block;
 					margin: 0;
 					line-height: 1.1;
-					margin-left: 4%;
-					text-align: initial;
+					margin-inline-start: 4%;
+					text-align: start;
 				}
 			}
 		}

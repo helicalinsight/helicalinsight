@@ -1,4 +1,5 @@
 import { v4 as uuidv4 } from "uuid";
+import i18n from "../../../i18n";
 import {
   ensureShape,
   collectDomainTopics,
@@ -119,7 +120,7 @@ export const getFieldSourceTableTooltip = (record = {}) => {
     return "";
   }
   if (isManualMetricChild(record)) {
-    return "Metric";
+    return i18n.t("agent:METRIC");
   }
   const qualifiedName = buildQualifiedColumnName(record);
   if (qualifiedName) {
@@ -812,14 +813,14 @@ export const createManualMetricChild = (children = [], semanticTypeOptions) => {
 const resolveAgentTopicFromData = (data) =>
   formatArrayAsCommaSeparated(Array.from(collectDomainTopics(data)));
 
+// Model-level description only. Domain descriptions live on domain[].description
+// and must not seed cubeDescription / formData.description.
 const resolveAgentDescriptionFromData = (data) => {
-  const fromDomain = (data.domain || []).find((entry) =>
-    String(entry.description ?? "").trim(),
-  );
-  if (fromDomain) {
-    return String(fromDomain.description).trim();
+  const fromModel = String(data?.description ?? "").trim();
+  if (fromModel) {
+    return fromModel;
   }
-  return String(data.metadata_info?.metadata?.description ?? "").trim();
+  return String(data?.metadata_info?.metadata?.description ?? "").trim();
 };
 
 const resolveAgentDomainNamesFromData = (data) => {
@@ -1279,6 +1280,8 @@ export const convertCubeFieldsDataToAgentData = (
   );
 
   return normalizeAgentData({
+    // Persist model description in state so it round-trips independently of domains.
+    description: String(cubeFieldsData?.cubeDescription ?? "").trim(),
     domain,
     cube: [
       {
@@ -1393,6 +1396,7 @@ const stripSortOrderFromCubeInfo = (cube = {}) => {
 export const toPublicAgentData = (agentData) => {
   const data = normalizeAgentData(agentData);
   return {
+    description: String(data.description ?? "").trim(),
     cube: (data.cube || []).map((cube) => {
       const { cubeName, ...rest } = cube;
       return {
@@ -1449,6 +1453,9 @@ export const mergeDisplayAgentDataWithStored = (
   };
 
   return normalizeAgentData({
+    description:
+      String(display.description ?? "").trim() ||
+      String(stored.description ?? "").trim(),
     domain: display.domain?.length ? display.domain : stored.domain,
     cube: [
       {

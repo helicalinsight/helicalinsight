@@ -1186,7 +1186,15 @@ export const getDateFromValue = (val, filter, index, returnRelativeDateParts = f
     const regex = relativeDateRegex;
     const match = tempValue.match(regex);
     if (!match) return val;
-    const { anchor: { part: datePart, relativePart: dateRelativePart, isAnchor: isDateAnchor, anchorDate: anchorDateStr }, condition } = filter || {}
+    const {
+        anchor: {
+            part: datePart,
+            relativePart: dateRelativePart,
+            isAnchor: isDateAnchor,
+            anchorDate: anchorDateStr,
+        } = {},
+        condition,
+    } = filter || {}
     let isRange = rangeConditions.includes(condition);
     let dateNow = moment()._d,
         value = 0,

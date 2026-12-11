@@ -4,14 +4,14 @@
 		min-width: 85%;
 	}
 	.hr-sidebar-cube-expand-grp {
-		margin-right: 5px;
+		margin-inline-end: 5px;
 	}
 }
 .hr-metadata-container {
 	height: calc(100% - 50px);
 	background-color: #fff;
 	.hr-md-expand-icons {
-		float: left;
+		float: inline-start;
 	}
 	.hr-md-search {
 		width: calc(100% - 33px);
@@ -36,7 +36,7 @@
 			}
 		}
 		.hr-metadata-field-icon {
-			margin-right: 5px;
+			margin-inline-end: 5px;
 		}
 		.hr-metadata-ellipsis {
 			width: 80%;

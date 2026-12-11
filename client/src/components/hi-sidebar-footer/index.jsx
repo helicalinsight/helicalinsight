@@ -2,6 +2,7 @@ import React, { useEffect } from "react";
 import { CopyrightOutlined, FolderOutlined } from "@ant-design/icons";
 import { Row, Col, Typography, Tooltip, Button, Input } from "antd";
 import { useSelector, useDispatch } from "react-redux";
+import { useTranslation } from "react-i18next";
 import "./index.scss";
 import { getProductData } from "../hi-admin/components/hi-overview/utils/getProductInformationApi";
 import notify from "../hi-notifications/notify";
@@ -16,6 +17,7 @@ const { Search } = Input;
 // const { Link } = Anchor;
 
 const SidebarFooter = (props) => {
+  const { t } = useTranslation();
   const productData = useSelector((state) => state.admin?.productData);
   const files = useSelector((state) => state.fileBrowser.files.data);
   const isFetched = useSelector((state) => state.admin?.isFetched?.productData);
@@ -55,7 +57,7 @@ const SidebarFooter = (props) => {
             {
               <Tooltip
                 placement="top"
-                title={"Filebrowser"}
+                title={t("Footer:FILE_BROWSER_TOOLTIP")}
               // overlayInnerStyle={{ height: "100%", fontSize: 14 }}
               >
                 <TutorialInfo elementKey="hi-file-browser">
@@ -68,7 +70,7 @@ const SidebarFooter = (props) => {
                       onClick={props.fileBrowserOnClick}
                       icon={<FolderOutlined />}
                     >
-                      File Browser
+                      {t("Footer:FILE_BROWSER")}
                     </Button>
                   </ShortCutText>
                 </TutorialInfo>
@@ -95,7 +97,7 @@ const SidebarFooter = (props) => {
             <TutorialInfo elementKey="hi-global-search">
               <Search
                 data-testid="hi-sidebar-footer-search"
-                placeholder="Search inside file browser"
+                placeholder={t("Footer:SEARCH_INSIDE_FILE_BROWSER")}
                 onSearch={onGlobalSearch}
                 className="hi-sidebar-search"
                 onFocus={onGlobalSearch}

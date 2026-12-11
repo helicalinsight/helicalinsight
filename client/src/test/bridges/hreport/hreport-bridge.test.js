@@ -5,6 +5,7 @@ import {
     addNewReport,
     loadIntialReport,
     loadMetadata,
+    loadReportData,
     addFieldToCanvas,
     removeFieldFromCanvas,
     updateOrderBy,
@@ -29,6 +30,9 @@ import {
     applyReportScripts,
     updateCanvasField,
     updateReportProperty,
+    changeReport,
+    resetReportCanvas,
+    updateReportFile,
 } from '../../../redux/actions/hreport.actions';
 import { checkReportsAvailable } from '../../../components/bridges/hreport/utils';
 import { saveDataBaseFunction } from '../../../components/hi-reports/hi-fields-area/utils/utilities';
@@ -149,6 +153,7 @@ const undoableActionCreators = [
     addNewReport,
     loadIntialReport,
     loadMetadata,
+    loadReportData,
     addFieldToCanvas,
     removeFieldFromCanvas,
     updateOrderBy,
@@ -261,6 +266,50 @@ describe('createHReportBridge - report registration', () => {
             undoRedoAction: true,
         });
         expect(loadIntialReport).not.toHaveBeenCalled();
+    });
+
+    test('marks the new visible report tab as loading so the main canvas shows LoadingBar', async () => {
+        store.ensureReport('existing-report');
+        const reportModel = makeReportModel({
+            columns: ['region'],
+            detailedColumns: [makeDetailed('region', 'col-region')],
+        });
+        await initBridgeWithModel(reportModel, {
+            visibleReportTab: true,
+            reportName: 'Travel Cost by Type',
+            reportMetadata: { metadata: { tables: defaultTables() } },
+        });
+        expect(addNewReport).toHaveBeenCalledWith({
+            reportId: REPORT_ID,
+            isInstantReport: false,
+            undoRedoAction: true,
+            reportName: 'Travel Cost by Type',
+        });
+        expect(setHReportLoading).toHaveBeenCalledWith({
+            reportId: REPORT_ID,
+            loading: true,
+            undoRedoAction: true,
+        });
+    });
+
+    test('renames the active report tab from the query when reusing it', async () => {
+        store.ensureReport(REPORT_ID);
+        const reportModel = makeReportModel({
+            columns: ['region'],
+            detailedColumns: [makeDetailed('region', 'col-region')],
+        });
+        await initBridgeWithModel(reportModel, {
+            reuseActiveReport: true,
+            reportId: REPORT_ID,
+            semanticDetails: { userInput: 'total travel cost by year' },
+            reportMetadata: { metadata: { tables: defaultTables() } },
+        });
+        expect(changeReport).toHaveBeenCalledWith({ id: REPORT_ID });
+        expect(updateReportFile).toHaveBeenCalledWith(expect.objectContaining({
+            reportName: 'total travel cost by year',
+        }));
+        expect(resetReportCanvas).toHaveBeenCalledWith({ reportId: REPORT_ID });
+        expect(addNewReport).not.toHaveBeenCalled();
     });
 });
 
@@ -501,22 +550,39 @@ describe('createHReportBridge - init with inline reportMetadata', () => {
         expect(toggleFloating).not.toHaveBeenCalled();
     });
 
-    test('falls back to a bare field entry when a column cannot be matched in tables', async () => {
+    test('reports no access instead of adding a bare field when a column cannot be matched in tables', async () => {
+        const onError = jest.fn();
         const reportModel = makeReportModel({
             columns: ['does-not-exist'],
             detailedColumns: [makeDetailed('does-not-exist', 'col-unknown')],
         });
         await initBridgeWithModel(reportModel, {
+            onError,
             reportMetadata: { metadata: { name: 'sales-meta' } },
         });
 
-        // tables have no col-unknown nor alias does-not-exist, getColumnFromMetadataTables returns {}
-        expect(addFieldToCanvas).toHaveBeenCalledWith({
-            addedAs: 'column',
-            id: 'gen-1',
+        // The user's metadata does not expose this column, so the bridge must
+        // not send a query for it and must not leave the canvas loading.
+        expect(addFieldToCanvas).not.toHaveBeenCalled();
+        expect(generateReport).not.toHaveBeenCalled();
+        expect(loadReportData).toHaveBeenCalledWith(expect.objectContaining({
+            id: REPORT_ID,
+            loadState: true,
+            undoRedoAction: true,
+            reportData: expect.objectContaining({
+                invalid: true,
+                data: [],
+                loading: false,
+            }),
+        }));
+        expect(setHReportLoading).toHaveBeenCalledWith({
+            reportId: REPORT_ID,
+            loading: false,
             undoRedoAction: true,
         });
-        expect(updateOrderBy).not.toHaveBeenCalled();
+        expect(onError).toHaveBeenCalledWith({
+            error: { message: 'The requested table/column is not available' },
+        });
     });
 
     test('does not add anything when viz columns do not match any detailedColumns', async () => {
@@ -788,19 +854,133 @@ describe('createHReportBridge - filters', () => {
         expect(report.fields).toHaveLength(0);
     });
 
-    test('skips filters whose field id is not present in metadata', async () => {
+    test('reports no access for filters that reference a table hidden by metadata security', async () => {
         const reportModel = makeReportModel({
             detailedColumns: [makeDetailed('region', 'col-region')],
-            filters: [{ alias: 'missing', column: { id: 'missing-col', name: 'missing' }, condition: 'EQUALS', values: ['x'] }],
+            filters: [{
+                alias: 'missing',
+                column: { id: 'missing-col', name: 'restricted_table.missing_column' },
+                condition: 'EQUALS',
+                values: ['x'],
+            }],
         });
         await initBridgeWithModel(reportModel, {
             reportMetadata: { metadata: { name: 'sales-meta' } },
         });
 
+        // A filter over a hidden table must not be dropped silently: that would
+        // run the report without the restriction the filter was meant to apply.
         expect(createFilter).not.toHaveBeenCalled();
         expect(changeFilterCondition).not.toHaveBeenCalled();
         expect(changeFilterValue).not.toHaveBeenCalled();
         expect(updateFilterAlias).not.toHaveBeenCalled();
+        expect(generateReport).not.toHaveBeenCalled();
+        expect(loadReportData).toHaveBeenCalledWith(expect.objectContaining({
+            reportData: expect.objectContaining({ invalid: true }),
+        }));
+    });
+
+    test('skips an unresolved filter on a visible table instead of blocking the report', async () => {
+        const reportModel = makeReportModel({
+            detailedColumns: [makeDetailed('region', 'col-region')],
+            filters: [{
+                alias: 'missing',
+                column: { id: 'missing-col', name: 'travel_details.missing_column' },
+                condition: 'EQUALS',
+                values: ['x'],
+            }],
+        });
+        await initBridgeWithModel(reportModel, {
+            reportMetadata: { metadata: { name: 'sales-meta' } },
+        });
+
+        // The table is visible, so this is a model/metadata mismatch rather than
+        // an access restriction. Skip only this filter and keep the report.
+        expect(createFilter).not.toHaveBeenCalled();
+        expect(generateReport).toHaveBeenCalled();
+        expect(loadReportData).not.toHaveBeenCalledWith(expect.objectContaining({
+            reportData: expect.objectContaining({ invalid: true }),
+        }));
+    });
+
+    test('resolves date/time filters when model and metadata ids differ by type', async () => {
+        store.reset([
+            {
+                id: 't1',
+                children: [
+                    {
+                        alias: 'travel_date',
+                        column: { id: '23779', name: 'travel_date' },
+                    },
+                ],
+            },
+        ]);
+        const reportModel = makeReportModel({
+            filters: [{
+                alias: 'Year',
+                label: 'Year',
+                column: {
+                    id: 23779,
+                    name: 'sampletraveldata.public.travel_details.travel_date',
+                },
+                condition: 'IS_BETWEEN',
+                values: ['year', 'year'],
+                isRelative: true,
+            }],
+        });
+
+        await initBridgeWithModel(reportModel, {
+            reportMetadata: { metadata: { name: 'sales-meta' } },
+        });
+
+        expect(createFilter).toHaveBeenCalledWith(expect.objectContaining({
+            uid: 'gen-1',
+            columnID: '23779',
+            from: 'metadata',
+        }));
+        expect(generateReport).toHaveBeenCalled();
+        expect(loadReportData).not.toHaveBeenCalledWith(expect.objectContaining({
+            reportData: expect.objectContaining({ invalid: true }),
+        }));
+    });
+
+    test('resolves date/time filters from a dotted column name when the model has no id', async () => {
+        store.reset([
+            {
+                id: 't1',
+                children: [
+                    {
+                        alias: 'travel_date',
+                        column: { id: '23779', name: 'travel_date' },
+                    },
+                ],
+            },
+        ]);
+        const reportModel = makeReportModel({
+            filters: [{
+                alias: 'Year',
+                column: {
+                    name: 'sampletraveldata.public.travel_details.travel_date',
+                },
+                condition: 'IS_ONE_OF',
+                values: ['year', 'year-1'],
+                isRelative: true,
+            }],
+        });
+
+        await initBridgeWithModel(reportModel, {
+            reportMetadata: { metadata: { name: 'sales-meta' } },
+        });
+
+        expect(createFilter).toHaveBeenCalledWith(expect.objectContaining({
+            uid: 'gen-1',
+            columnID: '23779',
+            from: 'metadata',
+        }));
+        expect(generateReport).toHaveBeenCalled();
+        expect(loadReportData).not.toHaveBeenCalledWith(expect.objectContaining({
+            reportData: expect.objectContaining({ invalid: true }),
+        }));
     });
 
     test('calls eventUpdater on filter creation (is mocked if store has filter)', async () => {
@@ -1526,6 +1706,51 @@ describe('createHReportBridge - undoRedoAction flag', () => {
         expect(setHReportLoading).toHaveBeenCalledWith(
             expect.objectContaining({ undoRedoAction: true })
         );
+    });
+});
+
+describe('createHReportBridge - undo grouping', () => {
+    test('tags every action in one bridge run with the same undo group', async () => {
+        store.ensureReport('existing-report');
+        const reportModel = makeReportModel({
+            columns: ['region'],
+            detailedColumns: [makeDetailed('region', 'col-region')],
+        });
+        await initBridgeWithModel(reportModel, {
+            reportMetadata: { metadata: { tables: defaultTables() } },
+            undoGroup: 'explore-group-1',
+        });
+
+        const actions = dispatch.mock.calls
+            .map(([action]) => action)
+            .filter((action) => action && typeof action === 'object');
+
+        expect(actions.length).toBeGreaterThan(0);
+        actions.forEach((action) => {
+            expect(action.meta).toEqual(expect.objectContaining({ undoGroup: 'explore-group-1' }));
+        });
+        // Registration is grouped too, so undo can remove the tab the bridge opened.
+        expect(actions.some((action) => action.type === 'ADD_NEW_REPORT')).toBe(true);
+    });
+
+    test('leaves actions untouched when no undo group is passed', async () => {
+        store.ensureReport('existing-report');
+        const reportModel = makeReportModel({
+            columns: ['region'],
+            detailedColumns: [makeDetailed('region', 'col-region')],
+        });
+        await initBridgeWithModel(reportModel, {
+            reportMetadata: { metadata: { tables: defaultTables() } },
+        });
+
+        const actions = dispatch.mock.calls
+            .map(([action]) => action)
+            .filter((action) => action && typeof action === 'object');
+
+        expect(actions.length).toBeGreaterThan(0);
+        actions.forEach((action) => {
+            expect(action.meta).toBeUndefined();
+        });
     });
 });
 

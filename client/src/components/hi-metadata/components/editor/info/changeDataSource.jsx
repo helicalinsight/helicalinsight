@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Select, Row, Col, Table, Button, Space, Empty, Tooltip, Skeleton } from 'antd';
 import { useSelector, useStore } from 'react-redux';
 import requests from '../../../../../base/requests';
@@ -10,10 +11,12 @@ import notify from '../../../../hi-notifications/notify'
 import { ReloadOutlined, InfoCircleOutlined } from '@ant-design/icons'
 import { changeDatasourceUtil } from '../../../utils/changeDatasourceUtil';
 import ChangeDataSourceSkeleton from '../../../../common/custom-icons/CustomSkeletons/changeDataSourceSkeleton';
+import { getRtlPlacement } from "../../../../../i18n/direction";
 
 const { Option } = Select;
 
 export default function ChangeDataSource({ activeDS, onDrawerClose = () => { }, apiRef }) {
+    const { t, i18n } = useTranslation();
     const dataSourceTypes = useSelector(state => state.metadata.present.dataSourceTypes)
     const allDataSources = useSelector(state => state.metadata.present.allDataSources)
     const changeDSList = useSelector(state => state.metadata.present.changeDSList)
@@ -120,7 +123,7 @@ export default function ChangeDataSource({ activeDS, onDrawerClose = () => { }, 
             })
             notify(dispatch).error({
                 type: 'Network Call',
-                message: 'Test connection failed'
+                message: t('metadata:TEST_CONNECTION_FAILED')
             })
             setTestQueue(remove(testQueue, record.key))
             dispatch(metadataActions.updateMetadataState({ key: 'changeDSList', value: _list }))
@@ -144,13 +147,13 @@ export default function ChangeDataSource({ activeDS, onDrawerClose = () => { }, 
         if (!ds) return []
         let columns = [
             {
-                title: 'S No',
+                title: t('metadata:S_NO'),
                 dataIndex: 'sNo',
                 key: 'sNo',
                 sorter: (a, b) => a.sNo - b.sNo
             },
             {
-                title: 'Name',
+                title: t('common:NAME'),
                 dataIndex: 'name',
                 key: 'name',
                 ellipsis: true,
@@ -170,7 +173,7 @@ export default function ChangeDataSource({ activeDS, onDrawerClose = () => { }, 
                 onFilter: (value, record) => record.name === value
             },
             {
-                title: 'Conn. Id',
+                title: t('metadata:CONN_ID'),
                 dataIndex: 'connId',
                 key: 'connId',
                 sorter: (a, b) => a.connId - b.connId,
@@ -181,14 +184,14 @@ export default function ChangeDataSource({ activeDS, onDrawerClose = () => { }, 
         ]
         if (ds?.length && ds[0]?.dir) {
             columns.push({
-                title: 'Directory',
+                title: t('metadata:DIRECTORY'),
                 dataIndex: 'dir',
                 key: 'dir',
                 ellipsis: true
             })
         }
         columns.push({
-            title: 'Action',
+            title: t('metadata:ACTION'),
             key: 'action',
             render: (text, record) => {
                 let properties = {}
@@ -205,7 +208,7 @@ export default function ChangeDataSource({ activeDS, onDrawerClose = () => { }, 
                             {...properties}
                             // loading={testQueue.indexOf(record.key) !== -1} 
                             onClick={() => handleConnectionTest({ record })}
-                        >Test</Button>
+                        >{t('common:TEST')}</Button>
                     </Space>
                 )
             },
@@ -216,15 +219,15 @@ export default function ChangeDataSource({ activeDS, onDrawerClose = () => { }, 
     const tableDataSource = changeDSList[activeType] || []
     return <Row data-testid="hi-metadata-changeDataSource" className='hi-metadata-change-ds'>
         <Col span={20}>
-            Datasource Type
+            {t('metadata:DATASOURCE_TYPE')}
         </Col>
         <Col span={4} className='text-align-end'>
-            {!!(activeType && tableDataSource?.length) && <Tooltip placement='left' title='Double click on connection to use'><InfoCircleOutlined /></Tooltip>}
+            {!!(activeType && tableDataSource?.length) && <Tooltip placement={getRtlPlacement('left', i18n.language)} title={t('metadata:DOUBLE_CLICK_CONNECTION_TO_USE')}><InfoCircleOutlined /></Tooltip>}
             &nbsp;&nbsp;&nbsp;&nbsp;
-            {activeType && <Tooltip placement='left' title='Refresh'><ReloadOutlined onClick={reset} /></Tooltip>}
+            {activeType && <Tooltip placement={getRtlPlacement('left', i18n.language)} title={t('common:REFRESH')}><ReloadOutlined onClick={reset} /></Tooltip>}
         </Col>
         <Col span={24}>
-            <Select placeholder="Please select a datasource"
+            <Select placeholder={t('metadata:PLEASE_SELECT_DATASOURCE')}
                 // style={{ width: '100%' }}
                 className="width100percent"
                 onChange={e => handleDSTypeChange(e, false)}>
@@ -262,7 +265,7 @@ export default function ChangeDataSource({ activeDS, onDrawerClose = () => { }, 
                         <span
                             data-testid={'hi-metadata-info-change-ds-no-data'}
                         >
-                            No dataSources are available
+                            {t('metadata:NO_DATASOURCES_AVAILABLE')}
                         </span>
                     }
                 />

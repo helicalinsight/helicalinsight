@@ -37,6 +37,8 @@ import com.helicalinsight.efw.utility.JsonUtils;
 
 public class HIJasperQueryExecuterTest {
 
+	private JsonObject lastWrapForm;
+
 	@Test
 	public void executeComponent_tempQueryWithFullLimit_authenticatesAndKeepsRawQuery() {
 		JsonObject mapJson = new JsonObject();
@@ -139,9 +141,21 @@ public class HIJasperQueryExecuterTest {
 	}
 
 	@Test
-	public void executeComponent_tempQueryOnWrapDriver_runsWrappedSqlWithoutMaxRows() {
+	public void executeComponent_storedProcedureOnWrapDriver_keepsUnlimitedStatementCap() {
+		JsonObject request = form(null);
+		request.addProperty("hasStoredProcedure", true);
+
+		JsonObject executed = executeTemp(request, false, "select * from travel_details");
+
+		assertTrue(executed.has("maxRows"));
+		assertEquals(0, executed.get("maxRows").getAsInt());
+		assertTrue(lastWrapForm.get("hasStoredProcedure").getAsBoolean());
+	}
+
+	@Test
+	public void executeComponent_tempQueryOnWrapDriver_setsMaxRowsAndWrappedSql() {
 		JsonObject executed = executeTemp(form(null), false, "select * from (select * from travel_details) foo limit 10");
-		assertFalse(executed.has("maxRows"));
+		assertEquals(10, executed.get("maxRows").getAsInt());
 		assertEquals("select * from (select * from travel_details) foo limit 10",
 				executed.get("processedLimitQuery").getAsString());
 	}
@@ -152,7 +166,7 @@ public class HIJasperQueryExecuterTest {
 		assertEquals(25, statement.get("maxRows").getAsInt());
 
 		JsonObject wrap = executeTemp(form("25"), false, "wrapped-25");
-		assertFalse(wrap.has("maxRows"));
+		assertEquals(25, wrap.get("maxRows").getAsInt());
 		assertEquals("wrapped-25", wrap.get("processedLimitQuery").getAsString());
 	}
 
@@ -228,7 +242,10 @@ public class HIJasperQueryExecuterTest {
 					.thenReturn("org.hibernate.dialect.DerbyTenSevenDialect");
 			limits.when(() -> JdbcStatementLimit.useStatementLimit(any())).thenReturn(statementLimit);
 			labels.when(() -> ViewLabelsRetrievalComponent.query(any(JsonObject.class), anyString(), anyString()))
-					.thenAnswer(invocation -> wrappedSql == null ? "wrapped-" + invocation.getArgument(2) : wrappedSql);
+					.thenAnswer(invocation -> {
+						lastWrapForm = ((JsonObject) invocation.getArgument(0)).deepCopy();
+						return wrappedSql == null ? "wrapped-" + invocation.getArgument(2) : wrappedSql;
+					});
 
 			new HIJasperQueryExecuter().executeComponent(form.toString());
 			if (!statementLimit && form.getAsJsonObject("mapJson").get("type").getAsString().equals("global.jdbc")) {

@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { Button, Form } from "antd";
 import { SaveOutlined } from "@ant-design/icons";
 import { UiFormGenerator } from "../../../../common/ui-generator";
@@ -18,6 +19,7 @@ const LayoutFormEditor = ({
   saving,
   onSave,
 }) => {
+  const { t } = useTranslation();
   const [form] = Form.useForm();
   const resolvedFormat = format || layout?.format || "xml";
 
@@ -55,7 +57,7 @@ const LayoutFormEditor = ({
           loading={saving}
           onClick={handleSave}
         >
-          Save
+          {t("common:SAVE")}
         </Button>
       </div>
     </div>

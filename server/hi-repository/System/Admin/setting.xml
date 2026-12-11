@@ -495,7 +495,7 @@
     <!--The below request parameters are encoded from base64 to normal text -->
     <encryptedParameters>formData,data,file,body,subject,sourceArray,reportParameters,ScheduleOptions,EmailSettings,extensions,adhocFormData</encryptedParameters>
     <!--The below keywords are not included in the report url parameters-->
-    <excludeUrlParameter>j_username,j_password,j_organization,authToken</excludeUrlParameter>
+    <excludeUrlParameter>j_username,j_password,j_organization,username,password,organization,authToken</excludeUrlParameter>
     <!--Inmemory database template-->
     <dsTemplate>
         <![CDATA[

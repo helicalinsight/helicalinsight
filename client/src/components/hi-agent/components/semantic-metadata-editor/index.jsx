@@ -8,6 +8,7 @@ import React, {
   useState,
 } from "react";
 import { useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import { CubeEditorProvider } from "../../../hi-cube/cubeEditorContext";
 import { AgentWorkspace } from "./agent-shelves";
 import {
@@ -65,6 +66,7 @@ const SemanticMetadataEditor = React.forwardRef(
     },
     ref,
   ) => {
+    const { t } = useTranslation();
     const agentSlice = useSelector((store) => store.agent);
     const semanticTypeOptions =
       agentSlice?.semanticTypes || EMPTY_SEMANTIC_TYPES;
@@ -175,13 +177,13 @@ const SemanticMetadataEditor = React.forwardRef(
       onCopySuccess: () => {
         notify(dispatchProp).success({
           type: "Frontend",
-          message: "Copied JSON to clipboard",
+          message: t("agent:COPIED_JSON_TO_CLIPBOARD"),
         });
       },
       onPasteError: (err) => {
         notify(dispatchProp).error({
           type: "Frontend",
-          message: `Invalid JSON: ${err.message}`,
+          message: t("agent:INVALID_JSON_MESSAGE", { message: err.message }),
         });
       },
     });
@@ -242,15 +244,15 @@ const SemanticMetadataEditor = React.forwardRef(
         applyJsonText(jsonText, { syncJson: true });
         notify(dispatchProp).success({
           type: "Frontend",
-          message: "JSON saved successfully",
+          message: t("agent:JSON_SAVED_SUCCESSFULLY"),
         });
       } catch (err) {
         notify(dispatchProp).error({
           type: "Frontend",
-          message: `Invalid JSON: ${err.message}`,
+          message: t("agent:INVALID_JSON_MESSAGE", { message: err.message }),
         });
       }
-    }, [applyJsonText, dispatchProp, jsonText]);
+    }, [applyJsonText, dispatchProp, jsonText, t]);
 
     const handleJsonChange = useCallback(
       (content) => {

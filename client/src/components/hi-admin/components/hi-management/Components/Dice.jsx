@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { Row, Col, Menu, Switch as Toggler, Skeleton } from "antd";
 import { updateManagementDiceApiStatus } from "../../../../../redux/actions/admin.actions";
@@ -9,6 +10,7 @@ import Overview from "./Overview";
 import NoSqlFile from "./NoSqlFile";
 
 const Dice = (props) => {
+  const { t } = useTranslation();
   const { getManagementAdvancedData } = props;
   const staticData = useSelector((store) => store.admin.managementStaticData);
   const isDiceApiRunning = useSelector((store) => store.admin.isDiceApiRunning);
@@ -50,7 +52,7 @@ const Dice = (props) => {
     return (
       <Row>
         <Col data-testid = "hi-dice-Disable" xs={24} md={6} lg={4}>
-          Disable
+          {t("admin:DISABLE")}
         </Col>
         <Col xs={10} md={6} lg={4}>
           <Toggler
@@ -61,10 +63,10 @@ const Dice = (props) => {
           />
         </Col>
         <Col data-testid = "hi-dice-Enable" xs={24} md={6} lg={4}>
-          Enable
+          {t("admin:ENABLE")}
         </Col>
         <Col xs={24} md={6} lg={9}>
-          {isDiceApiRunning ? "DICE Loading..." : managementAdvancedData?.computation ? "DICE Connected" : "DICE Disconnected"}
+          {isDiceApiRunning ? t("admin:DICE_LOADING") : managementAdvancedData?.computation ? t("admin:DICE_CONNECTED") : t("admin:DICE_DISCONNECTED")}
         </Col>
       </Row>
     );
@@ -85,13 +87,13 @@ const Dice = (props) => {
             onClick={handleMenuClick}
           >
             <Menu.Item key="overview">
-              Overview
+              {t("admin:OVERVIEW")}
             </Menu.Item>
             <Menu.Item key="configuration">
-              Configuration
+              {t("admin:CONFIGURATION")}
             </Menu.Item>
             <Menu.Item key="advanced">
-              Advanced
+              {t("admin:ADVANCED")}
             </Menu.Item>
           </Menu>
         </Col>

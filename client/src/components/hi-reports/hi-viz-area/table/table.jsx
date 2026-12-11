@@ -4,6 +4,7 @@ import cn from "classnames";
 import { cloneDeep } from "lodash";
 import React, { useEffect, useRef, useState } from "react";
 import { useDispatch } from "react-redux";
+import { useTranslation } from "react-i18next";
 import { changeTableRecordsPerPage, setMenuData, updateTableFilters } from "../../../../redux/actions/hreport.actions";
 import { getFieldDisplayName } from "../../../../utils/utilities";
 import { generateColorRange, generateColorsFromRange, getDataIndex, getEachFieldColor, getFieldData, getFieldName, getHTMLColorFormat } from "../../hi-editing-area/utils/property-utils";
@@ -39,6 +40,7 @@ const initialTotalFieldsData = {
 }
 
 const TableContainer = (props) => {
+  const { t } = useTranslation();
   let {
     interactiveMode,
     fields,
@@ -317,7 +319,7 @@ const TableContainer = (props) => {
           style={{
             color,
             fontSize: `${fontSize}px`,
-            textAlign: isNumeric ? "right" : "left",
+            textAlign: isNumeric ? "right" : "start",
             backgroundColor: cellBackgroundColor,
             padding: "8px 16px"
           }}
@@ -407,13 +409,13 @@ const TableContainer = (props) => {
     const menu = (
       <Menu selectedKeys={[...(hiddenFields.activeFields.map(({ id }) => id)), ...(totalFields.activeFields.map(({ id }) => id))]}>
         {isTableHasAnyFieldWithThisProperty({ ...tempPayload, property: 'hide' }) ?
-          <Menu.SubMenu key="hide_fields" title="Hidden Fields">
+          <Menu.SubMenu key="hide_fields" title={t("reportTranslation:HIDDEN_FIELDS")}>
             {getFieldsMenu({ fields: hiddenFields?.fields, data: hiddenFields?.activeFields, onClick: ({ key, fieldName }) => toggleHiddenField(key, fieldName) })}
           </Menu.SubMenu>
           : null}
 
         {isTableHasAnyFieldWithThisProperty({ ...tempPayload, property: "total" }) ?
-          <Menu.SubMenu key="total_fields" title="Show Total">
+          <Menu.SubMenu key="total_fields" title={t("reportTranslation:SHOW_TOTAL")}>
             {getFieldsMenu({ fields: totalFields?.fields, data: totalFields?.activeFields, onClick: ({ key, fieldName }) => toggleTotalField(key, fieldName) })}
           </Menu.SubMenu>
           : null}
@@ -422,7 +424,7 @@ const TableContainer = (props) => {
 
     return (
       <Dropdown overlay={menu} trigger={["click"]}>
-        <Tooltip title="Click this icon to hide or unhide, columns and totals in the table">
+        <Tooltip title={t("reportTranslation:TABLE_HIDE_UNHIDE_TOOLTIP")}>
           <div className="hreport-table-hide-icon">
             <MoreOutlined />
           </div>
@@ -494,7 +496,11 @@ const TableContainer = (props) => {
     pageSizeOptions: pageSizeOptions,
     showSizeChanger: true,
     showTotal: (total, range) => {
-      return `${range[0]} - ${currentPage * pageSize} of ${fetchAllRecords ? data?.length : 'many'}`;
+      return t("reportTranslation:PAGINATION_OF_TOTAL", {
+        start: range[0],
+        end: currentPage * pageSize,
+        total: fetchAllRecords ? data?.length : t("reportTranslation:MANY"),
+      });
     },
     onChange: (e) => {
       changePage({ page: e });

@@ -1,0 +1,209 @@
+/* ==========================================================================
+   Global RTL / LTR Layout & Component Polish
+   Works alongside Ant Design v4 ConfigProvider direction="rtl" | "ltr"
+   and CSS logical properties across all component SCSS/CSS files.
+   ========================================================================== */
+
+/* React Grid Layout uses physical coordinates; keep its item origin on the left in RTL. */
+html[dir="rtl"] .react-grid-layout > .react-grid-item {
+  left: 0;
+  right: auto;
+}
+
+html[dir="rtl"],
+html.hi-rtl {
+  direction: rtl;
+
+  /* Navbar layout mirroring */
+  .hi-navbar {
+    .hi-navbar-body {
+      right: auto;
+      left: 0;
+      border-inline-start: 1px solid #c4c4c4;
+
+      .hi-navbar-middle {
+        float: right;
+      }
+
+      .hi-navbar-right {
+        float: left;
+      }
+    }
+
+    .user-actions {
+      float: left;
+    }
+
+    .hi-navbar-left {
+      @media (min-width: 1181px) {
+        .navbar-left-item {
+          border-radius: 25px 0 0 25px;
+          box-shadow: -4px -0.5px 6px -2px rgb(133 131 133);
+        }
+      }
+
+      .false::before,
+      .ant-menu-item-selected::before {
+        left: auto;
+        right: -25px;
+      }
+
+      .arrows .arrow .anticon-right,
+      .arrows .arrow .anticon-left {
+        transform: scaleX(-1);
+      }
+
+      .expand-link {
+        animation-name: fadeInRight;
+      }
+    }
+
+    .navbar-left-menu::after {
+      right: 0;
+      left: auto;
+    }
+  }
+
+  /* Flip directional navigation icons in RTL */
+  .anticon-arrow-left:not(.hi-no-rtl-flip),
+  .anticon-arrow-right:not(.hi-no-rtl-flip),
+  .anticon-double-left:not(.hi-no-rtl-flip),
+  .anticon-double-right:not(.hi-no-rtl-flip),
+  .anticon-step-backward:not(.hi-no-rtl-flip),
+  .anticon-step-forward:not(.hi-no-rtl-flip),
+  .anticon-caret-left:not(.hi-no-rtl-flip),
+  .anticon-caret-right:not(.hi-no-rtl-flip),
+  .cascader-menu-item-arrow,
+  .cube-agent-format-arrow {
+    transform: scaleX(-1);
+  }
+
+  /* Expanded Instant BI think-step carets must still rotate downward in RTL */
+  .ib-think-step__caret.is-expanded {
+    transform: rotate(90deg);
+  }
+
+  /* Arabic script uses cursive connections: avoid letter-spacing that breaks glyphs */
+  body,
+  .ant-typography,
+  .ant-btn,
+  .ant-menu-item,
+  .ant-tabs-tab,
+  .ant-table,
+  .ant-form-item-label > label,
+  .me-tag,
+  .diagnostic-input-group-title,
+  .cube-agent-menu-group-label {
+    letter-spacing: normal;
+  }
+
+  /* Ant Design v4 RTL polish for tables, forms, modals, drawers, lists, and menus */
+  .ant-table-thead > tr > th,
+  .ant-table-tbody > tr > td {
+    text-align: start;
+    unicode-bidi: plaintext;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ant-form-item-label {
+    text-align: start;
+  }
+
+  .ant-modal-header,
+  .ant-modal-body,
+  .ant-drawer-header,
+  .ant-drawer-body,
+  .ant-drawer-footer {
+    text-align: start;
+  }
+
+  .ant-modal-footer {
+    text-align: end;
+  }
+
+  .ant-dropdown-menu-item,
+  .ant-select-item-option-content,
+  .ant-collapse-header,
+  .ant-collapse-content-box,
+  .ant-list-item,
+  .ant-card-head-title,
+  .ant-card-body {
+    text-align: start;
+  }
+
+  .ant-popover-inner-content,
+  .ant-tooltip-inner {
+    text-align: start;
+  }
+
+  .ant-breadcrumb,
+  .ant-pagination,
+  .ant-steps,
+  .ant-tabs {
+    direction: rtl;
+  }
+
+  /* Prevent left-side ellipsis clipping on Latin/English identifiers & chart names in RTL
+     (e.g., Heatmap, Doughnut, Waterfall, Calendar, hiadmin, table/column names) */
+  .ant-typography-ellipsis,
+  .ant-typography-ellipsis-single-line,
+  .table-ellipsis,
+  .hi-viz-item-children,
+  .hi-viz-item-children span,
+  .hi-viz-item-children p,
+  .hi-bidi-plaintext {
+    unicode-bidi: plaintext;
+  }
+
+  /* Notification text natural bidi rendering (prevents left-side ellipsis clipping on English messages) */
+  .hi-notifications {
+    .hi-notify-text {
+      unicode-bidi: plaintext;
+      display: block;
+      max-width: 100%;
+    }
+  }
+
+  /* User dropdown spacing in navbar */
+  .user-action .action-icons {
+    gap: 4px;
+    .anticon-down {
+      margin-inline-start: 4px;
+    }
+  }
+
+  /* Keep code editors (Monaco / CodeMirror), SQL/JSON blocks, and ALL data visualization canvases LTR
+     so G2Plot / Ant Design Plots, Muze, S2, and Leaflet axes, bars, and labels are never clipped or inverted in RTL */
+  .CodeMirror,
+  .monaco-editor,
+  .leaflet-container,
+  .muze-chart-container,
+  .muze-layout-container,
+  .token-usage-chart-body,
+  [data-chart-source-type],
+  .hi-viz-area canvas,
+  .hi-viz-area svg,
+  .antv-s2-wrapper,
+  .xflow-canvas-container .x6-graph,
+  canvas,
+  pre,
+  code {
+    direction: ltr;
+    text-align: left;
+  }
+
+  /* Chart tooltips support mixed Arabic labels + LTR numbers/endpoints cleanly */
+  .g2-tooltip {
+    unicode-bidi: plaintext;
+    text-align: start;
+  }
+}
+
+/* Logical utility classes */
+.hi-text-start {
+  text-align: start;
+}
+
+.hi-text-end {
+  text-align: end;
+}

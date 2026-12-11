@@ -1,5 +1,6 @@
 import { Typography } from 'antd';
 import { useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
 import { HelicalReports } from '../../../../pages';
 import { getHReportVizInfo, getVizHeight, parseBackendErrorMessage } from '../../utils/common-utils';
@@ -8,6 +9,7 @@ import { IbResponseError } from '../ib-custom-chart';
 const { Text } = Typography
 
 const InstantChartView = (props = {}) => {
+    const { t } = useTranslation();
     const {
         id,
         className = "",
@@ -77,7 +79,7 @@ const InstantChartView = (props = {}) => {
             className={`chart-wrapper${compact ? " chart-wrapper--compact" : ""}`.trim()}
             style={styles}
         >
-            {hreportLoading && <Text type="secondary">Just a moment…</Text>}
+            {hreportLoading && <Text type="secondary">{t("instantBi:JUST_A_MOMENT")}</Text>}
             {!hreportLoading && <div className="chart-wrapper__content" style={{ width: "100%", height: "100%" }}>
                 <HelicalReports
                     mode={modeForHreport}

@@ -3,11 +3,13 @@ import { Menu, Typography, Button, Tooltip } from "antd";
 import { ExperimentOutlined } from "@ant-design/icons";
 import { NavLink } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
+import { useTranslation } from "react-i18next";
 import { MenuOutlined, RightOutlined, LeftOutlined } from "@ant-design/icons";
 import { appActions } from "../../../redux/actions";
 import { routeIcon } from "../helperMethods";
 import { routesUrl } from "../../../app/constants";
 import TutorialInfo from "../../../components/common/hi-tutorial";
+import { getRtlPlacement } from "../../../i18n/direction";
 
 const { Text } = Typography;
 const { updateRoute, toggleMainNavbar } = appActions;
@@ -22,7 +24,25 @@ const navbarTutorialKeys = [
   "hi-navbar-canned-reports",
   "hi-navbar-cube",
 ];
+const ROUTE_TITLE_KEYS = {
+  "Home": "hitrenslation:HOME",
+  "Admin": "hitrenslation:ADMIN",
+  "Welcome": "hitrenslation:WELCOME",
+  "Data Sources": "hitrenslation:DATA_SOURCES",
+  "Meta Data": "hitrenslation:META_DATA",
+  "Semantic Model": "hitrenslation:SEMANTIC_MODEL",
+  "Reports": "hitrenslation:REPORTS",
+  "Dashboard Designer": "hitrenslation:DASHBOARD_DESIGNER",
+  "Report View": "hitrenslation:REPORT_VIEW",
+  "Cube": "hitrenslation:CUBE",
+  "Canned Report": "hitrenslation:CANNED_REPORT",
+  "Instant": "hitrenslation:INSTANT",
+  "Community Report": "hitrenslation:COMMUNITY_REPORT",
+  "Workflow": "hitrenslation:WORKFLOW",
+};
+
 const NavbarLeftMenu = ({ screenSizeBreakPoint, width, activeRoute }) => {
+  const { t, i18n } = useTranslation();
   const { applicationSettingsData, toggleNavbarArrow } = useSelector((state) => state.app);
   let routes = useSelector((state) =>
     state.app.routes.filter(
@@ -55,12 +75,18 @@ const NavbarLeftMenu = ({ screenSizeBreakPoint, width, activeRoute }) => {
     return applicationSettingsData.settings?.experimentalModules?.includes(item.expId);
   };
 
+  const getTranslatedTitle = (title) => {
+    const key = ROUTE_TITLE_KEYS[title];
+    return key ? t(key) : title;
+  };
+
   const getNavText = (item) => {
+    const translatedTitle = getTranslatedTitle(item.title);
     if (isExperimentalModule(item)) {
       return (
-        <Tooltip title="Experimental Module" placement="right">
+        <Tooltip title={t("Header:EXPERIMENTAL_MODULE")} placement={getRtlPlacement("right", i18n.language)}>
           <span>
-            {item.title}
+            {translatedTitle}
             <sup>
               <ExperimentOutlined
                 style={{
@@ -77,7 +103,7 @@ const NavbarLeftMenu = ({ screenSizeBreakPoint, width, activeRoute }) => {
         </Tooltip>
       );
     }
-    return <span> {item.title} </span>;
+    return <span> {translatedTitle} </span>;
   };
 
   const menuItems = useMemo(() => {
@@ -135,7 +161,7 @@ const NavbarLeftMenu = ({ screenSizeBreakPoint, width, activeRoute }) => {
           ),
       };
     });
-  }, [toggleNavbarArrow, activeRoute, showMenu, duplicateRoutes]);
+  }, [toggleNavbarArrow, activeRoute, showMenu, duplicateRoutes, i18n.language]);
 
   const arrows = () => {
     return width <= screenSizeBreakPoint ? null : (
@@ -202,7 +228,7 @@ const NavbarLeftMenu = ({ screenSizeBreakPoint, width, activeRoute }) => {
           dispatch(appActions.aboutToChangeRoute(null))
         }}
       >
-        <p>Are you sure you want to leave?</p>
+        <p>{t("instantBi:CONFIRM_LEAVE")}</p>
       </Modal> */}
     </div>
   );

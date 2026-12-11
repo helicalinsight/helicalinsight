@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { Row, Col, Tooltip, Table, Skeleton } from "antd";
 import {
@@ -19,72 +20,71 @@ import { VList } from "virtuallist-antd";
 import LoadingBar from "../../../../common/components/hi-loading-bar";
 import JvmSkeleton from "../../../../common/custom-icons/CustomSkeletons/systemDetails/JvmSkeleton";
 
-const JVMThreadcolumns = [
-  {
-    title: <Tooltip title="Name">Name</Tooltip>,
-    className: "table-ellipsis",
-    dataIndex: "name",
-    render: (cell) => (
-      <Tooltip title={cell} placement="topLeft">
-        {cell}
-      </Tooltip>
-    ),
-  },
-  {
-    title: <Tooltip title="Alive">Alive</Tooltip>,
-    dataIndex: "alive",
-    render: (text) => (text === true ? trueIcon : falseIcon),
-  },
-  {
-    title: <Tooltip title="Daemon">Daemon</Tooltip>,
-    dataIndex: "daemon",
-    render: (cell) => (cell === true ? trueIcon : falseIcon),
-  },
-  {
-    title: <Tooltip title="Interrupted">Interrupted</Tooltip>,
-    dataIndex: "interrupted",
-    className: "table-ellipsis",
-    render: (cell) => (cell === true ? trueIcon : falseIcon),
-  },
-  {
-    title: <Tooltip title="Priority">Priority</Tooltip>,
-    dataIndex: "priority",
-    render: (cell) => <Tooltip title={cell}>{cell}</Tooltip>,
-  },
-  {
-    title: <Tooltip title="State">State</Tooltip>,
-    dataIndex: "state",
-    render: (cell) => (
-      <Tooltip title={cell} placement="topLeft">
-        {cell}
-      </Tooltip>
-    ),
-  },
-  {
-    title: <Tooltip title="Id">Id</Tooltip>,
-    dataIndex: "id",
-    render: (cell) => <Tooltip title={cell}>{cell}</Tooltip>,
-  },
-  {
-    title: <Tooltip title="ThreadGroupName">ThreadGroupName</Tooltip>,
-    className: "table-ellipsis",
-    dataIndex: "threadGroupName",
-    render: (cell) => <Tooltip title={cell}>{cell}</Tooltip>,
-  },
-];
-
-const trueIcon = (
-  <Tooltip title="true">
-    <CheckOutlined className="jvm-true-icon" />
-  </Tooltip>
-);
-const falseIcon = (
-  <Tooltip title="false">
-    <CloseOutlined className="jvm-false-icon" />
-  </Tooltip>
-);
-
 const JvmThreadTable = ({ apiRef, handleAbort }) => {
+  const { t } = useTranslation();
+  const trueIcon = (
+    <Tooltip title={t("common:TRUE")}>
+      <CheckOutlined className="jvm-true-icon" />
+    </Tooltip>
+  );
+  const falseIcon = (
+    <Tooltip title={t("common:FALSE")}>
+      <CloseOutlined className="jvm-false-icon" />
+    </Tooltip>
+  );
+  const JVMThreadcolumns = [
+    {
+      title: <Tooltip title={t("common:NAME")}>{t("common:NAME")}</Tooltip>,
+      className: "table-ellipsis",
+      dataIndex: "name",
+      render: (cell) => (
+        <Tooltip title={cell} placement="topLeft">
+          {cell}
+        </Tooltip>
+      ),
+    },
+    {
+      title: <Tooltip title={t("admin:ALIVE")}>{t("admin:ALIVE")}</Tooltip>,
+      dataIndex: "alive",
+      render: (text) => (text === true ? trueIcon : falseIcon),
+    },
+    {
+      title: <Tooltip title={t("admin:DAEMON")}>{t("admin:DAEMON")}</Tooltip>,
+      dataIndex: "daemon",
+      render: (cell) => (cell === true ? trueIcon : falseIcon),
+    },
+    {
+      title: <Tooltip title={t("admin:INTERRUPTED")}>{t("admin:INTERRUPTED")}</Tooltip>,
+      dataIndex: "interrupted",
+      className: "table-ellipsis",
+      render: (cell) => (cell === true ? trueIcon : falseIcon),
+    },
+    {
+      title: <Tooltip title={t("admin:PRIORITY")}>{t("admin:PRIORITY")}</Tooltip>,
+      dataIndex: "priority",
+      render: (cell) => <Tooltip title={cell}>{cell}</Tooltip>,
+    },
+    {
+      title: <Tooltip title={t("admin:STATE")}>{t("admin:STATE")}</Tooltip>,
+      dataIndex: "state",
+      render: (cell) => (
+        <Tooltip title={cell} placement="topLeft">
+          {cell}
+        </Tooltip>
+      ),
+    },
+    {
+      title: <Tooltip title={t("admin:ID")}>{t("admin:ID")}</Tooltip>,
+      dataIndex: "id",
+      render: (cell) => <Tooltip title={cell}>{cell}</Tooltip>,
+    },
+    {
+      title: <Tooltip title={t("admin:THREAD_GROUP_NAME")}>{t("admin:THREAD_GROUP_NAME")}</Tooltip>,
+      className: "table-ellipsis",
+      dataIndex: "threadGroupName",
+      render: (cell) => <Tooltip title={cell}>{cell}</Tooltip>,
+    },
+  ];
   let jvmThreadDataSource = useSelector((store) => store.admin.jvmThreadDetails);
   const expandJvmTable = useSelector((store) => store.admin.jvmTableExpand);
 
@@ -132,7 +132,7 @@ const JvmThreadTable = ({ apiRef, handleAbort }) => {
           if (refresh) {
             Notify.success({
               type: "Network Call",
-              message: "Refreshed JVM Thread Details Successfully",
+              message: t("admin:REFRESHED_JVM_THREAD_SUCCESS"),
             });
           }
         },
@@ -151,9 +151,9 @@ const JvmThreadTable = ({ apiRef, handleAbort }) => {
         <Col span={24} className="table-heading-container">
           <Row align="middle" justify="space-between">
             <Col span={12}>
-              <Tooltip title="JVM Thread Details" placement="right">
+              <Tooltip title={t("admin:JVM_THREAD_DETAILS")} placement="right">
                 <span className="hi-system-table-title" data-testid="jvm-thread-details">
-                  JVM Thread Details
+                  {t("admin:JVM_THREAD_DETAILS")}
                 </span>
               </Tooltip>
             </Col>
@@ -161,7 +161,7 @@ const JvmThreadTable = ({ apiRef, handleAbort }) => {
             <Col span={2}>
               <Row gutter={[16, 16]} justify="end">
                 <Col span={10}>
-                  <Tooltip title="Refresh JVM Thread Details" placement="left">
+                  <Tooltip title={t("admin:REFRESH_JVM_THREAD_DETAILS")} placement="left">
                     <SyncOutlined data-testid = "jvm-thread-table-refresh"
                       onClick={() => {
                         apiRef.current = fetchJvmThreadDeatils({ refresh: true });
@@ -172,7 +172,7 @@ const JvmThreadTable = ({ apiRef, handleAbort }) => {
                 </Col>
 
                 {expandJvmTable ? (
-                  <Tooltip title="Collapse">
+                  <Tooltip title={t("common:COLLAPSE")}>
                     <Col span={10}>
                       <FullscreenExitOutlined
                         onClick={() => {
@@ -183,7 +183,7 @@ const JvmThreadTable = ({ apiRef, handleAbort }) => {
                   </Tooltip>
                 ) : (
                   <Col span={10}>
-                    <Tooltip title="Expand">
+                    <Tooltip title={t("common:EXPAND")}>
                       <FullscreenOutlined
                         onClick={() => {
                           dispatch(storeSystemDetailsJvmTableExpand(true));

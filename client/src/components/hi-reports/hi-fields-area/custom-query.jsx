@@ -5,11 +5,13 @@ import 'codemirror/theme/material.css';
 import { useEffect, useState } from "react";
 import { Controlled as CodeMirror } from 'react-codemirror2';
 import { useDispatch, useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import types from "../../../constants/metadata";
 import { addFieldToCanvas, toggleQueryEditor, updateCustomColumn } from "../../../redux/actions/hreport.actions";
 import { customFieldDataTypeList } from "../utils/constants";
 import CustomColumnChip from "./custom-column-chip";
 import notify from "../../hi-notifications/notify";
+import { getRtlPlacement } from "../../../i18n/direction";
 require('codemirror/mode/sql/sql');
 
 const DEFAULT_CUSTOM_COLUMN_DATA_TYPE = "java.lang.String";
@@ -22,6 +24,7 @@ const resolveCustomColumnType = (backendDataType) => {
 
 
 const CustomQuery = () => {
+    const { t } = useTranslation();
     const dispatch = useDispatch()
     const [form] = Form.useForm();
     const [query, setQuery] = useState("")
@@ -65,7 +68,7 @@ const CustomQuery = () => {
             if (customFields.length) {
                 if (customFields.some((field) => field.alias === alias)) {
                     return Notify.warning({
-                        message: `${alias} already exists in Custom Fields.`,
+                        message: t("reportTranslation:ALIAS_ALREADY_EXISTS_CUSTOM", { alias }),
                         type: "frontend"
                     })
                 }
@@ -84,26 +87,26 @@ const CustomQuery = () => {
     return (
         <Drawer
             title={
-                <span className="">Custom Column</span>
+                <span className="">{t("reportTranslation:CUSTOM_COLUMN")}</span>
             }
-            placement="right"
+            placement={getRtlPlacement("right")}
             width={"50%"}
             onClose={onCloseEditor}
             visible={customColumnData}
         >
             <div className="hr-query-editor-container" data-testid="hr-query-editor-container" >
                 <Form form={form} onFinish={onFinish} className="hr-query-alias" >
-                    <Form.Item label="Alias">
+                    <Form.Item label={t("reportTranslation:ALIAS")}>
                         <CustomColumnChip
                             alias={alias}
                             type={dataType}
                             onAliasChange={setAlias}
                             onDataTypeChange={setDataType}
-                            tooltip="Double click to edit alias"
+                            tooltip={t("reportTranslation:DOUBLE_CLICK_EDIT_ALIAS")}
                         />
                     </Form.Item>
                     <Form.Item>
-                        <div>Query</div>
+                        <div>{t("reportTranslation:QUERY")}</div>
                         <CodeMirror
                             className="hr-query-editor"
                             value={query}
@@ -124,9 +127,9 @@ const CustomQuery = () => {
                             }}
                         />
                     </Form.Item>
-                    {queryValidator && <p className="query-validator">Please Enter Query</p>}
+                    {queryValidator && <p className="query-validator">{t("reportTranslation:PLEASE_ENTER_QUERY")}</p>}
                     <Form.Item className="hr-query-save-btn">
-                        <Button type="primary" htmlType="submit" >Save</Button>
+                        <Button type="primary" htmlType="submit" >{t("common:SAVE")}</Button>
                     </Form.Item>
                 </Form>
             </div>

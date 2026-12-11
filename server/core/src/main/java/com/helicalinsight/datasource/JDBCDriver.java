@@ -3,7 +3,6 @@ package com.helicalinsight.datasource;
 import com.google.gson.JsonObject;
 import com.helicalinsight.callback.CallBack;
 import com.helicalinsight.datasource.managed.IJdbcDao;
-import com.helicalinsight.datasource.managed.JdbcDaoImpl;
 import com.helicalinsight.datasource.managed.PlainJdbcConnectionProvider;
 import com.helicalinsight.efw.ApplicationProperties;
 import com.helicalinsight.efw.framework.utils.ApplicationContextAccessor;
@@ -100,12 +99,12 @@ public class JDBCDriver implements IDriver {
         //All query executions should be through IJdbcDao for the purpose of query cancellation if timeout occurs
         IJdbcDao bean = ApplicationContextAccessor.getBean(IJdbcDao.class);
 
-        if (requestParameterJson.has("maxRows") && (bean instanceof JdbcDaoImpl)) {
-            int maxRows = requestParameterJson.get("maxRows").getAsInt();
-            ((JdbcDaoImpl) bean).setLimit(maxRows);
+        Integer maxRows = null;
+        if (requestParameterJson.has("maxRows")) {
+            maxRows = requestParameterJson.get("maxRows").getAsInt();
             query = GsonUtility.optStringValue(requestParameterJson,"processedLimitQuery", query);
         }
-        return bean.query(connection, query);
+        return bean.query(connection, query, maxRows);
 
 	}
 
@@ -135,9 +134,7 @@ public class JDBCDriver implements IDriver {
         //All query executions should be through IJdbcDao for the purpose of query cancellation if timeout occurs
         IJdbcDao bean = ApplicationContextAccessor.getBean(IJdbcDao.class);
 
-        if (requestParameterJson.has("maxRows") && (bean instanceof JdbcDaoImpl)) {
-            int maxRows = requestParameterJson.get("maxRows").getAsInt();
-            ((JdbcDaoImpl) bean).setLimit(maxRows);
+        if (requestParameterJson.has("maxRows")) {
             query = GsonUtility.optStringValue(requestParameterJson,"processedLimitQuery", query);
         }
         return bean.getResultSet(connection, query);
@@ -171,9 +168,7 @@ public class JDBCDriver implements IDriver {
 		//All query executions should be through IJdbcDao for the purpose of query cancellation if timeout occurs
 		IJdbcDao bean = ApplicationContextAccessor.getBean(IJdbcDao.class);
 
-		if (requestParameterJson.has("maxRows") && (bean instanceof JdbcDaoImpl)) {
-			int maxRows = requestParameterJson.get("maxRows").getAsInt();
-			((JdbcDaoImpl) bean).setLimit(maxRows);
+		if (requestParameterJson.has("maxRows")) {
 			query = GsonUtility.optStringValue(requestParameterJson, "processedLimitQuery", query);
 		}
 		bean.streamResult(connection, query, callBack);

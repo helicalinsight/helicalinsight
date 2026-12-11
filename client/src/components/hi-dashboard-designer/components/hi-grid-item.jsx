@@ -1,5 +1,6 @@
 import "../index.scss";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Dropdown, Menu, Layout, Tooltip, Button, Spin, Typography } from "antd";
 import { useSelector } from "react-redux";
 import { getDashboardConfig } from "../utils/get-dashboard-config";
@@ -83,6 +84,7 @@ const withSizeHOC = withSize({ monitorHeight: true });
 const ResponsiveGridLayout = withSizeHOC(Responsive);
 
 let HIGridItem = (props) => {
+  const { t } = useTranslation();
   const { element, groupId, size, childElement, parameters } = props;
   const {
     id,
@@ -188,14 +190,14 @@ let HIGridItem = (props) => {
 
   const columns = [
     {
-      title: "Filter",
+      title: t("common:FILTER"),
       dataIndex: "index",
       width: 80,
       className: "drag-visible",
       render: (_, record) => {
         const instantFilter = record.reportInfo?.filterType === "instant";
         return (
-          <div style={{ marginLeft: 18 }}>
+          <div style={{ marginInlineStart: 18 }}>
             {!instantFilter ?
               <HIDashboardWrapper
                 type={record.reportInfo?.extension}
@@ -429,7 +431,7 @@ let HIGridItem = (props) => {
           },
         })),
       ]
-      : [{ key: "no-filters", label: "No Filters" }];
+      : [{ key: "no-filters", label: t("dashboard:NO_FILTERS") }];
 
   const freeFloatFilterSettings = gridItemStylesData?.find((item) => item.key === freeFloatFilterKeyName) ?? freeFloatFilterDefaultSettings;
 
@@ -551,7 +553,7 @@ let HIGridItem = (props) => {
         ...(maximizingStatus
           ? [
             {
-              label: "Minimize",
+              label: t("dashboard:MINIMIZE"),
               icon: <ShrinkOutlined />,
               key: "minimize",
               className: "dashboard-sub-menu-export-item",
@@ -564,7 +566,7 @@ let HIGridItem = (props) => {
           ]
           : [
             {
-              label: "Maximize",
+              label: t("dashboard:MAXIMIZE"),
               icon: <ArrowsAltOutlined />,
               key: "maximize",
               className: "dashboard-sub-menu-export-item",
@@ -578,7 +580,7 @@ let HIGridItem = (props) => {
     ...(settingsValues?.edit
       ? [
         {
-          label: "Edit",
+          label: t("common:EDIT"),
           icon: <EditOutlined />,
           key: "edit",
           className: "dashboard-sub-menu-export-item",
@@ -606,7 +608,7 @@ let HIGridItem = (props) => {
     ...(settingsValues?.export
       ? [
         {
-          label: "Export",
+          label: t("common:EXPORT"),
           icon: <ExportOutlined />,
           key: "export",
           className: "dashboard-sub-menu-export-item",
@@ -623,7 +625,7 @@ let HIGridItem = (props) => {
       ? [
         {
           icon: (
-            <Tooltip title="Settings">
+            <Tooltip title={t("common:SETTINGS")}>
               <MoreOutlined />
             </Tooltip>
           ),
@@ -638,9 +640,9 @@ let HIGridItem = (props) => {
       ? [
         {
           key: "pintodashboard",
-          tooltip: "Pin to dashboard",
+          tooltip: t("dashboard:PIN_TO_DASHBOARD"),
           icon: (
-            <Tooltip title="Pin to dashboard">
+            <Tooltip title={t("dashboard:PIN_TO_DASHBOARD")}>
               <PushpinOutlined
                 className={
                   ((props.isTabChild && props.tabChildLayout?.static) || (!props.isTabChild && gridItemlayoutObj?.static))
@@ -665,7 +667,7 @@ let HIGridItem = (props) => {
               key: "itemgrouping",
               // iconTooltip: "Tag this item for grouping",
               icon: (
-                <Tooltip title="Tag this item for grouping">
+                <Tooltip title={t("dashboard:TAG_FOR_GROUPING")}>
                   <GroupOutlined
                     className={
                       isGrouped ? "hi-icon hi-selected" : "hi-icon"
@@ -683,9 +685,9 @@ let HIGridItem = (props) => {
             {
               key: "itemungrouping",
               iconTooltip:
-                "Ungroup report items and place them in dashboard",
+                t("dashboard:UNGROUP_REPORT_ITEMS"),
               icon: (
-                <Tooltip title="Ungroup report items and place them in dashboard">
+                <Tooltip title={t("dashboard:UNGROUP_REPORT_ITEMS")}>
                   <UngroupOutlined />
                 </Tooltip>
               ),
@@ -704,7 +706,7 @@ let HIGridItem = (props) => {
             // tooltip: "Filters",
 
             icon: (
-              <Tooltip title="Add filters">
+              <Tooltip title={t("dashboard:ADD_FILTERS")}>
                 <FilterOutlined />
               </Tooltip>
             ),
@@ -716,7 +718,7 @@ let HIGridItem = (props) => {
           key: "remove",
           // iconTooltip: "Delete grid item",
           icon: (
-            <Tooltip title="Delete grid item">
+            <Tooltip title={t("dashboard:DELETE_GRID_ITEM")}>
               <DeleteOutlined />
             </Tooltip>
           ),
@@ -732,7 +734,7 @@ let HIGridItem = (props) => {
           {
             key: "changethereport",
             icon: (
-              <Tooltip title="Change the report">
+              <Tooltip title={t("dashboard:CHANGE_THE_REPORT")}>
                 <RetweetOutlined />
               </Tooltip>
             ),
@@ -843,11 +845,11 @@ let HIGridItem = (props) => {
       style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100%", gap: 8 }}
       data-testid={`ib-dashboard-create-loading-${id}`}
     >
-      <Typography.Text type="secondary">Preparing chart…</Typography.Text>
+      <Typography.Text type="secondary">{t("dashboard:PREPARING_CHART")}</Typography.Text>
     </div>
   ) : reportInfo?.hreportError ? (
     <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100%" }}>
-      <Typography.Text type="danger">Unable to load this chart.</Typography.Text>
+      <Typography.Text type="danger">{t("dashboard:UNABLE_TO_LOAD_CHART")}</Typography.Text>
     </div>
   ) : (
     renderInstantItem(reportInfo)
@@ -1016,7 +1018,7 @@ let HIGridItem = (props) => {
         {parameterSettings?.enableApplyButton && (
           <Button
             size="small"
-            style={{ marginLeft: 25 }}
+            style={{ marginInlineStart: 25 }}
             type="primary"
             onClick={() => {
               dispatch(
@@ -1027,12 +1029,12 @@ let HIGridItem = (props) => {
               }
             }}
           >
-            Apply
+            {t("common:APPLY")}
           </Button>
         )}
         <Button
           size="small"
-          style={{ marginLeft: 25, marginTop: 10 }}
+          style={{ marginInlineStart: 25, marginTop: 10 }}
           onClick={() => {
             // Reset logic
             dispatch((dispatch, getState) => {
@@ -1056,7 +1058,7 @@ let HIGridItem = (props) => {
             );
           }}
         >
-          Reset
+          {t("common:RESET")}
         </Button>
       </div>
     </div>

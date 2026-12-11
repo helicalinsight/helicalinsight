@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import IBSpace from '../ib-space/ib-space'
 import InstantBIPreviewContent from './instant-bi-preview-content'
 import InstantBIPreviewFooter from './instant-bi-preview-footer'
@@ -5,8 +6,9 @@ import './instant-bi-preview.scss'
 import NoMetadata from './no-metadata'
 
 const InstantBIPreview = (props = {}) => {
+    const { t } = useTranslation()
     const { isMetadataPresent, previews, activePreviewID, ...rest } = props
-    if (!isMetadataPresent || !previews?.length) return <NoMetadata title='Instant BI preview' subTitle='All your generated previews will appear here' />;
+    if (!isMetadataPresent || !previews?.length) return <NoMetadata title={t("instantBi:INSTANT_BI_PREVIEW")} subTitle={t("instantBi:GENERATED_PREVIEWS_SUBTITLE")} />;
 
     const activePreview = previews?.find((preview) => preview?.id === activePreviewID)
 

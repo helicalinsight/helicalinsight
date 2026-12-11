@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { Checkbox, Divider, Modal, Row, Col, Tooltip } from "antd";
 import { useDispatch, useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import { fileBrowserActions } from "../../../redux/actions";
 import requests from "../../../base/requests";
 import notify from "../../hi-notifications/notify";
@@ -22,6 +23,7 @@ export const getFileName = (recordData) => {
 
 const defaultVal = ["File and Folder"];
 const ExportModal = (props) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const Notify = notify(dispatch);
   const exportModalData = useSelector((store) => store.fileBrowser.exportModalData);
@@ -73,7 +75,7 @@ const ExportModal = (props) => {
     if (checkedList.length === 0) {
       Notify.error({
         type: "Frontend",
-        message: "Please select File and Folder",
+        message: t("fileBrowser:SELECT_FILE_AND_FOLDER"),
       });
     } else {
        const formData = {
@@ -108,10 +110,11 @@ const ExportModal = (props) => {
   return (
     <>
     <Modal
-      title={`Export`}
+      title={t("fileBrowser:EXPORT")}
       visible={exportModalData.visible}
       onOk={handleOk}
-      okText="Export"
+      okText={t("fileBrowser:EXPORT")}
+      cancelText={t("common:CANCEL")}
       onCancel={handleCancel}
     >
       <Row data-testid="hi-file-browser-export" gutter={[16, 16]}>
@@ -121,9 +124,9 @@ const ExportModal = (props) => {
           </Col>
         )}
         <Col span={9}>
-          <Tooltip title="Selects all options">
+          <Tooltip title={t("fileBrowser:SELECT_ALL_OPTIONS_TOOLTIP")}>
             <Checkbox indeterminate={indeterminate} onChange={onCheckAllChange} checked={checkAll}>
-              Select all
+              {t("common:SELECT_ALL")}
             </Checkbox>
           </Tooltip>
         </Col>
@@ -133,34 +136,34 @@ const ExportModal = (props) => {
         <Col span={14}>
           <Checkbox.Group value={checkedList} onChange={onChange}>
             <div>
-              <Tooltip title="Exports files and folders along with their folder structure.">
-                <Checkbox value="File and Folder" disabled>File and Folder</Checkbox>
+              <Tooltip title={t("fileBrowser:FILE_AND_FOLDER_TOOLTIP")}>
+                <Checkbox value="File and Folder" disabled>{t("fileBrowser:FILE_AND_FOLDER")}</Checkbox>
               </Tooltip>
             </div>
             <div>
-              <Tooltip title="Exports the associated datasources. If unselected, datasources are not exported.">
-                <Checkbox value="Datasources" disabled={enforceDatasource}>Datasources</Checkbox>
+              <Tooltip title={t("fileBrowser:DATASOURCES_TOOLTIP")}>
+                <Checkbox value="Datasources" disabled={enforceDatasource}>{t("fileBrowser:DATASOURCES")}</Checkbox>
               </Tooltip>
             </div>
             <div>
-              <Tooltip title="Exports the contents of the Recycle Bin. If unselected, the Recycle Bin contents are restored in the export.">
-                <Checkbox value="Recycle Bin" disabled={enforceRecycleBin}>Recycle Bin</Checkbox>
+              <Tooltip title={t("fileBrowser:RECYCLE_BIN_TOOLTIP")}>
+                <Checkbox value="Recycle Bin" disabled={enforceRecycleBin}>{t("fileBrowser:RECYCLE_BIN")}</Checkbox>
               </Tooltip>
             </div>
             <div>
-              <Tooltip title="Exports the sharing permissions associated with files and folders.">
-                <Checkbox value="Share Details">Share Details</Checkbox>
+              <Tooltip title={t("fileBrowser:SHARE_DETAILS_TOOLTIP")}>
+                <Checkbox value="Share Details">{t("fileBrowser:SHARE_DETAILS")}</Checkbox>
               </Tooltip>
             </div>
             <div>
-              <Tooltip title="Exports the schedules associated with reports.">
-                <Checkbox value="Schedules">Schedules</Checkbox>
+              <Tooltip title={t("fileBrowser:SCHEDULES_TOOLTIP")}>
+                <Checkbox value="Schedules">{t("fileBrowser:SCHEDULES")}</Checkbox>
               </Tooltip>
             </div>
             {showExportEverything && (
               <div>
-                <Tooltip title="Export all associated content irrespective of current-user permissions (super admin only)">
-                  <Checkbox value={EXPORT_EVERYTHING_OPTION}>Export everything</Checkbox>
+                <Tooltip title={t("fileBrowser:EXPORT_EVERYTHING_TOOLTIP")}>
+                  <Checkbox value={EXPORT_EVERYTHING_OPTION}>{t("fileBrowser:EXPORT_EVERYTHING")}</Checkbox>
                 </Tooltip>
               </div>
             )}

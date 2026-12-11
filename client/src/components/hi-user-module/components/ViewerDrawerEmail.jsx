@@ -2,18 +2,21 @@ import { InfoCircleOutlined, SendOutlined } from "@ant-design/icons";
 import { Button, Drawer, Form, Space, Tooltip } from "antd";
 import moment from "moment";
 import React, { useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import requests from "../../../base/requests";
 import { appActions } from "../../../redux/actions";
 import { EmailOptions } from "./EmailOptions";
 import EmailPreview from "./EmailPreview";
 import notify from "../../hi-notifications/notify";
+import { getRtlPlacement } from "../../../i18n/direction";
 
 const initialPreviewState = {
   loading: true,
   data: {}
 }
 const ViewerDrawerEmail = (props) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const [emailForm] = Form.useForm();
   const [submitClicked, setSubmitClicked] = useState(false);
@@ -77,7 +80,7 @@ const ViewerDrawerEmail = (props) => {
 
   const onPreview = () => {
     if (duplicateFiltersPresent) {
-      Notify.warning({ message: 'Duplicate filters detected in parameters. Please note that while mailing only one filter name will be sent from duplicate filter names. If there is any change in filter values in open mode that time we will always get recently changed filter values as preview output.' });
+      Notify.warning({ message: t("users:DUPLICATE_FILTERS_WARNING") });
     }
     const formValues = emailForm.getFieldsValue()
     return new Promise((resolve, reject) => {
@@ -112,11 +115,11 @@ const ViewerDrawerEmail = (props) => {
       data-testid="hi-viewer-drawer-email"
       title={
         <span>
-          Email
+          {t("common:EMAIL")}
           <Tooltip
             placement="bottom"
             color="#000"
-            title={"Default report parameters will be used while emailing"}
+            title={t("users:DEFAULT_PARAMS_EMAIL_TOOLTIP")}
             overlayInnerStyle={{
               height: "100%",
               width: "100%",
@@ -126,7 +129,7 @@ const ViewerDrawerEmail = (props) => {
             <InfoCircleOutlined
               style={{
                 fontSize: "0.6rem",
-                marginLeft: 4,
+                marginInlineStart: 4,
                 cursor: "pointer",
                 width: "11px",
                 height: "16px"
@@ -135,7 +138,7 @@ const ViewerDrawerEmail = (props) => {
           </Tooltip>
         </span>
       }
-      placement="right"
+      placement={getRtlPlacement("right")}
       onClose={onClose}
       visible={emailModalVisible}
       width={500}
@@ -143,7 +146,7 @@ const ViewerDrawerEmail = (props) => {
       maskClosable={false}
       extra={
         <Space>
-          <Button data-testid="hi-viewer-drawer-cancel" onClick={onClose}>Cancel</Button>
+          <Button data-testid="hi-viewer-drawer-cancel" onClick={onClose}>{t("common:CANCEL")}</Button>
           <Button
             data-testid="hi-viewer-drawer-btn"
             type="primary"
@@ -153,7 +156,7 @@ const ViewerDrawerEmail = (props) => {
               setSubmitClicked(true);
             }}
           >
-            {submitClicked ? "Sending mail..." : "Email now"}
+            {submitClicked ? t("users:SENDING_MAIL") : t("users:EMAIL_NOW")}
           </Button>
           <EmailPreview onPreviewClick={onPreview} loading={previewState.loading} data={previewState.data} />
         </Space>

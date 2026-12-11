@@ -1,0 +1,16 @@
+{
+  "NO_DATA": "No hay datos disponibles",
+  "SEARCH": "Buscar",
+  "RESET": "Restablecer",
+  "FILTER": "Filtrar",
+  "SORT_ASC": "Haga clic para ordenar ascendente",
+  "SORT_DESC": "Haga clic para ordenar descendente",
+  "CANCEL_SORT": "Haga clic para cancelar el orden",
+  "ROWS_PER_PAGE": "Filas por página",
+  "TOTAL_ITEMS": "Total {{total}} elementos",
+  "PAGE_INFO": "{{range0}}-{{range1}} de {{total}} elementos",
+  "SELECT_ALL": "Seleccionar todos los datos",
+  "SELECT_INVERT": "Invertir página actual",
+  "SELECT_NONE": "Limpiar todos los datos",
+  "SORT": "Ordenar"
+}

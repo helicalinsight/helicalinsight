@@ -26,7 +26,7 @@
 	.validated-table-col-1 {
 		display: flex;
 		.mr-3 {
-			margin-right: 12px;
+			margin-inline-end: 12px;
 		}
 	}
 	.validated-table-col-2 {
@@ -54,7 +54,7 @@
 .validated-table {
 	.row-child {
 		line-height: 2;
-		margin-left: 7%;
+		margin-inline-start: 7%;
 		.column-header {
 			font-size: 14px;
 			font-weight: bold;
@@ -64,8 +64,8 @@
 		}
 	}
 	.actions-col {
-		padding-right: 10px;
-		padding-left: 10px;
+		padding-inline-end: 10px;
+		padding-inline-start: 10px;
 	}
 	.table-actions {
 		justify-content: space-around;
@@ -96,7 +96,7 @@
 
 .security-info {
 	color: #31708f;
-	margin-left: 8px;
+	margin-inline-start: 8px;
 	padding: 15px;
 	margin-top: -10px;
 	.security-info-icon {
@@ -120,7 +120,7 @@
 			padding: 0;
 			height: 13px;
 			position: absolute;
-			left: 0px;
+			inset-inline-start: 0px;
 			top: 32px;
 			&:hover,
 			&:focus,
@@ -144,7 +144,7 @@
 	.entity-name-err-wrap {
 		.ant-form-item-explain-error {
 			position: absolute;
-			left: 14%;
+			inset-inline-start: 14%;
 		}
 	}
 	.mb-6 {
@@ -164,7 +164,7 @@
 	}
 	.security-form-actions {
 		margin-bottom: 2px !important;
-		margin-right: 16.5%;
+		margin-inline-end: 16.5%;
 		display: flex;
 		justify-content: flex-end;
 		.ant-form-item-control-input-content {
@@ -227,9 +227,10 @@
 		align-items: center;
 		.metadata-table-icons {
 			align-items: center;
+			flex-wrap: nowrap;
 			.search-ds-active {
 				width: 142px;
-				margin-right: 8px;
+				margin-inline-end: 8px;
 				box-shadow: none;
 			}
 			.metadata-info,
@@ -239,11 +240,11 @@
 				// margin-top: 1px;
 			}
 			.metadata-info {
-				margin-right: 8px;
+				margin-inline-end: 8px;
 			}
 			.metadata-search,
 			.metadata-close {
-				margin-right: 2px;
+				margin-inline-end: 2px;
 			}
 			.metadata-more {
 				font-size: 14px;
@@ -321,19 +322,19 @@
 		color: #{$hi-blue};
 	}
 	.border-right-none {
-		border-right: none;
+		border-inline-end: none;
 	}
 	.border-right-grey {
-		border-right: 1px solid #{$hi-light-gray};
+		border-inline-end: 1px solid #{$hi-light-gray};
 	}
 	.border-left-grey {
-		border-left: 1px solid #{$hi-light-gray};
+		border-inline-start: 1px solid #{$hi-light-gray};
 	}
 	.editor-code-mirror-part {
-		padding-right: 7px !important;
+		padding-inline-end: 7px !important;
 	}
 	.padding-left-7 {
-		padding-left: 7px !important;
+		padding-inline-start: 7px !important;
 	}
 	.font-bold {
 		font-weight: bold;
@@ -347,35 +348,54 @@
 	}
 	.metadata-sidebar {
 		width: 16.6% !important;
-		margin-left: 1px;
+		margin-inline-start: 1px;
 	}
 	.metadata-section {
 		// left: 2px !important;
-		margin-left: 2px;
+		margin-inline-start: 2px;
 		.metadata-section-search {
 			margin-top: 4px;
 		}
 	}
 	.metadata-editor {
-		padding-left: 8px;
+		padding-inline-start: 8px;
 		width: 62.7% !important;
 		// box-sizing: content-box !important;
 	}
 	@media (max-width: 1180px) {
-		.metadata-sidebar {
-			width: 50% !important;
+		html:not([dir="rtl"]) & {
+			.metadata-sidebar {
+				width: 50% !important;
+			}
+			.metadata-sidebar,
+			.metadata-section,
+			.metadata-editor {
+				// top: -9px !important;
+				// transform: translateY(0px) !important;
+				height: 49% !important;
+			}
+			.metadata-editor {
+				padding-inline-start: 1px;
+				width: 100% !important;
+				// box-sizing: content-box !important;
+			}
 		}
-		.metadata-sidebar,
-		.metadata-section,
-		.metadata-editor {
-			// top: -9px !important;
-			// transform: translateY(0px) !important;
-			height: 49% !important;
-		}
-		.metadata-editor {
-			padding-left: 1px;
-			width: 100% !important;
-			// box-sizing: content-box !important;
+	}
+	@media (max-width: 995px) {
+		html[dir="rtl"] & {
+			.metadata-sidebar {
+				width: 50% !important;
+				margin-inline-start: 0;
+			}
+			.metadata-sidebar,
+			.metadata-section,
+			.metadata-editor {
+				height: 49% !important;
+			}
+			.metadata-editor {
+				padding-inline-start: 1px;
+				width: 100% !important;
+			}
 		}
 	}
 	.hi-metadata-sidebar-content {
@@ -393,7 +413,7 @@
 		height: 22px;
 		width: 22px;
 		display: inline-block;
-		margin-left: -15px;
+		margin-inline-start: -15px;
 		padding-top: 3px;
 	}
 
@@ -462,7 +482,7 @@
 		text-align: end;
 		// top: -2px;
 		height: 32px;
-		left: 3px;
+		inset-inline-start: 3px;
 		display: flex;
 		align-items: center;
 		position: relative;
@@ -504,7 +524,8 @@
 		.metadata-name-edit-name {
 			.ant-typography {
 				color: white;
-				padding: 0px 0 0 10px;
+				padding-block: 0px;
+				padding-inline: 10px 0;
 				margin-bottom: 0;
 				height: 30px;
 				display: flex;
@@ -514,7 +535,7 @@
 				color: white;
 			}
 			.ant-typography-edit-content {
-				left: unset;
+				inset-inline-start: unset;
 				.ant-input {
 					top: 2px;
 				}
@@ -536,14 +557,14 @@
 	}
 	.metadata-section-table-text div.ant-typography {
 		margin-bottom: unset;
-		left: unset;
+		inset-inline-start: unset;
 	}
 	.metadata-section-table-text div.ant-typography textarea {
 		border: none;
 	}
 	.search-ds-hide {
 		width: 0px;
-		margin-left: 500px;
+		margin-inline-start: 500px;
 		top: 0px;
 		position: absolute;
 		// display: none;
@@ -551,7 +572,7 @@
 	.search-ds-active {
 		display: block;
 		width: 150px;
-		margin-left: -150px;
+		margin-inline-start: -150px;
 		top: 0px;
 		// height: 22px;
 	}
@@ -585,16 +606,37 @@
 			// font-size: 13px;
 		}
 		.indent-level-1 {
-			padding-left: 10px !important; // added important as there is a default inline style applied by ANTD
+			padding-inline-start: 10px !important; // added important as there is a default inline style applied by ANTD
 		}
 		.indent-level-2 {
-			padding-left: 20px !important; // added important as there is a default inline style applied by ANTD
+			padding-inline-start: 20px !important; // added important as there is a default inline style applied by ANTD
 		}
 		.indent-level-3 {
-			padding-left: 30px !important; // added important as there is a default inline style applied by ANTD
+			padding-inline-start: 30px !important; // added important as there is a default inline style applied by ANTD
 		}
 		.indent-level-4 {
-			padding-left: 40px !important; // added important as there is a default inline style applied by ANTD
+			padding-inline-start: 40px !important; // added important as there is a default inline style applied by ANTD
+		}
+		.hi-tree-node-row {
+			display: flex;
+			align-items: center;
+			gap: 5px;
+			width: 100%;
+			max-width: 100%;
+			min-width: 0;
+		}
+		.hi-tree-node-row--ds {
+			padding-inline-start: 4px;
+		}
+		.hi-tree-node-icon {
+			flex-shrink: 0;
+			display: inline-flex;
+			align-items: center;
+		}
+		.hi-tree-node-label {
+			flex: 0 1 auto;
+			min-width: 0;
+			max-width: 100%;
 		}
 	}
 	.metadata-layout {
@@ -621,15 +663,15 @@
 		}
 		.sider-menu-info-icon {
 			margin-top: -20px;
-			margin-left: -3px;
+			margin-inline-start: -3px;
 		}
 		.sider-menu-joins-icon {
 			margin-top: -20px;
-			margin-left: -9px;
+			margin-inline-start: -9px;
 		}
 		.sider-menu-security-icon {
 			margin-top: -20px;
-			margin-left: -17px;
+			margin-inline-start: -17px;
 		}
 	}
 
@@ -648,7 +690,7 @@
 	}
 
 	.metadata-section-search-tables {
-		left: 5px;
+		inset-inline-start: 5px;
 		span {
 			// left: -26px;
 			// width: 222px;
@@ -695,7 +737,7 @@
 	.metadata-use-in-report-default {
 		// font-weight: bold;
 		// margin-top: 26px;
-		margin-left: 10px;
+		margin-inline-start: 10px;
 		color: black;
 		font-size: 20px;
 	}
@@ -724,7 +766,7 @@
 		transform: scaleX(0);
 		height: 2px;
 		bottom: 0;
-		left: 0;
+		inset-inline-start: 0;
 		background-color: $hi-black;
 		transform-origin: bottom right;
 		transition: transform 0.25s ease-out;
@@ -733,6 +775,91 @@
 	.hover-underline-animation:hover:after {
 		transform: scaleX(1);
 		transform-origin: bottom left;
+	}
+
+	html[dir="rtl"] & {
+		.search-ds-hide {
+			margin-inline-start: 0;
+			padding: 0;
+			border: 0;
+			opacity: 0;
+			overflow: hidden;
+			pointer-events: none;
+		}
+
+		.metadata-editor-sider {
+			.ant-menu-item:not(.hi-metadata-actions) {
+				height: 55px;
+				line-height: normal !important;
+				display: flex !important;
+				align-items: center;
+				justify-content: center;
+				padding-inline: 4px !important;
+				text-align: center;
+				.ant-menu-item-icon {
+					margin-inline-end: 0 !important;
+					line-height: normal;
+					text-align: center;
+				}
+				.ant-menu-title-content {
+					display: none;
+				}
+			}
+			.hi-metadata-sider-menu-title {
+				font-size: 11px;
+				line-height: 1.2;
+				max-width: 72px;
+				overflow: hidden;
+				text-overflow: ellipsis;
+				white-space: nowrap;
+				text-align: center;
+			}
+			.sider-menu-info-icon,
+			.sider-menu-joins-icon,
+			.sider-menu-security-icon {
+				margin-top: 2px;
+				margin-inline-start: 0;
+			}
+		}
+
+		.hi-metadata-actions {
+			display: none !important;
+		}
+
+		.hover-underline-animation:after {
+			transform-origin: bottom left;
+		}
+
+		.hover-underline-animation:hover:after {
+			transform-origin: bottom right;
+		}
+
+		.hi-tree-table .ant-table-row-indent {
+			padding-left: 0 !important;
+		}
+
+		.hi-tree-table .ant-table-tbody > tr > td,
+		.metadata-section .ant-table-tbody > tr > td {
+			text-align: right;
+			unicode-bidi: isolate;
+
+			.ant-typography,
+			.ant-typography-ellipsis,
+			.ant-typography-ellipsis-single-line {
+				text-align: right;
+				unicode-bidi: isolate;
+			}
+		}
+
+		.hi-tree-table .hi-tree-node-label {
+			direction: ltr;
+			unicode-bidi: isolate;
+			text-align: left;
+		}
+
+		.metadata-sidebar-footer-section .pl-10 {
+			padding-inline: 10px;
+		}
 	}
 
 	.ds-fetch-error {

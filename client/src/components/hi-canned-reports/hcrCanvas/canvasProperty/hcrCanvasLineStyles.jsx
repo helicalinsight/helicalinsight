@@ -1,8 +1,10 @@
+import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import { hcrCanvasPaneHelperMethods } from "../hcrCanvasPaneHelperMethods";
 const { getHcrPropertyTooltipInfo } = hcrCanvasPaneHelperMethods
 
 export default function NodeLineStyles({ hideLineStyleTitle, InputNumberFiled, SelectField, nodeValues, onPropertyChange }) {
+    const { t } = useTranslation();
     const designerProperties = useSelector(state => state.cannedReports.present?.hCROldConfigurations?.HCR?.HCR?.designerProperties || {});
     const { lineStyle: lineStyles } = designerProperties;
 
@@ -14,10 +16,10 @@ export default function NodeLineStyles({ hideLineStyleTitle, InputNumberFiled, S
     } = tooltipInfo || {};
 
     return <div className="property-group-wrapper">
-        {!hideLineStyleTitle && <div className="property-group">Line Styles</div>}
+        {!hideLineStyleTitle && <div className="property-group">{t("cannedReports:LINE_STYLES")}</div>}
         <div className="common-group">
             <InputNumberFiled
-                label={<div className="property-label">{getHcrPropertyTooltipInfo({ label: "Stroke", tooltip: tooltip_stroke })}</div>}
+                label={<div className="property-label">{getHcrPropertyTooltipInfo({ label: t("cannedReports:STROKE"), tooltip: tooltip_stroke })}</div>}
                 value={nodeValues.lineStyles.stroke}
                 width={110}
                 onChange={(value) => {
@@ -25,7 +27,7 @@ export default function NodeLineStyles({ hideLineStyleTitle, InputNumberFiled, S
                 }}
             />
             <SelectField
-                label={<div className="property-label">{getHcrPropertyTooltipInfo({ label: "Style", tooltip: tooltip_style })}</div>}
+                label={<div className="property-label">{getHcrPropertyTooltipInfo({ label: t("cannedReports:STYLE"), tooltip: tooltip_style })}</div>}
                 value={nodeValues.lineStyles.style}
                 options={lineStyles.map(lineStyle => {
                     return {

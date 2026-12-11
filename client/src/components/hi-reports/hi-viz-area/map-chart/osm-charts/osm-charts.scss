@@ -10,15 +10,15 @@
 
     .leaflet-tooltip-right {
         &::before {
-            border-left-color: transparent !important;
-            border-right-color: transparent !important;
+            border-inline-start-color: transparent !important;
+            border-inline-end-color: transparent !important;
         }
     }
 
     .leaflet-tooltip-left {
         &::before {
-            border-left-color: transparent !important;
-            border-right-color: transparent !important;
+            border-inline-start-color: transparent !important;
+            border-inline-end-color: transparent !important;
         }
     }
 

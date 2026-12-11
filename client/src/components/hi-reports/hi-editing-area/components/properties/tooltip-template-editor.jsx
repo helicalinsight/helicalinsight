@@ -1,12 +1,15 @@
 import { CloseOutlined, InfoCircleOutlined } from '@ant-design/icons'
 import { Button, Col, Drawer, Row, Tooltip } from 'antd'
 import React, { useEffect, useMemo, useRef } from 'react'
+import { useTranslation } from 'react-i18next'
 import ReactQuill, { Quill } from 'react-quill'
 import { formats, toolbarOptions } from '../../../../common/hi-property-pane/utils/react-quill-configurations'
 import "react-quill/dist/quill.snow.css";
+import { getRtlPlacement } from "../../../../../i18n/direction";
 
 
 const TooltipTemplateEditor = (props = {}) => {
+    const { t } = useTranslation();
     const { open, template, onClose = () => { }, onChange = () => { }, onReset = () => { } } = props || {}
     const [tooltipTemplate, setTooltipTemplate] = React.useState("")
 
@@ -35,9 +38,9 @@ const TooltipTemplateEditor = (props = {}) => {
 
     const drawerInfo = (
         <div data-testid="hi-tooltip-template-editor-drawer-title">
-            <span>Tooltip Template</span>
-            <Tooltip title={"Fields can be accessed in template using {{field_name}}. For example, if field name is sum_travel_cost, then expression will be, Travel Cost : {{sum_travel_cost}}"}>
-                <InfoCircleOutlined style={{ fontSize: 12, marginLeft: 8 }} />
+            <span>{t("reportTranslation:TOOLTIP_TEMPLATE")}</span>
+            <Tooltip title={t("reportTranslation:TOOLTIP_TEMPLATE_INFO")}>
+                <InfoCircleOutlined style={{ fontSize: 12, marginInlineStart: 8 }} />
             </Tooltip>
         </div>
     )
@@ -57,7 +60,7 @@ const TooltipTemplateEditor = (props = {}) => {
     return (
         <Drawer
             title={drawerInfo}
-            placement="right"
+            placement={getRtlPlacement("right")}
             width="35%"
             onClose={onClose}
             visible={open}
@@ -69,7 +72,7 @@ const TooltipTemplateEditor = (props = {}) => {
                     modules={reactQuillModules}
                     value={tooltipTemplate}
                     formats={formats}
-                    placeholder={"Tooltip template"}
+                    placeholder={t("reportTranslation:TOOLTIP_TEMPLATE")}
                     preserveWhitespace
                     onChange={handleChange}
                 />
@@ -81,7 +84,7 @@ const TooltipTemplateEditor = (props = {}) => {
                             size="small"
                             data-testid="hi-tooltip-template-editor-save-button"
                         >
-                            Save
+                            {t("common:SAVE")}
                         </Button>
                     </Col>
                     <Col>
@@ -90,8 +93,8 @@ const TooltipTemplateEditor = (props = {}) => {
                             size="small"
                             data-testid="hi-tooltip-template-editor-reset-button"
                         >
-                            <Tooltip title={"Reset the template to default."}>
-                                <span> Reset</span>
+                            <Tooltip title={t("reportTranslation:RESET_TEMPLATE_TOOLTIP")}>
+                                <span> {t("common:RESET")}</span>
                             </Tooltip>
                         </Button>
                     </Col>

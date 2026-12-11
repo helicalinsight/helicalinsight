@@ -1,5 +1,6 @@
 import { Popconfirm, Radio, Table, Tooltip } from "antd";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { getRecycleBinColumnSearchProps, handleOwnershipFormdata } from "./helperMethods";
 import HIPopConfirm from "../../../common/components/pop-confirm";
@@ -9,6 +10,7 @@ import { VList } from "virtuallist-antd";
 const userKeys = ['name', 'id', 'orgName', 'email'];
 
 export const HIOwnershipTransfer = ({ recyclebinItem, visible, ownershipSearchedColumn, setOwnershipSearchedColumn, searchOwnershipText, setSearchOwnershipText }) => {
+    const { t } = useTranslation();
     const userData = useSelector((state) => state.admin.userData || []);
     const dispatch = useDispatch();
     const { postOwnershipTransferRequest } = admin(dispatch);
@@ -20,7 +22,7 @@ export const HIOwnershipTransfer = ({ recyclebinItem, visible, ownershipSearched
 
     const userColumns = [
         {
-            title: 'Name',
+            title: t("common:NAME"),
             dataIndex: 'name',
             className: "table-ellipsis",
             sorter: (a, b) => a.name.localeCompare(b.name),
@@ -35,7 +37,7 @@ export const HIOwnershipTransfer = ({ recyclebinItem, visible, ownershipSearched
             ),
         },
         {
-            title: 'Id',
+            title: t("admin:ID"),
             dataIndex: 'id',
             className: "table-ellipsis",
             // sorter: (a, b) => a.resource.localeCompare(b.resource),
@@ -50,7 +52,7 @@ export const HIOwnershipTransfer = ({ recyclebinItem, visible, ownershipSearched
             ),
         },
         {
-            title: 'Organization',
+            title: t("common:ORGANIZATION"),
             dataIndex: 'orgName',
             className: "table-ellipsis",
             sorter: (a, b) => a.orgName.localeCompare(b.orgName),
@@ -65,7 +67,7 @@ export const HIOwnershipTransfer = ({ recyclebinItem, visible, ownershipSearched
             ),
         },
         {
-            title: 'Email',
+            title: t("common:EMAIL"),
             dataIndex: 'email',
             className: "table-ellipsis",
             sorter: (a, b) => a.email.localeCompare(b.email),
@@ -111,12 +113,12 @@ export const HIOwnershipTransfer = ({ recyclebinItem, visible, ownershipSearched
         selectedRowKeys: selectedUser,
         // onChange: onSelectChange,
         renderCell: (checked, record, index, originNode) => <Popconfirm
-            title={<HIPopConfirm title={`${'Ownership Transfer'}`}
-                description={<p>Are you sure you want to transfer ownership of <b>{recyclebinItem.data.name}</b> to <b>{record.name}</b> user? </p>} />}
+            title={<HIPopConfirm title={t("admin:OWNERSHIP_TRANSFER")}
+                description={<p>{t("admin:CONFIRM_OWNERSHIP_TRANSFER", { resource: recyclebinItem.data.name, user: record.name })}</p>} />}
             onConfirm={() => { onSelectChange(record.id) }}
-            okText="Ok"
+            okText={t("common:OK")}
             onCancel={onCancelPopover}
-            cancelText="Cancel"
+            cancelText={t("common:CANCEL")}
             placement='left'
         >
             <Radio checked={selectedUser[0] === record.id} />

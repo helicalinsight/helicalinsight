@@ -2,6 +2,7 @@ import { useState } from "react"
 import { Collapse, Button, Tooltip,Drawer } from 'antd';
 import { DownOutlined, InfoCircleOutlined } from "@ant-design/icons"
 import { useSelector, useDispatch } from "react-redux"
+import { useTranslation } from "react-i18next";
 import { Controlled as CodeMirror } from 'react-codemirror2'
 import 'codemirror/lib/codemirror.css';
 import 'codemirror/theme/material.css';
@@ -9,12 +10,14 @@ import { changeActiveScript, addNewScript, deleteScript, changeEditorContent, ap
 import { generateReport } from '../../../utils/base';
 import { postExecutionVars, postFetchVars, preExecutionVars, preFetchVars } from '../../../utils/constants';
 import ShortCutText from "../../../../common/hi-shortcuts/hi-shortcuts";
+import { getRtlPlacement } from "../../../../../i18n/direction";
 require('codemirror/mode/javascript/javascript');
 
 
 const { Panel } = Collapse;
 
 const JsEditor = ({ getApi ,applyRef}) => {
+    const { t } = useTranslation();
     const dispatch = useDispatch()
     const [infoId,setInfoId] = useState(null)
     const [disabled, setDisabled] = useState(false)
@@ -76,8 +79,8 @@ const JsEditor = ({ getApi ,applyRef}) => {
                         return(
                             <div key={key} >
                                 <div><code>{key} </code> </div>
-                                <div style={{paddingLeft:"10px",color:"#777"}}  >{desc}</div>
-                                {example && <div style={{paddingLeft:"10px",color:"#555"}}>
+                                <div style={{paddingInlineStart:"10px",color:"#777"}}  >{desc}</div>
+                                {example && <div style={{paddingInlineStart:"10px",color:"#555"}}>
                                     {example.split("\n").map((line,i)=>{
                                         return(
                                             <div key={i}>
@@ -100,14 +103,14 @@ const JsEditor = ({ getApi ,applyRef}) => {
         <div data-testid = "hi-report-js-editor" style={{ overflow: 'auto' }} >
             <div className="inject-btn" >
                 <ShortCutText text="A" scLocation="HR OP" menuItem={true}>
-                    <Button ref={applyRef} type="primary" disabled={disabled} onClick={handleApply}>Apply</Button>
+                    <Button ref={applyRef} type="primary" disabled={disabled} onClick={handleApply}>{t("common:APPLY")}</Button>
                 </ShortCutText>
             </div>
             <Drawer
                 title={
-                    <span className="">Script Info</span>
+                    <span className="">{t("reportTranslation:SCRIPT_INFO")}</span>
                 }
-                placement="right"
+                placement={getRtlPlacement("right")}
                 width={"50%"}
                 onClose={onCloseEditor}
                 visible={infoId}
@@ -123,15 +126,15 @@ const JsEditor = ({ getApi ,applyRef}) => {
                     let { title } = script
                     title = <div>
                         {title ? title : `script${i + 1}`}{' '} &nbsp;
-                        <Tooltip placement={"left"} title={"click to see scipt info"} >
+                        <Tooltip placement={"left"} title={t("reportTranslation:CLICK_SEE_SCRIPT_INFO")} >
                             <span onClick={e=> setInfoId(script.id) } className="script-info-icon" ><InfoCircleOutlined /></span>
                         </Tooltip>
                     </div>
                     let value = script.editingValue === undefined ? script.value : script.editingValue
                     return (
                         <Panel header={title} key={script.id}
-                            extra={<Tooltip title={"Remove Script"} >
-                                <Button type={"text"} onClick={() => clearScript(script.id)} >Clear</Button>
+                            extra={<Tooltip title={t("reportTranslation:REMOVE_SCRIPT")} >
+                                <Button type={"text"} onClick={() => clearScript(script.id)} >{t("common:CLEAR")}</Button>
                             </Tooltip>
                             }
                         >

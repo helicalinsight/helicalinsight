@@ -14,6 +14,7 @@ import {
 } from "@ant-design/icons"
 import { Button, Drawer, Popover, Tabs, Typography } from 'antd'
 import React, { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import Markdown from 'react-markdown'
 import { useSelector } from "react-redux"
 import remarkGfm from 'remark-gfm'
@@ -34,6 +35,7 @@ import { JsonEditorPanel } from "../../../common/json-editor"
 import { cloneDeep } from "lodash"
 import { useSlashMode, useSlashExploreOnActiveTab } from "../../slash/slash-mode";
 import { applyReportModelToActiveHreport, buildChatChartWithoutActivating, buildSemanticDetails } from "../../utils/instant-bi-requests";
+import { getRtlPlacement } from "../../../../i18n/direction";
 
 const { Text } = Typography
 
@@ -85,12 +87,13 @@ const DataInsightTokenUsage = ({ tokens = {} }) => {
 };
 
 const RenderEditingArea = (props) => {
+    const { t } = useTranslation();
     const [open, setOpen] = useState(false);
     const { editingArea, onClickGoToHreport = () => { }, changeActiveReport = () => { } } = props || {};
 
     return (
         <>
-            <InstantBITooltip title="Explore this chart.">
+            <InstantBITooltip title={t("instantBi:EXPLORE_THIS_CHART")}>
                 <Button
                     size="small"
                     type="text"
@@ -100,7 +103,7 @@ const RenderEditingArea = (props) => {
                 />
             </InstantBITooltip>
             {/* Slash hides Change Visualization. Explore stays. */}
-            {!props.hideChartActions && <InstantBITooltip title="Change Visualization">
+            {!props.hideChartActions && <InstantBITooltip title={t("instantBi:CHANGE_VISUALIZATION")}>
                 <Button
                     size="small"
                     type="text"
@@ -114,7 +117,7 @@ const RenderEditingArea = (props) => {
             </InstantBITooltip>}
             <Drawer
                 title={null}
-                placement="right"
+                placement={getRtlPlacement("right")}
                 width={"25%"}
                 visible={open}
                 onClose={() => setOpen(false)}
@@ -131,11 +134,12 @@ const RenderEditingArea = (props) => {
 }
 
 const RenderFilters = (props) => {
+    const { t } = useTranslation();
     const [open, setOpen] = useState(false);
     const { filtersArea = null, changeActiveReport = () => { } } = props || {}
     return (
         <>
-            <InstantBITooltip title="Open Filters">
+            <InstantBITooltip title={t("instantBi:OPEN_FILTERS")}>
                 <Button
                     size="small"
                     type="text"
@@ -149,7 +153,7 @@ const RenderFilters = (props) => {
             </InstantBITooltip>
             <Drawer
                 title={null}
-                placement="right"
+                placement={getRtlPlacement("right")}
                 width={"25%"}
                 visible={open}
                 onClose={() => setOpen(false)}
@@ -174,6 +178,7 @@ export const DataInsightBody = ({
     hasDataInsightTokens,
     dataInsightTokens,
 }) => {
+    const { t } = useTranslation();
     if (!isLoadingDataInsight && !dataInsightContent) return null;
     return (
         <div
@@ -188,7 +193,7 @@ export const DataInsightBody = ({
                     <LoadingBar handleClick={handleAbortDataInsight} />
                     <ChatTypingText
                         lines={dataInsightTrail}
-                        fallback="Preparing your explanation…"
+                        fallback={t("instantBi:PREPARING_EXPLANATION")}
                         active={isLoadingDataInsight}
                     />
                 </div>
@@ -207,6 +212,7 @@ export const DataInsightBody = ({
 };
 
 const PreviewTab = (props = {}) => {
+    const { t } = useTranslation();
     const {
         showDataInsightButton,
         handleDataInsight,
@@ -388,13 +394,13 @@ const PreviewTab = (props = {}) => {
                     <WorkBehindIcon
                         active
                         lines={previewActivityTrail}
-                        fallback="Preparing visualization…"
-                        title="Preview"
+                        fallback={t("instantBi:PREPARING_VISUALIZATION")}
+                        title={t("common:PREVIEW")}
                         testId="ib-think-preview-loading"
                     />
                 ) : (
                     previewPlaceholder || (
-                        <Text type="secondary">Select Preview to load the visualization.</Text>
+                        <Text type="secondary">{t("instantBi:SELECT_PREVIEW_TO_LOAD")}</Text>
                     )
                 )}
             </div>
@@ -409,7 +415,7 @@ const PreviewTab = (props = {}) => {
         <React.Fragment>
             <div className="chart-preview-section">
                 {showDataInsightButton && (
-                    <InstantBITooltip title="Explain this chart">
+                    <InstantBITooltip title={t("instantBi:EXPLAIN_THIS_CHART")}>
                         <button
                             type="button"
                             className="chart-preview-section__data-insight-fab"
@@ -482,10 +488,12 @@ const SemanticTab = (props = {}) => {
     )
 }
 
-const JsonTab = ({ value, emptyLabel = "No data available." }) => {
+const JsonTab = ({ value, emptyLabel }) => {
+    const { t } = useTranslation();
+    const resolvedEmptyLabel = emptyLabel || t("instantBi:NO_DATA_AVAILABLE");
     const hasValue = value != null && !(typeof value === "object" && !Object.keys(value || {}).length);
     if (!hasValue) {
-        return <Text type="secondary">{emptyLabel}</Text>;
+        return <Text type="secondary">{resolvedEmptyLabel}</Text>;
     }
     const text = typeof value === "string" ? value : JSON.stringify(value, null, 2);
     return (
@@ -496,6 +504,7 @@ const JsonTab = ({ value, emptyLabel = "No data available." }) => {
 };
 
 const SQLTab = (props = {}) => {
+    const { t } = useTranslation();
     const {
         resolvedSql,
         handleCopySQL,
@@ -509,15 +518,15 @@ const SQLTab = (props = {}) => {
     const jsonViews = {
         spec: {
             value: { report_model: fullChatResponse?.report_model || {} },
-            emptyLabel: "No report model available.",
+            emptyLabel: t("instantBi:NO_REPORT_MODEL_AVAILABLE"),
         },
         dashboard: {
             value: dashboardModel,
-            emptyLabel: "No dashboard model available.",
+            emptyLabel: t("instantBi:NO_DASHBOARD_MODEL_AVAILABLE"),
         },
         activity: {
             value: llmActivityDetails,
-            emptyLabel: "No LLM activity details available.",
+            emptyLabel: t("instantBi:NO_LLM_ACTIVITY_DETAILS_AVAILABLE"),
         },
     };
 
@@ -527,7 +536,7 @@ const SQLTab = (props = {}) => {
 
                 {resolvedSql && (
                     <div className="sql-copy-btn">
-                        <InstantBITooltip title="Copy SQL">
+                        <InstantBITooltip title={t("instantBi:COPY_SQL")}>
                             <CopyOutlined onClick={handleCopySQL} />
                         </InstantBITooltip>
                     </div>
@@ -541,7 +550,7 @@ const SQLTab = (props = {}) => {
 
     return (
         <div>
-            <InstantBITooltip title="SQL">
+            <InstantBITooltip title={t("instantBi:SQL")}>
                 <Button
                     size="small"
                     type="text"
@@ -550,7 +559,7 @@ const SQLTab = (props = {}) => {
                     onClick={() => setActiveTab("sql")}
                 />
             </InstantBITooltip>
-            <InstantBITooltip title="Report Model">
+            <InstantBITooltip title={t("instantBi:REPORT_MODEL")}>
                 <Button
                     size="small"
                     type="text"
@@ -560,7 +569,7 @@ const SQLTab = (props = {}) => {
                 />
             </InstantBITooltip>
             {showDashboardTab ? (
-                <InstantBITooltip title="Dashboard Model">
+                <InstantBITooltip title={t("instantBi:DASHBOARD_MODEL")}>
                     <Button
                         size="small"
                         type="text"
@@ -571,7 +580,7 @@ const SQLTab = (props = {}) => {
                 </InstantBITooltip>
             ) : null}
             {showActivityDetailsTab ? (
-                <InstantBITooltip title="Activity Details">
+                <InstantBITooltip title={t("instantBi:ACTIVITY_DETAILS")}>
                     <Button
                         size="small"
                         type="text"
@@ -588,19 +597,21 @@ const SQLTab = (props = {}) => {
 }
 
 const WorkingTab = (props = {}) => {
+    const { t } = useTranslation();
     const {
         workingLines = [],
         workingActive = false,
         workingQuestion = "",
-        workingFallback = "Working on this…",
+        workingFallback,
     } = props || {};
+    const resolvedWorkingFallback = workingFallback || t("instantBi:WORKING_ON_THIS");
     const lines = Array.isArray(workingLines) ? workingLines.filter(Boolean) : [];
     if (!lines.length && !workingActive) {
-        return <Text type="secondary">No workings recorded for this step.</Text>;
+        return <Text type="secondary">{t("instantBi:NO_WORKINGS_RECORDED_STEP")}</Text>;
     }
     return (
         <div className="ib-working-tab" data-testid="ib-working-tab">
-            <div className="ib-working-tab__heading">Working</div>
+            <div className="ib-working-tab__heading">{t("instantBi:WORKING")}</div>
             <div className="ib-working-tab__body">
                 {lines.length ? (
                     lines.map((line, index) => {
@@ -613,7 +624,7 @@ const WorkingTab = (props = {}) => {
                                     <ChatTypingText
                                         lines={[text]}
                                         question={workingQuestion}
-                                        fallback={workingFallback}
+                                        fallback={resolvedWorkingFallback}
                                         active
                                     />
                                 </p>
@@ -626,7 +637,7 @@ const WorkingTab = (props = {}) => {
                         );
                     })
                 ) : (
-                    <p className="ib-working-tab__p ib-working-tab__p--muted">{workingFallback}</p>
+                    <p className="ib-working-tab__p ib-working-tab__p--muted">{resolvedWorkingFallback}</p>
                 )}
             </div>
         </div>
@@ -638,13 +649,14 @@ const getTitle = (icon, title = "") => {
 }
 
 const ChatTabs = (props = {}) => {
+    const { t } = useTranslation();
     const {
         hasMessage,
         showMaximizeButton,
         showDataInsightButton,
         setIsMaximized,
         defaultTab,
-        semanticLabel = "Semantic",
+        semanticLabel,
         showWorkingTab = false,
         onTabChange,
         onPreviewActivate,
@@ -656,7 +668,7 @@ const ChatTabs = (props = {}) => {
         dataInsightContent,
         isLoadingDataInsight,
     } = props || {};
-    // Slash replaces Preview and Maximize with Explore and Explain, and does not show the chart here.
+    const resolvedSemanticLabel = semanticLabel || t("instantBi:SEMANTIC");
     const slashMode = useSlashMode();
     const exploreOnActiveTab = useSlashExploreOnActiveTab();
     // No Preview pane in Slash, so this key leaves the chart area empty until another icon is chosen.
@@ -716,13 +728,13 @@ const ChatTabs = (props = {}) => {
     };
 
     const semanticPane = (
-        <Tabs.TabPane tab={getTitle(<DatabaseOutlined />, semanticLabel)} key="semantic">
+        <Tabs.TabPane tab={getTitle(<DatabaseOutlined />, resolvedSemanticLabel)} key="semantic">
             <SemanticTab {...props} />
         </Tabs.TabPane>
     );
     // Refactored the Slash icon row: Preview and Maximize are removed, Explore and Explain take their place.
     const previewPane = !slashMode ? (
-        <Tabs.TabPane tab={getTitle(<EyeOutlined />, "Preview")} key="preview">
+        <Tabs.TabPane tab={getTitle(<EyeOutlined />, t("common:PREVIEW"))} key="preview">
             <PreviewTab {...props} setActiveTab={setActiveTab} />
         </Tabs.TabPane>
     ) : null;
@@ -737,12 +749,12 @@ const ChatTabs = (props = {}) => {
         </Tabs.TabPane>
     ) : null;
     const sqlPane = (
-        <Tabs.TabPane tab={getTitle(<ConsoleSqlOutlined />, "SQL")} key="sql">
+        <Tabs.TabPane tab={getTitle(<ConsoleSqlOutlined />, t("instantBi:SQL"))} key="sql">
             <SQLTab {...props} />
         </Tabs.TabPane>
     );
     const workingPane = showWorkingTab ? (
-        <Tabs.TabPane tab={getTitle(<HistoryOutlined />, "Working")} key="working">
+        <Tabs.TabPane tab={getTitle(<HistoryOutlined />, t("instantBi:WORKING"))} key="working">
             <WorkingTab {...props} />
         </Tabs.TabPane>
     ) : null;
@@ -755,7 +767,7 @@ const ChatTabs = (props = {}) => {
         >
             {
                 (!slashMode && hasMessage && showMaximizeButton) &&
-                <Tabs.TabPane tab={getTitle(<FullscreenOutlined />, "Maximize")} key="maximize">
+                <Tabs.TabPane tab={getTitle(<FullscreenOutlined />, t("instantBi:MAXIMIZE"))} key="maximize">
                     {null}
                 </Tabs.TabPane>
             }

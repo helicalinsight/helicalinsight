@@ -1248,7 +1248,7 @@ export const getMapChartLegendCustomHTML = (data = []) => {
   Object.assign(container.style, { display: 'flex', flexDirection: 'column', alignItems: 'flex-start' })
   const divStyles = { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }
   data.forEach(({ value = [], color = '' }) => {
-    const defaultMarkerStyle = { width: '10px', height: '10px', background: color, marginRight: '4px' }
+    const defaultMarkerStyle = { width: '10px', height: '10px', background: color, marginInlineEnd: '4px' }
     let container1 = document.createElement("div")
     Object.assign(container1.style, divStyles);
     let childDiv = document.createElement("div");

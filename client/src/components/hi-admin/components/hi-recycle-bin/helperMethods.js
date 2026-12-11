@@ -1,6 +1,7 @@
 import { SearchOutlined } from '@ant-design/icons';
 import { Button, Input, Space } from 'antd';
 import Highlighter from 'react-highlight-words';
+import i18n from '../../../../i18n';
 
 export const capitalize = (text) => text[0].toUpperCase() + text.slice(1);
 
@@ -58,7 +59,7 @@ export const getRecycleBinColumnSearchProps = ({dataIndex, searchText, searchedC
       >
         <Input
           ref={searchInput}
-          placeholder={`Search ${dataIndex === "data" ? "Resource" : capitalize(dataIndex)}`}
+          placeholder={i18n.t("admin:SEARCH_FIELD", { field: dataIndex === "data" ? i18n.t("admin:RESOURCE") : capitalize(dataIndex) })}
           value={selectedKeys[0]}
           onChange={(e) => setSelectedKeys(e.target.value ? [e.target.value] : [])}
           onPressEnter={() => handleSearch(selectedKeys, confirm, dataIndex, setSearchText, setSearchedColumn)}
@@ -77,7 +78,7 @@ export const getRecycleBinColumnSearchProps = ({dataIndex, searchText, searchedC
               width: 90,
             }}
           >
-            Search
+            {i18n.t("common:SEARCH")}
           </Button>
           <Button
             onClick={() => clearFilters && handleReset(clearFilters, setSearchText, confirm)}
@@ -86,7 +87,7 @@ export const getRecycleBinColumnSearchProps = ({dataIndex, searchText, searchedC
               width: 90,
             }}
           >
-            Reset
+            {i18n.t("common:RESET")}
           </Button>
         </Space>
       </div>

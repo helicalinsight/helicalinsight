@@ -7,6 +7,7 @@ import { Liquid } from 'liquidjs';
 import { useMemo, useState } from 'react';
 import { Controlled as CodeMirror } from 'react-codemirror2';
 import { useDispatch, useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import { changeEditorContent, saveHreportStyles } from "../../../../../redux/actions/hreport.actions";
 import notify from '../../../../hi-notifications/notify';
 require('codemirror/mode/css/css');
@@ -27,6 +28,7 @@ export const errorHandlingLiquidJs = ({ value = "<p></p>", Notify }) => {
 };
 
 const CssEditor = () => {
+    const { t } = useTranslation();
     const [disabled, setDisabled] = useState(false)
     const [activeKey, setActiveKey] = useState("css")
     const dispatch = useDispatch()
@@ -90,19 +92,19 @@ const CssEditor = () => {
                     strong
                     copyable={{ text: `#${elementID}` }}
                 >
-                    Component id : {elementID}
+                    {t("reportTranslation:COMPONENT_ID")} : {elementID}
                 </Text>
             </Col>
             <div className="hi-css-editor-btn" data-testid="hi-report-css-inject-btn">
-                <Button type="primary" disabled={disabled} onClick={handleApplyCss}>Inject</Button>
+                <Button type="primary" disabled={disabled} onClick={handleApplyCss}>{t("reportTranslation:INJECT")}</Button>
             </div>
             <Collapse activeKey={activeKey}
                 expandIcon={expandIcon}
                 className="hi-scripts-collapse"
                 onChange={(aKey) => setActiveKey(aKey)}
             >
-                <Panel header={`css`} key={"css"} extra={<Tooltip title={"Remove Script"} >
-                    <Button type={"text"} onClick={clearScript} >Clear</Button>
+                <Panel header={`css`} key={"css"} extra={<Tooltip title={t("reportTranslation:REMOVE_SCRIPT")} >
+                    <Button type={"text"} onClick={clearScript} >{t("common:CLEAR")}</Button>
                 </Tooltip>}>
                     <CodeMirror
                         className="hi-code-editor"

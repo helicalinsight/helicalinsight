@@ -15,11 +15,16 @@ import {
 import { isEmpty } from "lodash";
 import {
   useEffect,
+  useMemo,
+  useRef,
   useState
 } from "react";
+import { useTranslation } from "react-i18next";
 import { useDrop } from "react-dnd";
 import { useDispatch, useSelector } from "react-redux";
 import { v4 as uuidv4 } from "uuid";
+import i18n from "../../../i18n";
+import { isRtlLanguage } from "../../../i18n/direction";
 import { flowchartInstance } from "../../../pages";
 import { hcrActions } from "../../../redux/actions";
 import TutorialInfo from "../../common/hi-tutorial";
@@ -65,6 +70,7 @@ const canvasLeftMargin = 10; // % value
 const canvasDefaultNodeHeight = 30;
 
 export const CanvasService = (props) => {
+  const { t } = useTranslation();
   const { handleUpdateQueryuuids = () => { } } = props;
   const dispatch = useDispatch();
   const activeTab =
@@ -101,7 +107,7 @@ export const CanvasService = (props) => {
         const isPresent = advancedComponents.some(({ selectedQueryID }) => selectedQueryID === queryId);
         if (isPresent) {
           notify(dispatch).warning({
-            message: "This Dataset is currently used in one or more component dataset mappings. Please assign a separate dataset/subdataset for component-level data binding.",
+            message: t("cannedReports:DATASET_IN_USE_WARNING"),
             type: "Front End",
           });
           return
@@ -109,7 +115,7 @@ export const CanvasService = (props) => {
       }
       if (isPresentInSubDS) {
         notify(dispatch).warning({
-          message: "Sub dataset cannot be used as main dataset.",
+          message: t("cannedReports:SUB_DATASET_CANNOT_BE_MAIN"),
           type: "Front End",
         });
         return
@@ -139,7 +145,7 @@ export const CanvasService = (props) => {
         {/* <Card title="DataSource Pane"> */}
         <Select
           style={{ fontSize: 12, width: 110 }}
-          placeholder="Select Query"
+          placeholder={t("cannedReports:SELECT_QUERY")}
           value={selectedQueryId}
           dropdownClassName="canvas-parameter-select-12"
           allowClear={true}
@@ -157,7 +163,7 @@ export const CanvasService = (props) => {
             setShapeSearch(e.target.value);
           }}
           className="shape-input"
-          placeholder={"Search fields / calculations / parameters"}
+          placeholder={t("cannedReports:SEARCH_FIELDS_CALCULATIONS_PARAMETERS")}
         />
         <Space direction="vertical" className="gap-1 hcr-ds-spc">
           {shapeSearch?.length > 0 && (
@@ -309,21 +315,20 @@ const NodeService = (props) => {
   );
 };
 
-const formSchemaService = async (args) => {
-  const { targetType } = args;
+const getFormSchema = (targetType) => {
   const nodeSchema = {
     tabs: [
       {
-        name: "Property Pane",
+        name: i18n.t("cannedReports:PROPERTY_PANE"),
         groups: [
           {
             name: "groupName",
             controls: [
               {
-                label: "Node name",
+                label: i18n.t("cannedReports:NODE_NAME"),
                 name: "custom-node-service",
                 shape: "custom-node-service",
-                placeholder: "Node name",
+                placeholder: i18n.t("cannedReports:NODE_NAME"),
               },
             ],
           },
@@ -338,13 +343,13 @@ const formSchemaService = async (args) => {
   return {
     tabs: [
       {
-        name: "Datasource", // <TutorialInfo elementKey='hcr-datasourcePane'>
+        name: i18n.t("cannedReports:DATASOURCE"), // <TutorialInfo elementKey='hcr-datasourcePane'>
         groups: [
           {
             name: "datasourceGroup",
             controls: [
               {
-                label: "Datasource",
+                label: i18n.t("cannedReports:DATASOURCE"),
                 name: "custom-datasource-service",
                 shape: "custom-datasource-service",
               },
@@ -353,7 +358,7 @@ const formSchemaService = async (args) => {
         ],
       },
       {
-        name: "Property", // <TutorialInfo elementKey='hcr-propertyPane'>
+        name: i18n.t("cannedReports:PROPERTY"), // <TutorialInfo elementKey='hcr-propertyPane'>
         groups: [
           {
             name: "propertyGroup",
@@ -368,7 +373,7 @@ const formSchemaService = async (args) => {
         ],
       },
       {
-        name: "Report Parameter",
+        name: i18n.t("cannedReports:REPORT_PARAMETER"),
         groups: [
           {
             name: "ParameterGroup",
@@ -384,6 +389,61 @@ const formSchemaService = async (args) => {
       },
     ],
   };
+};
+
+const formSchemaLanguageListeners = new Map();
+
+const registerFormSchemaLanguageListener = (modelService, trackedServices) => {
+  if (!modelService) {
+    return;
+  }
+  if (trackedServices) {
+    trackedServices.add(modelService);
+  }
+  if (formSchemaLanguageListeners.has(modelService)) {
+    return;
+  }
+  const listener = async () => {
+    try {
+      const formModel = await modelService.awaitModel("XFLOW_JSON_SCHEMA_FORM");
+      formModel.setValue((state) => {
+        if (state?.targetType) {
+          state.loading = true;
+          state.schema = getFormSchema(state.targetType);
+        }
+      });
+      requestAnimationFrame(() => {
+        formModel.setValue((state) => {
+          if (state?.loading) {
+            state.loading = false;
+          }
+        });
+      });
+    } catch (e) {
+      // Ignore if modelService was disposed
+    }
+  };
+  formSchemaLanguageListeners.set(modelService, listener);
+  i18n.on("languageChanged", listener);
+};
+
+const disposeTrackedFormSchemaListeners = (trackedServices) => {
+  if (!trackedServices) {
+    return;
+  }
+  trackedServices.forEach((modelService) => {
+    const listener = formSchemaLanguageListeners.get(modelService);
+    if (listener) {
+      i18n.off("languageChanged", listener);
+      formSchemaLanguageListeners.delete(modelService);
+    }
+  });
+  trackedServices.clear();
+};
+
+const createFormSchemaService = (trackedServices) => async ({ targetType, modelService }) => {
+  registerFormSchemaLanguageListener(modelService, trackedServices);
+  return getFormSchema(targetType);
 };
 
 const CanvasParameter = () => {
@@ -448,6 +508,16 @@ const HCRFlowchart = ({
   lastSelectedNodeRef,
   handleUpdateQueryuuids
 }) => {
+  const { t } = useTranslation();
+  const trackedFormSchemaServicesRef = useRef(new Set());
+  const instanceFormSchemaService = useMemo(
+    () => createFormSchemaService(trackedFormSchemaServicesRef.current),
+    []
+  );
+  useEffect(
+    () => () => disposeTrackedFormSchemaListeners(trackedFormSchemaServicesRef.current),
+    []
+  );
   const activeTab =
     useSelector((state) =>
       state.cannedReports.present.hcrTabData.panes.find(
@@ -537,12 +607,28 @@ const HCRFlowchart = ({
         yPosition = 0;
       }
       const sidebarWidth = (window.screen.width * sideBarPortion) / 100;
-      let xPosition =
-        clientOffset.x -
-        sidebarWidth -
-        record.width / 2 -
-        getMargin({ canvasMargin: item?.canvasMargin || {}, key: "left" }) -
-        (window.screen.width - sidebarWidth) * (canvasLeftMargin / 100);
+      const canvasEles = Array.from(
+        document?.getElementsByClassName("xflow-canvas-container") || []
+      );
+      const canvasEle =
+        canvasEles.find((el) => el.getBoundingClientRect().width > 0) ||
+        canvasEles[0];
+      let xPosition;
+      if (isRtlLanguage() && canvasEle) {
+        const canvasRect = canvasEle.getBoundingClientRect();
+        xPosition =
+          clientOffset.x -
+          canvasRect.left -
+          record.width / 2 -
+          getMargin({ canvasMargin: item?.canvasMargin || {}, key: "left" });
+      } else {
+        xPosition =
+          clientOffset.x -
+          sidebarWidth -
+          record.width / 2 -
+          getMargin({ canvasMargin: item?.canvasMargin || {}, key: "left" }) -
+          (window.screen.width - sidebarWidth) * (canvasLeftMargin / 100);
+      }
       if (xPosition < 0) {
         xPosition = 0;
       }
@@ -848,46 +934,46 @@ const HCRFlowchart = ({
   }, [])
 
   const alignItems = [
-    getItem("Align", "align", [
-      getItem("Fit To Width", "fitToWidth"),
+    getItem(t("cannedReports:ALIGN"), "align", [
+      getItem(t("cannedReports:FIT_TO_WIDTH"), "fitToWidth"),
       { type: "divider" },
-      getItem("Stick To Top", "stickToTop"),
-      getItem("Stick To Right", "stickToRight"),
-      getItem("Stick To Left", "stickToLeft"),
+      getItem(t("cannedReports:STICK_TO_TOP"), "stickToTop"),
+      getItem(t("cannedReports:STICK_TO_RIGHT"), "stickToRight"),
+      getItem(t("cannedReports:STICK_TO_LEFT"), "stickToLeft"),
       { type: "divider" },
-      getItem("Left Align", "leftAlign"),
-      getItem("Center Align", "centerAlign"),
-      getItem("Right Align", "rightAlign"),
+      getItem(t("cannedReports:LEFT_ALIGN"), "leftAlign"),
+      getItem(t("cannedReports:CENTER_ALIGN"), "centerAlign"),
+      getItem(t("cannedReports:RIGHT_ALIGN"), "rightAlign"),
       { type: "divider" },
-      getItem("Common Height", "commonHeight"),
-      getItem("Common Width", "commonWidth"),
-      getItem("Common Height Width", "commonHeightWidth"),
+      getItem(t("cannedReports:COMMON_HEIGHT"), "commonHeight"),
+      getItem(t("cannedReports:COMMON_WIDTH"), "commonWidth"),
+      getItem(t("cannedReports:COMMON_HEIGHT_WIDTH"), "commonHeightWidth"),
       { type: "divider" },
-      getItem("Align With First Node", "alignWithFirstNode"),
+      getItem(t("cannedReports:ALIGN_WITH_FIRST_NODE"), "alignWithFirstNode"),
     ]),
   ];
 
   const getDefaultMenuItems = (node) => {
-    const createGroupItem = getItem("Create Group", "createGroup");
+    const createGroupItem = getItem(t("cannedReports:CREATE_GROUP"), "createGroup");
     // node = getFlowChartNodes({ flowchartInstance }).find(ele => ele.id === node.id);
     // if (node && (node.type === "defaultNodes" || node.type === "calculatedParams" || node.isGroup)) {
     //     createGroupItem.disabled = true;
     // }
     return [
       { ...createGroupItem, disabled: !["queryField"].includes(node?.type) },
-      getItem("Delete", "delete"),
+      getItem(t("common:DELETE"), "delete"),
     ];
   };
 
   function getRepeatByItems(selectedRepeat) {
     const repeatItems = [
-      getItem("Repeat", "repeat", [
-        getItem("By Report", "rt"),
-        getItem("By Page", "pg"),
-        getItem("Stick To Record", "cl"),
-        getItem("By Record", "rd"),
-        getItem("No Data", "nd"),
-        getItem("Last Page Footer", "lpf"),
+      getItem(t("cannedReports:REPEAT"), "repeat", [
+        getItem(t("cannedReports:BY_REPORT"), "rt"),
+        getItem(t("cannedReports:BY_PAGE"), "pg"),
+        getItem(t("cannedReports:STICK_TO_RECORD"), "cl"),
+        getItem(t("cannedReports:BY_RECORD"), "rd"),
+        getItem(t("cannedReports:NO_DATA"), "nd"),
+        getItem(t("cannedReports:LAST_PAGE_FOOTER"), "lpf"),
       ]),
     ];
     // let groupNodes = getFlowChartNodes({ flowchartInstance })?.filter(
@@ -914,7 +1000,7 @@ const HCRFlowchart = ({
       //   })
       // );
       const grpItem = getItem(
-        "By Group",
+        t("cannedReports:BY_GROUP"),
         "groupBy",
         (groupNodes)?.map((ele) => {
           return getItem(
@@ -932,8 +1018,8 @@ const HCRFlowchart = ({
             isSelectedItemFound = true;
             repeatTypeObj.popupClassName = "hcr-context-popup-menu";
             repeatTypeObj.children = [
-              getItem("Header", `header`),
-              getItem("Footer", `footer`),
+              getItem(t("cannedReports:HEADER"), `header`),
+              getItem(t("cannedReports:FOOTER"), `footer`),
             ];
           }
         });
@@ -948,9 +1034,9 @@ const HCRFlowchart = ({
       repeatItems[0].children.find((repeatTypeObj) => {
         if (selectedRepeat.includes(repeatTypeObj.key)) {
           repeatTypeObj.children = [
-            getItem(repeatTypeObj.key === "rt" ? "Title" : "Header", `header`),
+            getItem(repeatTypeObj.key === "rt" ? t("common:TITLE") : t("cannedReports:HEADER"), `header`),
             getItem(
-              repeatTypeObj.key === "rt" ? "Summary" : "Footer",
+              repeatTypeObj.key === "rt" ? t("cannedReports:SUMMARY") : t("cannedReports:FOOTER"),
               `footer`
             ),
           ];
@@ -970,17 +1056,26 @@ const HCRFlowchart = ({
     }
 
     return dataType?.toLowerCase().includes("integer")
-      ? calculations.map((ele) => getItem(ele.label, ele.key || ele.label))
+      ? calculations.map((ele) => {
+          const calcKey = (ele.key || ele.label).toUpperCase();
+          return getItem(
+            t(`cannedReports:CALC_${calcKey}`, ele.label),
+            ele.key || ele.label
+          );
+        })
       : [
-        getItem("Count", "Count"),
-        getItem("Distinct Count", "DistinctCount"),
-      ]
+          getItem(t("cannedReports:CALC_COUNT", "Count"), "Count"),
+          getItem(
+            t("cannedReports:CALC_DISTINCTCOUNT", "Distinct Count"),
+            "DistinctCount"
+          ),
+        ];
   }
 
   function getCalculationsItems(dataType) {
     const calculationItems = [
       getItem(
-        "Calculations",
+        t("cannedReports:CALCULATIONS"),
         "calculations",
         getCalculationMapping(dataType)
       ),
@@ -992,7 +1087,7 @@ const HCRFlowchart = ({
     <div
       ref={drop}
       className="flowchart-content"
-      style={{ marginLeft: `${canvasLeftMargin}%` }}
+      style={{ marginInlineStart: `${canvasLeftMargin}%` }}
       id="hcr-canvas-area"
       data-testid="hcr-canvas-area-container"
     >
@@ -1056,44 +1151,44 @@ const HCRFlowchart = ({
           show: false,
           registerNode:
           {
-            title: "Elements",
+            title: t("cannedReports:ELEMENTS"),
             key: "elements",
             nodes: [
               {
                 component: ImageNode,
-                popover: () => <div>Image</div>,
+                popover: () => <div>{t("cannedReports:IMAGE")}</div>,
                 parentKey: "elements",
                 name: "image",
-                label: "Image",
+                label: t("cannedReports:IMAGE"),
                 renderKey: "image",
                 category: "image",
                 type: "defaultNodes",
               },
               {
                 component: LineNode,
-                popover: () => <div>Line</div>,
+                popover: () => <div>{t("cannedReports:LINE")}</div>,
                 parentKey: "elements",
                 name: "line",
-                label: "Line",
+                label: t("cannedReports:LINE"),
                 renderKey: "line",
                 category: "line",
                 type: "defaultNodes",
               },
               {
                 component: PageBreakNode,
-                popover: () => <div>Page Break</div>,
+                popover: () => <div>{t("cannedReports:PAGE_BREAK")}</div>,
                 parentKey: "elements",
                 name: "pageBreak",
-                label: "Page Break",
+                label: t("cannedReports:PAGE_BREAK"),
                 renderKey: "pageBreak",
                 category: "pageBreak",
                 type: "defaultNodes",
               },
               {
                 component: TextNode,
-                popover: () => <div>Text</div>,
+                popover: () => <div>{t("cannedReports:TEXT")}</div>,
                 name: "text",
-                label: "Text",
+                label: t("cannedReports:TEXT"),
                 renderKey: "text",
                 parentKey: "elements",
                 category: "text",
@@ -1101,9 +1196,9 @@ const HCRFlowchart = ({
               },
               {
                 component: HCRCrossTabComponentV2,
-                popover: () => <div>Cross Tab V2</div>,
+                popover: () => <div>{t("cannedReports:CROSS_TAB_V2")}</div>,
                 name: "crosstabv2",
-                label: "Cross Tab V2",
+                label: t("cannedReports:CROSS_TAB_V2"),
                 renderKey: "crosstabv2",
                 parentKey: "elements",
                 category: "crosstabv2",
@@ -1111,9 +1206,9 @@ const HCRFlowchart = ({
               },
               {
                 component: HCRChartsComponent,
-                popover: () => <div>Charts</div>,
+                popover: () => <div>{t("cannedReports:CHARTS")}</div>,
                 name: "chart",
-                label: "Chart",
+                label: t("cannedReports:CHART"),
                 renderKey: "chart",
                 parentKey: "elements",
                 category: "chart",
@@ -1121,9 +1216,9 @@ const HCRFlowchart = ({
               },
               {
                 component: HCRAdvancedTableComponent,
-                popover: () => <div>Advanced Table</div>,
+                popover: () => <div>{t("cannedReports:ADVANCED_TABLE")}</div>,
                 name: "advancedTable",
-                label: "Advanced Table",
+                label: t("cannedReports:ADVANCED_TABLE"),
                 renderKey: "advancedTable",
                 parentKey: "elements",
                 category: "advancedTable",
@@ -1355,7 +1450,7 @@ const HCRFlowchart = ({
             right: 25,
           },
           controlMapService: (controlMap) => controlMapService(controlMap, { handleUpdateQueryuuids }),
-          formSchemaService,
+          formSchemaService: instanceFormSchemaService,
           className: "hcr-flowchart-details-panel"
         }}
         onReady={(graph) => {

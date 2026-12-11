@@ -1,7 +1,9 @@
 import moment from 'moment';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { createPortal } from 'react-dom';
 import { v4 as uuidv4 } from 'uuid';
+import i18n from '../../i18n';
 import { Menu, Input, Tooltip, Dropdown } from 'antd';
 import {
 	setCubeFieldsData,
@@ -16,6 +18,7 @@ import {
 	updateFieldValues
 } from '../../redux/actions/cube.actions';
 import { CheckOutlined, InfoCircleOutlined, CloseOutlined, RightOutlined, DownOutlined, CaretDownOutlined, CaretRightOutlined } from '@ant-design/icons';
+import { getRtlPlacement, isRtlLanguage } from '../../i18n/direction';
 import { getCubeEditorTooltipText } from './cubeEditorTooltips';
 import { useCubeEditorBindings } from './cubeEditorContext';
 import {
@@ -27,9 +30,45 @@ import {
 } from './cubeSemanticTypeField';
 
 const { TextArea } = Input;
+const getTranslate = (t) => (typeof t === 'function' ? t : i18n.t.bind(i18n));
+
+const SORT_LABEL_KEYS = {
+	Ascending: 'common:ASCENDING',
+	Descending: 'common:DESCENDING',
+	Natural: 'cube:NATURAL',
+};
+
+const AGGREGATION_LABEL_KEYS = {
+	None: 'common:NONE',
+	Avg: 'cube:AGG_AVG',
+	Count: 'cube:AGG_COUNT',
+	'Distinct Count': 'cube:AGG_DISTINCT_COUNT',
+	Max: 'cube:AGG_MAX',
+	Min: 'cube:AGG_MIN',
+	Sum: 'cube:AGG_SUM',
+};
+
+const DATA_TYPE_LABEL_KEYS = {
+	Number: 'cube:DATA_TYPE_NUMBER',
+	Date: 'cube:DATA_TYPE_DATE',
+};
+
+const DIRECTION_LABEL_KEYS = {
+	neutral: 'cube:DIRECTION_NEUTRAL',
+	positive: 'cube:DIRECTION_POSITIVE',
+	negative: 'cube:DIRECTION_NEGATIVE',
+};
+
+const ADDITIVITY_LABEL_KEYS = {
+	additive: 'cube:ADDITIVITY_ADDITIVE',
+	'semi-additive': 'cube:ADDITIVITY_SEMI_ADDITIVE',
+	'non-additive': 'cube:ADDITIVITY_NON_ADDITIVE',
+};
+
 function CubeFieldSemanticLabel({ label, hideLabel = false, tooltipLabel }) {
+	const { t } = useTranslation();
 	const { variant } = useCubeEditorBindings();
-	const tooltipTitle = getCubeEditorTooltipText(tooltipLabel || label, variant);
+	const tooltipTitle = getCubeEditorTooltipText(tooltipLabel || label, variant, t);
 	const infoIcon = tooltipTitle ? (
 		<Tooltip
 			title={<div style={{ whiteSpace: 'pre-wrap' }}>{tooltipTitle}</div>}
@@ -56,9 +95,30 @@ function CubeFieldSemanticLabel({ label, hideLabel = false, tooltipLabel }) {
 }
 
 export const CUBE_FIELD_SEMANTIC_TEXT_FIELDS = [
-	{ fieldName: 'formula', label: 'Formula', placeholder: 'Add Formula (e.g., COUNT(table_name.column_name))' },
-	{ fieldName: 'filter', label: 'Filter (optional)', placeholder: "Add filter. Ex: status = 'completed'." },
-	{ fieldName: 'example', label: 'Example', placeholder: 'Add Example. Ex: term -> column or value.' },
+	{
+		fieldName: 'formula',
+		label: 'Formula',
+		tooltipLabel: 'Formula',
+		labelKey: 'cube:FORMULA',
+		placeholderKey: 'cube:FORMULA_PLACEHOLDER',
+		placeholder: 'Add Formula (e.g., COUNT(table_name.column_name))',
+	},
+	{
+		fieldName: 'filter',
+		label: 'Filter (optional)',
+		tooltipLabel: 'Filter (optional)',
+		labelKey: 'cube:FILTER_OPTIONAL',
+		placeholderKey: 'cube:FILTER_PLACEHOLDER',
+		placeholder: "Add filter. Ex: status = 'completed'.",
+	},
+	{
+		fieldName: 'example',
+		label: 'Example',
+		tooltipLabel: 'Example',
+		labelKey: 'cube:EXAMPLE',
+		placeholderKey: 'cube:EXAMPLE_PLACEHOLDER',
+		placeholder: 'Add Example. Ex: term -> column or value.',
+	},
 ];
 
 const AGENT_HIDDEN_SEMANTIC_FIELDS = new Set(['filter', 'example']);
@@ -67,31 +127,51 @@ export const AGENT_AI_CONTEXT_FIELDS = [
 	{
 		fieldName: 'instructions',
 		label: 'Instructions',
+		tooltipLabel: 'Instructions',
+		labelKey: 'cube:INSTRUCTIONS',
+		placeholderKey: 'cube:INSTRUCTIONS_PLACEHOLDER',
 		placeholder: 'How the semantic model should use this field',
 	},
 	{
 		fieldName: 'synonyms',
 		label: 'Synonyms',
+		tooltipLabel: 'Synonyms',
+		labelKey: 'cube:SYNONYMS',
+		placeholderKey: 'cube:SYNONYMS_PLACEHOLDER',
 		placeholder: 'e.g. users, customers, clients',
 	},
 	{
 		fieldName: 'example',
 		label: 'Examples',
+		tooltipLabel: 'Examples',
+		labelKey: 'cube:EXAMPLES',
+		placeholderKey: 'cube:EXAMPLES_PLACEHOLDER',
 		placeholder: 'e.g. term → column or value',
 	},
 ];
 
-export function getCubeFieldSemanticTextFields(variant = 'cube') {
-	if (variant === 'agent') {
-		return CUBE_FIELD_SEMANTIC_TEXT_FIELDS.filter(
-			({ fieldName }) => !AGENT_HIDDEN_SEMANTIC_FIELDS.has(fieldName),
-		);
-	}
-	return CUBE_FIELD_SEMANTIC_TEXT_FIELDS;
+export function getCubeFieldSemanticTextFields(variant = 'cube', t) {
+	const translate = getTranslate(t);
+	const list =
+		variant === 'agent'
+			? CUBE_FIELD_SEMANTIC_TEXT_FIELDS.filter(
+					({ fieldName }) => !AGENT_HIDDEN_SEMANTIC_FIELDS.has(fieldName),
+				)
+			: CUBE_FIELD_SEMANTIC_TEXT_FIELDS;
+	return list.map((field) => ({
+		...field,
+		label: translate(field.labelKey),
+		placeholder: translate(field.placeholderKey),
+	}));
 }
 
-export function getAgentAiContextFields() {
-	return AGENT_AI_CONTEXT_FIELDS;
+export function getAgentAiContextFields(t) {
+	const translate = getTranslate(t);
+	return AGENT_AI_CONTEXT_FIELDS.map((field) => ({
+		...field,
+		label: translate(field.labelKey),
+		placeholder: translate(field.placeholderKey),
+	}));
 }
 
 export const CUBE_FIELD_SEMANTIC_MENU_KEY = 'semantic-fields';
@@ -140,7 +220,7 @@ function renderCubeFieldsMenuActionLabel(label, tooltip) {
 		<span className="cube-fields-menu-action-row">
 			<span className="cube-fields-menu-action-label">{label}</span>
 			{tooltip ? (
-				<Tooltip title={tooltip} placement="right">
+				<Tooltip title={tooltip} placement={getRtlPlacement("right", i18n.language)}>
 					<InfoCircleOutlined
 						className="cube-info-icon"
 						style={{ fontSize: 11 }}
@@ -186,7 +266,9 @@ export function getAgentMeasureMenuItems({
 	dispatch,
 	record,
 	semanticTypeOptions,
+	t,
 }) {
+	const translate = getTranslate(t);
 	const formatValues = getAgentFormatValues({ record, semanticTypeOptions });
 	if (!formatValues.length) {
 		return [];
@@ -219,7 +301,7 @@ export function getAgentMeasureMenuItems({
 	return [
 		renderAgentRightSubmenuItem({
 			itemKey: "agent-measure-format",
-			label: <CubeFieldSemanticLabel label="Format" />,
+			label: <CubeFieldSemanticLabel label={translate("common:FORMAT")} tooltipLabel="Format" />,
 			selectedValue: selectedFormat,
 			menu: formatMenu,
 		}),
@@ -235,6 +317,7 @@ function AgentRightSubmenuDropdown({
 	openKey = null,
 	onOpenKeyChange,
 }) {
+	const { i18n: hookI18n } = useTranslation();
 	const [localOpen, setLocalOpen] = useState(false);
 	const isControlled = typeof onOpenKeyChange === "function";
 	const open = isControlled ? openKey === itemKey : localOpen;
@@ -243,7 +326,7 @@ function AgentRightSubmenuDropdown({
 		<Dropdown
 			overlay={menu}
 			trigger={["click"]}
-			placement="rightTop"
+			placement={getRtlPlacement("rightTop", hookI18n.language)}
 			open={open}
 			onOpenChange={(nextOpen) => {
 				if (isControlled) {
@@ -262,7 +345,7 @@ function AgentRightSubmenuDropdown({
 			>
 				<span className="cube-fields-menu-action-label">{label}</span>
 				{tooltip ? (
-					<Tooltip title={tooltip} placement="right">
+					<Tooltip title={tooltip} placement={getRtlPlacement("right", hookI18n.language)}>
 						<InfoCircleOutlined
 							className="cube-info-icon"
 							style={{ fontSize: 11 }}
@@ -398,10 +481,11 @@ function AgentRoleMenuTree({
 	openKey = null,
 	onOpenKeyChange,
 }) {
+	const { t } = useTranslation();
 	const [expanded, setExpanded] = useState(false);
 	const { variant } = useCubeEditorBindings();
 	const stop = (e) => e.stopPropagation();
-	const roleTooltip = getCubeEditorTooltipText("Dimension/Measure", variant);
+	const roleTooltip = getCubeEditorTooltipText("Dimension/Measure", variant, t);
 
 	useEffect(() => {
 		if (expanded || !onOpenKeyChange || !openKey) {
@@ -479,11 +563,16 @@ function renderAgentConvertRoleMenuItem({
 	isMeasure,
 	semanticTypeOptions,
 	variant = "agent",
+	t,
 }) {
-	const convertLabel = isMeasure
+	const translate = getTranslate(t);
+	const convertTooltipKey = isMeasure
 		? "Convert to Dimension"
 		: "Convert to Measure";
-	const convertTooltip = getCubeEditorTooltipText(convertLabel, variant);
+	const convertLabel = isMeasure
+		? translate("cube:CONVERT_TO_DIMENSION")
+		: translate("cube:CONVERT_TO_MEASURE");
+	const convertTooltip = getCubeEditorTooltipText(convertTooltipKey, variant, translate);
 
 	return {
 		key: AGENT_CONVERT_ROLE_MENU_KEY,
@@ -491,7 +580,7 @@ function renderAgentConvertRoleMenuItem({
 			<span className="cube-fields-menu-action-row">
 				<span className="cube-fields-menu-action-label">{convertLabel}</span>
 				{convertTooltip ? (
-					<Tooltip title={convertTooltip} placement="right">
+					<Tooltip title={convertTooltip} placement={getRtlPlacement("right", i18n.language)}>
 						<InfoCircleOutlined
 							className="cube-info-icon"
 							style={{ fontSize: 11 }}
@@ -511,7 +600,8 @@ function renderAgentConvertRoleMenuItem({
 	};
 }
 
-export function getCubeSortMenuItems({ dispatch, record }) {
+export function getCubeSortMenuItems({ dispatch, record, t }) {
+	const translate = getTranslate(t);
 	const applySortValue = (value) => {
 		const isNatural = value === "Natural";
 		dispatch(
@@ -538,7 +628,7 @@ export function getCubeSortMenuItems({ dispatch, record }) {
 
 	return [
 		{
-			label: "Ascending",
+			label: translate("common:ASCENDING"),
 			key: "Ascending",
 			onClick: ({ domEvent } = {}) => {
 				domEvent?.stopPropagation?.();
@@ -546,7 +636,7 @@ export function getCubeSortMenuItems({ dispatch, record }) {
 			},
 		},
 		{
-			label: "Descending",
+			label: translate("common:DESCENDING"),
 			key: "Descending",
 			onClick: ({ domEvent } = {}) => {
 				domEvent?.stopPropagation?.();
@@ -554,7 +644,7 @@ export function getCubeSortMenuItems({ dispatch, record }) {
 			},
 		},
 		{
-			label: "Natural",
+			label: translate("cube:NATURAL"),
 			key: "Natural",
 			onClick: ({ domEvent } = {}) => {
 				domEvent?.stopPropagation?.();
@@ -575,7 +665,8 @@ export function getDefaultFunctionForAggregator(
 	return `db.generic.aggregate.${value.toLowerCase().replace(/\s+/g, "")}`;
 }
 
-export function getCubeAggregationMenuItems({ dispatch, record }) {
+export function getCubeAggregationMenuItems({ dispatch, record, t }) {
+	const translate = getTranslate(t);
 	const applyAggregationValue = (value) => {
 		const isManualMetric = record?.agentSource?.kind === "manual-metric";
 		const defaultFunction = getDefaultFunctionForAggregator(
@@ -623,7 +714,9 @@ export function getCubeAggregationMenuItems({ dispatch, record }) {
 		"Min",
 		"Sum",
 	].map((value) => ({
-		label: value,
+		label: AGGREGATION_LABEL_KEYS[value]
+			? translate(AGGREGATION_LABEL_KEYS[value])
+			: value,
 		key: value,
 		onClick: ({ domEvent } = {}) => {
 			domEvent?.stopPropagation?.();
@@ -632,13 +725,19 @@ export function getCubeAggregationMenuItems({ dispatch, record }) {
 	}));
 }
 
-export function getAgentSortMenuItems({ dispatch, record }) {
+export function getAgentSortMenuItems({ dispatch, record, t }) {
+	const translate = getTranslate(t);
 	const selectedValue = record.sort?.value || "";
+	const selectedDisplay = selectedValue
+		? SORT_LABEL_KEYS[selectedValue]
+			? translate(SORT_LABEL_KEYS[selectedValue])
+			: selectedValue
+		: "";
 	const sortMenu = (
 		<Menu
 			className="cube-agent-format-submenu"
 			selectedKeys={selectedValue ? [selectedValue] : []}
-			items={getCubeSortMenuItems({ dispatch, record }).map((item) => ({
+			items={getCubeSortMenuItems({ dispatch, record, t: translate }).map((item) => ({
 				...item,
 				label: withCubeFieldsMenuText(item.label),
 			}))}
@@ -648,20 +747,26 @@ export function getAgentSortMenuItems({ dispatch, record }) {
 	return [
 		renderAgentRightSubmenuItem({
 			itemKey: "agent-sort",
-			label: <CubeFieldSemanticLabel label="Sort" />,
-			selectedValue,
+			label: <CubeFieldSemanticLabel label={translate("common:SORT")} tooltipLabel="Sort" />,
+			selectedValue: selectedDisplay,
 			menu: sortMenu,
 		}),
 	];
 }
 
-export function getAgentAggregationMenuItems({ dispatch, record }) {
+export function getAgentAggregationMenuItems({ dispatch, record, t }) {
+	const translate = getTranslate(t);
 	const selectedValue = record.aggregation?.value || "";
+	const selectedDisplay = selectedValue
+		? AGGREGATION_LABEL_KEYS[selectedValue]
+			? translate(AGGREGATION_LABEL_KEYS[selectedValue])
+			: selectedValue
+		: "";
 	const aggregationMenu = (
 		<Menu
 			className="cube-agent-format-submenu"
 			selectedKeys={selectedValue ? [selectedValue] : []}
-			items={getCubeAggregationMenuItems({ dispatch, record }).map(
+			items={getCubeAggregationMenuItems({ dispatch, record, t: translate }).map(
 				(item) => ({
 					...item,
 					label: withCubeFieldsMenuText(item.label),
@@ -673,22 +778,25 @@ export function getAgentAggregationMenuItems({ dispatch, record }) {
 	return [
 		renderAgentRightSubmenuItem({
 			itemKey: "agent-aggregation",
-			label: <CubeFieldSemanticLabel label="Aggregation" />,
-			selectedValue,
+			label: <CubeFieldSemanticLabel label={translate("cube:AGGREGATION")} tooltipLabel="Aggregation" />,
+			selectedValue: selectedDisplay,
 			menu: aggregationMenu,
 		}),
 	];
 }
 
-function getCubeMeasureMenuItems({ dispatch, record }) {
+function getCubeMeasureMenuItems({ dispatch, record, t }) {
+	const translate = getTranslate(t);
 	const dataType =
 		record.measure?.DataType || cubeEditorMeasureData[0].dataType;
 	return [
 		{
-			label: "Data Type",
+			label: translate("cube:DATA_TYPE"),
 			key: "Data Type",
 			children: cubeEditorMeasureData.map((data) => ({
-				label: data.dataType,
+				label: DATA_TYPE_LABEL_KEYS[data.dataType]
+					? translate(DATA_TYPE_LABEL_KEYS[data.dataType])
+					: data.dataType,
 				key: data.dataType,
 				onClick: () => {
 					dispatch(
@@ -705,7 +813,7 @@ function getCubeMeasureMenuItems({ dispatch, record }) {
 			})),
 		},
 		{
-			label: "Format",
+			label: translate("common:FORMAT"),
 			key: "Format",
 			children: (
 				buildCubeMeasureFormats({ dispatch, record })[dataType] || []
@@ -740,6 +848,7 @@ const getSemanticDraftFromRecord = (record, variant = 'cube') => {
 const renderSemanticTextField = ({
 	fieldName,
 	label,
+	tooltipLabel,
 	placeholder,
 	draft,
 	onDraftChange,
@@ -752,9 +861,9 @@ const renderSemanticTextField = ({
 	<div key={fieldName} className={`cube-field-semantic-field ${className}`.trim()}>
 		{showLabel ? (
 			<div className="cube-field-semantic-field-label-row">
-				<CubeFieldSemanticLabel label={label} />
+				<CubeFieldSemanticLabel label={label} tooltipLabel={tooltipLabel} />
 				{!disabled && draft[fieldName] && (
-					<Tooltip title={clearFieldTooltip} placement="right">
+					<Tooltip title={clearFieldTooltip} placement={getRtlPlacement("right", i18n.language)}>
 						<CloseOutlined
 							style={{ fontSize: 10 }}
 							onClick={(e) => {
@@ -806,7 +915,9 @@ function getAgentTextEditorPosition(
 
 	const spaceRight = Math.max(0, viewportWidth - rect.right - gap - viewportPad);
 	const spaceLeft = Math.max(0, rect.left - gap - viewportPad);
-	const openLeftward = spaceRight < minWidth && spaceLeft > spaceRight;
+	const openLeftward = isRtlLanguage()
+		? spaceLeft >= minWidth || spaceLeft >= spaceRight
+		: spaceRight < minWidth && spaceLeft > spaceRight;
 	const maxWidth = Math.max(minWidth, openLeftward ? spaceLeft : spaceRight);
 	const preferredWidth =
 		editorWidth == null
@@ -862,6 +973,7 @@ export function AgentRightSubmenuTextField({
 	openKey = null,
 	onOpenKeyChange,
 }) {
+	const { t } = useTranslation();
 	const open = openKey === fieldKey;
 	const [panelStyle, setPanelStyle] = useState(null);
 	const [editorHeight, setEditorHeight] = useState(70);
@@ -870,7 +982,7 @@ export function AgentRightSubmenuTextField({
 	const panelRef = useRef(null);
 	const textAreaRef = useRef(null);
 	const isResizingRef = useRef(false);
-	const preview = getAgentFieldPreview(value);
+	const preview = getAgentFieldPreview(value, t("common:ADD"));
 	const stop = (e) => e.stopPropagation();
 
 	const setOpen = (nextOpen) => {
@@ -1225,7 +1337,8 @@ export function AgentAiContextTree({
 	onOpenKeyChange,
 	fields,
 }) {
-	const aiFields = fields || getAgentAiContextFields();
+	const { t } = useTranslation();
+	const aiFields = fields || getAgentAiContextFields(t);
 	const [rootExpanded, setRootExpanded] = useState(false);
 
 	return (
@@ -1250,7 +1363,7 @@ export function AgentAiContextTree({
 				<span className="cube-field-ai-context-tree-caret">
 					{rootExpanded ? <CaretDownOutlined /> : <CaretRightOutlined />}
 				</span>
-				<span className="cube-agent-menu-group-label">AI Context</span>
+				<span className="cube-agent-menu-group-label">{t("cube:AI_CONTEXT")}</span>
 				<CubeFieldSemanticLabel label="AI Context" hideLabel />
 			</div>
 			{rootExpanded ? (
@@ -1260,6 +1373,7 @@ export function AgentAiContextTree({
 							key={field.fieldName}
 							fieldKey={field.fieldName}
 							label={field.label}
+							tooltipLabel={field.tooltipLabel || field.label}
 							value={draft[field.fieldName] ?? ""}
 							placeholder={field.placeholder}
 							disabled={disabled}
@@ -1290,8 +1404,9 @@ function CubeFieldSemanticMenuPanel({
   agentRoleMenu = null,
   semanticTypeOptions,
 }) {
+  const { t } = useTranslation();
   const { variant } = useCubeEditorBindings();
-  const clearFieldTooltip = getCubeEditorTooltipText("Clear field values", variant);
+  const clearFieldTooltip = getCubeEditorTooltipText("Clear field values", variant, t);
   const stopMenuEvent = (e) => e.stopPropagation();
   const [openKey, setOpenKey] = useState(null);
 
@@ -1309,7 +1424,7 @@ function CubeFieldSemanticMenuPanel({
         onMouseDown={stopMenuEvent}
         onKeyDown={stopMenuEvent}
       >
-        {getCubeFieldSemanticTextFields(variant).map((field) =>
+        {getCubeFieldSemanticTextFields(variant, t).map((field) =>
           renderSemanticTextField({
             ...field,
             draft,
@@ -1322,7 +1437,7 @@ function CubeFieldSemanticMenuPanel({
     );
   }
 
-  const textFields = getCubeFieldSemanticTextFields("agent");
+  const textFields = getCubeFieldSemanticTextFields("agent", t);
 
   return (
     <div
@@ -1337,6 +1452,7 @@ function CubeFieldSemanticMenuPanel({
             key={field.fieldName}
             fieldKey={field.fieldName}
             label={field.label}
+            tooltipLabel={field.tooltipLabel || field.label}
             value={draft[field.fieldName] ?? ""}
             placeholder={field.placeholder}
             disabled={disabled}
@@ -1354,7 +1470,7 @@ function CubeFieldSemanticMenuPanel({
         {agentRoleMenu ? (
           <>
             <AgentSemanticTypeSubmenuRow
-              label={<CubeFieldSemanticLabel label="Semantic Type" />}
+              label={<CubeFieldSemanticLabel label={t("cube:SEMANTIC_TYPE")} tooltipLabel="Semantic Type" />}
               disabled={disabled}
               value={draft.semanticType ?? ""}
               clearFieldTooltip={clearFieldTooltip}
@@ -1391,10 +1507,10 @@ function CubeFieldSemanticMenuPanel({
           <>
             <AgentRightSubmenuTextField
               fieldKey="measure-grain"
-              label="Grain"
+              label={t("cube:GRAIN")}
               tooltipLabel="Measurement Grain"
               value={draft.grain ?? ""}
-              placeholder="e.g. meeting, order, transaction"
+              placeholder={t("cube:GRAIN_PLACEHOLDER")}
               disabled={disabled}
               clearFieldTooltip={clearFieldTooltip}
               openKey={openKey}
@@ -1408,9 +1524,13 @@ function CubeFieldSemanticMenuPanel({
             />
             <AgentRightSubmenuDropdown
               itemKey="measure-direction"
-              label="Direction"
-              tooltip="Business Direction (neutral, positive, negative)"
-              selectedValue={draft.direction || "None"}
+              label={t("cube:DIRECTION")}
+              tooltip={t("cube:DIRECTION_TOOLTIP")}
+              selectedValue={
+                draft.direction && DIRECTION_LABEL_KEYS[draft.direction]
+                  ? t(DIRECTION_LABEL_KEYS[draft.direction])
+                  : draft.direction || t("common:NONE")
+              }
               menu={
                 <Menu
                   selectedKeys={[draft.direction].filter(Boolean)}
@@ -1429,10 +1549,10 @@ function CubeFieldSemanticMenuPanel({
                     }
                   }}
                   items={[
-                    { key: "__clear__", label: "(None)" },
-                    { key: "neutral", label: "Neutral" },
-                    { key: "positive", label: "Positive (higher is better)" },
-                    { key: "negative", label: "Negative (lower is better)" },
+                    { key: "__clear__", label: t("cube:NONE_OPTION") },
+                    { key: "neutral", label: t("cube:DIRECTION_NEUTRAL") },
+                    { key: "positive", label: t("cube:DIRECTION_POSITIVE") },
+                    { key: "negative", label: t("cube:DIRECTION_NEGATIVE") },
                   ]}
                 />
               }
@@ -1441,9 +1561,13 @@ function CubeFieldSemanticMenuPanel({
             />
             <AgentRightSubmenuDropdown
               itemKey="measure-additivity"
-              label="Additivity"
-              tooltip="Additivity across dimensions"
-              selectedValue={draft.additivity || "None"}
+              label={t("cube:ADDITIVITY")}
+              tooltip={t("cube:ADDITIVITY_TOOLTIP")}
+              selectedValue={
+                draft.additivity && ADDITIVITY_LABEL_KEYS[draft.additivity]
+                  ? t(ADDITIVITY_LABEL_KEYS[draft.additivity])
+                  : draft.additivity || t("common:NONE")
+              }
               menu={
                 <Menu
                   selectedKeys={[draft.additivity].filter(Boolean)}
@@ -1462,10 +1586,10 @@ function CubeFieldSemanticMenuPanel({
                     }
                   }}
                   items={[
-                    { key: "__clear__", label: "(None)" },
-                    { key: "additive", label: "Additive" },
-                    { key: "semi-additive", label: "Semi-Additive" },
-                    { key: "non-additive", label: "Non-Additive" },
+                    { key: "__clear__", label: t("cube:NONE_OPTION") },
+                    { key: "additive", label: t("cube:ADDITIVITY_ADDITIVE") },
+                    { key: "semi-additive", label: t("cube:ADDITIVITY_SEMI_ADDITIVE") },
+                    { key: "non-additive", label: t("cube:ADDITIVITY_NON_ADDITIVE") },
                   ]}
                 />
               }
@@ -1587,16 +1711,19 @@ function buildCubeFieldsMenuItems({
 	variant = "cube",
 	menuVisible = true,
 	semanticTypeOptions,
+	t,
 }) {
-	const removeFieldTooltip = getCubeEditorTooltipText("Remove field", variant);
+	const translate = getTranslate(t);
+	const removeFieldTooltip = getCubeEditorTooltipText("Remove field", variant, translate);
 	const removeFromHierarchyTooltip = getCubeEditorTooltipText(
 		"Remove from hierarchy",
 		variant,
+		translate,
 	);
 	let menu = record.isHierarchy
     ? [
         {
-          label: "Delete without columns",
+          label: translate("cube:DELETE_WITHOUT_COLUMNS"),
           key: "Delete without columns",
           onClick: () => {
             dispatch(
@@ -1608,7 +1735,7 @@ function buildCubeFieldsMenuItems({
           },
         },
         {
-          label: "Delete with columns",
+          label: translate("cube:DELETE_WITH_COLUMNS"),
           key: "Delete with columns",
           onClick: () => {
             dispatch(
@@ -1621,7 +1748,7 @@ function buildCubeFieldsMenuItems({
     ? [
         {
           label: renderCubeFieldsMenuActionLabel(
-            "Remove from hierarchy",
+            translate("cube:REMOVE_FROM_HIERARCHY"),
             removeFromHierarchyTooltip,
           ),
           key: "Remove from hierarchy",
@@ -1631,7 +1758,7 @@ function buildCubeFieldsMenuItems({
         },
         // { item: 'Add to an existing Hierarchy' },
         {
-          label: renderCubeFieldsMenuActionLabel("Delete", removeFieldTooltip),
+          label: renderCubeFieldsMenuActionLabel(translate("common:DELETE"), removeFieldTooltip),
           key: "deleteFromHierarchy",
           onClick: () => {
             dispatch(modifyHierarchy({ record, step: "deleteFromHierarchy" }));
@@ -1648,7 +1775,7 @@ function buildCubeFieldsMenuItems({
         // },
         // { item: 'Add to an existing Hierarchy' },
         {
-          label: renderCubeFieldsMenuActionLabel("Delete", removeFieldTooltip),
+          label: renderCubeFieldsMenuActionLabel(translate("common:DELETE"), removeFieldTooltip),
           key: "Delete",
           onClick: () => {
             dispatch(modifyHierarchy({ record, step: "deleteRow" }));
@@ -1669,38 +1796,41 @@ function buildCubeFieldsMenuItems({
 			isMeasure,
 			semanticTypeOptions,
 			variant,
+			t: translate,
 		}),
 		);
 		const formatItems = getAgentMeasureMenuItems({
 			dispatch,
 			record,
 			semanticTypeOptions,
+			t: translate,
 		});
 		agentRoleMenu = isMeasure
 			? {
-					roleLabel: "Measure",
+					roleLabel: translate("cube:MEASURE"),
 					formatItems,
 					childItems: [
-						...getAgentAggregationMenuItems({ dispatch, record }),
+						...getAgentAggregationMenuItems({ dispatch, record, t: translate }),
 					],
 				}
 			: {
-					roleLabel: "Dimension",
+					roleLabel: translate("cube:DIMENSION"),
 					formatItems,
 					childItems: [
-						...getAgentSortMenuItems({ dispatch, record }),
+						...getAgentSortMenuItems({ dispatch, record, t: translate }),
 					],
 				};
 	} else if (variant === "agent" && record.isHierarchyChild) {
 		agentRoleMenu = {
-			roleLabel: "Dimension",
+			roleLabel: translate("cube:DIMENSION"),
 			childItems: [
 				...getAgentMeasureMenuItems({
 					dispatch,
 					record,
 					semanticTypeOptions,
+					t: translate,
 				}),
-				...getAgentSortMenuItems({ dispatch, record }),
+				...getAgentSortMenuItems({ dispatch, record, t: translate }),
 			],
 		};
 	}
@@ -1764,6 +1894,7 @@ function buildCubeFieldsMenuItems({
 			const hierarchyTooltip = getCubeEditorTooltipText(
 				"Add to an existing Hierarchy",
 				variant,
+				translate,
 			);
 			menu.splice(1, 0, {
 				key: "Add to an existing Hierarchy",
@@ -1771,7 +1902,7 @@ function buildCubeFieldsMenuItems({
 				label: (
 					<AgentRightSubmenuDropdown
 						itemKey="add-to-existing-hierarchy"
-						label="Add to an existing Hierarchy"
+						label={translate("cube:ADD_TO_EXISTING_HIERARCHY")}
 						tooltip={hierarchyTooltip}
 						menu={hierarchyMenu}
 					/>
@@ -1790,6 +1921,7 @@ export function CubeFieldsMenu({
 	menuVisible = true,
 	semanticTypeOptions,
 }) {
+	const { t } = useTranslation();
 	const { variant } = useCubeEditorBindings();
 	const semanticDraftRef = useRef(getSemanticDraftFromRecord(record, variant));
 	const [semanticDraft, setSemanticDraft] = useState(() => semanticDraftRef.current);
@@ -1872,6 +2004,7 @@ export function CubeFieldsMenu({
 		variant,
 		menuVisible,
 		semanticTypeOptions,
+		t,
 	});
 
 	return (
@@ -1886,13 +2019,13 @@ export function CubeFieldsMenu({
 
 export const cubeFieldsMenu = (props) => <CubeFieldsMenu {...props} />;
 
-export const cubeSortMenu = ({ dispatch, record }) => {
-	const menu = getCubeSortMenuItems({ dispatch, record });
+export const cubeSortMenu = ({ dispatch, record, t }) => {
+	const menu = getCubeSortMenuItems({ dispatch, record, t });
 	return <Menu selectedKeys={[ record.sort.value ]} items={menu} />;
 };
 
-export const cubeMeasureMenu = ({ dispatch, record }) => {
-	const menu = getCubeMeasureMenuItems({ dispatch, record });
+export const cubeMeasureMenu = ({ dispatch, record, t }) => {
+	const menu = getCubeMeasureMenuItems({ dispatch, record, t });
 	return (
 		<Menu
 			selectedKeys={[record.measure?.Format, record.measure?.DataType].filter(Boolean)}
@@ -1901,8 +2034,8 @@ export const cubeMeasureMenu = ({ dispatch, record }) => {
 	);
 };
 
-export const cubeAggregationMenu = ({ dispatch, record, hierarchyData }) => {
-	const menu = getCubeAggregationMenuItems({ dispatch, record });
+export const cubeAggregationMenu = ({ dispatch, record, hierarchyData, t }) => {
+	const menu = getCubeAggregationMenuItems({ dispatch, record, t });
 	return <Menu selectedKeys={[ record.aggregation.value ]} items={menu} />;
 };
 

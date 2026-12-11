@@ -1,0 +1,23 @@
+{
+  "SOMETHING_WENT_WRONG": "Something Went Wrong",
+  "RELOAD_PAGE": "Reload Page",
+  "BACK_HOME": "Back Home",
+  "ERROR_403_TITLE": "403",
+  "ERROR_403_SUBTITLE": "Sorry, you are not authorized to access this page.",
+  "ERROR_404_TITLE": "404",
+  "ERROR_404_SUBTITLE": "Sorry, the page you visited does not exist.",
+  "ERROR_500_TITLE": "500",
+  "ERROR_500_SUBTITLE": "Sorry, something went wrong.",
+  "GO_HOME": "Go Home",
+  "SUCCESS_TITLE": "Process successfully done",
+  "SUCCESS_SUBTITLE": "The Operation is carried out successfully",
+  "INFO_TITLE": "Your operation has been executed",
+  "WARNING_TITLE": "There are some problems with your operation.",
+  "ERROR_403_LONG_SUBTITLE": "Sorry, You are not meet the expected authorization to access this application.",
+  "TECH_ERROR_TITLE": "Technically something Went Wrong !",
+  "TECH_ERROR_SUBTITLE": "Please visit after sometime.",
+  "INVALID_STATUS": "Please re-check the status that you send.",
+  "INVALID_URL": "This url is not valid",
+  "GO_TO_HOMEPAGE": "Go To HomePage",
+  "ACCESS_DENIED_SUBTITLE": "Access Denied. You don't have sufficient privileges to access the requested resource."
+}

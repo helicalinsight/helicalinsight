@@ -1,4 +1,5 @@
 import { memo, useCallback, useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Card,
   Col,
@@ -115,6 +116,7 @@ const TokenUsagePanelCard = ({
 );
 
 const TokenUsageFilters = memo(({ onApply, onRefresh, isRefreshing }) => {
+  const { t } = useTranslation();
   const [username, setUsername] = useState("");
   const [endpoint, setEndpoint] = useState("");
   const [requestStatus, setRequestStatus] = useState("");
@@ -132,7 +134,7 @@ const TokenUsageFilters = memo(({ onApply, onRefresh, isRefreshing }) => {
       <Input
         allowClear
         size="small"
-        placeholder="Filter by user"
+        placeholder={t("admin:FILTER_BY_USER")}
         value={username}
         onChange={(e) => setUsername(e.target.value)}
         onPressEnter={handleApply}
@@ -140,7 +142,7 @@ const TokenUsageFilters = memo(({ onApply, onRefresh, isRefreshing }) => {
       <Input
         allowClear
         size="small"
-        placeholder="Filter by endpoint"
+        placeholder={t("admin:FILTER_BY_ENDPOINT")}
         value={endpoint}
         onChange={(e) => setEndpoint(e.target.value)}
         onPressEnter={handleApply}
@@ -148,16 +150,16 @@ const TokenUsageFilters = memo(({ onApply, onRefresh, isRefreshing }) => {
       <Input
         allowClear
         size="small"
-        placeholder="Filter by status"
+        placeholder={t("admin:FILTER_BY_STATUS")}
         style={{ width: 140 }}
         value={requestStatus}
         onChange={(e) => setRequestStatus(e.target.value)}
         onPressEnter={handleApply}
       />
       <Button size="small" onClick={handleApply}>
-        Apply
+        {t("common:APPLY")}
       </Button>
-      <Tooltip title="Refresh">
+      <Tooltip title={t("common:REFRESH")}>
         <SyncOutlined
           spin={isRefreshing}
           onClick={onRefresh}
@@ -171,6 +173,7 @@ const TokenUsageFilters = memo(({ onApply, onRefresh, isRefreshing }) => {
 TokenUsageFilters.displayName = "TokenUsageFilters";
 
 const TokenUsageDashboard = ({ apiRef, handleAbort }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const [dashboardLoading, setDashboardLoading] = useState(true);
   const [detailsLoading, setDetailsLoading] = useState(true);
@@ -433,7 +436,7 @@ const TokenUsageDashboard = ({ apiRef, handleAbort }) => {
   const columns = useMemo(
     () => [
       {
-        title: "Time",
+        title: t("common:TIME"),
         dataIndex: "createdAt",
         key: "createdAt",
         width: 160,
@@ -444,7 +447,7 @@ const TokenUsageDashboard = ({ apiRef, handleAbort }) => {
           value ? moment(value).format("YYYY-MM-DD HH:mm:ss") : "-",
       },
       {
-        title: "User",
+        title: t("common:USER"),
         dataIndex: "username",
         key: "username",
         width: 120,
@@ -453,7 +456,7 @@ const TokenUsageDashboard = ({ apiRef, handleAbort }) => {
         sortOrder: getColumnSortOrder("username"),
       },
       {
-        title: "Endpoint",
+        title: t("admin:ENDPOINT"),
         dataIndex: "endpoint",
         key: "endpoint",
         width: 180,
@@ -463,7 +466,7 @@ const TokenUsageDashboard = ({ apiRef, handleAbort }) => {
         sortOrder: getColumnSortOrder("endpoint"),
       },
       {
-        title: "Model",
+        title: t("admin:MODEL"),
         dataIndex: "modelName",
         key: "modelName",
         width: 140,
@@ -476,8 +479,8 @@ const TokenUsageDashboard = ({ apiRef, handleAbort }) => {
       {
         title: (
           <span className="token-usage-column-title">
-            Tokens
-            <Tooltip title="Total (Input / Output tokens)" placement="bottom">
+            {t("admin:TOKENS")}
+            <Tooltip title={t("admin:TOTAL_INPUT_OUTPUT_TOKENS")} placement="bottom">
               <span
                 className="token-usage-column-info"
                 onClick={(event) => event.stopPropagation()}
@@ -503,7 +506,7 @@ const TokenUsageDashboard = ({ apiRef, handleAbort }) => {
         ),
       },
       {
-        title: "Cost",
+        title: t("admin:COST"),
         dataIndex: "totalCost",
         key: "totalCost",
         width: 100,
@@ -513,7 +516,7 @@ const TokenUsageDashboard = ({ apiRef, handleAbort }) => {
         render: (value) => formatCost(value),
       },
       {
-        title: "Status",
+        title: t("common:STATUS"),
         dataIndex: "requestStatus",
         key: "requestStatus",
         width: 100,
@@ -523,7 +526,7 @@ const TokenUsageDashboard = ({ apiRef, handleAbort }) => {
         render: (value) => value || "-",
       },
       {
-        title: "Query",
+        title: t("admin:QUERY"),
         dataIndex: "userQuery",
         key: "userQuery",
         ellipsis: true,
@@ -534,24 +537,24 @@ const TokenUsageDashboard = ({ apiRef, handleAbort }) => {
         ),
       },
     ],
-    [sortField, sortOrder]
+    [sortField, sortOrder, t]
   );
 
   const breakdownColumns = [
     {
-      title: "Requests",
+      title: t("admin:REQUESTS"),
       dataIndex: "requestCount",
       key: "requestCount",
       render: (value) => formatNumber(value),
     },
     {
-      title: "Tokens",
+      title: t("admin:TOKENS"),
       dataIndex: "totalTokens",
       key: "totalTokens",
       render: (value) => formatNumber(value),
     },
     {
-      title: "Cost",
+      title: t("admin:COST"),
       dataIndex: "totalCost",
       key: "totalCost",
       render: (value) => formatCost(value),
@@ -656,7 +659,7 @@ const TokenUsageDashboard = ({ apiRef, handleAbort }) => {
         onClick={() => handlePeriodPresetChange("custom")}
       >
         <CalendarOutlined />
-        <span>Custom</span>
+        <span>{t("common:CUSTOM")}</span>
       </button>
       {Object.keys(TREND_PRESETS).map((preset) => (
         <button
@@ -689,7 +692,7 @@ const TokenUsageDashboard = ({ apiRef, handleAbort }) => {
       disabled={loading}
     >
       {!expanded && <FullscreenOutlined style={{ height: 14 }} />}
-      <span>{expanded ? "Show Less" : "Show All"}</span>
+      <span>{expanded ? t("common:SHOW_LESS") : t("admin:SHOW_ALL")}</span>
     </button>
   );
 
@@ -710,7 +713,7 @@ const TokenUsageDashboard = ({ apiRef, handleAbort }) => {
     data: dailyTrendData,
     height: 240,
     tooltipFormatter: (datum) => ({
-      name: "Tokens",
+      name: t("admin:TOKENS"),
       value: formatNumber(datum.tokens),
     }),
   });
@@ -742,14 +745,14 @@ const TokenUsageDashboard = ({ apiRef, handleAbort }) => {
 
         <Col xs={24} md={8}>
           <SummaryStatCard
-            title="Total Requests"
+            title={t("admin:TOTAL_REQUESTS")}
             value={formatNumber(requestCount)}
             loading={dashboardLoading}
           />
         </Col>
         <Col xs={24} md={8}>
           <SummaryStatCard
-            title="Success"
+            title={t("common:SUCCESS")}
             value={formatNumber(successCount)}
             loading={dashboardLoading}
             valueClassName="token-usage-stat--success"
@@ -757,7 +760,7 @@ const TokenUsageDashboard = ({ apiRef, handleAbort }) => {
         </Col>
         <Col xs={24} md={8}>
           <SummaryStatCard
-            title="Failed"
+            title={t("admin:FAILED")}
             value={formatNumber(failureCount)}
             loading={dashboardLoading}
             valueClassName="token-usage-stat--failed"
@@ -765,14 +768,14 @@ const TokenUsageDashboard = ({ apiRef, handleAbort }) => {
         </Col>
         <Col xs={24} md={8}>
           <SummaryStatCard
-            title="Total Tokens"
+            title={t("admin:TOTAL_TOKENS")}
             value={formatNumber(summary?.totalTokens)}
             loading={dashboardLoading}
           />
         </Col>
         <Col xs={24} md={8}>
           <SummaryStatCard
-            title="Input / Output"
+            title={t("admin:INPUT_OUTPUT")}
             value={`${formatNumber(summary?.inputTokens)} / ${formatNumber(summary?.outputTokens)}`}
             loading={dashboardLoading}
             valueClassName="token-usage-stat--io"
@@ -780,7 +783,7 @@ const TokenUsageDashboard = ({ apiRef, handleAbort }) => {
         </Col>
         <Col xs={24} md={8}>
           <SummaryStatCard
-            title="Total Cost"
+            title={t("admin:TOTAL_COST")}
             value={formatCost(summary?.totalCost)}
             loading={dashboardLoading}
           />
@@ -788,10 +791,10 @@ const TokenUsageDashboard = ({ apiRef, handleAbort }) => {
 
         <Col xs={24} lg={12}>
           <TokenUsagePanelCard
-            title="Tokens by Endpoint"
+            title={t("admin:TOKENS_BY_ENDPOINT")}
             loading={dashboardLoading}
             extra={
-              <Tooltip title="Refresh" placement="left">
+              <Tooltip title={t("common:REFRESH")} placement="left">
                 <SyncOutlined
                   spin={dashboardLoading}
                   onClick={handleRefresh}
@@ -803,25 +806,25 @@ const TokenUsageDashboard = ({ apiRef, handleAbort }) => {
               {endpointChartData.length > 0 ? (
                 <Column {...getColumnConfig({ data: endpointChartData, height: 240 })} />
               ) : (
-                <div className="token-usage-empty">No endpoint usage recorded yet.</div>
+                <div className="token-usage-empty">{t("admin:NO_ENDPOINT_USAGE")}</div>
               )}
             </div>
           </TokenUsagePanelCard>
         </Col>
         <Col xs={24} lg={12}>
-          <TokenUsagePanelCard title="Token Trend" loading={trendLoading}>
+          <TokenUsagePanelCard title={t("admin:TOKEN_TREND")} loading={trendLoading}>
             <div className="hi-overview-padding token-usage-chart-body">
               {dailyTrendData.length > 0 ? (
                 <Line {...lineChartConfig} />
               ) : (
-                <div className="token-usage-empty">No daily trend data available.</div>
+                <div className="token-usage-empty">{t("admin:NO_DAILY_TREND_DATA")}</div>
               )}
             </div>
           </TokenUsagePanelCard>
         </Col>
 
         <Col xs={24} lg={12}>
-          <TokenUsagePanelCard title="Top Users by Tokens" loading={userStatsLoading}>
+          <TokenUsagePanelCard title={t("admin:TOP_USERS_BY_TOKENS")} loading={userStatsLoading}>
             <div
               className={`token-usage-table-body${
                 showAllUsers ? " token-usage-table-body--scrollable" : ""
@@ -834,7 +837,7 @@ const TokenUsageDashboard = ({ apiRef, handleAbort }) => {
                 dataSource={userStats}
                 scroll={getBreakdownTableScroll(showAllUsers)}
                 columns={[
-                  { title: "User", dataIndex: "groupKey", key: "groupKey" },
+                  { title: t("common:USER"), dataIndex: "groupKey", key: "groupKey" },
                   ...breakdownColumns,
                 ]}
               />
@@ -844,7 +847,7 @@ const TokenUsageDashboard = ({ apiRef, handleAbort }) => {
           </TokenUsagePanelCard>
         </Col>
         <Col xs={24} lg={12}>
-          <TokenUsagePanelCard title="Usage by Model" loading={modelStatsLoading}>
+          <TokenUsagePanelCard title={t("admin:USAGE_BY_MODEL")} loading={modelStatsLoading}>
             <div
               className={`token-usage-table-body${
                 showAllModels ? " token-usage-table-body--scrollable" : ""
@@ -857,7 +860,7 @@ const TokenUsageDashboard = ({ apiRef, handleAbort }) => {
                 dataSource={modelStats}
                 scroll={getBreakdownTableScroll(showAllModels)}
                 columns={[
-                  { title: "Model", dataIndex: "groupKey", key: "groupKey" },
+                  { title: t("admin:MODEL"), dataIndex: "groupKey", key: "groupKey" },
                   ...breakdownColumns,
                 ]}
               />
@@ -868,7 +871,7 @@ const TokenUsageDashboard = ({ apiRef, handleAbort }) => {
         </Col>
 
         <Col span={24}>
-          <TokenUsagePanelCard title="Usage Details" className="token-usage-details">
+          <TokenUsagePanelCard title={t("admin:USAGE_DETAILS")} className="token-usage-details">
             <div className="token-usage-table-body">
               <Table
                 size="small"

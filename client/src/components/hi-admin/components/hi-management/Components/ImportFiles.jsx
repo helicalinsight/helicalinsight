@@ -1,4 +1,5 @@
 import { useRef, useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { Checkbox, Button, Form, Radio, Progress, Row, Col, Tooltip, Space, Input } from "antd";
 import { UploadOutlined, InfoCircleOutlined, FolderOpenOutlined, EditOutlined } from "@ant-design/icons";
 import { v4 as uuidv4 } from "uuid";
@@ -13,6 +14,7 @@ import Base64 from "../../../../../base/utils/Base64";
 import { useStreamConsole } from "../../../../../hooks/useStreamConsole";
 import StreamConsole from "../../../../common/stream-console/StreamConsole";
 import { transferPhaseMessage } from "../../../../../base/resumable-transfer";
+import i18n from "../../../../../i18n";
 let source;
 
 const FILES_AND_FOLDER_OPTION = "filesAndFolder";
@@ -53,6 +55,7 @@ const parseImportResult = (importResult) => {
 };
 
 const ImportFiles = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const Notify = notify(dispatch);
   const streamResponse = useSelector((state) =>
@@ -171,7 +174,7 @@ const ImportFiles = () => {
     if (upload && !fileUploaded) {
       return Notify.error({
         type: "Frontend",
-        message: `Please choose .zip file`,
+        message: t("admin:PLEASE_CHOOSE_ZIP_FILE"),
       });
     }
 
@@ -320,7 +323,7 @@ const ImportFiles = () => {
                 setIsUploading(false);
                 Notify.error({
                   type: "Network Call",
-                  message: "Import finished but result could not be read",
+                  message: i18n.t("admin:IMPORT_FINISHED_UNREADABLE"),
                 });
               }
             })
@@ -331,7 +334,7 @@ const ImportFiles = () => {
                 appendLog("Import cancelled.", "package");
                 Notify.success({
                   type: "Network Call",
-                  message: "Request cancelled successfully",
+                  message: i18n.t("admin:REQUEST_CANCELLED_SUCCESS"),
                 });
               } else {
                 Notify.error({
@@ -353,7 +356,7 @@ const ImportFiles = () => {
           appendLog("Import cancelled.", "package");
           Notify.success({
             type: "Network Call",
-            message: "Request cancelled successfully",
+            message: i18n.t("admin:REQUEST_CANCELLED_SUCCESS"),
           });
         } else if (e instanceof Error) {
           // Plain response objects are already toasted by axios transformResponse (non-stream).
@@ -412,10 +415,10 @@ const ImportFiles = () => {
       >
         <Form.Item
           label={[
-            <Tooltip title="Please export the files/folders using Filebrowser before Importing">
-              <InfoCircleOutlined style={{ marginRight: "5px", fontSize: "14px" }} />
+            <Tooltip title={t("admin:EXPORT_BEFORE_IMPORT_TOOLTIP")}>
+              <InfoCircleOutlined style={{ marginInlineEnd: "5px", fontSize: "14px" }} />
             </Tooltip>,
-            "Choose .zip file",
+            t("admin:CHOOSE_ZIP_FILE"),
           ]}
         >
           <input
@@ -436,65 +439,65 @@ const ImportFiles = () => {
                 hiddenFileInput.current.click();
               }}
             >
-              Select File
+              {t("admin:SELECT_FILE")}
             </Button>
             {fileUploaded && <span>{fileUploaded.name}</span>}
           </Space>
         </Form.Item>
         <Form.Item label={[
-            <Tooltip title="Select which metadata to include with the import. File and Folder content is always imported.">
-              <InfoCircleOutlined style={{ marginRight: "5px", fontSize: "14px" }} />
+            <Tooltip title={t("admin:IMPORT_OPTIONS_TOOLTIP")}>
+              <InfoCircleOutlined style={{ marginInlineEnd: "5px", fontSize: "14px" }} />
             </Tooltip>,
-            "Options",
+            t("common:OPTIONS"),
           ]}>
           <Checkbox.Group data-testid = "hi-admin-importfiles-checkbox" value={checkedList} onChange={handleCheckedList}>
             <div>
-              <Tooltip title="Imports files and folders while preserving the folder structure.">
-                <Checkbox value={FILES_AND_FOLDER_OPTION} disabled>File and Folder</Checkbox>
+              <Tooltip title={t("admin:IMPORT_FILE_FOLDER_TOOLTIP")}>
+                <Checkbox value={FILES_AND_FOLDER_OPTION} disabled>{t("admin:FILE_AND_FOLDER")}</Checkbox>
               </Tooltip>
             </div>
             <div>
-              <Tooltip title="Imports the associated datasources. If unselected, datasources are not imported.">
-                <Checkbox value="dataSource" disabled={Boolean(key) && enforceDatasource} >Datasources</Checkbox>
+              <Tooltip title={t("admin:IMPORT_DATASOURCES_TOOLTIP")}>
+                <Checkbox value="dataSource" disabled={Boolean(key) && enforceDatasource} >{t("admin:DATASOURCES")}</Checkbox>
               </Tooltip>
             </div>
             <div>
-              <Tooltip title="Imports the Recycle Bin contents. If unselected, the imported Recycle Bin contents are restored.">
-                <Checkbox value="recycleBin" disabled={Boolean(key) && enforceRecycleBin}>Recycle Bin</Checkbox>
+              <Tooltip title={t("admin:IMPORT_RECYCLE_BIN_TOOLTIP")}>
+                <Checkbox value="recycleBin" disabled={Boolean(key) && enforceRecycleBin}>{t("admin:RECYCLE_BIN")}</Checkbox>
               </Tooltip>
             </div>
             <div>
-              <Tooltip  title="Imports the sharing permissions associated with files and folders.">
-                <Checkbox  value="share">Share Details</Checkbox>
+              <Tooltip  title={t("admin:IMPORT_SHARE_DETAILS_TOOLTIP")}>
+                <Checkbox  value="share">{t("admin:SHARE_DETAILS")}</Checkbox>
               </Tooltip>
             </div>
             <div>
-              <Tooltip title="Imports the schedules associated with reports.">
-                <Checkbox value="schedules">Schedules</Checkbox>
+              <Tooltip title={t("admin:IMPORT_SCHEDULES_TOOLTIP")}>
+                <Checkbox value="schedules">{t("admin:SCHEDULES")}</Checkbox>
               </Tooltip>
             </div>
           </Checkbox.Group>
         </Form.Item>
         <Form.Item label={[
-            <Tooltip title="Choose how to handle resources that already exist at the destination: Skip leaves them unchanged; Update overwrites conflicted files.">
-              <InfoCircleOutlined style={{ marginRight: "5px", fontSize: "14px" }} />
+            <Tooltip title={t("admin:ON_CONFLICT_TOOLTIP")}>
+              <InfoCircleOutlined style={{ marginInlineEnd: "5px", fontSize: "14px" }} />
             </Tooltip>,
-            "On Conflict",
+            t("admin:ON_CONFLICT"),
           ]}>
           <Radio.Group data-testid = "hi-admin-importfiles-radiobtn" onChange={handleChange} value={value}>
-            <Tooltip title="New files will not be created">
-              <Radio value={"skip"}>Skip</Radio>
+            <Tooltip title={t("admin:SKIP_CONFLICT_TOOLTIP")}>
+              <Radio value={"skip"}>{t("common:SKIP")}</Radio>
             </Tooltip>
-            <Tooltip title="Updates the conflicted files">
-              <Radio value={"update"}>Update</Radio>
+            <Tooltip title={t("admin:UPDATE_CONFLICT_TOOLTIP")}>
+              <Radio value={"update"}>{t("common:UPDATE")}</Radio>
             </Tooltip>
           </Radio.Group>
         </Form.Item>
         <Form.Item label={[
-            <Tooltip title="Please choose the location where you want to import the zip file. If you don't choose any location, it will use the existing one from zip file.">
-              <InfoCircleOutlined style={{ marginRight: "5px", fontSize: "14px" }} />
+            <Tooltip title={t("admin:IMPORT_LOCATION_TOOLTIP")}>
+              <InfoCircleOutlined style={{ marginInlineEnd: "5px", fontSize: "14px" }} />
             </Tooltip>,
-            "Location",
+            t("admin:LOCATION"),
           ]}>
         <Row>
                 <Col>
@@ -505,7 +508,7 @@ const ImportFiles = () => {
                   <Col>
                     <Form.Item>
                       <Button
-                      style={{ marginLeft:"none"}}
+                      style={{ marginInlineStart:"none"}}
                         type="primary"
                         onClick={() =>{ 
                           dispatch(fileBrowserActions.setShowFileBrowser(true))
@@ -514,17 +517,17 @@ const ImportFiles = () => {
                         }
                         icon={<FolderOpenOutlined />}
                       >
-                        Browse
+                        {t("admin:BROWSE")}
                       </Button>
                     </Form.Item>
                   </Col>
               </Row>
         </Form.Item>
         <Form.Item label={[
-            <Tooltip title="Start importing the selected zip into the chosen location using the options above.">
-              <InfoCircleOutlined style={{ marginRight: "5px", fontSize: "14px" }} />
+            <Tooltip title={t("admin:IMPORT_UPLOAD_FILE_TOOLTIP")}>
+              <InfoCircleOutlined style={{ marginInlineEnd: "5px", fontSize: "14px" }} />
             </Tooltip>,
-            "Upload File",
+            t("common:UPLOAD_FILE"),
           ]}>
           <Space>
           <Button
@@ -532,11 +535,11 @@ const ImportFiles = () => {
             onClick={() => handleImport({ upload: true, e: null })}
             loading={isUploading ? true : false}
           >
-            Import
+            {t("common:IMPORT")}
           </Button>
           {(isUploading || counts.total > 0) ? (
             <Button type="link" onClick={() => setConsoleOpen(true)}>
-              Show logs
+              {t("admin:SHOW_LOGS")}
             </Button>
           ) : null}
           </Space>
@@ -565,18 +568,18 @@ const ImportFiles = () => {
                         className="clear-button"
                         onClick={() => uploadAxiosRef.current?.resumeUpload?.()}
                       >
-                        Resume
+                        {t("common:RESUME")}
                       </span>
                     ) : (
                       <span
                         className="clear-button"
                         onClick={() => uploadAxiosRef.current?.pauseUpload?.()}
                       >
-                        Pause
+                        {t("common:PAUSE")}
                       </span>
                     ))}
                   <span className="clear-button" onClick={handleCancelImport}>
-                    Cancel
+                    {t("common:CANCEL")}
                   </span>
                 </Space>
               </Col>
@@ -590,7 +593,7 @@ const ImportFiles = () => {
             append: false,
             options: browseButton ? [
               {
-                name: "Use This Folder",
+                name: t("admin:USE_THIS_FOLDER"),
                 types: ["folder"],
                 icon: <EditOutlined />,
                 callback: (rec) => {
@@ -606,7 +609,7 @@ const ImportFiles = () => {
       <StreamConsole
         open={consoleOpen}
         onClose={() => setConsoleOpen(false)}
-        title="Import console"
+        title={t("admin:IMPORT_CONSOLE")}
         consoleState={consoleState}
         counts={counts}
       />

@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo, useRef } from "react";
 import { useDrag, useDrop } from "react-dnd";
 import { useHistory, useLocation } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
+import { useTranslation } from "react-i18next";
 import moment from "moment";
 import { Table, Typography, Dropdown, Menu, Tooltip, Row, Col, Progress } from "antd";
 import { FolderOpenOutlined, FileTextOutlined, FolderOutlined } from "@ant-design/icons";
@@ -166,6 +167,7 @@ const ContextMenuActions = ({ extensionOptions }) => {
   );
 };
 const FbTable = (props) => {
+  const { t, i18n } = useTranslation();
   const { contextMenuOptions, footerForm, onDoubleClick, mode, closeFbOnCallback } = props;
   const copyOrCutItemDetails = useSelector((state) => state.fileBrowser.copyOrCutItemDetails);
   const [isUploading, setIsUploading] = useState(false);
@@ -189,7 +191,7 @@ const FbTable = (props) => {
 
   const fbColumns = [
     {
-      title: "Name",
+      title: t("common:NAME"),
       dataIndex: "name",
       key: "name",
       width: 150,
@@ -215,7 +217,7 @@ const FbTable = (props) => {
       },
     },
     {
-      title: "Path",
+      title: t("fileBrowser:PATH"),
       dataIndex: "path",
       key: "path",
       width: 150,
@@ -232,7 +234,7 @@ const FbTable = (props) => {
       ),
     },
     {
-      title: "Last Modified",
+      title: t("fileBrowser:LAST_MODIFIED"),
       dataIndex: "lastModified",
       key: "lastModified",
       width: 150,
@@ -256,14 +258,14 @@ const FbTable = (props) => {
         new Date(JSON.parse(a.lastModified)) - new Date(JSON.parse(b.lastModified)),
     },
     {
-      title: "Extension",
+      title: t("fileBrowser:EXTENSION"),
       dataIndex: "extension",
       key: "extension",
       width: 150,
       render: (extension) => (extension ? extension : "-"),
     },
     {
-      title: "Permission Level",
+      title: t("fileBrowser:PERMISSION_LEVEL"),
       dataIndex: "permissionLevel",
       key: "permissionLevel",
       className: "table-ellipsis",
@@ -311,11 +313,14 @@ const FbTable = (props) => {
     if (mode === "compact") {
       temp = fbColumns.filter((e) => e.key === "name");
     } else {
-      if (selectedColumns)
+      if (selectedColumns) {
         temp = fbColumns.filter((e) => e.key === "name" || selectedColumns.includes(e.key));
+      } else {
+        temp = fbColumns;
+      }
     }
     if (temp.length > 0) setColumns(temp);
-  }, [selectedColumns, mode]);
+  }, [selectedColumns, mode, i18n.language]);
 
   const dataSource = searchResults ? searchResults : filteredFiles;
 
@@ -379,7 +384,7 @@ const FbTable = (props) => {
 
   const onExpandIcon = ({ expanded, onExpand, record }) => {
     return (
-      <span style={{ marginRight: 5 }}>
+      <span style={{ marginInlineEnd: 5 }}>
         {record.type === "file" ? (
           getExtensionIcon(record.extension)
         ) : expanded ? (
@@ -574,7 +579,7 @@ const FbTable = (props) => {
     if (!e || !e.target.files.length) {
       return Notify.error({
         type: "Frontend",
-        message: "Please choose an image file (.png, .jpg, etc.)",
+        message: t("fileBrowser:CHOOSE_IMAGE_FILE"),
       });
     }
 
@@ -622,12 +627,12 @@ const FbTable = (props) => {
         if (e.message === "cancel") {
           Notify.success({
             type: "Network Call",
-            message: "Request cancelled successfully",
+            message: t("fileBrowser:REQUEST_CANCELLED"),
           });
         } else if (e instanceof Error) {
           Notify.error({
             type: "Upload Failed",
-            message: e.message || "An error occurred during upload.",
+            message: e.message || t("fileBrowser:UPLOAD_ERROR"),
           });
         }
         setIsUploading(false);
@@ -682,7 +687,7 @@ const FbTable = (props) => {
               className="clear-button"
               onClick={() => source.cancel("cancel")}
             >
-              Cancel
+              {t("common:CANCEL")}
             </span>
           </Col>
         </Row>

@@ -66,7 +66,7 @@ const CommonProperties = (props = {}) => {
                         key={inputFieldKeys[pValue] || uuidv4()}
                     />,
                     checkBox: <><Checkbox
-                        style={{ marginLeft: 0 }}
+                        style={{ marginInlineStart: 0 }}
                         onChange={(e) => {
                             onCheckboxChange(e.target.checked, pValue);
                         }}

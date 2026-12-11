@@ -84,6 +84,23 @@ describe("getReportJsonFetchDecision", () => {
     expect(decision.reason).toBe("metadata-mismatch");
   });
 
+  it("reports restricted-table when the column table is hidden by metadata security", () => {
+    const decision = getReportJsonFetchDecision({
+      metadata,
+      fields: [
+        {
+          addedAs: "column",
+          column: "restricted_table.secret_column",
+          columnID: "restricted-col",
+        },
+      ],
+    });
+    expect(decision.shouldFetch).toBe(false);
+    expect(decision.reason).toBe("restricted-table");
+    expect(decision.message).toBe("The requested table/column is not available");
+    expect(decision.restrictedFields).toEqual(["restricted_table.secret_column"]);
+  });
+
   it("shoudl buidss canvas message payload for mismatch", () => {
     expect(buildMetadataMismatchReportData()).toEqual({
       invalid: true,

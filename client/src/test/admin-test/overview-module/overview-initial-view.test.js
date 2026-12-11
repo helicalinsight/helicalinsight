@@ -75,7 +75,7 @@ describe("Rendering Intial view", () => {
       admin_initial_view_state.cachedReports.length.toString()
     );
     expect(screen.queryByTestId(/hi-cached-reports-title/i).innerHTML).toBe(
-      "Cached reports"
+      "Cached Reports"
     );
     expect(screen.queryByTestId(/hi-data-sources-title/i)).toBeTruthy();
     expect(screen.queryByTestId(/hi-data-sources-title/i).innerHTML).toBe(

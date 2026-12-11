@@ -1,6 +1,7 @@
 import { Tabs, Modal, Button, Typography, Tooltip } from "antd";
 import { useState } from "react";
 import { useDispatch } from "react-redux";
+import { useTranslation } from "react-i18next";
 import TutorialInfo from "../common/hi-tutorial";
 import notify from "../hi-notifications/notify";
 import {
@@ -13,6 +14,7 @@ const { TabPane } = Tabs;
 const { Text } = Typography;
 
 const HITabs = ({ isHcr, tabData, setTabData, add, remove, className, tabPosition, type, addTabRef, isTooltipReq = true }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const [warningVisible, setWarningVisible] = useState({ visible: false, deleteKey: "" });
 
@@ -27,7 +29,7 @@ const HITabs = ({ isHcr, tabData, setTabData, add, remove, className, tabPositio
         add();
       } else {
         Notify.warning({
-          message: "You have reached the maximum number of tabs.",
+          message: t("fileBrowser:MAX_TABS_REACHED"),
           type: "Frontend",
         });
       }
@@ -96,15 +98,15 @@ const HITabs = ({ isHcr, tabData, setTabData, add, remove, className, tabPositio
       </Tabs>
       <Modal
         visible={warningVisible.visible}
-        okText="Leave"
-        cancelText="Cancel"
+        okText={t("fileBrowser:LEAVE")}
+        cancelText={t("common:CANCEL")}
         onOk={() => {
           remove(warningVisible.deleteKey);
           setWarningVisible({ visible: false, deleteKey: "" });
         }}
         onCancel={() => setWarningVisible({ visible: false, deleteKey: "" })}
       >
-        <Text>Are you sure you want to leave?</Text>
+        <Text>{t("fileBrowser:CONFIRM_LEAVE_TAB")}</Text>
       </Modal>
     </TutorialInfo>
   );

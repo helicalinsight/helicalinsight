@@ -83,7 +83,9 @@ const HcrFilters = ({ setFilters, filters, reportMode }) => {
                     handleSearch={handleSearch}
                     removeFilter={removeFilter}
                     handleToggle={handleToggle}
-                    onChange={({ value, filter }) => { handleHcrFilterChange({ value, filter, setFilters }) }}
+                    onChange={({ value, filter, relativeChange = false }) => {
+                        handleHcrFilterChange({ value, filter, setFilters, relativeChange })
+                    }}
                     apiRef={apiRef}
                     filters={filters}
                     mode={reportMode}
@@ -91,6 +93,7 @@ const HcrFilters = ({ setFilters, filters, reportMode }) => {
                     setFilters={setFilters}
                     parentComp={'hcr'}
                     onFilterRequestAbort={handleAbortRequest}
+                    triggerOnChangeOnMount={false}
                 />
             }).filter(Boolean)}
         </div>

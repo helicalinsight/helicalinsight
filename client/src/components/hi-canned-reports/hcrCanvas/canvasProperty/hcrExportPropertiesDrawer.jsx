@@ -6,8 +6,11 @@ import {
 } from "@ant-design/icons";
 import { Button, Col, Collapse, Drawer, Input, Row, Space, Tooltip } from 'antd';
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { getRtlPlacement } from "../../../../i18n/direction";
 
 const HCRExportPropertiesDrawer = (props = {}) => {
+    const { t, i18n } = useTranslation();
     const {
         visible,
         title = "",
@@ -18,7 +21,7 @@ const HCRExportPropertiesDrawer = (props = {}) => {
         onEditProperty = () => { },
         onDeleteProperty = () => { },
         showSystemDefined = true,
-        labelPanelOne = "User Defined",
+        labelPanelOne = t("cannedReports:USER_DEFINED"),
     } = props || {};
     const [editId, setEditId] = useState(null);
     let initialEditProperty = {
@@ -100,7 +103,7 @@ const HCRExportPropertiesDrawer = (props = {}) => {
                         width={"100%"}
                         value={alias}
                         onChange={(e) => onChange("alias", e.target.value)}
-                        placeholder={!disabled ? "Property" : ""}
+                        placeholder={!disabled ? t("cannedReports:PROPERTY") : ""}
                         // disabled={disabled}
                         style={{ fontSize: 12 }}
                     />
@@ -117,7 +120,7 @@ const HCRExportPropertiesDrawer = (props = {}) => {
                         width={"100%"}
                         value={key}
                         onChange={(e) => onChange("key", e.target.value)}
-                        placeholder={!disabled ? "Property Name" : ""}
+                        placeholder={!disabled ? t("cannedReports:PROPERTY_NAME") : ""}
                         // disabled={disabled}
                         style={{ fontSize: 12 }}
                     />
@@ -134,7 +137,7 @@ const HCRExportPropertiesDrawer = (props = {}) => {
                         width={"100%"}
                         value={value}
                         onChange={(e) => onChange("value", e.target.value)}
-                        placeholder={!disabled ? "Value" : ""}
+                        placeholder={!disabled ? t("common:VALUE") : ""}
                         // disabled={disabled}
                         style={{ fontSize: 12 }}
                     />
@@ -186,13 +189,13 @@ const HCRExportPropertiesDrawer = (props = {}) => {
     const headerRow = (
         <Row gutter={16} style={{ width: "100%", }}>
             <Col span={7}>
-                <span className="property-label">Property</span>
+                <span className="property-label">{t("cannedReports:PROPERTY")}</span>
             </Col>
             <Col span={7}>
-                <span className="property-label">Property Name</span>
+                <span className="property-label">{t("cannedReports:PROPERTY_NAME")}</span>
             </Col>
             <Col span={7}>
-                <span className="property-label">Property Value</span>
+                <span className="property-label">{t("cannedReports:PROPERTY_VALUE")}</span>
             </Col>
         </Row>
     )
@@ -204,7 +207,7 @@ const HCRExportPropertiesDrawer = (props = {}) => {
     return (
         <Drawer
             title={title}
-            placement="right"
+            placement={getRtlPlacement("right", i18n.language)}
             onClose={onClose}
             open={visible}
             size={size}
@@ -239,7 +242,7 @@ const HCRExportPropertiesDrawer = (props = {}) => {
             {showSystemDefined && <Collapse size={'small'} className="canvas-property-collapse">
                 <Collapse.Panel header={
                     <span className="canvas-property-title">
-                        Default (System Defined) {`(${systemDefinedProperties?.length})`}
+                        {t("cannedReports:DEFAULT_SYSTEM_DEFINED")} {`(${systemDefinedProperties?.length})`}
                     </span>
                 }
                     key={'system_defined_properties'}

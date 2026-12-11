@@ -88,4 +88,40 @@ describe("injectFiltersListAndListenersToGridItem", () => {
 
     expect(result).toEqual(expectedResult);
   });
+
+  test("adds the shared dashboard filter name and alias map for matching columns", () => {
+    const data = [
+      {
+        id: "tile-1",
+        reportInfo: {
+          sharedFilter: { column: "travel_date", name: "Year" },
+        },
+        children: [],
+      },
+    ];
+    const filtersList = [
+      {
+        uid: "filter1",
+        label: "travel_date",
+        alias: "travel_date",
+        values: ["2026-01-01", "2026-12-31"],
+        column: {
+          id: "23779",
+          name: "sampletraveldata.public.travel_details.travel_date",
+        },
+      },
+    ];
+
+    const result = injectFiltersListAndListenersToGridItem({
+      data,
+      filtersList,
+      id: "tile-1",
+      reportId: "report123",
+    });
+
+    expect(result[0].listeners).toEqual(["travel_date", "Year"]);
+    expect(result[0].reportInfo.filterAliasMap).toEqual({
+      Year: "travel_date",
+    });
+  });
 });

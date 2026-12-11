@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { Form, Drawer, Row, Button, Input, Select, Col, Checkbox } from "antd";
 import requests from "../../../../../base/requests";
@@ -12,10 +13,12 @@ import notify from "../../../../hi-notifications/notify";
 import { Typography } from "antd";
 import "../index.scss";
 import { fetchRolesData } from "../helperMethods";
+import { getRtlPlacement } from "../../../../../i18n/direction";
 
 const { Paragraph } = Typography;
 
 const HIAddUserFormWithDrawer = ({ setIsLoading }) => {
+  const { t } = useTranslation();
   const visible = useSelector((state) => state.admin.visibleDrawersUM.addUser);
   const orgData = useSelector((state) => state.admin.orgData);
   const newOrgItem = useSelector((state) => state.admin.newOrgItem);
@@ -126,8 +129,8 @@ const HIAddUserFormWithDrawer = ({ setIsLoading }) => {
         form.resetFields();
         dispatch(updateVisibleDrawers({ key: "addUser", status: false }));
       }}
-      title={<span className="hi-drawer-title">Add User</span>}
-      placement="right"
+      title={<span className="hi-drawer-title">{t("admin:ADD_USER")}</span>}
+      placement={getRtlPlacement("right")}
       width={"60%"}
       className="my-drawer hi-add-user-form"
     >
@@ -141,18 +144,17 @@ const HIAddUserFormWithDrawer = ({ setIsLoading }) => {
           <Col span={12}>
             <Form.Item
               name="name"
-              label="Username"
+              label={t("common:USERNAME")}
               rules={[
                 {
                   required: true,
-                  message:
-                    "Username can only use A-Z, a-z, 0-9, @, —,–,$, -, _, ', &, ., and can have spaces",
+                  message: t("admin:USERNAME_ALLOWED_CHARS"),
                 },
                 ({ getFieldValue }) => ({
                   validator(_, value) {
                     if (value && getFieldValue("name").length > 120) {
                       return Promise.reject(
-                        new Error("Username not more than 120 characters!")
+                        new Error(t("admin:USERNAME_MAX_LENGTH"))
                       );
                     }
                     else if (
@@ -161,9 +163,7 @@ const HIAddUserFormWithDrawer = ({ setIsLoading }) => {
                       !value.match(/^[A-Za-z0-9.@—\$–,_&\/!+ ]+$/)
                     ) {
                       return Promise.reject(
-                        new Error(
-                          "Username can only use A-Z, a-z, 0-9, @, —,–,$, &, _, -, ', ., and can have spaces"
-                        ) // #4189 fix
+                        new Error(t("admin:USERNAME_ALLOWED_CHARS")) // #4189 fix
                       );
                     }
                     return Promise.resolve();
@@ -171,42 +171,42 @@ const HIAddUserFormWithDrawer = ({ setIsLoading }) => {
                 }),
               ]}
             >
-              <Input placeholder="Username" />
+              <Input placeholder={t("common:USERNAME")} />
             </Form.Item>
           </Col>
           <Col span={12}>
             <Form.Item
               name="email"
-              label="Email"
+              label={t("common:EMAIL")}
               rules={[
                 {
                   required: true,
-                  message: "Please enter a valid email address",
+                  message: t("admin:VALID_EMAIL_REQUIRED"),
                 },
                 {
                   type: "email",
-                  message: "Please enter a valid email address",
+                  message: t("admin:VALID_EMAIL_REQUIRED"),
                 },
               ]}
             >
-              <Input placeholder="Enter email address" />
+              <Input placeholder={t("admin:ENTER_EMAIL_PLACEHOLDER")} />
             </Form.Item>
           </Col>
           <Col span={12}>
             <Form.Item
-              label="Password"
+              label={t("common:PASSWORD")}
               name="password"
               hasFeedback
               rules={[
                 {
                   required: true,
-                  message: "Password at least six characters",
+                  message: t("admin:PASSWORD_MIN_LENGTH"),
                 },
                 ({ getFieldValue }) => ({
                   validator(_, value) {
                     if (value && getFieldValue("password").length < 6) {
                       return Promise.reject(
-                        new Error("Password at least six characters!")
+                        new Error(t("admin:PASSWORD_MIN_LENGTH"))
                       );
                     }
                     if (
@@ -215,12 +215,12 @@ const HIAddUserFormWithDrawer = ({ setIsLoading }) => {
                       getFieldValue("password").length > 60
                     ) {
                       return Promise.reject(
-                        new Error("Password not more than 60 characters")
+                        new Error(t("admin:PASSWORD_MAX_LENGTH"))
                       );
                     }
                     if (/[?%/]/.test(value)) {
                       return Promise.reject(
-                        new Error("Password cannot contain %, ?, or /")
+                        new Error(t("admin:PASSWORD_FORBIDDEN_CHARS"))
                       );
                     }
                     return Promise.resolve();
@@ -233,14 +233,14 @@ const HIAddUserFormWithDrawer = ({ setIsLoading }) => {
           </Col>
           <Col span={12}>
             <Form.Item
-              label="Confirm Password"
+              label={t("admin:CONFIRM_PASSWORD")}
               name="confirmpassword"
               dependencies={["password"]}
               hasFeedback
               rules={[
                 {
                   required: true,
-                  message: "Passwords do not match!",
+                  message: t("admin:PASSWORDS_DO_NOT_MATCH"),
                 },
                 ({ getFieldValue }) => ({
                   validator(_, value) {
@@ -248,7 +248,7 @@ const HIAddUserFormWithDrawer = ({ setIsLoading }) => {
                       return Promise.resolve();
                     }
 
-                    return Promise.reject(new Error("Passwords do not match!"));
+                    return Promise.reject(new Error(t("admin:PASSWORDS_DO_NOT_MATCH")));
                   },
                 }),
               ]}
@@ -258,11 +258,11 @@ const HIAddUserFormWithDrawer = ({ setIsLoading }) => {
           </Col>
 
           <Col span={12}>
-            <Form.Item name="organisation" label="Organization">
+            <Form.Item name="organisation" label={t("common:ORGANIZATION")}>
               <Select
                 disabled={organization}
-                placeholder="--Search organization--"
-                defaultValue="--Search organization--"
+                placeholder={t("admin:SEARCH_ORGANIZATION_PLACEHOLDER")}
+                defaultValue={t("admin:SEARCH_ORGANIZATION_PLACEHOLDER")}
                 allowClear
                 showSearch 
                 filterOption={(input,option)=>
@@ -272,7 +272,7 @@ const HIAddUserFormWithDrawer = ({ setIsLoading }) => {
               }
               >
                 <Select.Option key={"default_value"} value={-1}>
-                  --Search organization--
+                  {t("admin:SEARCH_ORGANIZATION_PLACEHOLDER")}
                 </Select.Option>
                 {orgData?.length > 0 &&
                   orgData?.map((item) => (
@@ -297,7 +297,7 @@ const HIAddUserFormWithDrawer = ({ setIsLoading }) => {
                   type="primary"
                   className="hi-um-add-org-button"
                 >
-                  Add new Organization
+                  {t("admin:ADD_NEW_ORGANIZATION")}
                 </Button>
               </Form.Item>
             </Col>
@@ -308,7 +308,7 @@ const HIAddUserFormWithDrawer = ({ setIsLoading }) => {
               valuePropName="checked"
               defaultChecked={true}
             >
-              <Checkbox>Enabled</Checkbox>
+              <Checkbox>{t("common:ENABLED")}</Checkbox>
             </Form.Item>
           </Col>
           {
@@ -316,7 +316,7 @@ const HIAddUserFormWithDrawer = ({ setIsLoading }) => {
             <Col span={24}>
               <Form.Item>
                 <Paragraph className="hi-important-info" type="danger">
-                  * Mandatory fields
+                  {t("admin:MANDATORY_FIELDS")}
                 </Paragraph>
               </Form.Item>
             </Col>
@@ -330,7 +330,7 @@ const HIAddUserFormWithDrawer = ({ setIsLoading }) => {
                 htmlType="submit"
                 type="primary"
               >
-                Save
+                {t("common:SAVE")}
               </Button>
             </Form.Item>
           </Col>

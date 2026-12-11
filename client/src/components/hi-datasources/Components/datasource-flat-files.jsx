@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { Row, Col, Form, Tooltip, Input, Button, Space, Progress } from "antd";
 import { PlusOutlined, QuestionCircleOutlined } from "@ant-design/icons";
@@ -12,6 +13,7 @@ import notify from "../../hi-notifications/notify";
 import { v4 as uuidv4 } from "uuid";
 
 const DataSourceFlatFiles = (props) => {
+  const { t } = useTranslation();
   const { editable, driverCategory, testConnClick, saveConnClick } = props;
   const dispatch = useDispatch();
   const editData = useSelector((store) => store.datasource.editData);
@@ -56,7 +58,7 @@ const DataSourceFlatFiles = (props) => {
 
     Notify.warning({
       type: "Network Call",
-      message: `Uploading File ${fileUploaded.name}`,
+      message: t("datasource:UPLOADING_FILE", { fileName: fileUploaded.name }),
     });
 
     formData.append("destination", "");
@@ -86,7 +88,7 @@ const DataSourceFlatFiles = (props) => {
         // });
         Notify.success({
           type: "Network Call",
-          message: `Uploaded File : ${fileUploaded.name}`,
+          message: t("datasource:UPLOADED_FILE", { fileName: fileUploaded.name }),
         });
       },
       (e) => {
@@ -113,10 +115,10 @@ const DataSourceFlatFiles = (props) => {
             <Col span={15}>
               <Form.Item
                 label={[
-                  "URL",
-                  <Tooltip title="Please provide the URL connection details to the database">
+                  t("datasource:URL"),
+                  <Tooltip title={t("datasource:FLATFILE_URL_TOOLTIP")}>
                     <QuestionCircleOutlined
-                      style={{ marginLeft: "5px", fontSize: "10px" }}
+                      style={{ marginInlineStart: "5px", fontSize: "10px" }}
                     />
                   </Tooltip>,
                 ]}
@@ -124,7 +126,7 @@ const DataSourceFlatFiles = (props) => {
                 <Input value={flatFileUploadName} disabled />
                 {flatFileUploadName !== "" && (
                   <p className="clear-button" onClick={handleClearUpload}>
-                    Clear
+                    {t("common:CLEAR")}
                   </p>
                 )}
               </Form.Item>
@@ -143,7 +145,7 @@ const DataSourceFlatFiles = (props) => {
                   onClick={handleClick}
                   icon={<PlusOutlined />}
                 >
-                  Upload File
+                  {t("common:UPLOAD_FILE")}
                 </Button>
               </Form.Item>
             </Col>
@@ -158,7 +160,7 @@ const DataSourceFlatFiles = (props) => {
                       className="clear-button"
                       onClick={() => handleAbort()}
                     >                 
-                      Cancel
+                      {t("common:CANCEL")}
                     </span>
                   </Col>
                 </Row>
@@ -172,19 +174,19 @@ const DataSourceFlatFiles = (props) => {
             name="dataName"
             htmlFor={null}
             label={[
-              "Datasource Name",
-              <Tooltip title="Please enter a name of your choice to save the datasource">
+              t("datasource:DATASOURCE_NAME"),
+              <Tooltip title={t("datasource:DATASOURCE_NAME_TOOLTIP")}>
                 <QuestionCircleOutlined
-                  style={{ marginLeft: "5px", fontSize: "10px" }}
+                  style={{ marginInlineStart: "5px", fontSize: "10px" }}
                 />
               </Tooltip>,
             ]}
             rules={[
-              { required: true, message: "Please enter datasource name" },
+              { required: true, message: t("datasource:PLEASE_ENTER_DATASOURCE_NAME") },
             ]}
             initialValue={editable ? dataSourceEditName : ""}
           >
-            <Input id= {uuidv4()} placeholder="Please enter datasource name" />
+            <Input id= {uuidv4()} placeholder={t("datasource:PLEASE_ENTER_DATASOURCE_NAME")} />
           </Form.Item>
         </Col>
       </Row>
@@ -207,7 +209,7 @@ const DataSourceFlatFiles = (props) => {
                     )
                   }
                 >
-                  Test Connection
+                  {t("datasource:TEST_CONNECTION")}
                 </Button>
               </Form.Item>
               <Form.Item>
@@ -224,7 +226,7 @@ const DataSourceFlatFiles = (props) => {
                     )
                   }
                 >
-                  {editable ? "Update Datasource" : "Save Datasource"}
+                  {editable ? t("datasource:UPDATE_DATASOURCE") : t("datasource:SAVE_DATASOURCE")}
                 </Button>
               </Form.Item>
             </Space>

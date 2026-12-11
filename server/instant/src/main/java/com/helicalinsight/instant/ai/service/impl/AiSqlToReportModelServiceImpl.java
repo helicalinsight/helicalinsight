@@ -53,11 +53,10 @@ public class AiSqlToReportModelServiceImpl implements IInstantBIService {
                     request, bodyPreparer, DOWNSTREAM_ENDPOINT);
 
             JsonObject responseObject = InstantBIUtils.prepareSqlToReportModelResponse(botResponse);
-            JsonObject mainObject = new JsonObject();
-            mainObject.addProperty("status", 1);
-            mainObject.add("response", responseObject);
-
-            InstantBIUtils.sendResponse(response, ControllerUtils.isAjax(request), mainObject);
+            InstantBIUtils.sendResponse(
+                    response,
+                    ControllerUtils.isAjax(request),
+                    InstantBIUtils.buildStatusEnvelope(responseObject));
         } catch (EfwServiceException exception) {
             if (InstantBIUtils.isAbortException(exception)) {
                 logger.info("SQL-to-report-model request aborted for requestId={}",

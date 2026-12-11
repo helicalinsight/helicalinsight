@@ -14,6 +14,10 @@ public interface IJdbcService {
 
     JsonObject execute(String connectionsFile, Integer connectionId, String sql);
 
+    default JsonObject execute(String connectionsFile, Integer connectionId, String sql, Integer limit) {
+        return execute(connectionsFile, connectionId, sql);
+    }
+
     default ResultSet executeForResultSet(String connectionsFile, Integer connectionId, String sql) {
         return null;
     }

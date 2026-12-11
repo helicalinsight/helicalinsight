@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Menu, Card, Row, Col } from "antd";
 import { NavLink, useRouteMatch, Route, Switch } from "react-router-dom";
 import { useLocation } from "react-router-dom";
@@ -17,17 +18,18 @@ import Dice from "./Components/Dice";
 import "./hi-management.scss";
 import { DiceStorage } from "./Components/dice-storage/DiceStorage";
 import ExportRepository from "./Components/ExportRepository";
-
-const menuItems = [
-  { label: "Middleware", key: "middleware", module: "middleware" },
-  { label: "DICE", key: "dice", module: "dice" },
-  { label: "DICE Storage", key: "diceStorage", module: "dice" },
-  { label: "Import", key: "import", module: "import" },
-  { label: "Export", key: "export", module: "export" }
-  // { label: "Cube", key: "cube" },
-];
+// import LocalizationSettings from "./Components/LocalizationSettings";
 
 const HIManagement = ({ apiRef, handleAbort }) => {
+  const { t } = useTranslation();
+  const menuItems = [
+    { label: t("admin:MIDDLEWARE"), key: "middleware", module: "middleware" },
+    { label: t("admin:DICE"), key: "dice", module: "dice" },
+    { label: t("admin:DICE_STORAGE"), key: "diceStorage", module: "dice" },
+    { label: t("common:IMPORT"), key: "import", module: "import" },
+    { label: t("common:EXPORT"), key: "export", module: "export" },
+    // { label: t("settings:LOCALIZATION"), key: "localization", module: "localization" }
+  ];
   const managementData = useSelector((store) => store.admin.managementData);
   const managementStaticData = useSelector((store) => store.admin.managementStaticData);
   const managementAdvancedData = useSelector((store) => store.admin.managementAdvancedData);
@@ -126,6 +128,7 @@ const HIManagement = ({ apiRef, handleAbort }) => {
           {activeKey === "diceStorage" && <DiceStorage handleAbort={handleAbort} apiRef={apiRef} />}
           {activeKey === "import" && <ImportFiles />}
           {activeKey === "export" && <ExportRepository />}
+          {/* {activeKey === "localization" && <LocalizationSettings />} */}
           {/* {activeKey === "cube" && <Cube />} */}
         </Col>
       </Row>

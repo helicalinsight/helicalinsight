@@ -17,7 +17,7 @@ const CustomSkeletonCard = () => {
         <Skeleton.Input active style={{ width: '60%', height: '10px' }} />
         <Skeleton.Avatar 
           shape="square"
-          style={{ minWidth: '25px', height: '10px', marginLeft: '10px' , marginRight:"4px" }}
+          style={{ minWidth: '25px', height: '10px', marginInlineStart: '10px' , marginInlineEnd:"4px" }}
           active
         />
       </div>

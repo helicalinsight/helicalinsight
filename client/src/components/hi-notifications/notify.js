@@ -2,6 +2,7 @@ import { v4 as uuidv4, validate } from "uuid";
 import { updateNotificationData } from "../../redux/actions/useractions.actions";
 import { message } from "antd";
 import { isObject } from "../../utils/is-object";
+import { isRtlLanguage } from "../../i18n/direction";
 
 const validateInput = (args) => {
   let obj = {}
@@ -31,13 +32,20 @@ const notify = (dispatch) => {
     message.success(
       {
         content: obj?.message || '',
-        style: {
-          width: "70%",
-          position: "relative",
-          left: "50%",
-          top: "25px",
-          transform: `translateX(${-50}%)`,
-        },
+        style: isRtlLanguage()
+          ? {
+              width: "70%",
+              position: "relative",
+              margin: "0 auto",
+              top: "25px",
+            }
+          : {
+              width: "70%",
+              position: "relative",
+              left: "50%",
+              top: "25px",
+              transform: `translateX(${-50}%)`,
+            },
       },
       2.5
     );

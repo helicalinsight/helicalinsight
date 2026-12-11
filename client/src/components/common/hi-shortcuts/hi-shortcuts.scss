@@ -4,7 +4,7 @@
   position: relative;
   .hi-shortcut-text {
     position: absolute;
-    left: 25%;
+    inset-inline-start: 25%;
     bottom: -48%;
     line-height: normal;
     height: 20px;
@@ -20,11 +20,11 @@
   }
   .menu-item{
     bottom: -130%;
-    left: 0;
+    inset-inline-start: 0;
   }
   .navbar-item{
     bottom: -95%;
-    left: 5%;
+    inset-inline-start: 5%;
   }
   .dropdown-item {
     bottom: -112%;
@@ -32,6 +32,7 @@
   .button-item {
     bottom: -130%;
     position: absolute;
+    inset-inline-start: auto;
     left: 50%;
     transform: translateX(-50%);
   }

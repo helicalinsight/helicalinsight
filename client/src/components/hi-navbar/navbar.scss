@@ -34,7 +34,7 @@
 	> .user-dropdown-item {
 		.action-icon {
 			min-width: 13px;
-			margin-right: 3px;
+			margin-inline-end: 3px;
 			font-size: 14px;
 		}
 	}
@@ -49,7 +49,7 @@
 }
 .ant-checkbox-group-item {
 	// display: block;
-	// margin-right: 0;
+	// margin-inline-end: 0;
 }
 .ant-checkbox-group {
 	display: flex;
@@ -71,10 +71,10 @@
 	display: flex;
 	justify-content: center;
 	align-items: center;
-	margin-right: 18px;
+	margin-inline-end: 18px;
 	cursor: pointer;
 	&:last-child {
-		margin-right: 0px;
+		margin-inline-end: 0px;
 	}
 	.action-icons {
 		display: flex;
@@ -95,7 +95,7 @@
 	}
 	.action-icon {
 		font-size: 18px;
-		margin-right: 1px;
+		margin-inline-end: 1px;
 		color: #333;
 	}
 }
@@ -104,7 +104,7 @@
 	.hi-navbar-right {
 		box-shadow: -1.2px -0.2px 3px -1px inset;
 		border-radius: 10px;
-		border-right: none !important;
+		border-inline-end: none !important;
 	}
 
 	.hi-navbar {
@@ -115,15 +115,22 @@
 			top: 50px;
 			box-shadow: 0px 0 10px 1px #858385;
 			background: white;
-			left: 15px;
+			inset-inline-start: 15px;
 			height: auto;
 			overflow: hidden;
-			border-right: none;
+			border-inline-end: none;
 			z-index: 2;
+			html[dir="rtl"] & {
+				z-index: 999;
+			}
 			.navbar-left-item {
 				z-index: 2;
-				right: -0.4px;
+				inset-inline-end: -0.4px;
 				margin: 0;
+				html[dir="rtl"] & {
+					justify-content: flex-start;
+					padding-inline: 10px;
+				}
 				.link-selected {
 					.link {
 						color: #87d3f1;
@@ -163,7 +170,7 @@
 			position: absolute;
 			width: 16.7%;
 			top: 0;
-			border-right: 1px solid #c4c4c4;
+			border-inline-end: 1px solid #c4c4c4;
 			border-bottom: 1px solid #c4c4c4;
 			height: 40px;
 			background: #e2f2fb;
@@ -173,7 +180,7 @@
 		height: 40px;
 		// width: 100%;
 		// background: #e2f2fb;
-		margin-right: auto;
+		margin-inline-end: auto;
 		// .arrows {
 		// 	z-index: 3;
 		// 	background: #e2f2fb;
@@ -189,7 +196,7 @@
 		.navbar-left-item {
 			border-radius: 0 25px 25px 0;
 			box-shadow: 4px -0.5px 6px -2px rgb(133 131 133);
-			margin-right: 7px;
+			margin-inline-end: 7px;
 			display: flex;
 			// align-items: center;
 			// justify-content: center;
@@ -203,7 +210,7 @@
 				transition: none !important;
 			}
 			.anticon-home {
-				padding-left: 5px;
+				padding-inline-start: 5px;
 			}
 		}
 		.false,
@@ -257,7 +264,7 @@
 		vertical-align: 7px;
 	}
 	.menu-icon {
-		margin-left: 15px;
+		margin-inline-start: 15px;
 		border-radius: 8px;
 	}
 	.hi-navbar-left {
@@ -269,26 +276,27 @@
 		.navbar-left-item {
 			height: 40px;
 			display: flex;
-			padding: 0 4px 0 2px;
+			padding-block: 0;
+			padding-inline: 2px 4px;
 			z-index: 2;
 			border-bottom: 1px solid #c4c4c4;
 			justify-content: center;
 			align-items: center;
 			.hi-navbar-icon {
 				font-size: 16px !important;
-				// padding-left: 3px;
+				// padding-inline-start: 3px;
 			}
 			> .ant-menu-title-content {
-				margin-left: 5px;
+				margin-inline-start: 5px;
 				padding-top: 2px;
 			}
 		}
 		.arrows {
 			z-index: 3;
 			background: #e2f2fb;
-			// margin-left: 1.5px;
+			// margin-inline-start: 1.5px;
 			.ant-menu-title-content {
-				margin-left: 1px;
+				margin-inline-start: 1px;
 			}
 			.arrow {
 				height: 100%;
@@ -308,14 +316,14 @@
 		top: 0px;
 		right: 0px;
 		width: 82.9%;
-		// padding-left: 10px;
+		// padding-inline-start: 10px;
 		height: 40px;
 		border-bottom: 1px solid #c4c4c4;
-		/* margin-left: 50px; */
-		border-left: 1px solid #c4c4c4;
+		/* margin-inline-start: 50px; */
+		border-inline-start: 1px solid #c4c4c4;
 		background: #e2f2fb;
-		// border-left: 6px solid white;
-		// padding-left: 10px;
+		// border-inline-start: 6px solid white;
+		// padding-inline-start: 10px;
 		.hi-navbar-middle {
 			float: left;
 			// width: 30%;
@@ -337,12 +345,12 @@
 			align-items: center;
 			overflow-x: auto;
 			overflow-y: hidden;
-			border-right: 1px solid #c4c4c4;
+			border-inline-end: 1px solid #c4c4c4;
 			float: right;
 			/* line-height: 2.4; */
-			border-left: 1px solid #c4c4c4;
+			border-inline-start: 1px solid #c4c4c4;
 			.ant-spin-nested-loading {
-				padding-left: 10px;
+				padding-inline-start: 10px;
 			}
 			.ant-list-items {
 				display: flex;
@@ -357,7 +365,8 @@
 			}
 			.hi-navbar-right-item {
 				display: inline-block;
-				margin: 0 10px 0 0;
+				margin-block: 0;
+				margin-inline: 0 10px;
 				padding: 0;
 				line-height: 0.5;
 				height: 18px;
@@ -391,7 +400,8 @@
 						display: flex;
 						align-items: center;
 						> .anticon-down {
-							margin: 2px 0 0 1px;
+							margin-block: 2px 0;
+							margin-inline: 1px 0;
 							font-size: 10px;
 						}
 					}
@@ -405,8 +415,9 @@
 				align-items: flex-end;
 				border-bottom: 1px solid #c4c4c4;
 				.ant-tabs-tab {
-					padding: 0 4px 0 0;
-					margin-right: 0px;
+					padding-block: 0;
+					padding-inline: 0 4px;
+					margin-inline-end: 0px;
 					background: transparent;
 					border: 1px solid transparent;
 					> .ant-tabs-tab-btn {
@@ -414,7 +425,7 @@
 						width: 20px;
 						text-overflow: ellipsis;
 						white-space: nowrap;
-						padding-left: 8px;
+						padding-inline-start: 8px;
 						color: #333333;
 						height: 20px;
 						opacity: 0.8;
@@ -425,7 +436,7 @@
 					> .ant-tabs-tab-remove {
 						color: #333333;
 						height: 14px;
-						margin-left: 0;
+						margin-inline-start: 0;
 						> .anticon-close {
 							margin: 0;
 						}
@@ -442,7 +453,8 @@
 				}
 				.ant-tabs-nav-add {
 					background: #e2f2fb;
-					margin: 0 0 0 5px;
+					margin-block: 0;
+					margin-inline: 5px 0;
 					padding: 2px 0;
 					color: black;
 					font-size: 10px;
@@ -457,6 +469,17 @@
 	0% {
 		opacity: 0;
 		transform: translate3d(-100%, 0, 0);
+	}
+	100% {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+@keyframes fadeInRight {
+	0% {
+		opacity: 0;
+		transform: translate3d(100%, 0, 0);
 	}
 	100% {
 		opacity: 1;

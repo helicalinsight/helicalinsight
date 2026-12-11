@@ -6,6 +6,9 @@
 // }
 .hi-property-pane {
   width: 100%;
+  html[dir="rtl"] & {
+    padding-bottom: 56px;
+  }
   .ant-title-content {
     display: inline-flex;
   }
@@ -22,7 +25,7 @@
   // td,
   // th {
   //   border-bottom: 1px solid #dddddd;
-  //   text-align: left;
+  //   text-align: start;
   //   padding: 8px;
   //
   // }
@@ -75,7 +78,7 @@
   .hi-property-pane-footer {
     position: absolute;
     bottom: 20px;
-    right: 20px;
+    inset-inline-end: 20px;
   }
   .hi-color-picker-text {
     width: 100%;

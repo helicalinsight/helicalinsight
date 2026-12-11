@@ -1,5 +1,6 @@
 import { Drawer, Col, Row, Typography } from "antd";
 import { useSelector, useDispatch } from "react-redux";
+import { useTranslation } from "react-i18next";
 import { updateNotificationItem } from "../../redux/actions/useractions.actions";
 import {
   CheckOutlined,
@@ -8,6 +9,7 @@ import {
   ExclamationOutlined,
 } from "@ant-design/icons";
 import "./index.scss";
+import { getRtlPlacement } from "../../i18n/direction";
 
 const successIcon = <CheckOutlined className="hi-success-icon" />;
 const errorIcon = <CloseOutlined className="hi-error-icon" />;
@@ -17,6 +19,7 @@ const warnIcon = <ExclamationOutlined className="hi-warn-icon" />;
 const { Text } = Typography;
 
 const HINotificationItem = () => {
+  const { t } = useTranslation();
   const visible = useSelector(
     (state) => state.userActions.notificationItemDrawer
   );
@@ -25,8 +28,8 @@ const HINotificationItem = () => {
   const data = useSelector((state) => state.userActions.notificationData);
   const item = data.find((item) => item.id === id);
   return (
-    <Drawer
-      title={<span className="hi-drawer-title">Notification Details</span>}
+    <Drawer placement={getRtlPlacement("right")}
+      title={<span className="hi-drawer-title">{t("notifications:NOTIFICATION_DETAILS")}</span>}
       onClose={() => {
         dispatch(
           updateNotificationItem({

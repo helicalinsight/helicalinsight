@@ -1,11 +1,13 @@
 import { SettingOutlined } from "@ant-design/icons";
 import { Checkbox, Dropdown, Tooltip } from "antd";
+import { useTranslation } from "react-i18next";
 
 const QuerySettings = ({
   enableLimit = true,
   onEnableLimitChange = () => {},
   disabled = false,
 }) => {
+  const { t } = useTranslation();
   return (
     <Dropdown
       trigger={["click"]}
@@ -25,12 +27,10 @@ const QuerySettings = ({
             title={
               <div>
                 <div>
-                  Enabled: Limits the number of records fetched for preview.
+                  {t("settings:QUERY_LIMIT_ENABLED_TOOLTIP")}
                 </div>
                 <div style={{ marginTop: 4 }}>
-                  Disabled: Runs the query as written. Use this for stored
-                  procedures, multiple statements, or CTEs. Warning: may cause
-                  performance issues on large result sets.
+                  {t("settings:QUERY_LIMIT_DISABLED_TOOLTIP")}
                 </div>
               </div>
             }
@@ -40,7 +40,7 @@ const QuerySettings = ({
               checked={enableLimit}
               onChange={(e) => onEnableLimitChange(e.target.checked)}
             >
-              Enable Limit
+              {t("settings:ENABLE_LIMIT")}
             </Checkbox>
           </Tooltip>
         </div>
@@ -50,10 +50,10 @@ const QuerySettings = ({
         style={{
           fontSize: 16,
           cursor: disabled ? "not-allowed" : "pointer",
-          marginLeft: 8,
+          marginInlineStart: 8,
           opacity: disabled ? 0.5 : 1,
         }}
-        title="Query settings"
+        title={t("settings:QUERY_SETTINGS")}
       />
     </Dropdown>
   );

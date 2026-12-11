@@ -194,7 +194,7 @@ describe("getDashboardConfig function", () => {
         groupId: "header",
         key: "enable",
         label: "Enable",
-        tooltip: "Enable/Disable the changes.Re Enable if not applied",
+        tooltip: "Enable/Disable the changes. Re-enable if not applied.",
         value: false,
       },
       {
@@ -212,7 +212,7 @@ describe("getDashboardConfig function", () => {
         groupId: "header",
         key: "link",
         label: "Link",
-        tooltip: "Set any link.The set link will open the link in a new tab.Add https:// for external links.",
+        tooltip: "Set any link. The set link will open in a new tab. Add https:// for external links.",
         value: "",
       },
       {
@@ -234,7 +234,7 @@ describe("getDashboardConfig function", () => {
         value: undefined,
         elementType: "ColorPicker",
         groupId: "header",
-        tooltip: "Use this option to customize text editor color pallet with advanced color options",
+        tooltip: "Use this option to customize the text editor color palette with advanced color options",
       },
     ]);
     expect(shadowItems).toStrictEqual([
@@ -243,7 +243,7 @@ describe("getDashboardConfig function", () => {
         groupId: "shadow",
         key: "enable",
         label: "Enable",
-        "tooltip": "Enable/Disable the changes.Re Enable if not applied",
+        "tooltip": "Enable/Disable the changes. Re-enable if not applied.",
         "value": false,
       },
       {
@@ -267,7 +267,7 @@ describe("getDashboardConfig function", () => {
         groupId: "shadow",
         key: "blur",
         label: "Blur",
-        "tooltip": "Set the blur of dashboard's shadow.The larger this value, the bigger the blur, so the shadow becomes bigger and lighter. Negative values are not allowed. If not specified, it will be 0 (the shadow's edge is sharp).",
+        "tooltip": "Set the blur of dashboard's shadow. The larger this value, the bigger the blur, so the shadow becomes bigger and lighter. Negative values are not allowed. If not specified, it will be 0 (the shadow's edge is sharp).",
         "value": 0,
       },
       {
@@ -275,7 +275,7 @@ describe("getDashboardConfig function", () => {
         groupId: "shadow",
         key: "spread",
         label: "Spread",
-        "tooltip": "Set the spread of dashboard's shadow.Positive values will cause the shadow to expand and grow bigger, negative values will cause the shadow to shrink. If not specified, it will be 0 (the shadow will be the same size as the element).",
+        "tooltip": "Set the spread of dashboard's shadow. Positive values will cause the shadow to expand and grow bigger, negative values will cause the shadow to shrink. If not specified, it will be 0 (the shadow will be the same size as the element).",
         "value": 0,
       },
       {
@@ -299,7 +299,7 @@ describe("getDashboardConfig function", () => {
         value: false,
         elementType: "Switch",
         groupId: "background",
-        tooltip: "Enable/Disable the changes.Re Enable if not applied.",
+        tooltip: "Enable/Disable the changes. Re-enable if not applied.",
       },
       {
         key: "backgroundColor",
@@ -320,7 +320,7 @@ describe("getDashboardConfig function", () => {
         value: "",
         elementType: "Input",
         groupId: "background",
-        tooltip: `Set image as dashboard's background. Provide external urls or local images.`,
+        tooltip: `Set image as dashboard's background. Provide external URLs or local images.`,
       },
       {
         key: "opacity",
@@ -332,7 +332,7 @@ describe("getDashboardConfig function", () => {
         elementType: "Slider",
         groupId: "background",
         tooltip:
-          "Set image opacity.This property can take a value from 0 - 100. The lower the value, the more transparent:",
+          "Set image opacity. This property can take a value from 0 - 100. The lower the value, the more transparent.",
       },
       {
         key: "backgroundSize",
@@ -342,7 +342,7 @@ describe("getDashboardConfig function", () => {
           { key: "contain", label: "Contain" },
           { key: "cover", label: "Cover" },
           { key: "initial", label: "Initial" },
-          { key: "inherit", label: "inherit" },
+          { key: "inherit", label: "Inherit" },
         ],
         value: "auto",
         elementType: "Select",
@@ -358,14 +358,14 @@ describe("getDashboardConfig function", () => {
           { key: "repeat-y", label: "Repeat-y" },
           { key: "no-repeat", label: "No repeat" },
           { key: "initial", label: "Initial" },
-          { key: "inherit", label: "inherit" },
+          { key: "inherit", label: "Inherit" },
           { key: "space", label: "Space" },
-          { key: "round", label: "round" },
+          { key: "round", label: "Round" },
         ],
         value: "initial",
         elementType: "Select",
         groupId: "background",
-        tooltip: `Set the repeatition of dashboard's background image`,
+        tooltip: `Set the repetition of dashboard's background image`,
       },
     ]);
     expect(borderItems).toStrictEqual([
@@ -375,7 +375,7 @@ describe("getDashboardConfig function", () => {
         value: false,
         elementType: "Switch",
         groupId: "border",
-        tooltip: "Enable/Disable the changes.Re Enable if not applied.",
+        tooltip: "Enable/Disable the changes. Re-enable if not applied.",
       },
       {
         key: "borderWidth",
@@ -389,16 +389,16 @@ describe("getDashboardConfig function", () => {
         key: "borderStyle",
         label: "Border Style",
         values: [
-          { key: "dotted", label: "dotted" },
-          { key: "dashed", label: "dashed" },
-          { key: "solid", label: "solid" },
-          { key: "double", label: "double" },
-          { key: "groove", label: "groove" },
-          { key: "ridge", label: "ridge" },
-          { key: "inset", label: "inset" },
-          { key: "outset", label: "outset" },
-          { key: "none", label: "none" },
-          { key: "hidden", label: "hidden" },
+          { key: "dotted", label: "Dotted" },
+          { key: "dashed", label: "Dashed" },
+          { key: "solid", label: "Solid" },
+          { key: "double", label: "Double" },
+          { key: "groove", label: "Groove" },
+          { key: "ridge", label: "Ridge" },
+          { key: "inset", label: "Inset" },
+          { key: "outset", label: "Outset" },
+          { key: "none", label: "None" },
+          { key: "hidden", label: "Hidden" },
         ],
         value: "solid",
         elementType: "Select",
@@ -449,7 +449,7 @@ describe("getDashboardConfig function", () => {
         groupId: "html",
         key: "enable",
         label: "Enable",
-        "tooltip": "Enable/Disable the changes.Re Enable if not applied.",
+        "tooltip": "Enable/Disable the changes. Re-enable if not applied.",
         "value": false,
       },
       {
@@ -457,7 +457,7 @@ describe("getDashboardConfig function", () => {
         groupId: "html",
         key: "value",
         label: "HTML Editor",
-        tooltip: "Add html to dashboard",
+        tooltip: "Add HTML to dashboard",
         mode: "xml",
         value: "",
       },
@@ -468,7 +468,7 @@ describe("getDashboardConfig function", () => {
         groupId: "css",
         key: "enable",
         label: "Enable",
-        "tooltip": "Enable/Disable the changes.Re Enable if not applied.",
+        "tooltip": "Enable/Disable the changes. Re-enable if not applied.",
         value: false,
       },
       {
@@ -476,7 +476,7 @@ describe("getDashboardConfig function", () => {
         groupId: "css",
         key: "value",
         label: "CSS Editor",
-        "tooltip": "Add css to dashboard",
+        "tooltip": "Add CSS to dashboard",
         mode: "css",
         value: "",
       },
@@ -487,7 +487,7 @@ describe("getDashboardConfig function", () => {
         groupId: "javascript",
         key: "enable",
         label: "Enable",
-        "tooltip": "Enable/Disable the changes.Re Enable if not applied.",
+        "tooltip": "Enable/Disable the changes. Re-enable if not applied.",
         value: false,
       },
       {
@@ -499,7 +499,7 @@ describe("getDashboardConfig function", () => {
         mode: "javascript",
         showJSDrawerIcon: true,
         value: "",
-        "tooltip": "Add javascript to dashboard",
+        "tooltip": "Add JavaScript to dashboard",
       },
     ]);
   });

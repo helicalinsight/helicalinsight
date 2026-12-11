@@ -1,0 +1,15 @@
+{
+  "TITLE": "通知",
+  "NO_NOTIFICATIONS": "暂无通知",
+  "CLEAR_ALL": "全部清除",
+  "MARK_ALL_READ": "全部标为已读",
+  "VIEW_DETAILS": "查看详情",
+  "ERROR_DETAILS": "错误详情",
+  "DOWNLOAD_PROGRESS": "下载进度",
+  "DOWNLOAD_COMPLETE": "下载完成",
+  "DOWNLOAD_FAILED": "下载失败",
+  "CANCEL_DOWNLOAD": "取消下载",
+  "NOTIFICATION_DETAILS": "通知详情",
+  "CLICK_TO_SHOW_MORE": "点击显示更多",
+  "FRONTEND": "前端"
+}

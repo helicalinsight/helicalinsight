@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import {
   Link,
@@ -46,11 +47,13 @@ import notify from "../hi-notifications/notify";
 import "./hi-dataSource.scss";
 import DatasourceSkeleton from "../common/custom-icons/CustomSkeletons/DatasourceSkeleton";
 import { cloneDeep, isArray } from "lodash";
+import { getRtlPlacement } from "../../i18n/direction";
 
 const { Search } = Input;
 const { dataSourceUrl } = routesUrl;
 
 const HIDataSource = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const Notify = notify(dispatch);
   const dsMode = useSelector((store) => store.datasource.dsMode);
@@ -333,6 +336,16 @@ const HIDataSource = () => {
   const searchedData = getSearchResults("all");
   const advancedSearchedData = getSearchResults("advanced");
 
+  const menuLabels = {
+    all: t("common:ALL"),
+    supported: t("datasource:CATEGORY_SUPPORTED"),
+    bigdata: t("datasource:CATEGORY_BIGDATA"),
+    flatfiles: t("datasource:CATEGORY_FLATFILES"),
+    rdbms: t("datasource:CATEGORY_RDBMS"),
+    nosql: t("datasource:CATEGORY_NOSQL_BIGDATA"),
+    advanced: t("datasource:ADVANCED"),
+  };
+
   return (
     <Card className="hi-datasource-card">
       <Row className="datasource-container">
@@ -346,7 +359,7 @@ const HIDataSource = () => {
               data-testid="choose-database"
             >
               <TutorialInfo elementKey="hi-datasource">
-                Choose Database
+                {t("datasource:CHOOSE_DATABASE")}
               </TutorialInfo>
             </Col>
             <Col xs={24} md={10} lg={16}>
@@ -359,7 +372,9 @@ const HIDataSource = () => {
                 >
                   {menuData.map((eachMenu) => (
                     <Menu.Item key={eachMenu.id} data-testid={eachMenu.id}>
-                      <Link to={`${url}${eachMenu.path}`}>{eachMenu.name}</Link>
+                      <Link to={`${url}${eachMenu.path}`}>
+                        {menuLabels[eachMenu.id] || eachMenu.name}
+                      </Link>
                     </Menu.Item>
                   ))}
                 </Menu>
@@ -367,7 +382,7 @@ const HIDataSource = () => {
             </Col>
             <Col xs={24} md={10} lg={4}>
               <Search
-                placeholder="search database"
+                placeholder={t("datasource:SEARCH_DATABASE")}
                 onChange={(e) => setUserSearch(e.target.value)}
                 enterButton
                 allowClear
@@ -379,7 +394,7 @@ const HIDataSource = () => {
           <Col span={24} className="datasource-content">
             {debounceValue !== "" &&
               (!searchedData.length || !advancedSearchedData.length) ? (
-              <p className="search-warning">No Datasource Found</p>
+              <p className="search-warning">{t("datasource:NO_DATASOURCE_FOUND")}</p>
             ) : (
               <Card bordered={false} className="datasource-card">
                 <Switch>
@@ -453,14 +468,14 @@ const HIDataSource = () => {
           </Col>
         )}
       </Row>
-      {drawerVisible && <Drawer
+      {drawerVisible && <Drawer placement={getRtlPlacement("right")}
         title={`${clickedActiveDatabaseData?.name}`}
         width={720}
         onClose={onCloseDrawer}
         visible={drawerVisible}
         zIndex={999}
         // bodyStyle={{ paddingBottom: 80 }}
-        extra={<Button onClick={onCloseDrawer}>Cancel</Button>}
+        extra={<Button onClick={onCloseDrawer}>{t("common:CANCEL")}</Button>}
       >
         {clickedActiveDatabaseData.driver !== undefined ||
           clickedActiveDatabaseData.categoryType === "advanced" ? (

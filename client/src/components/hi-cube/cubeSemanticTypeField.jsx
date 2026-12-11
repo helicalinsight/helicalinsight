@@ -1,5 +1,6 @@
 import { Select, TreeSelect, Dropdown, Tooltip } from "antd";
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import {
   CloseOutlined,
@@ -12,6 +13,8 @@ import {
 } from "@ant-design/icons";
 import { SEMANTIC_TYPES } from "../hi-agent/components/semantic-metadata-editor/semantic-metadata-utils";
 import { useCubeEditorBindings } from "./cubeEditorContext";
+import { getRtlPlacement } from "../../i18n/direction";
+
 
 const { Option } = Select;
 
@@ -234,6 +237,7 @@ export function CubeSemanticTypeSelect({
   getPopupContainer,
   size = "small",
 }) {
+  const { t } = useTranslation();
   const { variant } = useCubeEditorBindings();
   const agentSemanticTypes = useSelector((store) => store.agent?.semanticTypes);
   const semanticTypeOptions =
@@ -289,7 +293,7 @@ export function CubeSemanticTypeSelect({
         style={style || { width: "100%" }}
         disabled={disabled}
         value={treeValue}
-        placeholder="Semantic type"
+        placeholder={t("cube:SEMANTIC_TYPE_PLACEHOLDER")}
         allowClear
         showSearch
         searchValue={searchText}
@@ -326,7 +330,7 @@ export function CubeSemanticTypeSelect({
       style={style || { width: "100%" }}
       disabled={disabled}
       value={value || undefined}
-      placeholder="Semantic type"
+      placeholder={t("cube:SEMANTIC_TYPE_PLACEHOLDER")}
       allowClear
       showSearch
       optionFilterProp="label"
@@ -355,6 +359,7 @@ export function AgentSemanticTypeSubmenuRow({
   openKey = null,
   onOpenKeyChange,
 }) {
+  const { t, i18n } = useTranslation();
   const fieldKey = "semanticType";
   const open = openKey === fieldKey;
   const { variant } = useCubeEditorBindings();
@@ -364,7 +369,7 @@ export function AgentSemanticTypeSubmenuRow({
       ? agentSemanticTypes
       : SEMANTIC_TYPES;
   const displayLabel = getSemanticTypeDisplayLabel(value, semanticTypeOptions);
-  const preview = getAgentFieldPreview(displayLabel);
+  const preview = getAgentFieldPreview(displayLabel, t("common:ADD"));
   const stop = (e) => e.stopPropagation();
 
   const setOpen = (nextOpen) => {
@@ -409,7 +414,7 @@ export function AgentSemanticTypeSubmenuRow({
       <Dropdown
         overlay={open ? overlay : <div />}
         trigger={["click"]}
-        placement="rightTop"
+        placement={getRtlPlacement("rightTop", i18n.language)}
         visible={open}
         onVisibleChange={(next) => {
           if (disabled) {
@@ -432,7 +437,7 @@ export function AgentSemanticTypeSubmenuRow({
         >
           <span className="cube-agent-accordion-label">
             {label ?? (
-              <span className="cube-fields-menu-action-label">Semantic Type</span>
+              <span className="cube-fields-menu-action-label">{t("cube:SEMANTIC_TYPE")}</span>
             )}
           </span>
           <span className="cube-agent-format-trigger">

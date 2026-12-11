@@ -1,9 +1,13 @@
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import { useTranslation, Trans } from "react-i18next";
 import { Col, Drawer, Row, Space, Table, Tooltip } from "antd";
 import { EyeOutlined } from "@ant-design/icons";
 import { useSelector } from "react-redux";
 import { isEqual } from "lodash";
+import { getRtlPlacement } from "../../../../../i18n/direction";
+import PreviewColumnSettings from "../../../../common/components/preview-column-settings";
 const ViewEditorDrawer = () => {
+  const { t, i18n } = useTranslation();
   const [visible, setVisible] = useState(false);
   const activeView = useSelector((state) => state.metadata.present.activeView);
   const editViewsTempData = useSelector(
@@ -12,11 +16,21 @@ const ViewEditorDrawer = () => {
   );
   const labels = editViewsTempData[activeView].labels;
   const data = editViewsTempData[activeView].data;
+  const columnNames = useMemo(
+    () => labels?.map((label) => label.name) || [],
+    [labels]
+  );
+  const [selectedColumnNames, setSelectedColumnNames] = useState(columnNames);
+  const [horizontalScroll, setHorizontalScroll] = useState(false);
   const viewName = useSelector((state) => state.metadata.present.viewName);
   // const isExecuted =
   //   editViewsTempData[activeView].isExecuted && data && data.length > 0;
   const isExecuted =
     editViewsTempData[activeView].isExecuted;
+
+  useEffect(() => {
+    setSelectedColumnNames(columnNames);
+  }, [activeView, columnNames]);
 
   const showLargeDrawer = () => {
     setVisible(true);
@@ -25,54 +39,42 @@ const ViewEditorDrawer = () => {
     setVisible(false);
   };
 
-  const columns = labels?.map((label) => ({
-    title: <Tooltip title={label.name}> {label.name} </Tooltip>,
-    dataIndex: label.name,
-    key: label.name,
-    className: "table-ellipsis",
-    width: 100,
-    onCell: () => {
-      return {
-        className:"preview-cell-content"
-    };
-  },
-    render: (value) => {
-      if (typeof value === 'object' && value !== null) {
+  const columns = labels
+    ?.filter((label) => selectedColumnNames.includes(label.name))
+    .map((label) => ({
+      title: <Tooltip title={label.name}> {label.name} </Tooltip>,
+      dataIndex: label.name,
+      key: label.name,
+      render: (value) => {
+        const content =
+          typeof value === "object" && value !== null
+            ? JSON.stringify(value)
+            : value;
         return (
-          <Tooltip placement="top" title={JSON.stringify(value)}>
-          <span className="preview-cell-content">
-            {JSON.stringify(value)}
-         </span>
+          <Tooltip placement="top" title={content}>
+            <span>{content}</span>
           </Tooltip>
         );
-      }
-      return (
-        <Tooltip placement="top" title={value}>
-        <span className="preview-cell-content">
-          {value}
-        </span>
-        </Tooltip>
-      );
-    },
-  }));
+      },
+    }));
 
   return (
     <>
-      <Space style={{ marginLeft: "auto" }} data-testid="view-editor-drawer">
+      <Space style={{ marginInlineStart: "auto" }} data-testid="view-editor-drawer">
         <Tooltip
           title={
             isExecuted
-              ? "Preview the data"
-              : "Execute the query to preview the data"
+              ? t("metadata:PREVIEW_THE_DATA")
+              : t("metadata:EXECUTE_QUERY_TO_PREVIEW")
           }
           style={{ marginBottom: "0px" }}
-          placement="left"
+          placement={getRtlPlacement("left", i18n.language)}
         >
           <EyeOutlined
             style={{
               fontSize: "15px",
-              marginLeft: "4px",
-              marginRight: "4px",
+              marginInlineStart: "4px",
+              marginInlineEnd: "4px",
               cursor: isExecuted ? "pointer" : "not-allowed",
             }}
             onClick={() => {
@@ -85,26 +87,34 @@ const ViewEditorDrawer = () => {
       <Drawer
         title={
           <p style={{ margin: "0px" }}>
-            Previewing the data of <strong>{viewName}</strong>
+            <Trans i18nKey="metadata:PREVIEWING_DATA_OF" values={{ viewName }} components={{ strong: <strong /> }} />
           </p>
         }
-        placement="right"
+        placement={getRtlPlacement("right", i18n.language)}
         width={"100%"}
         onClose={onClose}
         visible={visible}
+        extra={
+          <PreviewColumnSettings
+            columnNames={columnNames}
+            selectedColumnNames={selectedColumnNames}
+            horizontalScroll={horizontalScroll}
+            onApply={(columns, scroll) => {
+              setSelectedColumnNames(columns);
+              setHorizontalScroll(scroll);
+            }}
+          />
+        }
       >
         <Row gutter={[16, 16]}>
           <Col span={24}>
             <Table
               size="small"
-              className="fb-table"
+              className={`fb-table metadata-view-preview-table ${horizontalScroll ? "metadata-view-preview-scroll" : "metadata-view-preview-wrap"}`}
               showSorterTooltip={false}
-              scroll={{
-                y: "65vh",
-                x: "100%",
-              }}
+              scroll={horizontalScroll ? { x: "max-content" } : undefined}
               rowKey="id"
-              // tableLayout="auto"
+              tableLayout={horizontalScroll ? "auto" : "fixed"}
               columns={columns}
               dataSource={data}
             />

@@ -12,16 +12,17 @@ const HREPORT_TITLE_EXCLUDED_MODES = [
 export const shouldUpdateHreportDocumentTitle = (mode) =>
     !HREPORT_TITLE_EXCLUDED_MODES.includes(mode)
 
+export const isDefaultUntitledReportName = (reportName) =>
+    typeof reportName !== "string"
+    || !reportName.trim()
+    || /^untitled(?:[\s_-]*\d+)?$/i.test(reportName.trim());
+
 export const getHreportSaveInputName = (reportInfo = {}) => {
     const { location, uuid, reportName } = reportInfo;
     if (uuid && location) {
         return reportName;
     }
-    if (
-        typeof reportName === "string" &&
-        reportName.trim() &&
-        !/^untitled(?:[\s_-]*\d+)?$/i.test(reportName.trim())
-    ) {
+    if (!isDefaultUntitledReportName(reportName)) {
         return reportName;
     }
     return "Report_1";

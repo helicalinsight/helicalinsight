@@ -72,6 +72,7 @@ import TutorialInfo from "../components/common/hi-tutorial";
 import { validateDesignerName } from "./utils/helperMethods";
 import { routesUrl } from "../app/constants";
 import createIBDashboardBridge from "../components/bridges/dashboard/dashboard-bridge";
+import { applyInstantDashboardGridSpacing } from "../components/bridges/dashboard/dashboard-bridge";
 import { consumeConvertDashboardSeed } from "../components/hi-instant-bi/utils/convert-sql-to-hr-save";
 import {
   INSTANT_EDIT_MODE,
@@ -84,8 +85,11 @@ import DashboardJsonEditor from "../components/hi-dashboard-designer/components/
 import { loadReportsFromLocalStorage } from "../redux/actions/hreport.actions";
 import { Slash } from "../components/hi-instant-bi/slash";
 import { DASHBOARD_ENVIRONMENT } from "../components/hi-instant-bi/slash/slash-mode";
+import { useTranslation } from "react-i18next";
+import { getRtlPlacement, isRtlLanguage } from "../i18n/direction";
 
 const DashboardDesigner = (props) => {
+  const { t, i18n } = useTranslation();
   const gridItemsData = useSelector((state) =>
     state.designer.present.gridItemsData.map((item) => {
       if (!item.isSaved) {
@@ -313,7 +317,7 @@ const DashboardDesigner = (props) => {
       append: true,
       options: [
         {
-          name: "Open in Dashboard",
+          name: t("dashboard:OPEN_IN_DASHBOARD"),
           types: ["file"],
           icon: <ArrowRightOutlined />,
           extensions: ["report", "hr"],
@@ -405,6 +409,7 @@ const DashboardDesigner = (props) => {
     (async () => {
       dispatch(loadReportsFromLocalStorage({ reports: seed.hreportConfig }))
       dispatch(storeDashboardConfig({ ...seed.dashboardConfig, designerMode: INSTANT_EDIT_MODE }));
+      applyInstantDashboardGridSpacing(dispatch);
       dispatch(setPreviewMode(false));
       const gridItemsFiltersInfo = seed?.gridItemsFiltersInfo || []
       gridItemsFiltersInfo.forEach((item) => {
@@ -575,6 +580,15 @@ const DashboardDesigner = (props) => {
     }
   }, [file, parameters]);
 
+  const prevLanguageRef = useRef(i18n.language);
+  useEffect(() => {
+    if (prevLanguageRef.current === i18n.language) return;
+    prevLanguageRef.current = i18n.language;
+    if (file && typeof props.renderTaskbar === "function") {
+      renderTaskbar();
+    }
+  }, [i18n.language]);
+
   useEffect(() => {
     if (!isEqual(urlObj, urlObjRef.current) && Object.keys(urlObj).length) {
       urlObjRef.current = urlObj;
@@ -641,7 +655,7 @@ const DashboardDesigner = (props) => {
     if (typeof props.renderTaskbar === "function") {
       props.renderTaskbar([
         {
-          title: "Filters",
+          title: t("dashboard:FILTERS"),
           icon: <FunnelPlotOutlined />,
           callback: () => {
             dispatch(updateParameterDrawerStatus(true));
@@ -653,20 +667,20 @@ const DashboardDesigner = (props) => {
           icon: <FieldTimeOutlined />,
         },
         {
-          title: "Export",
+          title: t("common:EXPORT"),
           icon: <ExportOutlined />,
           // callback: e=> toggleToolsAreaShelf(dispatch),
           dropdown: true,
           menu: getMenuOptions("designer", (format) => handlePrintExport(format))
         },
         {
-          title: "Refresh",
+          title: t("common:REFRESH"),
           icon: <SyncOutlined />,
           // callback: e=> toggleToolsAreaShelf(dispatch),
           dropdown: true,
           menu: [
             {
-              title: "Cache",
+              title: t("reportTranslation:CACHE"),
               key: "cache",
               icon: <SyncOutlined />,
               callback: () => {
@@ -674,7 +688,7 @@ const DashboardDesigner = (props) => {
               },
             },
             {
-              title: "Current Report",
+              title: t("dashboard:CURRENT_REPORT"),
               key: "currentReport",
               icon: <ReloadOutlined />,
               callback: () => {
@@ -705,10 +719,10 @@ const DashboardDesigner = (props) => {
         type: "Save",
         form: (
           <SaveItems
-            formHeading="Report file name"
+            formHeading={t("dashboard:REPORT_FILE_NAME")}
             onFormSumbit={saveCallback}
-            saveButtonText="Save"
-            cancelButtonText="Cancel"
+            saveButtonText={t("common:SAVE")}
+            cancelButtonText={t("common:CANCEL")}
             inputValue={defaultReportName}
             validateName={validateDesignerName}
           />
@@ -781,7 +795,7 @@ const DashboardDesigner = (props) => {
       });
     } else {
       Notify.error({
-        message: "Dir and/or filename cannot be empty",
+        message: t("dashboard:DIR_OR_FILENAME_EMPTY"),
         type: "Frontend",
       });
     }
@@ -800,7 +814,7 @@ const DashboardDesigner = (props) => {
   const saveCallback = (dir, fileName) => {
     if (!dir?.path || !fileName) {
       Notify.error({
-        message: "Dir and/or filename cannot be empty",
+        message: t("dashboard:DIR_OR_FILENAME_EMPTY"),
         type: "Frontend",
       });
       return;
@@ -817,7 +831,10 @@ const DashboardDesigner = (props) => {
   };
 
   const onDragFilter = (c, d) => {
-    setFilterDragObj({ x: window.screen.availWidth - c.x, y: c.y })
+    setFilterDragObj({
+      x: isRtlLanguage(i18n.language) ? c.x : window.screen.availWidth - c.x,
+      y: c.y,
+    });
   };
 
   const gridStyle = {
@@ -870,7 +887,7 @@ const DashboardDesigner = (props) => {
                 style={{
                   position: 'fixed',
                   top: filterDragObj?.y < 0 ? 0 : (filterDragObj?.y > (window.screen.availHeight - 150) ? window.screen.availHeight - 125 : filterDragObj?.y),
-                  right: filterDragObj?.x < 0 ? 0 : (filterDragObj?.x > (window.screen.availWidth - 100) ? window.screen.availWidth - 100 : filterDragObj?.x),
+                  insetInlineEnd: filterDragObj?.x < 0 ? 0 : (filterDragObj?.x > (window.screen.availWidth - 100) ? window.screen.availWidth - 100 : filterDragObj?.x),
                 }}
                 data-testid="hi-designer-parameters-button"
                 icon={<FilterOutlined />}
@@ -879,7 +896,7 @@ const DashboardDesigner = (props) => {
                 }}
               >
                 <ShortCutText text="F" scLocation="DD">
-                  Filters
+                  {t("dashboard:FILTERS")}
                 </ShortCutText>
               </Button>
             </Draggable>
@@ -908,7 +925,7 @@ const DashboardDesigner = (props) => {
                 <div className="handle handle-bar">
                   <Card>
                     <Card.Grid hoverable={false} style={gridStyle}>
-                      <Tooltip placement="right" title="Move around this panel">
+                      <Tooltip placement={getRtlPlacement("right", i18n.language)} title={t("dashboard:MOVE_AROUND_THIS_PANEL")}>
                         <span>
                           <HIIcon name="hi-touch-drag" />
                         </span>
@@ -928,7 +945,7 @@ const DashboardDesigner = (props) => {
                         setShowFbFullView(false);
                       }}
                     >
-                      <Tooltip placement="right" title="View and select reports">
+                      <Tooltip placement={getRtlPlacement("right", i18n.language)} title={t("dashboard:VIEW_AND_SELECT_REPORTS")}>
                         <div
                           style={{
                             display: "flex",
@@ -944,7 +961,7 @@ const DashboardDesigner = (props) => {
                             style={{ marginTop: 0 }}
                             className={`${showFbCompact ? "highlight" : ""}`}
                           >
-                            Reports
+                            {t("hitrenslation:REPORTS")}
                           </div>
                         </div>
                       </Tooltip>
@@ -1023,7 +1040,7 @@ const DashboardDesigner = (props) => {
         {isOpenMode && (
           <div className="dd-cache-time">
             <span className="dd-cache-time-text">
-              {" Last Cached: "}
+              {` ${t("dashboard:LAST_CACHED")} `}
               {latestCachedTime}
             </span>
             <span className="dd-cache-time-icon">
@@ -1045,7 +1062,7 @@ const DashboardDesigner = (props) => {
       />
       <Modal
         visible={!!editModeModal}
-        okText={"Leave"}
+        okText={t("instantBi:LEAVE")}
         onOk={() => {
           handleEditMode();
         }}
@@ -1053,7 +1070,7 @@ const DashboardDesigner = (props) => {
           setEditModeModal(false);
         }}
       >
-        Are you sure you want to leave?
+        {t("instantBi:CONFIRM_LEAVE")}
       </Modal>
       <HIShortcuts
         moduleData={{

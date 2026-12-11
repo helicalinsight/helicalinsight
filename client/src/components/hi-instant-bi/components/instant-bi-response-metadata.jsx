@@ -1,4 +1,5 @@
 import React, { useState, useRef, useLayoutEffect, useEffect, useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import "./instant-bi-response-metadata.scss";
 import {
   AppstoreOutlined,
@@ -27,8 +28,8 @@ const SQL_PILL_SECTION_ROWS = [
   {
     id: "domain-topic",
     sections: [
-      { field: "required_domain", singular: "domain", plural: "domains", kind: "domains" },
-      { field: "required_topic", singular: "topic", plural: "topics", kind: "topic" },
+      { field: "required_domain", singularKey: "instantBi:DOMAIN_SINGULAR", pluralKey: "instantBi:DOMAIN_PLURAL", kind: "domains" },
+      { field: "required_topic", singularKey: "instantBi:TOPIC_SINGULAR", pluralKey: "instantBi:TOPIC_PLURAL", kind: "topic" },
     ],
   },
   {
@@ -36,15 +37,15 @@ const SQL_PILL_SECTION_ROWS = [
     sections: [
       {
         field: "picked_dimensions",
-        singular: "dimension",
-        plural: "dimensions",
+        singularKey: "instantBi:DIMENSION_SINGULAR",
+        pluralKey: "instantBi:DIMENSION_PLURAL",
         kind: "dimension",
         source: "cubeInfo",
       },
       {
         field: "picked_metrics",
-        singular: "metric",
-        plural: "metrics",
+        singularKey: "instantBi:METRIC_SINGULAR",
+        pluralKey: "instantBi:METRIC_PLURAL",
         kind: "metric",
         source: "cubeInfo",
       },
@@ -53,8 +54,8 @@ const SQL_PILL_SECTION_ROWS = [
   {
     id: "table-column",
     sections: [
-      { field: "required_table", singular: "table", plural: "tables", kind: "table" },
-      { field: "required_column", singular: "column", plural: "columns", kind: "column" },
+      { field: "required_table", singularKey: "instantBi:TABLE_SINGULAR", pluralKey: "instantBi:TABLE_PLURAL", kind: "table" },
+      { field: "required_column", singularKey: "instantBi:COLUMN_SINGULAR", pluralKey: "instantBi:COLUMN_PLURAL", kind: "column" },
     ],
   },
 ];
@@ -62,33 +63,33 @@ const SQL_PILL_SECTION_ROWS = [
 const FOOTER_STAT_CONFIG = [
   {
     field: "required_table",
-    singular: "table",
-    plural: "tables",
+    singularKey: "instantBi:TABLE_SINGULAR",
+    pluralKey: "instantBi:TABLE_PLURAL",
     getCount: ({ metadata }) => asList(metadata.required_table).length,
   },
   {
     field: "required_column",
-    singular: "column",
-    plural: "columns",
+    singularKey: "instantBi:COLUMN_SINGULAR",
+    pluralKey: "instantBi:COLUMN_PLURAL",
     getCount: ({ metadata }) => asList(metadata.required_column).length,
   },
   {
     field: "picked_dimensions",
-    singular: "dimension",
-    plural: "dimensions",
+    singularKey: "instantBi:DIMENSION_SINGULAR",
+    pluralKey: "instantBi:DIMENSION_PLURAL",
     getCount: ({ cubeInfo }) => asList(cubeInfo.picked_dimensions).length,
   },
   {
     field: "picked_metrics",
-    singular: "metric",
-    plural: "metrics",
+    singularKey: "instantBi:METRIC_SINGULAR",
+    pluralKey: "instantBi:METRIC_PLURAL",
     getCount: ({ cubeInfo }) => asList(cubeInfo.picked_metrics).length,
   },
   {
     field: "dialect",
-    render: ({ metadata }) => (
+    render: ({ metadata, t }) => (
       <span>
-        dialect: <strong>{(metadata.dialect || "unknown").toString()}</strong>{" "}
+        {t("instantBi:DIALECT_LABEL")} <strong>{(metadata.dialect || t("instantBi:UNKNOWN")).toString()}</strong>{" "}
       </span>
     ),
   },
@@ -128,7 +129,7 @@ const resolveSectionItems = (section, metadata, cubeInfo) => {
   return asList(source?.[section.field]);
 };
 
-const buildPillSectionRows = (metadata, cubeInfo) =>
+const buildPillSectionRows = (metadata, cubeInfo, t) =>
   SQL_PILL_SECTION_ROWS.map((row) => ({
     ...row,
     sections: row.sections.map((section) => {
@@ -136,7 +137,7 @@ const buildPillSectionRows = (metadata, cubeInfo) =>
       return {
         ...section,
         items,
-        label: capitalize(formatCountNoun(items.length, section.singular, section.plural)),
+        label: capitalize(formatCountNoun(items.length, t(section.singularKey), t(section.pluralKey))),
       };
     }),
   }));
@@ -206,20 +207,23 @@ const getIcon = (kind) => {
   return <Icon style={{ fontSize: "9px" }} />;
 };
 
-const formatHiddenCountLabel = (hiddenCount) =>
-  hiddenCount > 0 ? `+${hiddenCount} more` : "See More";
+const formatHiddenCountLabel = (hiddenCount, t) =>
+  hiddenCount > 0 ? t("instantBi:MORE_COUNT", { count: hiddenCount }) : t("instantBi:SEE_MORE");
 
-const ShowMoreToggle = ({ expanded, onClick, collapsedLabel = "See More" }) => (
-  <button
-    type="button"
-    className="ibm-show-more"
-    onMouseDown={(event) => event.stopPropagation()}
-    onTouchStart={(event) => event.stopPropagation()}
-    onClick={onClick}
-  >
-    {expanded ? "show less" : collapsedLabel}
-  </button>
-);
+const ShowMoreToggle = ({ expanded, onClick, collapsedLabel }) => {
+  const { t } = useTranslation();
+  return (
+    <button
+      type="button"
+      className="ibm-show-more"
+      onMouseDown={(event) => event.stopPropagation()}
+      onTouchStart={(event) => event.stopPropagation()}
+      onClick={onClick}
+    >
+      {expanded ? t("common:SHOW_LESS") : (collapsedLabel || t("instantBi:SEE_MORE"))}
+    </button>
+  );
+};
 
 const MetadataRowSection = ({
   label,
@@ -247,7 +251,8 @@ const MetadataRowSection = ({
 );
 
 const Pills = ({ items, kind, nowrap = false }) => {
-  if (!items.length) return <span className="ibm-empty">None specified</span>;
+  const { t } = useTranslation();
+  if (!items.length) return <span className="ibm-empty">{t("instantBi:NONE_SPECIFIED")}</span>;
   const icon = getIcon(kind);
   return (
     <div className={`ibm-pills${nowrap ? " ibm-pills-nowrap" : ""}`}>
@@ -266,6 +271,7 @@ const Pills = ({ items, kind, nowrap = false }) => {
 };
 
 const PillSection = ({ label, items, kind, stackLayout = false }) => {
+  const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
   const [visibleCount, setVisibleCount] = useState(items.length);
   const contentRef = useRef(null);
@@ -326,7 +332,7 @@ const PillSection = ({ label, items, kind, stackLayout = false }) => {
       expandable={canExpand}
       expanded={expanded}
       onToggle={() => setExpanded((value) => !value)}
-      collapsedToggleLabel={formatHiddenCountLabel(hiddenCount)}
+      collapsedToggleLabel={formatHiddenCountLabel(hiddenCount, t)}
     >
       <div ref={contentRef} className="ibm-pill-content">
         <Pills items={visibleItems} kind={kind} nowrap={!expanded} />
@@ -339,6 +345,7 @@ const PillSection = ({ label, items, kind, stackLayout = false }) => {
 };
 
 const ReasonText = ({ text, expanded, contentRef, onTruncationChange }) => {
+  const { t } = useTranslation();
   const [previewChars, setPreviewChars] = useState(text?.length || 0);
   const measureRef = useRef(null);
 
@@ -399,7 +406,7 @@ const ReasonText = ({ text, expanded, contentRef, onTruncationChange }) => {
     return () => observer.disconnect();
   }, [contentRef, updatePreviewChars]);
 
-  if (!text) return <span className="ibm-empty">No reasoning provided</span>;
+  if (!text) return <span className="ibm-empty">{t("instantBi:NO_REASONING_PROVIDED")}</span>;
 
   const fullText = String(text);
   const displayText =
@@ -427,13 +434,14 @@ const ReasonText = ({ text, expanded, contentRef, onTruncationChange }) => {
 };
 
 const ReasonSection = ({ text }) => {
+  const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
   const [isTruncated, setIsTruncated] = useState(false);
   const contentRef = useRef(null);
 
   return (
     <MetadataRowSection
-      label="Reasoning"
+      label={t("instantBi:REASONING")}
       expandable={isTruncated || expanded}
       expanded={expanded}
       onToggle={() => setExpanded((value) => !value)}
@@ -464,6 +472,7 @@ const getTotalTokens = (tokenStats = {}) => {
 };
 
 const TokenUsageSection = ({ tokenStats }) => {
+  const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
   const entries = Object.entries(tokenStats || {});
   if (!entries.length) return null;
@@ -474,14 +483,14 @@ const TokenUsageSection = ({ tokenStats }) => {
 
   return (
     <MetadataRowSection
-      label="Token Usage"
+      label={t("instantBi:TOKEN_USAGE")}
       expandable={canExpand}
       expanded={expanded}
       onToggle={() => setExpanded((value) => !value)}
     >
       <div className="ibm-token-stack">
         <div className="ibm-token-inline">
-          <span className="ibm-token-label">Total tokens</span>
+          <span className="ibm-token-label">{t("instantBi:TOTAL_TOKENS")}</span>
           <span className="ibm-token-value">{formatTokenValue(totalTokens)}</span>
         </div>
         {expanded && (
@@ -526,6 +535,7 @@ const FooterCountStat = ({ count, singular, plural }) => (
 );
 
 const InstantBIResponseMetadata = ({ sqlDetails = {}, vizDetails = {}, tokenUsage = {} }) => {
+  const { t } = useTranslation();
   // Slash stacks fields. Instant BI keeps the two-column semantic block.
   const stackLayout = useSlashMode();
   const metadata = getInstantBIResponseMetadata({ sqlDetails, vizDetails, tokenUsage });
@@ -534,7 +544,7 @@ const InstantBIResponseMetadata = ({ sqlDetails = {}, vizDetails = {}, tokenUsag
 
   const isSqlInsight = SQL_METADATA_FIELD_KEYS.some((key) => key in metadata);
   const cubeInfo = normalizeCubeInfo(metadata.required_cube_info) || {};
-  const pillSectionRows = buildPillSectionRows(metadata, cubeInfo);
+  const pillSectionRows = buildPillSectionRows(metadata, cubeInfo, t);
   const footerStats = buildFooterStats();
   const chartNames = asList(metadata.chart_name);
 
@@ -587,19 +597,19 @@ const InstantBIResponseMetadata = ({ sqlDetails = {}, vizDetails = {}, tokenUsag
           {isSqlInsight &&
             footerStats.map((stat) =>
               stat.render ? (
-                <React.Fragment key={stat.field}>{stat.render({ metadata, cubeInfo })}</React.Fragment>
+                <React.Fragment key={stat.field}>{stat.render({ metadata, cubeInfo, t })}</React.Fragment>
               ) : (
                 <FooterCountStat
                   key={stat.field}
                   count={stat.getCount({ metadata, cubeInfo })}
-                  singular={stat.singular}
-                  plural={stat.plural}
+                  singular={t(stat.singularKey)}
+                  plural={t(stat.pluralKey)}
                 />
               )
             )}
           {chartNames.length > 0 && (
             <span>
-              chart: <strong>{chartNames.join(", ")}</strong>
+              {t("instantBi:CHART_LABEL")} <strong>{chartNames.join(", ")}</strong>
             </span>
           )}
         </div>

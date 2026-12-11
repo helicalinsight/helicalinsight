@@ -1,4 +1,5 @@
 import React, {useState} from "react";
+import { useTranslation } from "react-i18next";
 import { Layout, Row, Col, Tooltip } from "antd";
 import {  HINavbar } from "../components";
 import SidebarLayout from "../layouts/side-bar-layout";
@@ -15,14 +16,15 @@ const { showNavbar, toggleSidebar } = appActions;
 const { Header, Content } = Layout;
 
 const ViewModeHOC = ({ viewModeInfo }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   return (
     <Layout className="layout user-module">
       <Header className="header">
         {viewModeInfo.file.title}
-        <Tooltip title="Expand">
+        <Tooltip title={t("common:EXPAND")}>
           <FullscreenOutlined
-            style={{marginLeft: 'auto'}}
+            style={{marginInlineStart: 'auto'}}
             onClick={() => {
               dispatch(toggleSidebar());
               dispatch(showNavbar());

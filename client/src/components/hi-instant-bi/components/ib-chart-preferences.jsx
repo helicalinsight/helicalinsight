@@ -18,6 +18,7 @@ import {
 } from "@ant-design/icons";
 import { Button, Drawer, Typography } from "antd";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import ChartIcon from "../../common/icons/chart-icons";
 import InstantBITooltip from "../instant-bi-tooltip-title";
@@ -27,6 +28,7 @@ import {
   IbVfEditorTitle,
 } from "./ib-vf-editor";
 import "./ib-chart-preferences.scss";
+import { getRtlPlacement } from "../../../i18n/direction";
 
 const { Text } = Typography;
 const OPTIONS_WIDTH = 280;
@@ -136,6 +138,7 @@ const IbChartPreferences = ({
   onApplyVf,
   onVfEditorOpened,
 }) => {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [showMore, setShowMore] = useState(false);
   const [vfExpanded, setVfExpanded] = useState(false);
@@ -220,7 +223,7 @@ const IbChartPreferences = ({
 
   return (
     <div className="ib-chart-preferences" data-testid="ib-chart-preferences">
-      <InstantBITooltip title="Convert Chart">
+      <InstantBITooltip title={t("instantBi:CONVERT_CHART")}>
         <Button
           size="small"
           type="text"
@@ -236,10 +239,10 @@ const IbChartPreferences = ({
           vfExpanded ? (
             <IbVfEditorTitle slide={vfSlide} onToggleInfo={toggleVfInfo} />
           ) : (
-            "Chart options"
+            t("instantBi:CHART_OPTIONS")
           )
         }
-        placement="right"
+        placement={getRtlPlacement("right")}
         width={vfExpanded ? VF_WIDTH : OPTIONS_WIDTH}
         visible={open}
         onClose={onClose}
@@ -275,7 +278,7 @@ const IbChartPreferences = ({
                 onMouseLeave={() => setVfHover(false)}
               >
                 <InstantBITooltip
-                  title="Update your selected chart."
+                  title={t("instantBi:UPDATE_SELECTED_CHART")}
                   open={vfHover ? undefined : false}
                   placement="left"
                 >
@@ -284,7 +287,7 @@ const IbChartPreferences = ({
                     className="ib-chart-preferences__vf-fab"
                     onClick={toggleVf}
                     data-testid="ib-chart-preferences-vf-toggle"
-                    aria-label="Update your selected chart"
+                    aria-label={t("instantBi:UPDATE_SELECTED_CHART")}
                   >
                     <span className="ib-chart-preferences__icon">
                       <CodeOutlined />
@@ -301,7 +304,7 @@ const IbChartPreferences = ({
                   onClick={() => setShowMore((v) => !v)}
                   data-testid="ib-chart-preferences-show-more"
                 >
-                  {showMore ? "Show less" : "Show More"}
+                  {showMore ? t("common:SHOW_LESS") : t("common:SHOW_MORE")}
                 </button>
                 {showMore && (
                   <>
@@ -309,7 +312,7 @@ const IbChartPreferences = ({
                       type="secondary"
                       className="ib-chart-preferences__label"
                     >
-                      More charts
+                      {t("instantBi:MORE_CHARTS")}
                     </Text>
                     <div className="ib-chart-preferences__icon-grid">
                       {moreCharts.map((name) => (

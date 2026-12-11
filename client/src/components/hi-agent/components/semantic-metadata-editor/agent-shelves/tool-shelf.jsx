@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { Tooltip } from "antd";
 import {
   ApartmentOutlined,
@@ -6,33 +7,31 @@ import {
   ExperimentOutlined,
 } from "@ant-design/icons";
 import TutorialInfo from "../../../../common/hi-tutorial";
+import { getRtlPlacement } from "../../../../../i18n/direction";
 
 export const TOOL_BUSINESS_VIEW = "business-view";
 export const TOOL_AGENT_JSON = "agent-json";
 export const TOOL_DIAGNOSTICS = "diagnostics";
 
-const TOOLS = [
+const TOOL_CONFIGS = [
   {
     key: TOOL_BUSINESS_VIEW,
-    label: "Business View",
-    tooltip:
-      "Organize your data into domains and topics. Domains group related business areas, topics hold fields that belong together.",
+    labelKey: "agent:BUSINESS_VIEW",
+    tooltipKey: "agent:TOOL_BUSINESS_VIEW_TOOLTIP",
     icon: <ApartmentOutlined />,
     tutorialKey: "hi-agent-tool-business-view",
   },
   {
     key: TOOL_DIAGNOSTICS,
-    label: "Diagnostics",
-    tooltip:
-      "Configure diagnostic capabilities, connected driver metrics, and root-cause decomposition uses.",
+    labelKey: "agent:DIAGNOSTICS",
+    tooltipKey: "agent:TOOL_DIAGNOSTICS_TOOLTIP",
     icon: <ExperimentOutlined />,
     tutorialKey: "hi-agent-tool-diagnostics",
   },
   {
     key: TOOL_AGENT_JSON,
-    label: "Model Spec",
-    tooltip:
-      "View and edit the raw Sepc for this semantic model. Changes here update the model configuration.",
+    labelKey: "agent:MODEL_SPEC",
+    tooltipKey: "agent:TOOL_MODEL_SPEC_TOOLTIP",
     icon: <FileTextOutlined />,
     tutorialKey: "hi-agent-tool-json",
   },
@@ -44,15 +43,18 @@ export function ToolShelf({
   disabledTools = {},
   disabledToolTips = {},
 }) {
+  const { t, i18n } = useTranslation();
+
   return (
     <div className="tool-shelf">
-      {TOOLS.map((tool) => {
+      {TOOL_CONFIGS.map((tool) => {
         const isDisabled = Boolean(disabledTools[tool.key]);
+        const label = t(tool.labelKey);
         const tooltip =
-          (isDisabled && disabledToolTips[tool.key]) || tool.tooltip;
+          (isDisabled && disabledToolTips[tool.key]) || t(tool.tooltipKey);
         return (
           <TutorialInfo key={tool.key} elementKey={tool.tutorialKey}>
-            <Tooltip title={tooltip} placement="right">
+            <Tooltip title={tooltip} placement={getRtlPlacement("right", i18n.language)}>
               <span
                 className={
                   isDisabled
@@ -71,10 +73,10 @@ export function ToolShelf({
                   }}
                   disabled={isDisabled}
                   aria-disabled={isDisabled}
-                  aria-label={tool.label}
+                  aria-label={label}
                 >
                   <span className="tool-shelf-icon">{tool.icon}</span>
-                  <span className="tool-shelf-label">{tool.label}</span>
+                  <span className="tool-shelf-label">{label}</span>
                 </button>
               </span>
             </Tooltip>

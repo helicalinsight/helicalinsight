@@ -15,7 +15,7 @@ const CustomReferenceLine = (props) => {
     const referenceLineStylesX = {
         height: `${height}px`,
         width: '1px',
-        borderRight: `1px solid rgb(255,0,0)`,
+        borderInlineEnd: `1px solid rgb(255,0,0)`,
         left: `${top}px`,
         top: positionFactor,
         ...commonLineStyles

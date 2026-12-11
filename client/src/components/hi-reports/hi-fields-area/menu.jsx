@@ -2,6 +2,7 @@ import { Menu } from "antd";
 import { cloneDeep, isEmpty } from "lodash";
 import React from "react";
 import { useDispatch } from "react-redux";
+import { useTranslation } from "react-i18next";
 import {
   addConvertedDimensionToMarks,
   addConvertedDimensionToReference,
@@ -29,6 +30,7 @@ const { SubMenu } = Menu;
 
 
 const FieldMenu = (props) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   let { field, functions, closeDropdown, reportId, marksList, referenceLineList, dateFunctions, databaseFunctions, onRename = () => { } } = props;
   let { custom, databaseFunction } = field;
@@ -368,7 +370,7 @@ const FieldMenu = (props) => {
       {!isCustomFrontendField ? <React.Fragment>
         {custom && (
           <Menu.Item key="1">
-            Edit
+            {t("common:EDIT")}
           </Menu.Item>
         )}
         <Menu.Item
@@ -376,22 +378,22 @@ const FieldMenu = (props) => {
           className="group-end"
           data-testid={`create-filter-${field.column}`}
         >
-          Filter
+          {t("common:FILTER")}
         </Menu.Item>
         <Menu.Item
           key="hiddenIncludeInResultSet"
           data-testid="hide-include-field"
         >
-          Fetch and Hide
+          {t("reportTranslation:FETCH_AND_HIDE")}
         </Menu.Item>
         <Menu.Item
           key="hide-field"
           data-testid="hide-field"
           className="group-end"
         >
-          Hide
+          {t("reportTranslation:HIDE")}
         </Menu.Item>
-        <SubMenu key="aggregate" title={"Aggregate"} data-testid="field-aggregate-list">
+        <SubMenu key="aggregate" title={t("reportTranslation:AGGREGATE")} data-testid="field-aggregate-list">
           {functionsList.aggregate.map((func) => {
             const item = func.value;
             return (
@@ -406,20 +408,20 @@ const FieldMenu = (props) => {
           })}
         </SubMenu>
         <Menu.Item key="applyBeforeAggregate">
-          Apply Before Aggregate
+          {t("reportTranslation:APPLY_BEFORE_AGGREGATE")}
         </Menu.Item>
         <Menu.Item
           key="5"
           data-testid={`db-functions-${field.column}`}
         >
-          Functions
+          {t("reportTranslation:FUNCTIONS")}
         </Menu.Item>
         <Menu.Item
           className="group-end"
           data-testid="field-groupby"
           key={"groupby"}
         >
-          Group by
+          {t("reportTranslation:GROUP_BY")}
         </Menu.Item>
         {/* {isAggregate && (
         <SubMenu key="sub2" title="Add Table Calculation" popupClassName="field-calculations">
@@ -432,17 +434,17 @@ const FieldMenu = (props) => {
       */}
         {isMeasure && (
           <Menu.Item key="discrete"  >
-            Discrete
+            {t("reportTranslation:DISCRETE")}
           </Menu.Item>
         )}
         {isMeasure && (
           <Menu.Item key="continous" className="group-end">
-            Continous
+            {t("reportTranslation:CONTINUOUS")}
           </Menu.Item>
         )}
-        {!isOrderByColumnDisabled && <Menu.Item key="9">Order By Column</Menu.Item>}
+        {!isOrderByColumnDisabled && <Menu.Item key="9">{t("reportTranslation:ORDER_BY_COLUMN")}</Menu.Item>}
 
-        <SubMenu key="geographic" title={"Geographic"} data-testid="geographic-menu-list">
+        <SubMenu key="geographic" title={t("reportTranslation:GEOGRAPHIC")} data-testid="geographic-menu-list">
           {geographicalSubTypes.map(({ key, value, label }) => {
             return (
               <Menu.Item
@@ -458,7 +460,7 @@ const FieldMenu = (props) => {
         {/* date function render in case of date/dateTime data type */}
 
         {dateFunctionsToRender?.length ?
-          <SubMenu key="date_time_db_functions" title={`Date Functions`} data-testid="date-time-fns-list">
+          <SubMenu key="date_time_db_functions" title={t("reportTranslation:DATE_FUNCTIONS")} data-testid="date-time-fns-list">
             {dateFunctionsToRender.map(({ label, key }) => {
               return (
                 <Menu.Item
@@ -473,23 +475,23 @@ const FieldMenu = (props) => {
 
       </React.Fragment> : null}
 
-      <SubMenu key="order_by" title={"Order By"} data-testid="order-by-menu-list" className="group-start">
+      <SubMenu key="order_by" title={t("reportTranslation:ORDER_BY")} data-testid="order-by-menu-list" className="group-start">
         {orderBySubMenuOptions.map(({ value, label }) => {
           return (
             <Menu.Item
               className="aggregation-item"
               key={value}
             >
-              {label}
+              {t(`reportTranslation:ORDER_${value.toUpperCase()}`, label)}
             </Menu.Item>
           );
         })}
       </SubMenu>
       <Menu.Item key="rename" >
-        Rename
+        {t("common:RENAME")}
       </Menu.Item>
       <Menu.Item key="remove-field" data-testid="remove-field">
-        Remove
+        {t("common:REMOVE")}
       </Menu.Item>
     </Menu>
   );

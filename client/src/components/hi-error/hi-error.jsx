@@ -1,15 +1,16 @@
 
 import React from "react";
-import { Typography } from "antd"
-const  { Text } =
- Typography
+import { Typography } from "antd";
+import { useTranslation } from "react-i18next";
+const { Text } = Typography;
 
-const HIErrorPage = props =>{
-    return(
+const HIErrorPage = props => {
+    const { t } = useTranslation();
+    return (
         <div>
-            <Text type="warning">This url is not valid</Text>
+            <Text type="warning">{t("ErrorBoundary:INVALID_URL")}</Text>
         </div>
-    )
-}
+    );
+};
 
 export { HIErrorPage };

@@ -1,5 +1,6 @@
 import { cloneDeep } from "lodash-es";
 import { v4 as uuidv4 } from "uuid";
+import i18n from "../../../i18n";
 import requests from "../../../base/requests";
 import { generateReport } from "../../hi-reports/utils/base";
 import { uriConfig } from "../../../base/requests/instantbi.requests";
@@ -33,6 +34,7 @@ import {
   applyHreportInteraction,
   applyHreportInteractionsToChatPayload,
 } from "./report-model-interactions";
+import { thinkStepSequenceId } from "../components/chat-screen/think-plan-helpers";
 
 const recommendationsRequestsByReportId = new Map();
 
@@ -116,7 +118,7 @@ export const openMetadataAPI = ({ formData, dispatch, displayNotification = true
       dispatch(
         loadInstantBIMetadata({ formData, ...res, uid: uuidv4(), reportId: activeReportId, })
       );
-      displayNotification && Notify.success({ type: "Frontend", message: "Semantic model connected successfully." });
+      displayNotification && Notify.success({ type: "Frontend", message: i18n.t("instantBi:SEMANTIC_MODEL_CONNECTED") });
       recommendations && fetchRecommendationsAPI({ metadata, formData, dispatch, activeReportId, chatId });
       loadMetadataForHreport(res, dispatch)
     },
@@ -317,6 +319,24 @@ export const parseInstantBIChatResponseBody = (chat_response = {}) => {
   };
 };
 
+/** Prefer response.message (status 0 toast body), then InstantBI error string/array. */
+export const formatInstantBIChatErrorMessage = (payload) => {
+  if (payload == null || payload === false) return "";
+  if (typeof payload === "string") return payload.trim();
+  if (typeof payload !== "object") return String(payload).trim();
+  const message = payload.message;
+  if (typeof message === "string" && message.trim()) return message.trim();
+  const error = payload.error;
+  if (typeof error === "string") return error.trim();
+  if (Array.isArray(error)) {
+    return error
+      .map((part) => (typeof part === "string" ? part.trim() : ""))
+      .filter(Boolean)
+      .join("; ");
+  }
+  return "";
+};
+
 export const parseInstantBIChatResponse = (res) => {
   const rawMode = res?.mode;
   const mode = String(rawMode || "fast").toLowerCase();
@@ -391,8 +411,8 @@ const deliverParsedChatViaBridge = async ({
 }) => {
   if (parsedResponse.error) {
     onAIMessage({
-      botMessage: "",
       ...parsedResponse,
+      botMessage: formatInstantBIChatErrorMessage(parsedResponse.error) || "",
       error: true,
       abortedRequest: false,
       userInput,
@@ -439,14 +459,18 @@ const deliverParsedChatViaBridge = async ({
         });
         resolve();
       },
-      onError: () => {
+      onError: (bridgeError) => {
         // A failed answer only returns to the open tab. It does not clear the chart already there.
         if (restoreReportId) {
           dispatch(changeReport({ id: restoreReportId }));
         }
+        // Bridge access failures carry the user-facing detail. Keep it in the
+        // chat error so the standard "View Details" template can show it.
+        const errorMessage = bridgeError?.error?.message || bridgeError?.message || "";
         onAIMessage({
           botMessage: "",
           ...parsedResponse,
+          ...(errorMessage ? { botMessage: errorMessage } : {}),
           error: true,
           abortedRequest: false,
           userInput,
@@ -506,39 +530,238 @@ const thinkStepReportModel = (step = {}) =>
   || step?.chat_response?.report_model
   || {};
 
+// Prefer the user query for tab labels. Chart/vf titles stay for the Visualization panel.
 const thinkStepTabTitle = (step = {}) => {
   const title = String(
-    step?.title
+    step?.question
+    || step?.title
     || step?.vf_title
     || step?.fullChatResponse?.viz?.vf_title
-    || step?.question
     || "Report"
   ).trim();
   return title.slice(0, 80) || "Report";
 };
 
+export const activeHreportSnapshot = (dispatch) => {
+  let activeReportId = null;
+  let fields = [];
+  dispatch((_, getState) => {
+    const present = getState().hreport?.present || {};
+    activeReportId = present.activeReportId || null;
+    const report = (present.reports || []).find((item) => item.id === activeReportId) || {};
+    fields = Array.isArray(report.fields) ? report.fields : [];
+  });
+  return {
+    activeReportId,
+    isEmpty: !fields.length,
+  };
+};
+
+// generateReport can finish without onComplete/onError (empty fields, missing metadata, fetch error).
+// Settle as soon as init returns so one failed chart cannot block the remaining tabs.
+const settleThinkBridgeOpen = (start) => new Promise((resolve) => {
+  let settled = false;
+  const done = () => {
+    if (settled) return;
+    settled = true;
+    resolve();
+  };
+  try {
+    const initPromise = start(done);
+    Promise.resolve(initPromise).then(done).catch(done);
+  } catch (_err) {
+    done();
+  }
+});
+
+// init() returns before chart fetches finish, so Open Reports in Tabs must wait on hreportLoading
+// or the Slash loading bar clears before it can paint.
+export const waitForHreportTabLoads = (dispatch, { timeoutMs = 60000, pollMs = 200 } = {}) => (
+  new Promise((resolve) => {
+    const started = Date.now();
+    const isBusy = () => {
+      let busy = false;
+      dispatch((_, getState) => {
+        const reports = getState().hreport?.present?.reports || [];
+        busy = reports.some((report) => Boolean(report.hreportLoading));
+      });
+      return busy;
+    };
+    if (!isBusy()) {
+      resolve();
+      return;
+    }
+    const tick = () => {
+      if (!isBusy() || Date.now() - started >= timeoutMs) {
+        resolve();
+        return;
+      }
+      setTimeout(tick, pollMs);
+    };
+    setTimeout(tick, pollMs);
+  })
+);
+
+const thinkStepSemanticDetails = ({
+  step = {},
+  chatId = "",
+  planChatSequenceId = "",
+  agent = null,
+}) => {
+  const reportModel = thinkStepReportModel(step);
+  const fullChatResponse = step.fullChatResponse || step.chat_response || {};
+  // Same sequence shape as Think step expand/explain in the chat panel.
+  const chatSequenceId = thinkStepSequenceId({
+    chatSeqId: step.chat_seq_id || step.chatSeqId,
+    parentSeqId: planChatSequenceId,
+    index: step.index,
+  });
+  return buildSemanticDetails({
+    reportModel,
+    fullChatResponse,
+    insight: fullChatResponse?.summary?.insight
+      || step.answer
+      || step.analysis
+      || "",
+    chatId,
+    chatSequenceId,
+    userInput: step.question || "",
+    agent,
+  });
+};
+
+const openThinkStepAsNewTab = ({ dispatch, step, semanticDetails, undoGroup = null }) => settleThinkBridgeOpen((done) => {
+  const bridge = createHReportBridge({
+    dispatch,
+    reportModel: thinkStepReportModel(step),
+    visibleReportTab: true,
+    reportName: thinkStepTabTitle(step),
+    semanticDetails,
+    // These tabs are opened from Helical Report Slash, so the chart title is written here too.
+    setChartTitle: true,
+    reportMetadata: getMetadataForHreport(dispatch),
+    onComplete: done,
+    onError: done,
+    // The group starts before ADD_NEW_REPORT, so one undo closes the tab.
+    undoGroup: undoGroup || `hreport-explore:${uuidv4()}`,
+  });
+  return bridge.init();
+});
+
+const listHreportTabs = (dispatch) => {
+  let reports = [];
+  dispatch((_, getState) => {
+    reports = getState().hreport?.present?.reports || [];
+  });
+  return reports;
+};
+
+// Match a prior Open Reports in Tabs result so a second click updates that tab instead of cloning it.
+const findExistingThinkTab = ({
+  reports = [],
+  step = {},
+  chatId = "",
+  planChatSequenceId = "",
+  claimedIds = new Set(),
+}) => {
+  const title = thinkStepTabTitle(step);
+  const sequenceId = thinkStepSequenceId({
+    chatSeqId: step.chat_seq_id || step.chatSeqId,
+    parentSeqId: planChatSequenceId,
+    index: step.index,
+  });
+  const question = String(step.question || "").trim();
+  return (Array.isArray(reports) ? reports : []).find((report) => {
+    if (!report || claimedIds.has(report.id) || report.isInstantReport) return false;
+    const semantic = report.instantSemantic || {};
+    if (sequenceId && String(semantic.chatSequenceId || "").trim() === sequenceId) return true;
+    if (
+      chatId
+      && String(semantic.chatId || "").trim() === String(chatId).trim()
+      && question
+      && String(semantic.userInput || "").trim() === question
+    ) {
+      return true;
+    }
+    return Boolean(title) && report.reportInfo?.reportName === title;
+  }) || null;
+};
+
 // Each Think question with a chart becomes its own Helical Report tab.
-export const openThinkReportsAsTabs = async ({ dispatch, steps = [] }) => {
+// A second Open Reports in Tabs updates those tabs in place, like Fast Explore on the active tab.
+export const openThinkReportsAsTabs = async ({
+  dispatch,
+  steps = [],
+  chatId = "",
+  planChatSequenceId = "",
+  agent = null,
+} = {}) => {
   const modeled = (Array.isArray(steps) ? steps : []).filter((step) => {
     const model = thinkStepReportModel(step);
     return model && typeof model === "object" && Object.keys(model).length > 0;
   });
+  if (!modeled.length) return;
+
+  // One Open Reports in Tabs click is one undo step: undo closes the tabs it
+  // opened and restores the charts it replaced.
+  const undoGroup = `hreport-explore:${uuidv4()}`;
+  const { activeReportId, isEmpty } = activeHreportSnapshot(dispatch);
+  const reports = listHreportTabs(dispatch);
+  const claimedIds = new Set();
+  let emptyActiveAvailable = Boolean(activeReportId && isEmpty);
+
   for (const step of modeled) {
-    await new Promise((resolve) => {
-      const bridge = createHReportBridge({
+    const semanticDetails = thinkStepSemanticDetails({
+      step,
+      chatId,
+      planChatSequenceId,
+      agent,
+    });
+    const existing = findExistingThinkTab({
+      reports,
+      step,
+      chatId,
+      planChatSequenceId,
+      claimedIds,
+    });
+
+    if (existing) {
+      claimedIds.add(existing.id);
+      // Same as Fast: refresh the viz on the tab that already belongs to this Think step.
+      Promise.resolve(applyReportModelToActiveHreport({
         dispatch,
+        reportId: existing.id,
         reportModel: thinkStepReportModel(step),
-        visibleReportTab: true,
         reportName: thinkStepTabTitle(step),
-        // These tabs are opened from Helical Report Slash, so the chart title is written here too.
-        setChartTitle: true,
-        reportMetadata: getMetadataForHreport(dispatch),
-        onComplete: () => resolve(),
-        onError: () => resolve(),
-      });
-      bridge.init().catch(() => resolve());
+        semanticDetails,
+        undoGroup,
+      })).catch(() => {});
+      continue;
+    }
+
+    if (emptyActiveAvailable && activeReportId && !claimedIds.has(activeReportId)) {
+      claimedIds.add(activeReportId);
+      emptyActiveAvailable = false;
+      Promise.resolve(applyReportModelToActiveHreport({
+        dispatch,
+        reportId: activeReportId,
+        reportModel: thinkStepReportModel(step),
+        reportName: thinkStepTabTitle(step),
+        semanticDetails,
+        undoGroup,
+      })).catch(() => {});
+      continue;
+    }
+
+    await openThinkStepAsNewTab({
+      dispatch,
+      step,
+      semanticDetails,
+      undoGroup,
     });
   }
+  // Tab registration finishes before fetches do. Hold the Slash loading UI until loads clear.
+  await waitForHreportTabLoads(dispatch);
 };
 
 // Chart title, report model, and insight for the explored report. SQL and token usage stay in the chat.
@@ -581,6 +804,8 @@ export const applyReportModelToActiveHreport = ({
   semanticDetails = null,
   reportId = null,
   reportMetadata = null,
+  reportName = null,
+  undoGroup = null,
 }) => {
   if (!reportModel || typeof reportModel !== "object" || Array.isArray(reportModel) || !Object.keys(reportModel).length) {
     return Promise.resolve();
@@ -599,11 +824,15 @@ export const applyReportModelToActiveHreport = ({
       reuseActiveReport: true,
       reportModel,
       semanticDetails,
+      // Bridge renames the active tab from reportName or semanticDetails.userInput.
+      reportName: reportName || "",
       // Slash draws this chart on the open report, so the Visualization title is written with it.
       setChartTitle: true,
       reportMetadata: reportMetadata || getMetadataForHreport(dispatch),
       onComplete: () => resolve({ error: false }),
       onError: () => resolve({ error: true }),
+      // Starts before the canvas reset, so undo restores the chart that was open.
+      undoGroup: undoGroup || `hreport-explore:${activeHreportId}:${uuidv4()}`,
     });
     bridge.init().catch(() => resolve({ error: true }));
   });
@@ -628,7 +857,7 @@ export const hydrateThinkStepFromReportModel = async ({
   if (!reportModel || !Object.keys(reportModel).length) {
     return {
       error: true,
-      botMessage: "No report model available for this step.",
+      botMessage: i18n.t("instantBi:NO_REPORT_MODEL_FOR_STEP"),
     };
   }
   const fullChatResponse = {
@@ -789,7 +1018,7 @@ export const instantBiChatAPI = ({
         if (error && !(parsedResponse.askedQuestions || []).length && !chatResponses.length) {
           dispatch(updateBIBotStatus({ status: false, reportId: activeReportId }))
           onAIMessage({
-            botMessage: "",
+            botMessage: formatInstantBIChatErrorMessage(error) || formatInstantBIChatErrorMessage(res),
             error: true,
             abortedRequest: false,
             userInput: formData.input,
@@ -867,8 +1096,8 @@ export const instantBiChatAPI = ({
       } else {
         dispatch(updateBIBotStatus({ status: false, reportId: activeReportId }))
         onAIMessage({
-          botMessage: "",
           ...fastParsed,
+          botMessage: formatInstantBIChatErrorMessage(error) || formatInstantBIChatErrorMessage(res),
           error: true,
           abortedRequest: false,
           userInput: formData.input,
@@ -887,8 +1116,10 @@ export const instantBiChatAPI = ({
         vf: "",
         sql: "",
         error: true,
-        botMessage: "",
+        botMessage: formatInstantBIChatErrorMessage(e),
         abortedRequest: false,
+        userInput: formData.input,
+        chatSequenceId,
       })
     },
   });
@@ -1137,7 +1368,7 @@ export const loadInstantBIOpenChat = ({
   if (!chatSequenceId || !userInput || !location || !fileName) {
     Notify?.error?.({
       type: "Frontend",
-      message: "Required load chat data is missing.",
+      message: i18n.t("instantBi:REQUIRED_LOAD_CHAT_DATA_MISSING"),
     });
     onComplete({ success: false });
     return;
@@ -1169,7 +1400,7 @@ export const loadInstantBIOpenChat = ({
       if (showSuccessNotification) {
         Notify?.success?.({
           type: "Frontend",
-          message: response?.message || "Chat loaded successfully.",
+          message: response?.message || i18n.t("instantBi:CHAT_LOADED_SUCCESSFULLY"),
         });
       }
       onComplete({ success: true, response });
@@ -1206,7 +1437,7 @@ export const loadInstantBIDataInsight = ({
       if (!suppressErrorNotify) {
         Notify?.error?.({
           type: "Frontend",
-          message: "Required load chat data is missing.",
+          message: i18n.t("instantBi:REQUIRED_LOAD_CHAT_DATA_MISSING"),
         });
       }
       onComplete({ success: false });
@@ -1216,7 +1447,7 @@ export const loadInstantBIDataInsight = ({
     if (!suppressErrorNotify) {
       Notify?.error?.({
         type: "Frontend",
-        message: "Required chat data is missing.",
+        message: i18n.t("instantBi:REQUIRED_CHAT_DATA_MISSING"),
       });
     }
     onComplete({ success: false });
@@ -1246,7 +1477,7 @@ export const loadInstantBIDataInsight = ({
         if (!suppressErrorNotify) {
           Notify?.error?.({
             type: "Frontend",
-            message: response?.error || IB_CHART_RENDER_ERROR,
+            message: response?.error || i18n.t("instantBi:CHART_RENDER_ERROR"),
           });
         }
         onComplete({ success: false, response });
@@ -1257,7 +1488,7 @@ export const loadInstantBIDataInsight = ({
         if (!suppressErrorNotify) {
           Notify?.error?.({
             type: "Frontend",
-            message: "Unable to generate explanation for this chart.",
+            message: i18n.t("instantBi:UNABLE_TO_GENERATE_EXPLANATION"),
           });
         }
         onComplete({ success: false, response });
@@ -1289,7 +1520,7 @@ export const loadInstantBIDataInsight = ({
       } else if (!suppressErrorNotify) {
         Notify?.error?.({
           type: "Frontend",
-          message: err?.message || IB_CHART_RENDER_ERROR,
+          message: err?.message || i18n.t("instantBi:CHART_RENDER_ERROR"),
         });
       }
       onComplete({ success: false, aborted, error: err });
@@ -1314,7 +1545,7 @@ export const loadChartDataInsight = ({
     if (!reportFormData) {
       Notify?.error?.({
         type: "Frontend",
-        message: "Unable to explain this chart: report data is not ready.",
+        message: i18n.t("instantBi:UNABLE_TO_EXPLAIN_REPORT_NOT_READY"),
       });
       onComplete({ success: false });
       return;
@@ -1382,7 +1613,7 @@ export const convertInstantBIChart = ({
   if (!chatSequenceId || !chatId || !vfTemplate || !selectedChart) {
     Notify?.error?.({
       type: "Frontend",
-      message: "Required convert chart data is missing.",
+      message: i18n.t("instantBi:REQUIRED_CONVERT_CHART_DATA_MISSING"),
     });
     onComplete({ success: false });
     return;
@@ -1435,7 +1666,7 @@ export const convertInstantBIChart = ({
       return;
     }
 
-    notifyError(errorMessage || payload?.message || IB_CHART_RENDER_ERROR);
+    notifyError(errorMessage || payload?.message || i18n.t("instantBi:CHART_RENDER_ERROR"));
     onComplete({ success: false });
   };
 
@@ -1447,7 +1678,7 @@ export const convertInstantBIChart = ({
     chatSequenceId,
     successCB: (response) => finish(response),
     errorCB: (err) => {
-      finish(err, IB_CHART_RENDER_ERROR);
+      finish(err, i18n.t("instantBi:CHART_RENDER_ERROR"));
     },
   });
 };

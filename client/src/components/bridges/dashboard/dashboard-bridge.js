@@ -9,8 +9,22 @@ import {
 import { getReportModelInteractions } from "../../hi-instant-bi/utils/report-model-interactions";
 import createHReportBridge from "../hreport/hreport-bridge";
 import { getReportById } from "../hreport/utils";
+import InstantDashboardGridSpacing from "./instant-dashboard-grid-spacing";
+import InstantFilterLayoutCompactor from "./instant-filter-layout-compactor";
 
 export const DASHBOARD_CREATE_TILE = "dashboard-create-component";
+
+export { InstantDashboardGridSpacing, InstantFilterLayoutCompactor };
+
+export const INSTANT_DASHBOARD_GRID_SPACING = InstantDashboardGridSpacing.DEFAULTS;
+export const INSTANT_DASHBOARD_GRID_SPACING_UPDATES = InstantDashboardGridSpacing.settingUpdates();
+export const INSTANT_FILTER_LAYOUT_HEIGHT = InstantFilterLayoutCompactor.HEIGHT;
+export const compactInstantFilterHeights = (dashboardConfig) =>
+  InstantFilterLayoutCompactor.compact(dashboardConfig);
+export const applyInstantDashboardGridSpacing = (dispatch) =>
+  InstantDashboardGridSpacing.apply(dispatch);
+export const withInstantDashboardGridSpacing = (dashboardConfig) =>
+  InstantDashboardGridSpacing.withConfig(dashboardConfig);
 
 const hasReportModel = (reportModel = {}) =>
   Boolean(reportModel && typeof reportModel === "object" && Object.keys(reportModel).length);
@@ -138,7 +152,9 @@ export const applyDashboardOnDesigner = ({
   if (!gridItemsData.length) return null;
 
   // Replace the open designer canvas with this dashboard.
-  dispatch(storeDashboardConfig(dashboardConfig));
+  dispatch(storeDashboardConfig(withInstantDashboardGridSpacing(dashboardConfig)));
+  // Apply card spacing via designer settings (not CSS classes) so text/filter gaps match.
+  applyInstantDashboardGridSpacing(dispatch);
   // The designer page stays editable. Preview is only for an embedded viewer.
   dispatch(setPreviewMode(Boolean(preview)));
   gridItemsData.forEach((gridItem) => {

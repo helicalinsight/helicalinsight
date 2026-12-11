@@ -1,17 +1,19 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Row, Col } from "antd";
 import Editor from "./Editor";
 import classNames from "classnames";
 import { InfoCircleFilled } from "@ant-design/icons";
 
 const ReportEditor = (props) => {
+  const { t } = useTranslation();
   const { reportData, sql, setSql, js, setJs, visualization, setVisualization } = props;
   const [activeEditor, setActiveEditor] = useState("js");
 
   if (reportData.length === 0)
     return (
       <p className="create-message">
-        <InfoCircleFilled /> &nbsp; Please Add reports to create report
+        <InfoCircleFilled /> &nbsp; {t('reportTranslation:PLEASE_ADD_REPORTS')}
       </p>
     );
   return (
@@ -24,7 +26,7 @@ const ReportEditor = (props) => {
         })}
         onClick={() => setActiveEditor("js")}
       >
-        <span>Configuration</span>
+        <span>{t('reportTranslation:CONFIGURATION')}</span>
       </Col>
       <Col
         span={8}
@@ -44,7 +46,7 @@ const ReportEditor = (props) => {
         })}
         onClick={() => setActiveEditor("visualization")}
       >
-        Visualization
+        {t('reportTranslation:VISUALIZATION')}
       </Col>
       <Col span={24}>
         {activeEditor === "js" ? (

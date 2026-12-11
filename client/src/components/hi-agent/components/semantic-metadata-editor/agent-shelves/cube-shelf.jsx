@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Col, Dropdown, Empty, Menu, Row, Tooltip, Typography } from "antd";
 import { InfoCircleOutlined } from "@ant-design/icons";
 import { useSelector } from "react-redux";
@@ -10,17 +11,19 @@ import { getCubeEditorTooltipText } from "../../../../hi-cube/cubeEditorTooltips
 import { AgentRightSubmenuTextField } from "../../../../hi-cube/cubeConstants";
 import { useCubeEditorBindings } from "../../../../hi-cube/cubeEditorContext";
 import { updateFieldValues } from "../../../../../redux/actions/cube.actions";
+import { getRtlPlacement } from "../../../../../i18n/direction";
 
 const { Paragraph, Text } = Typography;
 
 const DEFAULT_AGENT_NAME = "Model_1";
-const MODEL_NAME_TOOLTIP = getCubeEditorTooltipText("Semantic Model", "agent");
 
 function ModelDescriptionMenu({ value, onChange, variant }) {
+  const { t } = useTranslation();
   const [openKey, setOpenKey] = useState(null);
   const clearDescriptionTooltip = getCubeEditorTooltipText(
     "Clear field values",
     variant,
+    t,
   );
 
   return (
@@ -32,10 +35,10 @@ function ModelDescriptionMenu({ value, onChange, variant }) {
           label: (
             <AgentRightSubmenuTextField
               fieldKey="model-description"
-              label="Description"
+              label={t("common:DESCRIPTION")}
               tooltipLabel="Semantic Model Description"
               value={value ?? ""}
-              placeholder="Add model description. Ex: Sales analytics semantic model."
+              placeholder={t("agent:MODEL_DESCRIPTION_PLACEHOLDER")}
               clearFieldTooltip={clearDescriptionTooltip}
               openKey={openKey}
               onOpenKeyChange={setOpenKey}
@@ -50,8 +53,10 @@ function ModelDescriptionMenu({ value, onChange, variant }) {
 
 /** Agent_1 shelf: name bar + Fields (cube) editor */
 export function CubeShelf({ showBusinessFields = false }) {
+  const { t, i18n } = useTranslation();
   const { agentName, onAgentNameChange } = useAgentName();
   const { cubeState, dispatch, variant } = useCubeEditorBindings();
+  const modelNameTooltip = getCubeEditorTooltipText("Semantic Model", "agent", t);
   const displayName = agentName || DEFAULT_AGENT_NAME;
   const modelDescription = cubeState?.cubeFieldsData?.cubeDescription || "";
   const metadataDetails = useSelector(
@@ -95,7 +100,7 @@ export function CubeShelf({ showBusinessFields = false }) {
                     className="cube-shelf-name-text"
                     ellipsis={{ tooltip: displayName }}
                     editable={{
-                      tooltip: "Edit",
+                      tooltip: t("common:EDIT"),
                       text: displayName,
                       onChange: (value) => onAgentNameChange?.(value),
                     }}
@@ -103,8 +108,8 @@ export function CubeShelf({ showBusinessFields = false }) {
                     {displayName}
                   </Paragraph>
                 </Dropdown>
-                {MODEL_NAME_TOOLTIP ? (
-                  <Tooltip title={MODEL_NAME_TOOLTIP} placement="right">
+                {modelNameTooltip ? (
+                  <Tooltip title={modelNameTooltip} placement={getRtlPlacement("right", i18n.language)}>
                     <InfoCircleOutlined className="cube-info-icon cube-shelf-name-info" />
                   </Tooltip>
                 ) : null}
@@ -121,11 +126,11 @@ export function CubeShelf({ showBusinessFields = false }) {
               description={
                 <>
                   <Text strong className="cube-shelf-no-metadata-title">
-                    No Metadata Connected
+                    {t("agent:NO_METADATA_CONNECTED")}
                   </Text>
                   <br />
                   <Text type="secondary" className="cube-shelf-no-metadata-desc">
-                    Connect a Metadata file to load Dimensions and Measures.
+                    {t("agent:NO_METADATA_CONNECTED_DESC")}
                   </Text>
                 </>
               }

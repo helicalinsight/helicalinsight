@@ -5,7 +5,7 @@
 }
 
 .renew-license {
-	margin-left: 3px;
+	margin-inline-start: 3px;
 	background-color: $hi-blue;
 	color: $hi-white !important;
 	padding: 3px;
@@ -44,15 +44,15 @@
 		.menu-item {
 			line-height: 28px;
 			font-size: 13px;
-			border-right: 1px solid $hi-light-gray;
+			border-inline-end: 1px solid $hi-light-gray;
 		}
 		.menu-first-item {
-			border-top-left-radius: 5px;
-			border-bottom-left-radius: 5px;
+			border-start-start-radius: 5px;
+			border-end-start-radius: 5px;
 		}
 		.menu-last-item {
-			border-top-right-radius: 5px;
-			border-bottom-right-radius: 5px;
+			border-start-end-radius: 5px;
+			border-end-end-radius: 5px;
 			border: 0 !important;
 		}
 	}

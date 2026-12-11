@@ -3,14 +3,17 @@ import Editor from '@monaco-editor/react';
 import { Button, Carousel, Drawer, Row, Space, Tooltip, Typography } from 'antd';
 import React, { useState } from 'react';
 import { useDispatch } from 'react-redux';
+import { useTranslation } from 'react-i18next';
 import { updateCustomChart } from '../../../../redux/actions/hreport.actions';
 import { generateReport } from '../../utils/base';
 import { monacoReactCodeEditorOptions } from '../../utils/constants';
 import CustomChartInfo from './custom-chart-info';
+import { getRtlPlacement } from "../../../../i18n/direction";
 
 const { Text } = Typography
 
 const CustomChartEditor = ({ open, code, report, getApi = () => { } }) => {
+    const { t } = useTranslation();
     const [slide, setSlide] = useState(1)
     const dispatch = useDispatch();
     const carouselRef = React.useRef(null);
@@ -42,12 +45,12 @@ const CustomChartEditor = ({ open, code, report, getApi = () => { } }) => {
     const handleSave = () => { };
 
     const getTitle = (currentSlide) => {
-        let title = currentSlide === 1 ? "VF Editor" : "VF Editor Info";
+        let title = currentSlide === 1 ? t("reportTranslation:VF_EDITOR") : t("reportTranslation:VF_EDITOR_INFO");
 
         return (
             <Space className='custom-chart-title'>
                 <Text>{title}</Text>
-                <Tooltip title={currentSlide === 1 ? "Click to see the info" : "Click to go back to editor"}>
+                <Tooltip title={currentSlide === 1 ? t("reportTranslation:CLICK_TO_SEE_INFO") : t("reportTranslation:CLICK_BACK_TO_EDITOR")}>
                     <span className="custom-chart-info-icon" data-testid="custom-chart-info-icon" onClick={() => {
                         if (currentSlide === 1) {
                             if (carouselRef && carouselRef.current) {
@@ -76,9 +79,9 @@ const CustomChartEditor = ({ open, code, report, getApi = () => { } }) => {
                 </Button> */}
                 <Space size={16}>
                     <Button onClick={handleApply} type="primary" data-testid="custom-chart-apply-button">
-                        Apply
+                        {t("common:APPLY")}
                     </Button>
-                    <Button onClick={handleReset} data-testid="custom-chart-reset-button">Reset</Button>
+                    <Button onClick={handleReset} data-testid="custom-chart-reset-button">{t("common:RESET")}</Button>
                 </Space>
             </Row>
         )
@@ -87,7 +90,7 @@ const CustomChartEditor = ({ open, code, report, getApi = () => { } }) => {
     return (
         <Drawer
             title={getTitle(slide)}
-            placement="right"
+            placement={getRtlPlacement("right")}
             width="45%"
             onClose={handleClose}
             visible={open}
@@ -105,7 +108,7 @@ const CustomChartEditor = ({ open, code, report, getApi = () => { } }) => {
                         defaultLanguage="javascript"
                     />
                     {!code?.length ? <div className='hi-custom-chart-placeholder-container'>
-                        <span className='placeholder-text'>Please write your script here</span>
+                        <span className='placeholder-text'>{t("reportTranslation:WRITE_SCRIPT_PLACEHOLDER")}</span>
                     </div> : null}
                 </div>
                 {slide === 2 && <div>

@@ -1,4 +1,5 @@
 import "./utils/polyfill/url";
+import "./i18n";
 import ReactDOM from 'react-dom';
 import React from 'react';
 import 'antd/dist/antd.css';
@@ -12,10 +13,10 @@ if (document.getElementById('root')) {
 window.unMountRootComponent = (elementId) => {
 	ReactDOM.unmountComponentAtNode(document.getElementById(elementId));
 };
-export const embed = ({ auth, report, elementId, baseURL }) => {
+export const embed = ({ auth, report, elementId, baseURL, locale, lang }) => {
 	document.getElementById(elementId) &&
 		ReactDOM.render(
-			<App auth={auth} report={report} baseURL={baseURL} elementId={elementId} />,
+			<App auth={auth} report={report} baseURL={baseURL} elementId={elementId} locale={locale || lang} />,
 			document.getElementById(elementId)
 		);
 };

@@ -1,4 +1,5 @@
 import { Input } from "antd";
+import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import {
   loadDerivedFormData,
@@ -23,6 +24,7 @@ const suffix = (
 );
 
 const HISearchComponent = (props) => {
+  const { t } = useTranslation();
   const searchValue = useSelector((state) => state.instantBI.searchValue);
   const metadata = useSelector((state) => state.instantBI.metadata);
   const dispatch = useDispatch();
@@ -50,7 +52,7 @@ const HISearchComponent = (props) => {
         errorCB: (e) => {},
       });
     } else {
-      Notify.warning({ type: "Frontend", message: "Please connect metadata" });
+      Notify.warning({ type: "Frontend", message: t("instantBi:PLEASE_CONNECT_METADATA") });
     }
   };
   return (
@@ -58,7 +60,7 @@ const HISearchComponent = (props) => {
       <Search
         disabled={isOpenMode}
         data-testid="hi-instant-bi-search"
-        placeholder="Ask your query"
+        placeholder={t("instantBi:ASK_YOUR_QUERY")}
         className="hi-instant-bi-search"
         allowClear
         value={searchValue}

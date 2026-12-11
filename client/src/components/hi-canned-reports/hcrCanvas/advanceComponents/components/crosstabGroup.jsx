@@ -1,5 +1,6 @@
 import { Button, Collapse, Divider, Space } from 'antd'
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import useHCRCascadeSelector from '../../../../../hooks/useHCRCascadeSelector'
 import { hcrActions } from '../../../../../redux/actions'
 import FieldSelector from '../../fieldSelector'
@@ -11,6 +12,7 @@ const getNormalizedTotalPosition = (position) => {
 }
 
 const CrosstabGroup = (props = {}) => {
+  const { t } = useTranslation();
   const {
     data = {},
     EditorPanels,
@@ -67,7 +69,7 @@ const CrosstabGroup = (props = {}) => {
   }
 
 
-  const title = type === "columnGroup" ? "Column Group" : "Row Group"
+  const title = type === "columnGroup" ? t("cannedReports:COLUMN_GROUP") : t("cannedReports:ROW_GROUP")
 
   useEffect(() => {
     setGroupState({
@@ -90,14 +92,14 @@ const CrosstabGroup = (props = {}) => {
       >
         <div className="property-group-wrapper" >
           <InputFiled
-            label={<div className="property-label" >Name</div>}
+            label={<div className="property-label" >{t("common:NAME")}</div>}
             value={groupState.label}
             onChange={(value) => {
               handleChange("label", value)
             }}
           />
           <div>
-            <div className="property-label" >Expression</div>
+            <div className="property-label" >{t("cannedReports:EXPRESSION")}</div>
             <FieldSelector
               onChange={handleExpressionChange}
               value={groupState.expression}
@@ -106,7 +108,7 @@ const CrosstabGroup = (props = {}) => {
             />
           </div>
           <div>
-            <div className="property-label" >Value Class Name</div>
+            <div className="property-label" >{t("cannedReports:VALUE_CLASS_NAME")}</div>
             <FieldSelector
               onChange={handleClassNameChange}
               value={groupState.className}
@@ -116,12 +118,12 @@ const CrosstabGroup = (props = {}) => {
           </div>
           <div>
             <SelectField
-              label={<div className="property-label" >Total Position</div>}
+              label={<div className="property-label" >{t("cannedReports:TOTAL_POSITION")}</div>}
               value={groupState.totalPosition}
               options={[
-                { label: "None", value: "NONE" },
-                { label: "Start", value: "START" },
-                { label: "End", value: "END" },
+                { label: t("common:NONE"), value: "NONE" },
+                { label: t("common:START"), value: "START" },
+                { label: t("common:END"), value: "END" },
               ]}
               width={"100%"}
               onChange={(value) => {
@@ -138,7 +140,7 @@ const CrosstabGroup = (props = {}) => {
             type="link"
             onClick={handleSaveClick}
           >
-            Save
+            {t("common:SAVE")}
           </Button>
         </Space>
       </Collapse.Panel>

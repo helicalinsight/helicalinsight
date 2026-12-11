@@ -1,5 +1,6 @@
 import { Row, Col, Menu, Tooltip } from "antd";
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { ExperimentOutlined } from "@ant-design/icons";
 import { routesUrl } from "../../../app/constants";
 import { appActions } from "../../../redux/actions";
@@ -31,6 +32,7 @@ const { adminHomeUrl } = routesUrl;
 
 const recycleBinRouteData = {
   tab: "Recycle Bin",
+  labelKey: "admin:RECYCLE_BIN",
   tabPath: "/recycle-bin",
   tutorialElementKey: "hi-recycle-bin",
 };
@@ -38,6 +40,7 @@ const recycleBinRouteData = {
 const tabs2 = [
   {
     tab: "Overview",
+    labelKey: "admin:OVERVIEW",
     tabPath: "/overview",
     tutorialElementKey: "hi-overview",
   },
@@ -46,6 +49,7 @@ const tabs2 = [
 
 const systemDetailsRouteData = {
   tab: "System Details",
+  labelKey: "admin:SYSTEM_DETAILS",
   tabPath: "/systemdetails",
   tutorialElementKey: "hi-system-details",
 };
@@ -57,6 +61,7 @@ export function getTabActiveStatus({ pathname, eachData }) {
 }
 
 const HIAdminTabs = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const [selectedKey, setSelectedKey] = useState('');
   const [adminTabsData, setAdminTabsData] = useState([]);
@@ -86,6 +91,7 @@ const HIAdminTabs = () => {
 
   const configurationsTab = {
     tab: "Configurations",
+    labelKey: "admin:CONFIGURATIONS",
     tabPath: "/configurations",
     tutorialElementKey: "hi-configurations",
     experimental: experimentalModules.includes(CONFIGURATIONS_EXPERIMENTAL_ID),
@@ -93,6 +99,7 @@ const HIAdminTabs = () => {
 
   const instantBITab = {
     tab: "Instant BI",
+    labelKey: "admin:INSTANT_BI",
     tabPath: "/instantbi",
     tutorialElementKey: "hi-instant-bi-admin",
   };
@@ -100,26 +107,31 @@ const HIAdminTabs = () => {
   const tabsData = [
     {
       tab: "User Management",
+      labelKey: "admin:USER_MANAGEMENT",
       tabPath: orgCheck,
       tutorialElementKey: "hi-user-management",
     },
     {
       tab: "Management",
+      labelKey: "admin:MANAGEMENT",
       tabPath: "/management",
       tutorialElementKey: "hi-management",
     },
     {
       tab: "Schedule",
+      labelKey: "common:SCHEDULE",
       tabPath: "/Schedule",
       tutorialElementKey: "hi-Schedule",
     },
     {
       tab: "Plugins",
+      labelKey: "admin:PLUGINS",
       tabPath: "/plugins",
       tutorialElementKey: "hi-plugins",
     },
     {
       tab: "Audit",
+      labelKey: "admin:AUDIT",
       tabPath: "/audit",
       tutorialElementKey: "hi-audit",
     },
@@ -142,6 +154,7 @@ const HIAdminTabs = () => {
     if (saml.enabled) {
       adminTabsData.push({
         tab: "Adfs",
+        labelKey: "admin:ADFS",
         tabPath: "/adfs",
       });
     }
@@ -194,9 +207,9 @@ const HIAdminTabs = () => {
                   >
                     <TutorialInfo elementKey={eachData.tutorialElementKey} className="pad-top-10">
                       {eachData.experimental ? (
-                        <Tooltip title="Experimental Module">
+                        <Tooltip title={t("admin:EXPERIMENTAL_MODULE")}>
                           <span>
-                            {eachData.tab}
+                            {eachData.labelKey ? t(eachData.labelKey) : eachData.tab}
                             <sup>
                               <ExperimentOutlined
                                 style={{
@@ -212,7 +225,7 @@ const HIAdminTabs = () => {
                           </span>
                         </Tooltip>
                       ) : (
-                        eachData.tab
+                        eachData.labelKey ? t(eachData.labelKey) : eachData.tab
                       )}
                     </TutorialInfo>
                   </NavLink>

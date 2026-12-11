@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react'
+import { useTranslation } from 'react-i18next'
 import notify from '../../../../hi-notifications/notify'
 import { hcrActions } from '../../../../../redux/actions'
 import { useState } from 'react'
@@ -8,6 +9,7 @@ import FieldSelector from '../../fieldSelector'
 import useHCRCascadeSelector from '../../../../../hooks/useHCRCascadeSelector'
 
 const ConditionalStyles = (props = {}) => {
+    const { t } = useTranslation();
     const { tableData, EditorPanels, selectedConditionalStyle, onClose, tableStyles, dispatch, selectedSubDS } = props || {}
     const { styleId, conditionalStyleId } = selectedConditionalStyle[0]
     const { conditionalStyles = [] } = tableStyles.find((style) => style.id === styleId) || {}
@@ -41,7 +43,7 @@ const ConditionalStyles = (props = {}) => {
 
         Notify.success({
             type: "Frontend",
-            message: "Style updated successfully.",
+            message: t("cannedReports:STYLE_UPDATED_SUCCESSFULLY"),
         });
         setSaveButtonDisabled(true)
     }
@@ -58,7 +60,7 @@ const ConditionalStyles = (props = {}) => {
                 header={<span className="canvas-property-title">{styleName}</span>}
                 key={"styles"}
             >
-                <div className="property-group">Expression</div>
+                <div className="property-group">{t("cannedReports:EXPRESSION")}</div>
                 <div>
                     <FieldSelector
                         onChange={(valueObj = {}) => {
@@ -75,7 +77,7 @@ const ConditionalStyles = (props = {}) => {
                     }}
                     clrVal={localStyles.expressionBackColor}
                     keyWord="color"
-                    label={"Alt. Row Detail"}
+                    label={t("cannedReports:ALT_ROW_DETAIL")}
                 />
 
                 <Space>
@@ -84,7 +86,7 @@ const ConditionalStyles = (props = {}) => {
                         type="link"
                         onClick={handleSave}
                     >
-                        Save
+                        {t("common:SAVE")}
                     </Button>
                 </Space>
             </Collapse.Panel>

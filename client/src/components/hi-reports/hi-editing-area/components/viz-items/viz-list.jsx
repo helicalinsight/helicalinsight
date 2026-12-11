@@ -8,6 +8,7 @@ import {
 import { Col, Input, Row, Switch, Tooltip, Typography } from "antd";
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import { setShowAllVizualizations, updateCustomChart, updateSubVizType } from "../../../../../redux/actions/hreport.actions";
 import ShortCutText from "../../../../common/hi-shortcuts/hi-shortcuts";
 import ChartIcon from "../../../../common/icons/chart-icons";
@@ -29,6 +30,7 @@ const iconMap = {
   Card: <CreditCardOutlined />
 };
 const VizList = ({ vizRef, getApi }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const [, setHovered] = useState("");
   const [vizSearch, setVizSearch] = useState("");
@@ -57,7 +59,7 @@ const VizList = ({ vizRef, getApi }) => {
       dispatch(updateSubVizType({ value: "_all_", name: "bar" }))
       Notify.error({
         type: "Frontend",
-        message: `selected subviz type is not applicable for ${type}`,
+        message: t("reportTranslation:SUBVIZ_NOT_APPLICABLE", { type }),
       });
       let modifiedMarksList = activeReport?.marksList?.map((item) => {
         return {
@@ -108,7 +110,7 @@ const VizList = ({ vizRef, getApi }) => {
     <div className="hr-viz-list-area">
       <div>
         <Input
-          placeholder="Search.."
+          placeholder={t("common:SEARCH_PLACEHOLDER")}
           allowClear={true}
           value={vizSearch}
           onChange={(e) => setVizSearch(e.target.value)}
@@ -116,7 +118,7 @@ const VizList = ({ vizRef, getApi }) => {
       </div>
 
       <div className="hr-editing-area-viz-switch" data-testid={"hr-editing-area-viz-switch"}>
-        <span>Show All Visualizations: </span>
+        <span>{t("reportTranslation:SHOW_ALL_VISUALIZATIONS")}: </span>
         <Switch
           size={"small"}
           checked={showAllVisualizations}
@@ -128,14 +130,26 @@ const VizList = ({ vizRef, getApi }) => {
         <Row>
           {vizList
             .filter((viz) => {
-              return viz.displayName
-                .toLowerCase()
-                .includes(vizSearch.toLowerCase());
+              const q = vizSearch.toLowerCase();
+              const translatedName = t(
+                `reportTranslation:VIZ_${viz.type.toUpperCase()}`,
+                viz.displayName
+              );
+              return (
+                viz.displayName.toLowerCase().includes(q) ||
+                translatedName.toLowerCase().includes(q)
+              );
             })
             .map((viz, i) => {
               return (
                 <Col key={i} span={8}>
-                  <Tooltip title={viz.tooltip} placement="topLeft">
+                  <Tooltip
+                    title={t(
+                      `reportTranslation:VIZ_TIP_${viz.type.toUpperCase()}`,
+                      viz.tooltip
+                    )}
+                    placement="topLeft"
+                  >
                     <div
                       className={viz.disabled ? "hi-viz-item hi-viz-item-disabled" : "hi-viz-item"}
                       onMouseLeave={() => handleMouseLeave(viz.displayName)}
@@ -152,7 +166,7 @@ const VizList = ({ vizRef, getApi }) => {
                       <ShortCutText scLocation={viz?.scLocation} text={viz.scDisplay}>
                         {iconMap[viz.type]}
                         <div>
-                          <Text ellipsis={true} > {viz.displayName} </Text>
+                          <Text ellipsis={true} > {t(`reportTranslation:VIZ_${viz.type.toUpperCase()}`, viz.displayName)} </Text>
                         </div>
                       </ShortCutText>
                     </div>

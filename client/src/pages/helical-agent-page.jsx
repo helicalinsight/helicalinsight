@@ -31,6 +31,7 @@ import { stripInternalTableRefsFromAgentState } from "../components/hi-agent/uti
 import SaveItems from "../components/hi-fileBrowser/SaveItems";
 import React, { useEffect, useState, useRef, useCallback } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import Watermark from "../components/hi-reports/hi-viz-area/watermark/watermark";
 import { isOpenSource } from "../utils/utilities";
 
@@ -46,6 +47,7 @@ const toAgentFileUuid = (fileName = "") => {
 };
 
 export function HIAGENT({ urlObj = {} }) {
+  const { t } = useTranslation();
   const agentState = useSelector((store) => store.agent);
   const { agentMode, metadataDetails, agentDataAfterSave, metadataTablesData } =
     agentState;
@@ -170,10 +172,17 @@ export function HIAGENT({ urlObj = {} }) {
         apiRef.current = null;
         Notify.success({
           type: "Frontend",
-          message: "Semantic model loaded successfully",
+          message: t("agent:SEMANTIC_MODEL_LOADED"),
         });
         if (response?.data?.state) {
-          setAgentData(response.data.state);
+          const loadedState = response.data.state;
+          // DB description is the model description; seed state when older files omit it.
+          const modelDescription = String(response?.data?.description ?? "").trim();
+          setAgentData(
+            modelDescription && !String(loadedState?.description ?? "").trim()
+              ? { ...loadedState, description: modelDescription }
+              : loadedState,
+          );
         }
         const responseAgentName = response?.data?.agentName || response?.data?.modelName;
         if (responseAgentName) {
@@ -255,7 +264,7 @@ export function HIAGENT({ urlObj = {} }) {
     } catch (e) {
       Notify.error({
         type: "Frontend",
-        message: `Invalid JSON: ${e.message}`,
+        message: t("agent:INVALID_JSON_ERROR", { message: e.message }),
       });
       return;
     }
@@ -344,12 +353,12 @@ export function HIAGENT({ urlObj = {} }) {
       if (jsonError) {
         Notify.error({
           type: "Frontend",
-          message: `Cannot save: ${jsonError.formattedMessage}`,
+          message: t("agent:CANNOT_SAVE_JSON_ERROR", { message: jsonError.formattedMessage }),
         });
       } else {
         Notify.error({
           type: "Frontend",
-          message: "Cannot save: JSON is invalid. Please fix the errors first.",
+          message: t("agent:CANNOT_SAVE_INVALID_JSON"),
         });
       }
       return;
@@ -370,10 +379,10 @@ export function HIAGENT({ urlObj = {} }) {
       form: (
         <SaveItems
           key={filebrowserFor}
-          formHeading="Semantic model file name"
+          formHeading={t("agent:SEMANTIC_MODEL_FILE_NAME")}
           onFormSumbit={onFormSumbit}
-          saveButtonText={filebrowserFor === "saveAs" ? "Save As" : "Save"}
-          cancelButtonText="Cancel"
+          saveButtonText={filebrowserFor === "saveAs" ? t("common:SAVE_AS") : t("common:SAVE")}
+          cancelButtonText={t("common:CANCEL")}
           inputValue={agentName || DEFAULT_AGENT_NAME}
           onNameChange={setAgentName}
         />
@@ -423,12 +432,12 @@ export function HIAGENT({ urlObj = {} }) {
       if (jsonError) {
         Notify.error({
           type: "Frontend",
-          message: `Cannot save: ${jsonError.formattedMessage}`,
+          message: t("agent:CANNOT_SAVE_JSON_ERROR", { message: jsonError.formattedMessage }),
         });
       } else {
         Notify.error({
           type: "Frontend",
-          message: "Cannot save: JSON is invalid. Please fix the errors first.",
+          message: t("agent:CANNOT_SAVE_INVALID_JSON"),
         });
       }
       return;
@@ -458,20 +467,20 @@ export function HIAGENT({ urlObj = {} }) {
 
   const taskBarItems = [
     {
-      tooltip: "Save",
+      tooltip: t("common:SAVE"),
       tutorialKey: "hi-agent-save",
       icon: <SaveOutlined />,
       dropdown: [
         {
-          tooltip: "Save",
-          name: "Save",
+          tooltip: t("common:SAVE"),
+          name: t("common:SAVE"),
           icon: <SaveOutlined />,
           callBack: onSave,
           disabled: saveDisabled,
         },
         {
-          tooltip: "Save As",
-          name: "Save As",
+          tooltip: t("common:SAVE_AS"),
+          name: t("common:SAVE_AS"),
           icon: <SaveFilled />,
           callBack: onSaveAs,
           disabled: saveDisabled,
@@ -485,25 +494,25 @@ export function HIAGENT({ urlObj = {} }) {
     //   callBack: () => semanticEditorRef.current?.toggleTableMode?.(),
     // },
     {
-      tooltip: "Layout",
+      tooltip: t("agent:LAYOUT"),
       tutorialKey: "hi-agent-layout",
       icon: <LayoutOutlined />,
       dropdown: [
         {
-          tooltip: "Metadata Shelf",
-          name: "Metadata Shelf",
+          tooltip: t("agent:METADATA_SHELF"),
+          name: t("agent:METADATA_SHELF"),
           icon: shelfLayout.metadataShelf ? <CheckOutlined /> : null,
           callBack: () => toggleShelf("metadataShelf"),
         },
         {
-          tooltip: "Fields Shelf",
-          name: "Fields Shelf",
+          tooltip: t("agent:FIELDS_SHELF"),
+          name: t("agent:FIELDS_SHELF"),
           icon: shelfLayout.fieldsShelf ? <CheckOutlined /> : null,
           callBack: () => toggleShelf("fieldsShelf"),
         },
         {
-          tooltip: "Tools Shelf",
-          name: "Tools Shelf",
+          tooltip: t("agent:TOOLS_SHELF"),
+          name: t("agent:TOOLS_SHELF"),
           icon: shelfLayout.toolsShelf ? <CheckOutlined /> : null,
           callBack: () => toggleShelf("toolsShelf"),
         },
@@ -544,7 +553,7 @@ export function HIAGENT({ urlObj = {} }) {
                 text={`Powered by ${metaInfo.productName}©${metaInfo.version}`}
                 link={metaInfo.link || "https://www.helicalinsight.com/"}
                 placement="bottom-right"
-                tooltip="Please upgrade your license to remove this watermark."
+                tooltip={t("agent:UPGRADE_LICENSE_WATERMARK")}
                 right={10}
               />
             ) : null}

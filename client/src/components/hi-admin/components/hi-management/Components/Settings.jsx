@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { useSelector, useDispatch } from "react-redux";
 
 import { Row, Col, Form, Input, Button, Select, Switch as Toggler, Tooltip } from "antd";
@@ -14,6 +15,7 @@ const HostIP = "127.0.0.1"; // your host ip address
 
 
 const Settings = () => {
+  const { t } = useTranslation();
   const managementData = useSelector((store) => store.admin.managementData);
   const dataWarehouseInputValue =
     Array.isArray(managementData?.drillStorageLocation) &&
@@ -251,11 +253,11 @@ const Settings = () => {
               >
                 {isMoreOptionsClicked ? (
                   <span>
-                    Less <UpOutlined />
+                    {t("common:LESS")} <UpOutlined />
                   </span>
                 ) : (
                   <span>
-                    More <DownOutlined />
+                    {t("common:MORE")} <DownOutlined />
                   </span>
                 )}
               </p>
@@ -263,16 +265,16 @@ const Settings = () => {
                 name="url"
                 htmlFor={null}
                 label={[
-                  "URL",
-                  <Tooltip title="Drill server web url">
-                    <InfoCircleFilled style={{ marginLeft: "5px", fontSize: "12px" }} />
+                  t("admin:URL"),
+                  <Tooltip title={t("admin:DRILL_WEB_URL_TOOLTIP")}>
+                    <InfoCircleFilled style={{ marginInlineStart: "5px", fontSize: "12px" }} />
                   </Tooltip>,
                 ]}
               >
                 <Input disabled value={`${securityCheck.type}://${hostNumber}:${portNumber}`} />
                 <p className="more-options">
                   <a target="_blank" href={`http://${hostNumber}:${portNumber}`}>
-                    Open Url
+                    {t("admin:OPEN_URL")}
                   </a>
                 </p>
               </Form.Item>
@@ -285,15 +287,15 @@ const Settings = () => {
                     <Form.Item
                       name="host"
                       label={[
-                        "Host",
-                        <Tooltip title="The IP address of the Apache drill server">
-                          <InfoCircleFilled style={{ marginLeft: "5px", fontSize: "12px" }} />
+                        t("admin:HOST"),
+                        <Tooltip title={t("admin:DRILL_HOST_TOOLTIP")}>
+                          <InfoCircleFilled style={{ marginInlineStart: "5px", fontSize: "12px" }} />
                         </Tooltip>,
                       ]}
                       rules={[
                         {
                           required: true,
-                          message: "Please provide a valid Input",
+                          message: t("admin:PROVIDE_VALID_INPUT"),
                         },
                       ]}
                     >
@@ -306,13 +308,13 @@ const Settings = () => {
                       rules={[
                         {
                           required: true,
-                          message: "Please provide a valid Input",
+                          message: t("admin:PROVIDE_VALID_INPUT"),
                         },
                       ]}
                       label={[
-                        "Port",
-                        <Tooltip title="The webconsole port number to access Apache Drill using browser/client total. Default is 8047">
-                          <InfoCircleFilled style={{ marginLeft: "5px", fontSize: "12px" }} />
+                        t("admin:PORT"),
+                        <Tooltip title={t("admin:DRILL_PORT_TOOLTIP")}>
+                          <InfoCircleFilled style={{ marginInlineStart: "5px", fontSize: "12px" }} />
                         </Tooltip>,
                       ]}
                     >
@@ -323,9 +325,9 @@ const Settings = () => {
                     <Form.Item
                       name="dbPort"
                       label={[
-                        "Database/UserPort",
-                        <Tooltip title="The JDBC Connection part of Apache Drill. Default is 31010">
-                          <InfoCircleFilled style={{ marginLeft: "5px", fontSize: "12px" }} />
+                        t("admin:DATABASE_USER_PORT"),
+                        <Tooltip title={t("admin:DRILL_DB_PORT_TOOLTIP")}>
+                          <InfoCircleFilled style={{ marginInlineStart: "5px", fontSize: "12px" }} />
                         </Tooltip>,
                       ]}
                       initialValue={managementData?.urlConfig?.dbPort}
@@ -336,21 +338,21 @@ const Settings = () => {
                   <Col span={11}>
                     <Form.Item
                       label={[
-                        "Extra Paramters",
-                        <Tooltip title="Extra configuration that needs to be part of jdbc url. Eg: key1=value1 & key2= value2...">
-                          <InfoCircleFilled style={{ marginLeft: "5px", fontSize: "12px" }} />
+                        t("admin:EXTRA_PARAMETERS"),
+                        <Tooltip title={t("admin:DRILL_EXTRA_PARAMS_TOOLTIP")}>
+                          <InfoCircleFilled style={{ marginInlineStart: "5px", fontSize: "12px" }} />
                         </Tooltip>,
                       ]}
                     >
-                      <Input placeholder="Eg: key1=value1 & key2= value2..." />
+                      <Input placeholder={t("admin:EXTRA_PARAMS_PLACEHOLDER")} />
                     </Form.Item>
                   </Col>
                   <Col span={11}>
                     <Form.Item
                       label={[
-                        "Securiy Enabled",
-                        <Tooltip title="Please enable this if Apache Drill is having authentication mechanism.">
-                          <InfoCircleFilled style={{ marginLeft: "5px", fontSize: "12px" }} />
+                        t("admin:SECURITY_ENABLED"),
+                        <Tooltip title={t("admin:DRILL_SECURITY_TOOLTIP")}>
+                          <InfoCircleFilled style={{ marginInlineStart: "5px", fontSize: "12px" }} />
                         </Tooltip>,
                       ]}
                     >
@@ -363,9 +365,9 @@ const Settings = () => {
                   <Col span={11}>
                     <Form.Item
                       label={[
-                        "Distributed Mode",
-                        <Tooltip title="If Apache Drill is installed in distributed mode then please enable this to add the zookeeperPort">
-                          <InfoCircleFilled style={{ marginLeft: "5px", fontSize: "12px" }} />
+                        t("admin:DISTRIBUTED_MODE"),
+                        <Tooltip title={t("admin:DRILL_DISTRIBUTED_TOOLTIP")}>
+                          <InfoCircleFilled style={{ marginInlineStart: "5px", fontSize: "12px" }} />
                         </Tooltip>,
                       ]}
                     >
@@ -381,9 +383,9 @@ const Settings = () => {
                         <Form.Item
                           name="username"
                           label={[
-                            "Username",
-                            <Tooltip title="Please enter the username that allows to access Apache Drill">
-                              <InfoCircleFilled style={{ marginLeft: "5px", fontSize: "12px" }} />
+                            t("common:USERNAME"),
+                            <Tooltip title={t("admin:DRILL_USERNAME_TOOLTIP")}>
+                              <InfoCircleFilled style={{ marginInlineStart: "5px", fontSize: "12px" }} />
                             </Tooltip>,
                           ]}
                         >
@@ -394,9 +396,9 @@ const Settings = () => {
                         <Form.Item
                           name="password"
                           label={[
-                            "Password",
-                            <Tooltip title="Please enter the password that is associated with the username to access Apache Drill">
-                              <InfoCircleFilled style={{ marginLeft: "5px", fontSize: "12px" }} />
+                            t("common:PASSWORD"),
+                            <Tooltip title={t("admin:DRILL_PASSWORD_TOOLTIP")}>
+                              <InfoCircleFilled style={{ marginInlineStart: "5px", fontSize: "12px" }} />
                             </Tooltip>,
                           ]}
                         >
@@ -406,9 +408,9 @@ const Settings = () => {
                       <Col span={11}>
                         <Form.Item
                           label={[
-                            "Security Check Type",
-                            <Tooltip title="The end point for form authentication. The default value is /j_security_check">
-                              <InfoCircleFilled style={{ marginLeft: "5px", fontSize: "12px" }} />
+                            t("admin:SECURITY_CHECK_TYPE"),
+                            <Tooltip title={t("admin:DRILL_SECURITY_CHECK_TOOLTIP")}>
+                              <InfoCircleFilled style={{ marginInlineStart: "5px", fontSize: "12px" }} />
                             </Tooltip>,
                           ]}
                           name="securityCheckType"
@@ -420,9 +422,9 @@ const Settings = () => {
                       <Col span={11}>
                         <Form.Item
                           label={[
-                            "Security Mode",
-                            <Tooltip title="Type of security mechanism used by Apache Drill such as plain, libpam4j, SPNEGO">
-                              <InfoCircleFilled style={{ marginLeft: "5px", fontSize: "12px" }} />
+                            t("admin:SECURITY_MODE"),
+                            <Tooltip title={t("admin:DRILL_SECURITY_MODE_TOOLTIP")}>
+                              <InfoCircleFilled style={{ marginInlineStart: "5px", fontSize: "12px" }} />
                             </Tooltip>,
                           ]}
                           name="securityMode"
@@ -437,9 +439,9 @@ const Settings = () => {
                     <Col span={12}>
                       <Form.Item
                         label={[
-                          "Zookeeper Port",
-                          <Tooltip title="The port for zookeeper server when using distributed mode. Default port is 2181">
-                            <InfoCircleFilled style={{ marginLeft: "5px", fontSize: "12px" }} />
+                          t("admin:ZOOKEEPER_PORT"),
+                          <Tooltip title={t("admin:DRILL_ZOOKEEPER_PORT_TOOLTIP")}>
+                            <InfoCircleFilled style={{ marginInlineStart: "5px", fontSize: "12px" }} />
                           </Tooltip>,
                         ]}
                         name="zookeeperPort"
@@ -455,9 +457,9 @@ const Settings = () => {
             <Col span={24}>
               <Form.Item
                 label={[
-                  "SSL/HTTPS",
-                  <Tooltip title="Please make sure that SSL settings are configurable(enabled/disabled) the same from drill as well.">
-                    <InfoCircleFilled style={{ marginLeft: "5px", fontSize: "12px" }} />
+                  t("admin:SSL_HTTPS"),
+                  <Tooltip title={t("admin:DRILL_SSL_TOOLTIP")}>
+                    <InfoCircleFilled style={{ marginInlineStart: "5px", fontSize: "12px" }} />
                   </Tooltip>,
                 ]}
               >
@@ -476,13 +478,13 @@ const Settings = () => {
               <Form.Item
                 name="dataWarehousePath"
                 label={[
-                  "Data Warehouse Path",
-                  <Tooltip title="Please enter valid path for data warehouse. Make sure the path is accessible has read write access">
-                    <InfoCircleFilled style={{ marginLeft: "5px", fontSize: "12px" }} />
+                  t("admin:DATA_WAREHOUSE_PATH"),
+                  <Tooltip title={t("admin:DATA_WAREHOUSE_PATH_TOOLTIP")}>
+                    <InfoCircleFilled style={{ marginInlineStart: "5px", fontSize: "12px" }} />
                   </Tooltip>,
                 ]}
                 initialValue={dataWarehouseInputValue}
-                rules={[{ required: true, message: "Please provide a valid input" }]}
+                rules={[{ required: true, message: t("admin:PROVIDE_VALID_INPUT") }]}
               >
                 <Input />
               </Form.Item>
@@ -491,19 +493,19 @@ const Settings = () => {
               <Form.Item
                 name="storageImplementation"
                 label={[
-                  "Storage Implementation",
-                  <Tooltip title="Please choose datawarehouse storage meachanism such as sftp, hdfs, standalone">
-                    <InfoCircleFilled style={{ marginLeft: "5px", fontSize: "12px" }} />
+                  t("admin:STORAGE_IMPLEMENTATION"),
+                  <Tooltip title={t("admin:STORAGE_IMPLEMENTATION_TOOLTIP")}>
+                    <InfoCircleFilled style={{ marginInlineStart: "5px", fontSize: "12px" }} />
                   </Tooltip>,
                 ]}
                 initialValue={storageType}
               >
                 <Select
                   onChange={handleStorageImplementationChange}
-                  placeholder="Select Storage Implementation"
+                  placeholder={t("admin:SELECT_STORAGE_IMPLEMENTATION")}
                 >
                   <Option value="Select" disabled>
-                    -- Select --
+                    {t("admin:SELECT_OPTION")}
                   </Option>
                   <Option value="hdfs"> hdfs</Option>
                   <Option value="sftp">sftp</Option>
@@ -522,7 +524,7 @@ const Settings = () => {
                 <Col span={11}>
                   <Form.Item
                     name="sftpHost"
-                    label="Sftp Host"
+                    label={t("admin:SFTP_HOST")}
                     initialValue={managementData.fileSystemConfiguration.sftp.host}
                   >
                     <Input />
@@ -531,7 +533,7 @@ const Settings = () => {
                 <Col span={11}>
                   <Form.Item
                     name="sftpPort"
-                    label="Sftp Port"
+                    label={t("admin:SFTP_PORT")}
                     initialValue={managementData.fileSystemConfiguration.sftp.port}
                   >
                     <Input />
@@ -540,7 +542,7 @@ const Settings = () => {
                 <Col span={11}>
                   <Form.Item
                     name="sftpUsername"
-                    label="Sftp Username"
+                    label={t("admin:SFTP_USERNAME")}
                     initialValue={managementData.fileSystemConfiguration.sftp.username}
                   >
                     <Input />
@@ -549,7 +551,7 @@ const Settings = () => {
                 <Col span={11}>
                   <Form.Item
                     name="sftpPassword"
-                    label="Sftp Password"
+                    label={t("admin:SFTP_PASSWORD")}
                     initialValue={managementData.fileSystemConfiguration.sftp.password}
                   >
                     <Input type="password" />
@@ -569,7 +571,7 @@ const Settings = () => {
                 <Col span={11}>
                   <Form.Item
                     name="hdfsHost"
-                    label="Hdfs Host"
+                    label={t("admin:HDFS_HOST")}
                     initialValue={managementData.fileSystemConfiguration.hdfs.host}
                   >
                     <Input />
@@ -578,7 +580,7 @@ const Settings = () => {
                 <Col span={11}>
                   <Form.Item
                     name="hdfsPort"
-                    label="Hdfs Port"
+                    label={t("admin:HDFS_PORT")}
                     initialValue={managementData.fileSystemConfiguration.hdfs.port}
                   >
                     <Input />
@@ -600,7 +602,7 @@ const Settings = () => {
       <Row gutter={16}>
         <Col span={24} style={{ textAlign: "end" }}>
           <Button type="primary" htmlType="submit" loading={isLoading}>
-            Save
+            {t("common:SAVE")}
           </Button>
         </Col>
       </Row>

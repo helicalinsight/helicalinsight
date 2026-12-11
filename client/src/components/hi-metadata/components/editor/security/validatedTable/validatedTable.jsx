@@ -1,5 +1,6 @@
 import { Row, Col, Input, Form, Table, Menu, Checkbox, Dropdown, Button, Popconfirm } from "antd";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { columns, deleteAllConfirm, validatedTableData } from "./constants";
 import { PlusOutlined, SearchOutlined, CloseOutlined, SyncOutlined } from '@ant-design/icons';
 import { VList } from "virtuallist-antd";
@@ -17,6 +18,7 @@ const defaultValues = {
 export const filterValues = [{ value: 'All', isChecked: true }, { value: 'Table', isChecked: true }, { value: 'Column', isChecked: true }, { value: 'Global', isChecked: true }];
 
 export default function ValidatedTable({ setFormData, setIsInfoShow, setShowContent, securityKeysChecked, addOneMoreSecurity, selectedTableOrColumnKey }) {
+    const { t } = useTranslation();
     const [form] = Form.useForm();
     const [selectOption, setSelectOption] = useState(5);
     const [expandedKeys, setExpandedKeys] = useState([]);
@@ -61,9 +63,25 @@ export default function ValidatedTable({ setFormData, setIsInfoShow, setShowCont
         }
         dispatch(setFlterbyData(returnVal));
     }
+    const filterLabelMap = {
+        All: t('common:ALL'),
+        Table: t('metadata:TABLE'),
+        Column: t('metadata:COLUMN'),
+        Global: t('metadata:EXPR_TYPE_GLOBAL'),
+    };
+    const expandedLabelMap = {
+        'Expression Name': t('metadata:EXPRESSION_NAME'),
+        'Entity Names': t('metadata:ENTITY_NAMES'),
+        'Expression Type': t('metadata:EXPRESSION_TYPE'),
+        'Access Type': t('metadata:ACCESS_TYPE'),
+        'Execution Type': t('metadata:EXECUTION_TYPE'),
+        Condition: t('metadata:CONDITION'),
+        Filter: t('common:FILTER'),
+        expressionId: t('metadata:EXPRESSION_ID'),
+    };
     const filterByMenu = <Menu className="filter-by-menu">
         {filterbyData.map((ele) => <Menu.Item className="filter-by-menu-item" key={uuidv4()}>
-            <Checkbox checked={ele.isChecked} onChange={(e) => { handleFilterByChange(e.target.checked, ele.value) }}>{ele.value}</Checkbox>
+            <Checkbox checked={ele.isChecked} onChange={(e) => { handleFilterByChange(e.target.checked, ele.value) }}>{filterLabelMap[ele.value] || ele.value}</Checkbox>
         </Menu.Item>)}
     </Menu>
 
@@ -88,7 +106,7 @@ export default function ValidatedTable({ setFormData, setIsInfoShow, setShowCont
         pageSizeOptions: [5, 10, 25, 50, 75, 100],
         showSizeChanger: true,
         showTotal: (total, range) => {
-            return `${range[0]} to ${range[1]} of ${total}`;
+            return t('metadata:PAGINATION_RANGE', { start: range[0], end: range[1], total });
         },
         onChange: (page) => {
             setPresentPage(page)
@@ -104,8 +122,8 @@ export default function ValidatedTable({ setFormData, setIsInfoShow, setShowCont
                 <Form data-testid="hi-metadata-validated-table-form" className="validated-table-form" form={form} autoComplete="off" initialValues={defaultValues}>
                     <Row justify="space-between" className="validated-table-row">
                         <Col span={9} className="validated-table-col-1">
-                            <Form.Item className="validated-table-form-item mr-3" label="Search" name="search">
-                                <Search className='validated-table-search' placeholder='Search Phrase...' onSearch={(value) => { onSearch(value) }} enterButton={(searchVal) ?
+                            <Form.Item className="validated-table-form-item mr-3" label={t('common:SEARCH')} name="search">
+                                <Search className='validated-table-search' placeholder={t('metadata:SEARCH_PHRASE_PLACEHOLDER')} onSearch={(value) => { onSearch(value) }} enterButton={(searchVal) ?
                                     <CloseOutlined onClick={(e) => { onSearch(''); e.stopPropagation() }} /> : <SearchOutlined />} />
                             </Form.Item>
                         </Col>
@@ -114,12 +132,12 @@ export default function ValidatedTable({ setFormData, setIsInfoShow, setShowCont
                                 <Row justify='space-around'>
                                     <Col>
                                         <Dropdown visible={visible} onVisibleChange={(flag) => { setVisible(flag) }} className="filter-by" overlay={filterByMenu}>
-                                            <Button type="primary">Filter By</Button>
+                                            <Button type="primary">{t('metadata:FILTER_BY')}</Button>
                                         </Dropdown>
                                     </Col>
                                     <Col>
                                         <Popconfirm
-                                            title={<PopconfirmBody intent="delete" description={selectedKeys.length ? "Are you sure you want to delete the selected expression(s)? You cannot undo the action." : "Please select expressions to delete."} />}
+                                            title={<PopconfirmBody intent="delete" description={selectedKeys.length ? t('metadata:CONFIRM_DELETE_SELECTED_EXPRESSIONS') : t('metadata:SELECT_EXPRESSIONS_TO_DELETE')} />}
                                             onConfirm={() =>
                                                 deleteAllConfirm({
                                                     setSelectedKeys,
@@ -130,10 +148,10 @@ export default function ValidatedTable({ setFormData, setIsInfoShow, setShowCont
                                                     setExpandedKeys
                                                 })}
                                             // onCancel={deleteAllCancel}
-                                            okText="Ok"
-                                            cancelText="Cancel"
+                                            okText={t('common:OK')}
+                                            cancelText={t('common:CANCEL')}
                                         >
-                                            <Button type="primary">Delete Selected</Button>
+                                            <Button type="primary">{t('metadata:DELETE_SELECTED')}</Button>
                                         </Popconfirm>
                                     </Col>
                                     <Col >
@@ -149,12 +167,12 @@ export default function ValidatedTable({ setFormData, setIsInfoShow, setShowCont
                                                 !addOneMoreSecurity && dispatch(handleAddOneMoreSecurity(true));
                                             }}
                                         >
-                                            Add
+                                            {t('common:ADD')}
                                         </Button>
                                     </Col>
                                     {(saveDetails) && <Col >
                                         <Popconfirm
-                                            title="Are you sure you want to refresh security? All your changes will be lost."
+                                            title={t('metadata:CONFIRM_REFRESH_SECURITY')}
                                             onConfirm={() =>
                                                 handleGetSecurityData({
                                                     saveDetails,
@@ -168,14 +186,14 @@ export default function ValidatedTable({ setFormData, setIsInfoShow, setShowCont
                                                     mode
                                                 })}
                                             // onCancel={deleteCancel}
-                                            okText="Ok"
-                                            cancelText="Cancel"
+                                            okText={t('common:OK')}
+                                            cancelText={t('common:CANCEL')}
                                         >
                                             <Button
                                                 type="primary"
                                                 icon={<SyncOutlined />}
                                             >
-                                                Refresh
+                                                {t('common:REFRESH')}
                                             </Button>
                                         </Popconfirm>
                                     </Col>}
@@ -188,7 +206,7 @@ export default function ValidatedTable({ setFormData, setIsInfoShow, setShowCont
             <Col span={24}>
                 <Table
                     columns={
-                        columns({ tables, getSecurityTableData, mode, })
+                        columns({ tables, getSecurityTableData, mode, t })
                     }
                     bordered
                     size="small"
@@ -226,13 +244,13 @@ export default function ValidatedTable({ setFormData, setIsInfoShow, setShowCont
                     }}
                     {...tableVirtualProps}
                     // onExpandedRowsChange={(keys) => console.log(keys)}
-                    dataSource={[...validatedTableData({ securityTableData, setExpandedKeys, setIsApplyDisabled, setFormData, searchVal, filterbyData, selectedKeys, setSelectedKeys, dispatch, expandedKeys, edit, isValidatedTableShow, isApplyDisabled, tables, mode })]}
+                    dataSource={[...validatedTableData({ securityTableData, setExpandedKeys, setIsApplyDisabled, setFormData, searchVal, filterbyData, selectedKeys, setSelectedKeys, dispatch, expandedKeys, edit, isValidatedTableShow, isApplyDisabled, tables, mode, t })]}
                     expandable={{
                         expandedRowRender: (record) => {
                             let rowChild = [];
                             for (let ele in record) {
-                                (!['Actions', 'key', 'securityKeysToBeCheck', 'tooltipInfo'].includes(ele)) && rowChild.push(<Row className="row-child">
-                                    <Col className='column-header' span={10}><span>{ele[0].toUpperCase() + ele?.slice(1)} : </span></Col>
+                                (!['Actions', 'key', 'securityKeysToBeCheck', 'tooltipInfo'].includes(ele)) && rowChild.push(<Row className="row-child" key={ele}>
+                                    <Col className='column-header' span={10}><span>{expandedLabelMap[ele] || (ele[0].toUpperCase() + ele?.slice(1))} : </span></Col>
                                     <Col className='column-value' span={14}><span>{record[ele]}</span></Col>
                                 </Row>)
                             }

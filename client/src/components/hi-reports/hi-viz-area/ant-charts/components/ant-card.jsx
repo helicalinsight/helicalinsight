@@ -10,6 +10,7 @@ import { getFieldName, getHTMLColorFormat } from "../../../hi-editing-area/utils
 import { getPropertyFieldInfo, getPropertyText } from "../../utils/utillities";
 import "../ant-chart.scss";
 import { calculateTrendPercentage, getAntCardRowContainerStyles, getCardTableData, getMonthNameSortedData } from "../ant-utils";
+import i18n from "../../../../../i18n";
 
 const HiCard = (props) => {
   let {
@@ -189,13 +190,13 @@ const HiCard = (props) => {
   if (formatColor?.formatColorStyle === "fieldValue" && formatColor?.showAll && detailField) {
     Notify.error({
       type: "Frontend",
-      message: "You cannot use this property with card.",
+      message: i18n.t("reportTranslation:CANNOT_USE_PROPERTY_WITH_CARD"),
     });
   }
   if (formatColor?.formatColorStyle === "gradient" && detailField) {
     Notify.error({
       type: "Frontend",
-      message: "You cannot use this property with card.",
+      message: i18n.t("reportTranslation:CANNOT_USE_PROPERTY_WITH_CARD"),
     });
   }
 

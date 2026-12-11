@@ -1,35 +1,37 @@
 
+import i18n from '../../i18n';
+
 export function results({ status, title, subTitle }) {
     status = status?.toLowerCase();
     switch (status) {
         case 'success':
-            !title && (title = "Process successfully done")
-            !subTitle && (subTitle = "The Operation is carried out successfully")
+            !title && (title = i18n.t("ErrorBoundary:SUCCESS_TITLE"))
+            !subTitle && (subTitle = i18n.t("ErrorBoundary:SUCCESS_SUBTITLE"))
             break;
         case 'info':
-            !title && (title = "Your operation has been executed")
+            !title && (title = i18n.t("ErrorBoundary:INFO_TITLE"))
             break;
         case 'warning':
-            !title && (title = "There are some problems with your operation.")
+            !title && (title = i18n.t("ErrorBoundary:WARNING_TITLE"))
             break;
         case '403':
-            !title && (title = "403")
-            !subTitle && (subTitle = "Sorry, You are not meet the expected authorization to access this application.")
+            !title && (title = i18n.t("ErrorBoundary:ERROR_403_TITLE"))
+            !subTitle && (subTitle = i18n.t("ErrorBoundary:ERROR_403_LONG_SUBTITLE"))
             break;
         case '404':
-            !title && (title = "404")
-            !subTitle && (subTitle = "Sorry, the page you visited does not exist.")
+            !title && (title = i18n.t("ErrorBoundary:ERROR_404_TITLE"))
+            !subTitle && (subTitle = i18n.t("ErrorBoundary:ERROR_404_SUBTITLE"))
             break;
         case '500':
-            !title && (title = "500")
-            !subTitle && (subTitle = "Sorry, something went wrong.")
+            !title && (title = i18n.t("ErrorBoundary:ERROR_500_TITLE"))
+            !subTitle && (subTitle = i18n.t("ErrorBoundary:ERROR_500_SUBTITLE"))
             break;
         case 'error':
-            !title && (title = "Technically something Went Wrong !")
-            !subTitle && (subTitle = "Please visit after sometime.")
+            !title && (title = i18n.t("ErrorBoundary:TECH_ERROR_TITLE"))
+            !subTitle && (subTitle = i18n.t("ErrorBoundary:TECH_ERROR_SUBTITLE"))
             break;
         case "default":
-            title = 'Please re-check the status that you send.'
+            title = i18n.t("ErrorBoundary:INVALID_STATUS")
     }
     return {title, subTitle};
 }

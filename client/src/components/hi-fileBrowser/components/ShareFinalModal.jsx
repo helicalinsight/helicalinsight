@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useSelector, useDispatch } from "react-redux";
+import { useTranslation } from "react-i18next";
 import {
   getPermissionLevelsText
 } from "../../../utils/utilities";
@@ -32,9 +33,22 @@ const { Option } = Select;
 const { TabPane } = Tabs;
 
 const HeaderRow = ({ columns, searchTerm, setSearchTerm }) => {
+  const { t } = useTranslation();
   const searchInput = useRef(null);
   const searchClick = useRef(null);
   const [inputVisible, setInputVisible] = useState(false);
+
+  const getColumnLabel = (col) => {
+    const columnMap = {
+      User: t("common:USER"),
+      Role: t("common:ROLE"),
+      Name: t("common:NAME"),
+      Organization: t("common:ORGANIZATION"),
+      Description: t("common:DESCRIPTION"),
+      "Permission Level": t("fileBrowser:PERMISSION_LEVEL"),
+    };
+    return columnMap[col] || col;
+  };
 
   useEffect(() => {
     if (inputVisible && searchInput.current) {
@@ -52,7 +66,7 @@ const HeaderRow = ({ columns, searchTerm, setSearchTerm }) => {
       {columns.map((column, i) => (
         <>
           <Col span={5} key={`header${column}${i}`}>
-            {column}
+            {getColumnLabel(column)}
           </Col>
           {(!column.includes("Permission")) && <Col span={2} className="share-option-search">
             {/* {true ? <SearchOutlined /> : <CloseOutlined />} */}
@@ -63,7 +77,7 @@ const HeaderRow = ({ columns, searchTerm, setSearchTerm }) => {
                 <Input
                   ref={searchInput}
                   value={searchTerm.col === column ? searchTerm.value : null}
-                  placeholder="Search..."
+                  placeholder={t("common:SEARCH_PLACEHOLDER")}
                   allowClear
                   onChange={(e) => setSearchTerm({ value: e.target.value, col: column })}
                   onBlur={() => {
@@ -75,7 +89,7 @@ const HeaderRow = ({ columns, searchTerm, setSearchTerm }) => {
               placement="leftBottom"
               trigger="click"
             >
-              <Tooltip title="Search">
+              <Tooltip title={t("common:SEARCH")}>
                 <SearchOutlined
                   ref={searchClick}
                   onClick={handleSearchClick}
@@ -95,6 +109,7 @@ const HeaderRow = ({ columns, searchTerm, setSearchTerm }) => {
 };
 
 const TabListItem = (props) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const { item, tabKey } = props
   const [form] = Form.useForm();
@@ -146,12 +161,12 @@ const TabListItem = (props) => {
             rules={[
               {
                 required: true,
-                message: "Please choose permission level",
+                message: t("fileBrowser:CHOOSE_PERMISSION_LEVEL"),
               },
             ]}
           >
             <Select
-              placeholder="Choose..."
+              placeholder={t("fileBrowser:CHOOSE_PLACEHOLDER")}
               style={{ width: 120 }}
               onChange={(id) => onPermissionChange(Number(id))}
             >
@@ -200,22 +215,26 @@ const TabListItem = (props) => {
 // }
 
 const ShareTabs = (props) => {
+  const { t } = useTranslation();
   const { tablesData } = props
   const [searchTerm, setSearchTerm] = useState({ value: "", col: null });
   let debouncedSearchTerm = useDebounce(searchTerm, 500);
   const [tabs, setTabs] = useState([
     {
       tab: "Users",
+      labelKey: "common:USERS",
       key: "user",
       columns: ["User", "Organization", "Permission Level"],
     },
     {
       tab: "Roles",
+      labelKey: "common:ROLES",
       key: "role",
       columns: ["Role", "Organization", "Permission Level"],
     },
     {
       tab: "Organizations",
+      labelKey: "fileBrowser:ORGANIZATIONS",
       key: "organization",
       columns: ["Name", "Description", "Permission Level"],
     },
@@ -263,7 +282,7 @@ const ShareTabs = (props) => {
   return tablesData && tabData ? (
     <Tabs defaultActiveKey={tabs[0].key} onChange={onTabChange}>
       {tabs.map((tablEle) => (
-        <TabPane tab={tablEle.tab} key={tablEle.key}>
+        <TabPane tab={tablEle.labelKey ? t(tablEle.labelKey) : tablEle.tab} key={tablEle.key}>
           {tabData.length > 0 ? (
             <>
               <HeaderRow columns={tablEle.columns} searchTerm={searchTerm} setSearchTerm={setSearchTerm} />
@@ -290,6 +309,7 @@ const ShareTabs = (props) => {
 }
 
 const ShareFinalModal = (props) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const Notify = notify(dispatch);
   const [shareLoading, setShareLoading] = useState(false);
@@ -517,7 +537,7 @@ const ShareFinalModal = (props) => {
     if (!cond) {
       console.log("error")
       Notify.error({
-        message: "Please select the checkbox to share or revoke",
+        message: t("fileBrowser:SELECT_CHECKBOX_SHARE_REVOKE"),
         type: "Network Call",
       });
       return
@@ -566,10 +586,11 @@ const ShareFinalModal = (props) => {
       className="share-final-modal"
       centered={true}
       bodyStyle={{ padding: "8px 24px" }}
-      title={"Share Options"}
+      title={t("fileBrowser:SHARE_OPTIONS")}
       visible={isShareVisible}
       onOk={onShare}
-      okText={"Share"}
+      okText={t("fileBrowser:SHARE")}
+      cancelText={t("common:CANCEL")}
       confirmLoading={shareLoading}
       onCancel={handleCancel}
       width={800}

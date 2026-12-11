@@ -1,6 +1,8 @@
 import { Button, Drawer } from "antd";
+import { useTranslation } from "react-i18next";
 import { labelWithInfo } from "./labelWithInfo";
 import { UiFormGenerator } from "./UiFormGenerator";
+import { getRtlPlacement } from "../../../i18n/direction";
 
 /**
  * Right-side drawer that hosts a layout-driven form (backend JSON → UI).
@@ -19,10 +21,13 @@ export const UiFormDrawer = ({
   className = "my-drawer ui-form-drawer",
   children,
   destroyOnClose = true,
-  okText = "Save",
-  cancelText = "Cancel",
+  okText,
+  cancelText,
   showFooter = true,
 }) => {
+  const { t } = useTranslation();
+  const resolvedOkText = okText ?? t("Modals:SAVE_TITLE");
+  const resolvedCancelText = cancelText ?? t("Modals:CANCEL");
   const drawerTitle =
     title || layout?.title ? (
       <span className="hi-drawer-title">
@@ -33,7 +38,7 @@ export const UiFormDrawer = ({
   return (
     <Drawer
       title={drawerTitle}
-      placement="right"
+      placement={getRtlPlacement("right")}
       width={layout?.width || width}
       className={className}
       visible={visible}
@@ -41,12 +46,12 @@ export const UiFormDrawer = ({
       destroyOnClose={destroyOnClose}
       footer={
         showFooter ? (
-          <div style={{ textAlign: "right" }}>
-            <Button onClick={onClose} style={{ marginRight: 8 }}>
-              {cancelText}
+          <div style={{ textAlign: "end" }}>
+            <Button onClick={onClose} style={{ marginInlineEnd: 8 }}>
+              {resolvedCancelText}
             </Button>
             <Button type="primary" loading={saving} onClick={onSave}>
-              {okText}
+              {resolvedOkText}
             </Button>
           </div>
         ) : null

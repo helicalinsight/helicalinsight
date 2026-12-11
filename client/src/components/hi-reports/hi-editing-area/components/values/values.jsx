@@ -2,6 +2,7 @@
 import { CloseOutlined, FileOutlined, InfoCircleOutlined, LoadingOutlined, SyncOutlined } from "@ant-design/icons";
 import { Button, Card, Checkbox, Collapse, Row, Skeleton, Tooltip, Typography } from 'antd';
 import { useDispatch, useSelector } from 'react-redux';
+import { useTranslation } from 'react-i18next';
 import {
     changeInteractivity,
     setEnableDrillthroughReportLink,
@@ -23,6 +24,7 @@ import { loadChildReport } from "../../../utils/base";
 const { Text } = Typography;
 const { Panel } = Collapse;
 const ValuesComponent = props => {
+    const { t } = useTranslation();
     const dispatch = useDispatch()
 
     let { reportId } = props
@@ -103,12 +105,12 @@ const ValuesComponent = props => {
     let isCombined = combine && selectedType === "GridChart"
     return (
         <div className="values-area" >
-            <Text level={6}>Marks</Text>
+            <Text level={6}>{t("reportTranslation:MARKS")}</Text>
 
             <Collapse defaultActiveKey={[activeMark]} className={isCombined ? "combined-measures" : ""}>
                 {filteredMarksList.map(measure => {
                     let field = fields.find(field => field.id === measure.id)
-                    let display = measure.value === "_all_" ? "All" : measure.value;
+                    let display = measure.value === "_all_" ? t("common:ALL") : measure.value;
                     if (field) {
                         display = getFieldDisplayName(field)
                     }
@@ -122,7 +124,7 @@ const ValuesComponent = props => {
 
             {["GridChart"].includes(selectedType) && <div>
                 <Checkbox onChange={combineCharts} checked={combine}>
-                    <HITooltip title="Make a chart with two axes and use up to two measures.">Combine</HITooltip>
+                    <HITooltip title={t("reportTranslation:COMBINE_TOOLTIP")}>{t("reportTranslation:COMBINE")}</HITooltip>
                 </Checkbox>
             </div>}
             {["Table", "GridChart", "Antcharts", "MapChart", "S2Chart", "Card"].includes(selectedType) && <div className="interactive-area" >
@@ -132,7 +134,7 @@ const ValuesComponent = props => {
                         onChange={enableInteravtivity}
                         data-testid="hr-report-interactivity-btn"
                     >
-                        <HITooltip title="Enable interactivity to let user interact with this report">Interactivity</HITooltip>
+                        <HITooltip title={t("reportTranslation:INTERACTIVITY_TOOLTIP")}>{t("reportTranslation:INTERACTIVITY")}</HITooltip>
                     </Checkbox>
                 </Row>
                 {interactiveMode && <Row>
@@ -142,7 +144,7 @@ const ValuesComponent = props => {
                         data-testid="hr-report-drill-down-btn"
                         onChange={enableDrilldown}
                     >
-                        <HITooltip title="On click of action drilldown into same report"> Drill Down</HITooltip>
+                        <HITooltip title={t("reportTranslation:DRILL_DOWN_TOOLTIP")}> {t("reportTranslation:DRILL_DOWN")}</HITooltip>
                     </Checkbox>
                 </Row>}
                 {interactiveMode && <Row justify={"space-between"}>
@@ -152,18 +154,18 @@ const ValuesComponent = props => {
                         data-testid="hr-report-drill-through-btn"
                         onChange={enableDrillThrough}
                     >
-                        <HITooltip title="On click of action open child report by passing filters">Drill Through</HITooltip>
-                        <HITooltip title="Fields can only be dragged from metadata panel, in drillthrough field."><InfoCircleOutlined
+                        <HITooltip title={t("reportTranslation:DRILL_THROUGH_TOOLTIP")}>{t("reportTranslation:DRILL_THROUGH")}</HITooltip>
+                        <HITooltip title={t("reportTranslation:DRILL_THROUGH_METADATA_HINT")}><InfoCircleOutlined
                             style={{
                                 fontSize: 12,
-                                marginLeft: 4
+                                marginInlineStart: 4
                             }} />
                         </HITooltip>
 
                     </Checkbox>
 
                     {drillThrough ? <Row justify={"end"}>
-                        <Tooltip title="Click to connect and drill through for detailed insights or related data." placement="topRight">
+                        <Tooltip title={t("reportTranslation:DRILL_THROUGH_CONNECT_TOOLTIP")} placement="topRight">
                             <span
                                 className="reports-btn"
                                 data-testid={`drillthrough-reports-btn`}
@@ -173,7 +175,7 @@ const ValuesComponent = props => {
                             </span>
                         </Tooltip>
 
-                        <Tooltip title="Refresh the drill-through report to apply the latest changes. Note: Current configurations will be reset." placement="topRight">
+                        <Tooltip title={t("reportTranslation:DRILL_THROUGH_REFRESH_TOOLTIP")} placement="topRight">
                             <span
                                 data-testid={`drillthrough-reports-refresh-btn`}
                                 onClick={handleRefreshDTData}
@@ -220,13 +222,13 @@ const ValuesComponent = props => {
                                         updateColumn={data => updateColumn({ data, drillThroughId, fltr })}
                                     />
                                 )
-                            }) : <div>Filters are Empty</div>}
+                            }) : <div>{t("reportTranslation:FILTERS_EMPTY")}</div>}
                             <Checkbox
                                 checked={enableDrillthroughReportLink}
                                 data-testid="hr-report-drill-through-enable-report-link"
                                 onChange={handleEnableDTRLink}
                             >
-                                <Tooltip title="Upon enabling report link, context menu will be added in drillthrough action window and 'Drill Through (Default)' option will be added in context menu.">Enable Report Link</Tooltip>
+                                <Tooltip title={t("reportTranslation:ENABLE_REPORT_LINK_TOOLTIP")}>{t("reportTranslation:ENABLE_REPORT_LINK")}</Tooltip>
                             </Checkbox>
                         </Card>
                     )
@@ -234,7 +236,7 @@ const ValuesComponent = props => {
             </Skeleton>
             {selectedType === "GridChart" && checkIfModuleExperimental("dice") && <div className="analytics-area" >
                 <Row style={{ borderTop: "1px solid #ddd" }}>
-                    <div>Analytics</div>
+                    <div>{t("reportTranslation:ANALYTICS")}</div>
                 </Row>
                 {
                     analytics.map(item => {

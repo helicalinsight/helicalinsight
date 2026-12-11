@@ -1,4 +1,7 @@
-import { applyDashboardOnDesigner } from "../../bridges/dashboard/dashboard-bridge";
+import {
+  applyDashboardOnDesigner,
+  withInstantDashboardGridSpacing,
+} from "../../bridges/dashboard/dashboard-bridge";
 import {
   assembleInstantDashboardCreateConfig,
   getGridItemsFiltersSettings,
@@ -17,15 +20,17 @@ export const exploreInstantDashboard = ({
   const items = Array.isArray(dashboardModel?.items) ? dashboardModel.items : [];
   if (!items.length) return false;
 
-  const dashboardConfig = assembleInstantDashboardCreateConfig({
-    dashboardModel,
-    steps,
-    theme: dashboardModel.theme || {},
-    questionsHistory,
-    isStatic: false,
-    reports,
-    activeReport,
-  });
+  const dashboardConfig = withInstantDashboardGridSpacing(
+    assembleInstantDashboardCreateConfig({
+      dashboardModel,
+      steps,
+      theme: dashboardModel.theme || {},
+      questionsHistory,
+      isStatic: false,
+      reports,
+      activeReport,
+    }),
+  );
   const gridItemsFiltersInfo = getGridItemsFiltersSettings(dashboardConfig.gridItemsData, reports);
   const subject = getInstantBIMetadataForReport(activeReport) || {};
   persistConvertDashboardSeed(

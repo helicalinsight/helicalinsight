@@ -8,14 +8,14 @@ const CustomSkeletonLicenseCard = () => {
       <div>
         <Skeleton.Input
           active
-          style={{ minWidth: "50%", height: "10px", marginLeft: "10px" }}
+          style={{ minWidth: "50%", height: "10px", marginInlineStart: "10px" }}
         />
       </div>
       <Divider style={{ margin: 6 }} />
 
       <div style={{ display: "flex", alignItems: "center" }}>
-        <div style={{ flex: 1, marginRight: "20px" }}>
-          <Skeleton.Image style={{ marginLeft: "25px" }} active />
+        <div style={{ flex: 1, marginInlineEnd: "20px" }}>
+          <Skeleton.Image style={{ marginInlineStart: "25px" }} active />
         </div>
         <div style={{ flex: 3 }}>
           <div>
@@ -46,7 +46,7 @@ const CustomSkeletonLicenseCard = () => {
             <Skeleton.Avatar
               shape="square"
               active
-              style={{ width: "60px", height: "20px", marginLeft: "40px" }}
+              style={{ width: "60px", height: "20px", marginInlineStart: "40px" }}
             />
           </div>
         </div>

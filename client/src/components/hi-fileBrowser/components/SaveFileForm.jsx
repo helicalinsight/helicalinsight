@@ -1,11 +1,13 @@
 import React, { useEffect, useRef } from "react";
 import { Typography, Input, Button, Form } from "antd";
 import { useSelector, useDispatch } from "react-redux";
+import { useTranslation } from "react-i18next";
 import { fileBrowserActions } from "../../../redux/actions";
 import { SelectedItemBreadcrumb } from ".";
 const { Title } = Typography;
 
 const SaveFileForm = (props) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const saveForm = useRef(null);
   const selectedFolderRow = useSelector(
@@ -39,17 +41,17 @@ const SaveFileForm = (props) => {
   return (
     <React.Fragment>
       <SelectedItemBreadcrumb pathItem={selectedFolderRow} />
-      <Title level={5}>Save file</Title>
+      <Title level={5}>{t("fileBrowser:SAVE_FILE")}</Title>
       <Form data-testid = "hi-file-browser-saveFileForm" {...layout} onFinish={onFinish}>
-        <Form.Item name="name" label="Name" rules={[{ required: true }]}>
+        <Form.Item name="name" label={t("common:NAME")} rules={[{ required: true, message: t("common:REQUIRED_FIELD") }]}>
           <Input ref={saveForm} />
         </Form.Item>
         <Form.Item>
-          <Button type="primary" htmlType="submit" style={{ marginRight: 8 }}>
-            Save
+          <Button type="primary" htmlType="submit" style={{ marginInlineEnd: 8 }}>
+            {t("common:SAVE")}
           </Button>
           <Button type="danger" htmlType="button" onClick={props.onCancelClick}>
-            Cancel
+            {t("common:CANCEL")}
           </Button>
         </Form.Item>
       </Form>

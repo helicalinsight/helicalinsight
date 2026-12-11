@@ -1,4 +1,5 @@
 import { Button, Drawer } from "antd";
+import { useTranslation } from "react-i18next";
 import {
   buildClipboardPayload,
   buildMetadataClipboardBlock,
@@ -9,6 +10,8 @@ import {
   resolveMetadataRefForPaste,
   unwrapStatePayload,
 } from "../../../common/json-editor";
+import { getRtlPlacement } from "../../../../i18n/direction";
+import i18n from "../../../../i18n";
 
 export {
   copyToClipboard,
@@ -107,6 +110,9 @@ export function ensureShape(d) {
     : [];
 
   return {
+    // Semantic model description (somenlocal menu), separate from domain[].description.
+    description:
+      typeof next.description === "string" ? next.description : "",
     domain,
     cube: cube.length
       ? cube
@@ -156,15 +162,13 @@ export function highlightJSON(text) {
 export const SECTIONS = [
   {
     key: "overview",
-    label: "Overview",
-    description:
-      "Top-level information clients see first - domain, description, and high-level topics.",
+    get label() { return i18n.t("agent:OVERVIEW", "Overview"); },
+    get description() { return i18n.t("agent:TOP_LEVEL_INFO_DESC"); },
   },
   {
     key: "json",
-    label: "Raw JSON",
-    description:
-      "Live preview of the metadata document. Use the top bar to copy it.",
+    get label() { return i18n.t("agent:RAW_JSON"); },
+    get description() { return i18n.t("agent:RAW_JSON_DESC"); },
   },
 ];
 
@@ -225,20 +229,21 @@ export const AddItemDrawer = ({
   width = 600,
   children,
 }) => {
+  const { t, i18n } = useTranslation();
   return (
     <Drawer
       title={<span className="hi-drawer-title">{title}</span>}
-      placement="right"
+      placement={getRtlPlacement("right", i18n.language)}
       onClose={onClose}
       visible={open}
       width={width}
       footer={
         <div style={{ display: "flex", justifyContent: "flex-end" }}>
-          <Button onClick={onClose} style={{ marginRight: 8 }}>
-            Cancel
+          <Button onClick={onClose} style={{ marginInlineEnd: 8 }}>
+            {t("common:CANCEL")}
           </Button>
           <Button type="primary" onClick={onSave}>
-            Save
+            {t("common:SAVE")}
           </Button>
         </div>
       }

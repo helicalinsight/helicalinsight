@@ -1,12 +1,14 @@
 import { CloseOutlined } from "@ant-design/icons";
 import { Drawer } from "antd";
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useDispatch } from "react-redux";
 import { copyToClipboard, JsonEditorPanel } from "../common/json-editor";
 import notify from "../hi-notifications/notify";
 import { parseReportJsonText } from "../hi-reports/utils/hr-json-utils";
 import { getReportForViewer, mergeJSONIntoHCRReport } from "./hcr-json-utils";
 import { hcrActions } from "../../redux/actions";
+import { getRtlPlacement } from "../../i18n/direction";
 
 const EMPTY_JSON = "{\n}\n";
 
@@ -21,6 +23,7 @@ const HCRJsonEditor = (props = {}) => {
     activeReport = {}
   } = props || {}
 
+  const { t, i18n } = useTranslation();
   const dispatch = useDispatch();
   const [jsonText, setJsonText] = useState(EMPTY_JSON);
   const [hasUnsavedJsonChanges, setHasUnsavedJsonChanges] = useState(false);
@@ -48,19 +51,19 @@ const HCRJsonEditor = (props = {}) => {
       notifyFrontend(
         dispatch,
         "success",
-        "Canned Report Spec updated successfully",
+        t("cannedReports:SPEC_UPDATED_SUCCESSFULLY"),
       );
     } catch (error) {
-      notifyFrontend(dispatch, "error", `Invalid SPEC: ${error.message}`);
+      notifyFrontend(dispatch, "error", t("cannedReports:INVALID_SPEC_ERROR", { error: error.message }));
     }
   }
 
   const handleCopyJson = async () => {
     try {
       await copyToClipboard(jsonText);
-      notifyFrontend(dispatch, "success", "Copied JSON to clipboard");
+      notifyFrontend(dispatch, "success", t("cannedReports:COPIED_JSON_TO_CLIPBOARD"));
     } catch {
-      notifyFrontend(dispatch, "error", "Failed to copy JSON");
+      notifyFrontend(dispatch, "error", t("cannedReports:FAILED_TO_COPY_JSON"));
     }
   }
 
@@ -86,8 +89,8 @@ const HCRJsonEditor = (props = {}) => {
 
   return (
     <Drawer
-      title="Canned Report Spec"
-      placement="right"
+      title={t("cannedReports:CANNED_REPORT_SPEC")}
+      placement={getRtlPlacement("right", i18n.language)}
       width="45%"
       visible={visible}
       onClose={onCloseDrawer}
@@ -105,7 +108,7 @@ const HCRJsonEditor = (props = {}) => {
           onSave={handleApplyJson}
           onCopy={handleCopyJson}
           hasUnsavedChanges={hasUnsavedJsonChanges}
-          saveTitle="Apply Changes, Note: Please do not change name of any key, as it may break the report."
+          saveTitle={t("cannedReports:APPLY_SPEC_CHANGES_WARNING")}
         />
       </div>
     </Drawer>

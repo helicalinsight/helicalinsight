@@ -1,4 +1,5 @@
 import { useDispatch, useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import {
   onEdit,
   handleKeyDown,
@@ -16,10 +17,12 @@ import {
 import { handleAddParameters, handleAddDataSource } from "../../hi-sidebar/hi-reportCeSidebar";
 import notify from "../../hi-notifications/notify";
 import "../index.scss";
+import { getRtlPlacement } from "../../../i18n/direction";
 
 const { Text } = Typography;
 
 const Report = () => {
+  const { t, i18n } = useTranslation();
   const dispatch = useDispatch();
   const reportData = useSelector((store) => store.reportCe.reportData);
   const parametersData = useSelector((store) => store.reportCe.parametersData);
@@ -112,7 +115,7 @@ const Report = () => {
     <Card style={{ padding: "8px" }}>
       {parametersData.length === 0 ? (
         <span onClick={() => handleAddParameters("", dispatch, parametersData)}>
-          Add Parameters
+          {t('reportTranslation:ADD_PARAMETERS')}
         </span>
       ) : (
         <>
@@ -129,7 +132,7 @@ const Report = () => {
     <Card style={{ padding: "5px" }}>
       {dataSourceData.length === 0 ? (
         <span onClick={() => handleAddDataSource("", dispatch, dataSourceData)}>
-          Add Datasource
+          {t('reportTranslation:ADD_DATA_SOURCE')}
         </span>
       ) : (
         <Checkbox.Group
@@ -152,7 +155,7 @@ const Report = () => {
   const handleConfigure = (report) => {
     if (editing) {
       Notify.error({
-        message: "Please click on Apply button to save changes.",
+        message: t('reportTranslation:PLEASE_CLICK_APPLY_TO_SAVE'),
         type: "warning",
       });
     } else {
@@ -207,12 +210,12 @@ const Report = () => {
               <Space>
                 <VizDropDown chartMenu={chartMenu} report={report} />
                 <span>
-                  <Tooltip title="Configuration">
+                  <Tooltip title={t('reportTranslation:CONFIGURATION')}>
                     <SettingOutlined onClick={() => handleConfigure(report)} />
                   </Tooltip>
                 </span>
                 <span>
-                  <Tooltip title="Edit">
+                  <Tooltip title={t('common:EDIT')}>
                     <EditOutlined
                       onClick={() => {
                         handleEdit(report, reportData);
@@ -221,7 +224,7 @@ const Report = () => {
                   </Tooltip>
                 </span>
                 <span>
-                  <Tooltip title="Delete">
+                  <Tooltip title={t('common:DELETE')}>
                     <DeleteOutlined onClick={() => handleDelete(report, reportData)} />
                   </Tooltip>
                 </span>
@@ -238,14 +241,14 @@ const Report = () => {
                 <Dropdown
                   overlay={() => paramsMenu(report.id)}
                   trigger={["click"]}
-                  placement="bottomRight"
+                  placement={getRtlPlacement("bottomRight", i18n.language)}
                 >
                   <span className="cursor-pointer">P</span>
                 </Dropdown>
                 <Dropdown
                   overlay={() => dataSourceMenu(report.id)}
                   trigger={["click"]}
-                  placement="bottomRight"
+                  placement={getRtlPlacement("bottomRight", i18n.language)}
                 >
                   <LinkOutlined />
                 </Dropdown>
@@ -253,7 +256,7 @@ const Report = () => {
                 <Dropdown
                   overlay={() => sqlMenu(report.id)}
                   trigger={["click"]}
-                  placement="bottomRight"
+                  placement={getRtlPlacement("bottomRight", i18n.language)}
                 >
                   <Tooltip className="cursor-pointer" title={report.sql.type}>
                     {report.sql.type[0].toUpperCase()}
@@ -265,7 +268,7 @@ const Report = () => {
               <Text ellipsis={true}>
                 <Text className="sql-number number">{report.number}</Text>
                 <span onClick={() => handleConfigure(report)} className="cursor-pointer">
-                  Visualization
+                  {t('reportTranslation:VISUALIZATION')}
                 </span>
               </Text>
             </div>
@@ -275,7 +278,7 @@ const Report = () => {
     ));
   };
 
-  return <>{reportData.length > 0 ? renderReports() : <span>Add Reports</span>}</>;
+  return <>{reportData.length > 0 ? renderReports() : <span>{t('reportTranslation:ADD_REPORTS')}</span>}</>;
 };
 
 export default Report;

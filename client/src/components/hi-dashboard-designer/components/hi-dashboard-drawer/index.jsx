@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Drawer, Space, Button, Tooltip } from "antd";
 import { HIPropertyPane } from "../../../common";
 import { useSelector, useDispatch } from "react-redux";
@@ -23,8 +24,10 @@ import "./index.scss";
 import { appActions } from "../../../../redux/actions";
 import { fallsInBreakpoint, getComponentHeight, getComponentWidth, handleDashboardDesignerKeyPress } from "../../utils/common-functions";
 import notify from "../../../hi-notifications/notify";
+import { getRtlPlacement } from "../../../../i18n/direction";
 
 const HIDashboardDrawer = (designerProps = {}) => {
+  const { t, i18n } = useTranslation();
   const { setRefresh } = designerProps
   // variables
   const applyRef = useRef(null)
@@ -60,7 +63,7 @@ const HIDashboardDrawer = (designerProps = {}) => {
   if(columnsInfos && breakpointsInfos){
     const width = getComponentWidth("hi-dashboard", 217);
     const height = getComponentHeight("hi-dashboard", 210);
-    const heightWidth = `The grid currently has a width of ${width} pixels and a height of ${height} pixels. The asterisk (*) indicates the present screen size.`
+    const heightWidth = t("dashboard:GRID_DIMENSIONS_INFO", { width, height });
     columnsInfos.infos.push(heightWidth);
     breakpointsInfos.infos.push(heightWidth);
   }
@@ -93,11 +96,18 @@ const HIDashboardDrawer = (designerProps = {}) => {
     array: designerSettingsData,
     type: ["parameters"],
   });
+  const screenLabelMap = {
+    lg: { label: t("dashboard:LARGE_SCREENS"), tooltip: t("dashboard:LARGE_SCREENS_TOOLTIP") },
+    md: { label: t("dashboard:MEDIUM_SCREENS"), tooltip: t("dashboard:MEDIUM_SCREENS_TOOLTIP") },
+    sm: { label: t("dashboard:SMALL_SCREENS"), tooltip: t("dashboard:SMALL_SCREENS_TOOLTIP") },
+    xs: { label: t("dashboard:EXTRA_SMALL_SCREENS"), tooltip: t("dashboard:EXTRA_SMALL_SCREENS_TOOLTIP") },
+    xxs: { label: t("dashboard:EXTRA_EXTRA_SMALL_SCREENS"), tooltip: t("dashboard:EXTRA_EXTRA_SMALL_SCREENS_TOOLTIP") },
+  };
   let items = [
     ...breakpointsValues.map((item) => ({
       key: item.key,
-      label: item.name,
-      tooltip: item.tooltip,
+      label: screenLabelMap[item.key]?.label || item.name,
+      tooltip: screenLabelMap[item.key]?.tooltip || item.tooltip,
       value: item?.value ? item.value : 2,
       putAsterisk: fallsInBreakpoint(breakpointsValues, getComponentWidth("hi-dashboard", 217)) === item.key,
       elementType: "InputNumber",
@@ -105,8 +115,8 @@ const HIDashboardDrawer = (designerProps = {}) => {
     })),
     ...colsValues.map((item) => ({
       key: item.key,
-      label: item.name,
-      tooltip: item.tooltip,
+      label: screenLabelMap[item.key]?.label || item.name,
+      tooltip: screenLabelMap[item.key]?.tooltip || item.tooltip,
       value: item?.value ? item.value : 2,
       putAsterisk: fallsInBreakpoint(breakpointsValues, getComponentWidth("hi-dashboard", 217)) === item.key,
       elementType: "InputNumber",
@@ -181,7 +191,7 @@ const HIDashboardDrawer = (designerProps = {}) => {
 
     const codeEditorsCondition = (groupId === "html" || groupId === "css" || groupId === "javascript") && condition
     if (codeEditorsCondition) {
-      notify(dispatch).warning({ message: "You have clicked reset but there might be some residue left. Please consider refreshing the page to ensure that all the changes have been reset properly." })
+      notify(dispatch).warning({ message: t("dashboard:RESET_RESIDUE_WARNING") })
     }
   }
 
@@ -191,8 +201,8 @@ const HIDashboardDrawer = (designerProps = {}) => {
 
   return (
     <Drawer
-      title={<span className="hi-drawer-title">Dashboard Settings</span>}
-      placement={drawerPositions[currentDrawerPosition]}
+      title={<span className="hi-drawer-title">{t("dashboard:DASHBOARD_SETTINGS")}</span>}
+      placement={getRtlPlacement(drawerPositions[currentDrawerPosition], i18n.language)}
       mask
       width={expandDrawer ? "90%" : "35%"}
       className="hi-dashboard-drawer"
@@ -200,7 +210,7 @@ const HIDashboardDrawer = (designerProps = {}) => {
       visible={visible}
       extra={
         <Space>
-          <Tooltip title="Change layout">
+          <Tooltip title={t("dashboard:CHANGE_LAYOUT")}>
             <Button
               icon={<LayoutOutlined />}
               className="hi-icon"
@@ -211,7 +221,7 @@ const HIDashboardDrawer = (designerProps = {}) => {
             />
           </Tooltip>
           {expandDrawer ? (
-            <Tooltip title="Shrink drawer">
+            <Tooltip title={t("dashboard:SHRINK_DRAWER")}>
               <Button
                 icon={<ShrinkOutlined />}
                 className="hi-icon"
@@ -222,7 +232,7 @@ const HIDashboardDrawer = (designerProps = {}) => {
               />
             </Tooltip>
           ) : (
-            <Tooltip title="Expand drawer">
+            <Tooltip title={t("dashboard:EXPAND_DRAWER")}>
               <Button
                 icon={<ArrowsAltOutlined />}
                 className="hi-icon"

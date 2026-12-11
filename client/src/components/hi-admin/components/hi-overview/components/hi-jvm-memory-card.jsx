@@ -1,4 +1,5 @@
 import React, { useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { Row, Col, Card, Progress, Tooltip, Skeleton } from "antd";
 import { useSelector, useDispatch } from "react-redux";
 import { SyncOutlined } from "@ant-design/icons";
@@ -14,6 +15,7 @@ import LoadingBar from "../../../../common/components/hi-loading-bar";
 import CustomSkeletonCard from "../../../../common/custom-icons/CustomSkeletons/CustomSkeletoncard";
 
 const HIJVMMemoryCard = ({ handleAbort, apiRef }) => {
+  const { t } = useTranslation();
   const jvmMemory = useSelector((state) => state.admin?.jvmData);
   const isFetched = useSelector((state) => state.admin?.isFetched?.jvmData);
   const dispatch = useDispatch();
@@ -46,10 +48,10 @@ const HIJVMMemoryCard = ({ handleAbort, apiRef }) => {
 
   const jvmTooltip = (
     <span>
-      Total JVM Memory : {totalMemory} {unit} <br />
-      Free JVM Memory : {freeMemory} {unit} <br />
-      Used JVM Memory : {usedMemory} {unit} <br />
-      Maximum JVM Memory : {maxMemory} {unit}
+      {t("admin:TOTAL_JVM_MEMORY")} : {totalMemory} {unit} <br />
+      {t("admin:FREE_JVM_MEMORY")} : {freeMemory} {unit} <br />
+      {t("admin:USED_JVM_MEMORY")} : {usedMemory} {unit} <br />
+      {t("admin:MAX_JVM_MEMORY")} : {maxMemory} {unit}
     </span>
   );
 
@@ -67,11 +69,11 @@ const HIJVMMemoryCard = ({ handleAbort, apiRef }) => {
         ) : ( 
         <Card
           size="small"
-          title={<div data-testid="hi-jvm-memory-title">JVM Memory</div>}
+          title={<div data-testid="hi-jvm-memory-title">{t("admin:JVM_MEMORY")}</div>}
           className="hi-overview hi-overview-border-box"
           hoverable={isFetched}
           extra={
-            <Tooltip title={<span>Refresh</span>} placement="left">
+            <Tooltip title={<span>{t("common:REFRESH")}</span>} placement="left">
               <SyncOutlined
                 onClick={() => {
                   dispatch(updateIsFetched({ type: "jvmData", value: false }));
@@ -88,7 +90,7 @@ const HIJVMMemoryCard = ({ handleAbort, apiRef }) => {
             </h1>
             <Row className="hi-overview-antdrow" justify="space-between">
               <Col span={16}>
-                <p className="hi-overview-main-heading">Total JVM memory</p>
+                <p className="hi-overview-main-heading">{t("admin:TOTAL_JVM_MEMORY")}</p>
               </Col>
               <Col>
                 <Tooltip placement="bottom" title={jvmTooltip}>

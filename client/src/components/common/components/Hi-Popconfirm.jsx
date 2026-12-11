@@ -1,11 +1,14 @@
-const data = {
-  delete: {
-    title: "Delete",
-    description: "Are you sure you want to delete this item?",
-  },
-};
+import { useTranslation } from "react-i18next";
 
 const PopconfirmBody = ({ intent, description = undefined, width }) => {
+  const { t } = useTranslation();
+  const data = {
+    delete: {
+      title: t("common:DELETE"),
+      description: t("common:CONFIRM_DELETE"),
+    },
+  };
+
   return (
     <div
       style={{

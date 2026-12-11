@@ -166,7 +166,7 @@
       color: #262626;
 
       .ant-typography-edit {
-        margin-left: 4px;
+        margin-inline-start: 4px;
         font-size: 12px;
         color: #8c8c8c;
         &:hover {
@@ -204,7 +204,7 @@
     display: flex !important;
     flex-direction: column !important;
     gap: 4px !important;
-    padding-left: 20px !important;
+    padding-inline-start: 20px !important;
     margin-top: 2px !important;
   }
 
@@ -264,7 +264,7 @@
     display: flex !important;
     flex-direction: column !important;
     gap: 2px !important;
-    padding-left: 20px !important;
+    padding-inline-start: 20px !important;
     padding-top: 2px;
     padding-bottom: 4px;
 
@@ -272,7 +272,8 @@
       font-size: 12px;
       color: #bfbfbf;
       font-style: italic;
-      margin: 2px 0 2px 4px;
+      margin-block: 2px;
+      margin-inline: 4px 0;
     }
   }
 
@@ -296,7 +297,7 @@
     color: #262626;
 
     .ant-typography-edit {
-      margin-left: 4px;
+      margin-inline-start: 4px;
       font-size: 12px;
       color: #8c8c8c;
 
@@ -351,7 +352,7 @@
       display: flex !important;
       flex-direction: column !important;
       gap: 2px !important;
-      padding-left: 20px !important;
+      padding-inline-start: 20px !important;
     }
   }
 
@@ -411,7 +412,7 @@
     justify-content: center;
     width: 22px;
     height: 22px;
-    margin-left: auto;
+    margin-inline-start: auto;
     color: #bfbfbf;
 
     &.active {
@@ -501,7 +502,7 @@
     }
 
     .diagnostic-custom-strategy-edit {
-      margin-left: auto;
+      margin-inline-start: auto;
       color: #8c8c8c;
       cursor: pointer;
     }
@@ -530,7 +531,8 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    padding: 6px 8px 6px 24px;
+    padding-block: 6px;
+    padding-inline: 24px 8px;
     cursor: pointer;
     border: none;
     border-bottom: 1px solid #f0f0f0;
@@ -561,12 +563,13 @@
   }
 
   .diagnostic-use-op-icon {
-    margin-right: 4px;
+    margin-inline-end: 4px;
     color: #722ed1;
   }
 
   .diagnostic-use-inputs {
-    padding: 4px 0 4px 20px;
+    padding-block: 4px;
+    padding-inline: 20px 0;
   }
 
   .diagnostic-input-group-title {

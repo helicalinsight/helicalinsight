@@ -1,0 +1,16 @@
+{
+  "NO_DATA": "暂无可用数据",
+  "SEARCH": "搜索",
+  "RESET": "重置",
+  "FILTER": "筛选器",
+  "SORT_ASC": "点击升序排列",
+  "SORT_DESC": "点击降序排列",
+  "CANCEL_SORT": "点击取消排序",
+  "ROWS_PER_PAGE": "每页行数",
+  "TOTAL_ITEMS": "共 {{total}} 项",
+  "PAGE_INFO": "第 {{range0}}-{{range1}} 项，共 {{total}} 项",
+  "SELECT_ALL": "全选所有数据",
+  "SELECT_INVERT": "反选当前页",
+  "SELECT_NONE": "清空所有选择",
+  "SORT": "排序"
+}

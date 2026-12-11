@@ -12,8 +12,8 @@
     border: none !important;
 
     .ui-form-generator-section__body {
-      padding-left: 0;
-      border-left: none;
+      padding-inline-start: 0;
+      border-inline-start: none;
     }
   }
 
@@ -73,7 +73,7 @@
 }
 
 .instantbi-settings-editor__advanced-toggle {
-  text-align: right;
+  text-align: end;
   margin: 0 0 8px;
 }
 
@@ -115,9 +115,9 @@
   .ui-form-generator-section {
     border: 1px solid #d9d9d9 !important;
     border-radius: 4px;
-    padding-right: 12px;
+    padding-inline-end: 12px;
     padding-bottom: 4px;
-    padding-left: 12px;
+    padding-inline-start: 12px;
   }
 
   .ui-form-generator-section__title {
@@ -313,15 +313,6 @@
   font-size: 13px;
   font-weight: 500;
   line-height: 1.3;
-}
-
-.instantbi-provider-model {
-  width: 100%;
-  text-align: center;
-  font-size: 11px;
-  color: rgba(0, 0, 0, 0.45);
-  line-height: 1.2;
-  margin-top: -4px;
 }
 
 .ellipsis {

@@ -104,7 +104,7 @@
     border-radius: 6px;
     cursor: pointer;
     font-size: 14px;
-    text-align: left;
+    text-align: start;
     width: 100%;
 
     &.active { font-weight: 600; }
@@ -123,7 +123,7 @@
   // }
 
   // .me-nav-count {
-  //   margin-left: auto;
+  //   margin-inline-start: auto;
   //   min-width: 22px;
   //   padding: 2px 7px;
   //   text-align: center;
@@ -332,7 +332,7 @@
     font-size: 12px;
 
     th {
-      text-align: left;
+      text-align: start;
       font-size: 11px;
       padding: 8px 10px;
       background: #f9f9f9;
@@ -543,7 +543,7 @@
     gap: 4px;
   }
 
-  .me-info-ico { margin-left: 4px; font-size: 12px; cursor: pointer; }
+  .me-info-ico { margin-inline-start: 4px; font-size: 12px; cursor: pointer; }
 
   .me-stat-value { font-size: 20px; color: $hi-blue; }
 

@@ -1,4 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
+import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import { Tabs, Typography } from "antd";
 import { ConsoleSqlOutlined, DashboardOutlined, DatabaseOutlined, ExportOutlined, EyeOutlined, HistoryOutlined } from "@ant-design/icons";
@@ -19,7 +21,7 @@ import notify from "../../../hi-notifications/notify";
 import { getInstantBIAgentSubject } from "../../utils/common-utils";
 import { applyInstantDashboardToCanvas, exploreInstantDashboard } from "../../utils/explore-instant-dashboard";
 import { loadInstantBIDataInsight, openThinkReportsAsTabs } from "../../utils/instant-bi-requests";
-import { SLASH_ENVIRONMENT } from "../../slash/slash-mode";
+import { SLASH_ENVIRONMENT, useSlashMode } from "../../slash/slash-mode";
 import { useDashboardView } from "./dashboard-view-coordinator";
 
 const { Text } = Typography;
@@ -47,6 +49,8 @@ const ThinkPlanPanel = ({
   suppressEmbeddedDashboard = false,
   environment = "",
 }) => {
+  const slashMode = useSlashMode();
+  const { t } = useTranslation();
   const streamResponse = useSelector((state) => Boolean(state.app.applicationSettingsData?.streamResponse));
   const reports = useSelector((state) => state.hreport?.present?.reports || []);
   const items = useMemo(() => {
@@ -98,6 +102,7 @@ const ThinkPlanPanel = ({
     && activeDashboardViewId === planMessageId;
   const highlightClearRef = useRef(null);
   const [isLoadingDataInsight, setIsLoadingDataInsight] = useState(false);
+  const [isOpeningReports, setIsOpeningReports] = useState(false);
   const [dataInsightTrail, setDataInsightTrail] = useState([]);
   const [dataInsightContent, setDataInsightContent] = useState(dataInsight || "");
   const dataInsightApiRef = useRef(null);
@@ -120,7 +125,23 @@ const ThinkPlanPanel = ({
   const handleTabChange = (active) => {
     if (active === "dashboardView") {
       if (openReportsInTabs) {
-        openThinkReportsAsTabs({ dispatch, steps: items });
+        if (isOpeningReports) return;
+        // Paint the Slash-window loader first, then open tabs on the next tick
+        // so bridge work cannot block that paint.
+        flushSync(() => {
+          setIsOpeningReports(true);
+        });
+        setTimeout(() => {
+          Promise.resolve(openThinkReportsAsTabs({
+            dispatch,
+            steps: items,
+            chatId: activeReport?.activeChatID || "",
+            planChatSequenceId,
+            agent: getInstantBIAgentSubject(activeReport),
+          }))
+            .catch(() => {})
+            .finally(() => setIsOpeningReports(false));
+        }, 0);
         return;
       }
       // Leave the compact chat unchanged. The bridge draws this dashboard on the designer canvas.
@@ -208,7 +229,7 @@ const ThinkPlanPanel = ({
     if (!reportId || !activeChatID || !planChatSequenceId) {
       Notify?.error?.({
         type: "Frontend",
-        message: "Unable to explain this investigation: chat sequence is missing.",
+        message: t("instantBi:UNABLE_TO_EXPLAIN_INVESTIGATION_MISSING_SEQ"),
       });
       return;
     }
@@ -283,7 +304,7 @@ const ThinkPlanPanel = ({
             active
             lines={activityTrail}
             question={userInput}
-            fallback="Planning supporting questions…"
+            fallback={t("instantBi:PLANNING_SUPPORTING_QUESTIONS")}
             testId="ib-think-plan-work-behind"
           />
         </div>
@@ -293,28 +314,28 @@ const ThinkPlanPanel = ({
 
   return (
     <div className="ib-think-plan" data-testid="ib-think-plan">
-      {canViewDashboard && !isOpenMode ? (
-        <InstantBITooltip title="Explore this dashboard">
+      {canViewDashboard && !isOpenMode && !slashMode ? (
+        <InstantBITooltip title={t("instantBi:EXPLORE_THIS_DASHBOARD")}>
           <button
             type="button"
             className="ib-think-plan__explore-dashboard-fab"
             data-testid="ib-think-plan-explore-dashboard"
             onClick={handleExploreDashboard}
-            aria-label="Explore this dashboard"
+            aria-label={t("instantBi:EXPLORE_THIS_DASHBOARD")}
           >
             <ExportOutlined />
           </button>
         </InstantBITooltip>
       ) : null}
       {(isOpenMode || isEditMode) && !isDashboardViewActive ? (
-        <InstantBITooltip title="Explain">
+        <InstantBITooltip title={t("instantBi:EXPLAIN")}>
           <button
             type="button"
             className="ib-think-plan__data-insight-fab"
             data-testid="ib-think-plan-data-insight-btn"
             onClick={handleDataInsight}
             disabled={isLoadingDataInsight}
-            aria-label="Explain this dashboard"
+            aria-label={t("instantBi:EXPLAIN_THIS_DASHBOARD")}
           >
             <AISparklesIcon />
           </button>
@@ -324,7 +345,7 @@ const ThinkPlanPanel = ({
         <>
           <div className="ib-think-plan__toolbar">
             <div className={`ib-think-plan__toolbar-actions${planView ? " is-open" : ""}`}>
-              <InstantBITooltip title="Preview">
+              <InstantBITooltip title={t("common:PREVIEW")}>
                 <button
                   type="button"
                   className={`ib-think-plan__icon-btn${planView === "preview" ? " is-active" : ""}`}
@@ -337,19 +358,20 @@ const ThinkPlanPanel = ({
               </InstantBITooltip>
 
               {showViewDashboardButton ? (
-                <InstantBITooltip title={openReportsInTabs ? "Open reports in tabs" : "View Dashboard"}>
+                <InstantBITooltip title={openReportsInTabs ? "Open reports in tabs" : t("instantBi:VIEW_DASHBOARD")}>
                   <button
                     type="button"
                     className={`ib-think-plan__icon-btn${planView === "dashboardView" ? " is-active" : ""}`}
                     onClick={() => handleTabChange("dashboardView")}
                     data-testid="ib-think-plan-view-dashboard"
                     aria-pressed={planView === "dashboardView"}
+                    disabled={isOpeningReports}
                   >
                     <DashboardOutlined />
                   </button>
                 </InstantBITooltip>
               ) : null}
-              <InstantBITooltip title="Activity Details">
+              <InstantBITooltip title={t("instantBi:ACTIVITY_DETAILS")}>
                 <button
                   type="button"
                   className={`ib-think-plan__icon-btn${planView === "activity" ? " is-active" : ""}`}
@@ -360,7 +382,7 @@ const ThinkPlanPanel = ({
                   <DatabaseOutlined />
                 </button>
               </InstantBITooltip>
-              <InstantBITooltip title="Dashboard Model">
+              <InstantBITooltip title={t("instantBi:DASHBOARD_MODEL")}>
                 <button
                   type="button"
                   className={`ib-think-plan__icon-btn${planView === "dashboard" ? " is-active" : ""}`}
@@ -372,7 +394,7 @@ const ThinkPlanPanel = ({
                 </button>
               </InstantBITooltip>
               {streamResponse && !isOpenMode && !isEditMode ? (
-                <InstantBITooltip title="Workings">
+                <InstantBITooltip title={t("instantBi:WORKINGS")}>
                   <button
                     type="button"
                     className={`ib-think-plan__icon-btn${planView === "workings" ? " is-active" : ""}`}
@@ -400,23 +422,23 @@ const ThinkPlanPanel = ({
                       <WorkBehindIcon
                         lines={activityTrail}
                         question={userInput}
-                        fallback="No workings recorded for this investigation."
+                        fallback={t("instantBi:NO_WORKINGS_RECORDED_INVESTIGATION")}
                         testId="ib-think-plan-workings-panel"
                       />
                     ) : (
-                      <Text type="secondary">No workings recorded for this investigation.</Text>
+                      <Text type="secondary">{t("instantBi:NO_WORKINGS_RECORDED_INVESTIGATION")}</Text>
                     )}
                   </div>
                 </Tabs.TabPane>
               ) : null}
               <Tabs.TabPane key="dashboard" tab="">
                 <div className="ib-think-plan__inspector" data-testid="ib-think-plan-inspector-dashboard">
-                  <JsonTab value={resolvedDashboardModel} emptyLabel="No dashboard model available." />
+                  <JsonTab value={resolvedDashboardModel} emptyLabel={t("instantBi:NO_DASHBOARD_MODEL_AVAILABLE")} />
                 </div>
               </Tabs.TabPane>
               <Tabs.TabPane key="activity" tab="">
                 <div className="ib-think-plan__inspector" data-testid="ib-think-plan-inspector-activity">
-                  <JsonTab value={resolvedActivityDetails} emptyLabel="No LLM activity details available." />
+                  <JsonTab value={resolvedActivityDetails} emptyLabel={t("instantBi:NO_LLM_ACTIVITY_DETAILS_AVAILABLE")} />
                 </div>
               </Tabs.TabPane>
               {showEmbeddedDashboard ? (
@@ -442,6 +464,14 @@ const ThinkPlanPanel = ({
 
       {!isDashboardViewActive ? (
         <div>
+          {isOpeningReports ? (
+            <div
+              className="ib-data-insight-loading-bar"
+              data-testid="ib-think-open-reports-loading"
+            >
+              <LoadingBar />
+            </div>
+          ) : null}
           {openingInsight ? (
             <div
               className="message-container__bot-markdown-renderer ib-think-plan__intro"
@@ -458,7 +488,7 @@ const ThinkPlanPanel = ({
                 return renderThinkStepCard({ item, stepIndex, onShowQuestion });
               })}
               {!items.length ? (
-                <Text type="secondary">Preparing supporting questions…</Text>
+                <Text type="secondary">{t("instantBi:PREPARING_SUPPORTING_QUESTIONS")}</Text>
               ) : null}
             </div>
 
@@ -488,7 +518,7 @@ const ThinkPlanPanel = ({
                     <ChatTypingText
                       lines={dataInsightTrail}
                       question={userInput}
-                      fallback="Preparing your explanation…"
+                      fallback={t("instantBi:PREPARING_EXPLANATION")}
                       active={isLoadingDataInsight}
                     />
                   </div>

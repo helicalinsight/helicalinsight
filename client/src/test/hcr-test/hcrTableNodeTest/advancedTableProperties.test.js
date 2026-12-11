@@ -261,7 +261,7 @@ describe("AdvancedTableProperties rendering", () => {
   it("displays the selected query and marks the selected fields", async () => {
     renderComponent();
 
-    expect(getSelectByLabel("Query")).toHaveTextContent("q-main");
+    expect(getSelectByLabel("Query")).toHaveTextContent("Main Query");
 
     await openSelect(getSelectByLabel("Select Fields"));
     expect(getVisibleOptionByText("alpha")).toHaveClass(
@@ -277,30 +277,26 @@ describe("AdvancedTableProperties rendering", () => {
     );
   });
 
-  it("lists only queries that have data or fields and excludes the main dataset query", async () => {
+  it("lists queries that have data or fields, including the main dataset query", async () => {
     renderComponent();
 
     await openSelect(getSelectByLabel("Query"));
 
-    expect(getVisibleOptionTexts()).toEqual(["Other Query"]);
+    expect(getVisibleOptionTexts()).toEqual(["Main Query", "Other Query"]);
   });
 
-  it("shows the main dataset message when no other query is selectable", async () => {
+  it("warns when the main dataset query is selected for a table", async () => {
     renderComponent({
-      pane: makePane({
-        dsPaneTypes: [
-          {
-            dataSourcePane: hcrDSQuery,
-            menu: [mainQuery]
-          }
-        ]
-      })
+      nodeConfig: makeNodeConfig({ selectedQueryID: "q-other" })
     });
 
     await openSelect(getSelectByLabel("Query"));
+    await clickVisibleOption("Main Query");
 
     expect(
-      screen.getByText("The query is already selected in the Main Dataset")
+      await screen.findByText(
+        "This Dataset is currently used as main dataset. Please assign a separate dataset for Table."
+      )
     ).toBeInTheDocument();
   });
 
@@ -1184,7 +1180,7 @@ describe("AdvancedTableProperties properties panel", () => {
     expandPanel("Properties");
 
     expect(
-      screen.getByText("2 properties configured (click to edit)")
+      screen.getByText("2 property(ies) configured (click to edit)")
     ).toBeInTheDocument();
   });
 });

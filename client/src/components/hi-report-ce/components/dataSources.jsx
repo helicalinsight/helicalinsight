@@ -1,4 +1,5 @@
 import { useDispatch, useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import { Menu, Dropdown, Input, Space, Tooltip, Typography } from "antd";
 import { onEdit, handleKeyDown, handleBlur, onDelete } from "../utils/reportActions";
 import { EditOutlined, DeleteOutlined, SettingOutlined } from "@ant-design/icons";
@@ -7,10 +8,12 @@ import {
   storeReportCeEditorData,
 } from "../../../redux/actions/reprotce.actions.js";
 import notify from "../../hi-notifications/notify";
+import { getRtlPlacement } from "../../../i18n/direction";
 
 const { Text } = Typography;
 
 const DataSources = () => {
+  const { t, i18n } = useTranslation();
   const dispatch = useDispatch();
   const dataSourceData = useSelector((store) => store.reportCe.dataSourceData);
   const typesDetails = useSelector((store) => store.reportCe.typesDetails);
@@ -30,7 +33,7 @@ const DataSources = () => {
   const handleConfigure = (eachData) => {
     if (editing) {
       Notify.error({
-        message: "Please click on Apply button to save changes.",
+        message: t('reportTranslation:PLEASE_CLICK_APPLY_TO_SAVE'),
         type: "warning",
       });
     } else {
@@ -117,7 +120,7 @@ const DataSources = () => {
                     style={{
                       color: "#fe7a87FF",
                       width: "103px",
-                      marginRight: "5px",
+                      marginInlineEnd: "5px",
                     }}
                   >
                     <Text
@@ -125,7 +128,7 @@ const DataSources = () => {
                         backgroundColor: "#fe7a87",
                         color: "#fff",
                         padding: "5px 5px",
-                        marginRight: "5px",
+                        marginInlineEnd: "5px",
                       }}
                     >
                       {eachData.number}
@@ -135,14 +138,14 @@ const DataSources = () => {
                   <Dropdown
                     overlay={() => menu(eachData.id)}
                     trigger={["click"]}
-                    placement="bottomRight"
+                    placement={getRtlPlacement("bottomRight", i18n.language)}
                   >
                     <Tooltip title={eachData.type.name}>
                       <Text>{eachData.type.name[0]}</Text>
                     </Tooltip>
                   </Dropdown>
                   <span>
-                    <Tooltip title="Edit">
+                    <Tooltip title={t('common:EDIT')}>
                       <SettingOutlined
                         onClick={() => {
                           handleConfigure(eachData);
@@ -151,7 +154,7 @@ const DataSources = () => {
                     </Tooltip>
                   </span>
                   <span>
-                    <Tooltip title="Edit">
+                    <Tooltip title={t('common:EDIT')}>
                       <EditOutlined
                         onClick={() => {
                           handleEdit(eachData, dataSourceData);
@@ -160,7 +163,7 @@ const DataSources = () => {
                     </Tooltip>
                   </span>
                   <span>
-                    <Tooltip title="Delete">
+                    <Tooltip title={t('common:DELETE')}>
                       <DeleteOutlined onClick={() => handleDelete(eachData, dataSourceData)} />
                     </Tooltip>
                   </span>
@@ -170,7 +173,7 @@ const DataSources = () => {
           </Space>
         ))
       ) : (
-        <span>Add DataSources</span>
+        <span>{t('reportTranslation:ADD_DATA_SOURCES')}</span>
       )}
     </>
   );

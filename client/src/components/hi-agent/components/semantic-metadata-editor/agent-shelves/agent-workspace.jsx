@@ -1,4 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { isRtlLanguage, mirrorGridLayoutsForRtl } from "../../../../../i18n/direction";
 import { Row, Empty, Typography } from "antd";
 import { PushpinFilled, PushpinOutlined } from "@ant-design/icons";
 import { Responsive, WidthProvider } from "react-grid-layout";
@@ -95,6 +97,8 @@ export function AgentWorkspace({
   onCopyJson,
   hasUnsavedJsonChanges = false,
 }) {
+  const { t, i18n } = useTranslation();
+  const isRtl = isRtlLanguage(i18n.language);
   const dispatch = useDispatch();
   const { cubeState: scopedCubeState, dispatch: editorDispatch } =
     useCubeEditorBindings();
@@ -257,20 +261,45 @@ export function AgentWorkspace({
   const isPinned = (key) =>
     !activeLayouts.lg.find((item) => item.i === key)?.isResizable;
 
+  const gridContainerRef = useRef(null);
+  const rglRef = useRef(null);
+  const lastContainerWidthRef = useRef(null);
+
+  useEffect(() => {
+    const node = gridContainerRef.current;
+    if (!node || typeof ResizeObserver === "undefined") return undefined;
+    const syncWidth = () => {
+      const nextWidth = node.clientWidth;
+      if (nextWidth > 0 && lastContainerWidthRef.current !== nextWidth) {
+        lastContainerWidthRef.current = nextWidth;
+        rglRef.current?.onWindowResize?.();
+      }
+    };
+    const observer = new ResizeObserver(syncWidth);
+    observer.observe(node);
+    const rafId = window.requestAnimationFrame(syncWidth);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      observer.disconnect();
+    };
+  }, [isRtl, layoutKey]);
+
   return (
-    <Row className="height100percent agent-workspace-row">
+    <Row ref={gridContainerRef} className="height100percent agent-workspace-row">
       <ResponsiveGridLayout
+        ref={rglRef}
         key={layoutKey}
         cols={{ lg: 100, md: 100, sm: 100, xs: 100, xxs: 100 }}
         className="metadata-layout agent-layout layout"
         rowHeight={1}
         isDraggable={false}
         isResizable
+        resizeHandles={isRtl ? ["sw"] : ["se"]}
         measureBeforeMount
         breakpoints={{ lg: 1200, md: 996, sm: 768, xs: 480, xxs: 0 }}
         compactType="vertical"
         margin={[0, 10]}
-        layouts={activeLayouts}
+        layouts={mirrorGridLayoutsForRtl(activeLayouts, 100, isRtl)}
         onLayoutChange={(layout) => {
           if (!savedLayout) setSavedLayout({ prev: undefined, current: layout });
         }}
@@ -280,9 +309,11 @@ export function AgentWorkspace({
             updateAgentGridItemsLayout(
               mapLayouts(layouts, (item) => {
                 const cur = layout.find((u) => u.i === item.i);
-                return cur
-                  ? { ...item, x: cur.x, y: cur.y, h: cur.h, w: cur.w }
-                  : item;
+                if (!cur) return item;
+                const canonicalX = isRtl
+                  ? Math.max(0, Number((100 - (cur.x + cur.w)).toFixed(4)))
+                  : cur.x;
+                return { ...item, x: canonicalX, y: cur.y, h: cur.h, w: cur.w };
               }),
             ),
           );
@@ -351,12 +382,9 @@ export function AgentWorkspace({
                     [TOOL_AGENT_JSON]: !isMetadataLoaded,
                   }}
                   disabledToolTips={{
-                    [TOOL_BUSINESS_VIEW]:
-                      "Connect a metadata file to enable Business View",
-                    [TOOL_DIAGNOSTICS]:
-                      "Connect a metadata file before configuring Diagnostic Capabilities",
-                    [TOOL_AGENT_JSON]:
-                      "Connect a metadata file before opening Spec",
+                    [TOOL_BUSINESS_VIEW]: t("agent:CONNECT_METADATA_BUSINESS_VIEW"),
+                    [TOOL_DIAGNOSTICS]: t("agent:CONNECT_METADATA_DIAGNOSTICS"),
+                    [TOOL_AGENT_JSON]: t("agent:CONNECT_METADATA_MODEL_SPEC"),
                   }}
                 />
               )}
@@ -369,12 +397,11 @@ export function AgentWorkspace({
                     description={
                       <>
                         <Text strong className="agent-workspace-no-metadata-title">
-                          No Model Connected
+                          {t("agent:NO_MODEL_CONNECTED")}
                         </Text>
                         <br />
                         <Text type="secondary" className="agent-workspace-no-metadata-desc">
-                          Please connect a Semantic Model to configure.
-                          Business View, Diagnostic capability, and Model Spec will be available once a Semantic Model is connected.
+                          {t("agent:NO_MODEL_CONNECTED_DESC")}
                         </Text>
                       </>
                     }

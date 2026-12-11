@@ -43,7 +43,7 @@ describe("validateViewName", () => {
   test("returns false and a message if viewName contains invalid characters", () => {
     const result = validateViewName("view1@", tables, activeView, views);
     expect(result.isValid).toBe(false);
-    expect(result.msg).toBe("Please provide valid name for view.");
+    expect(result.msg).toBe("Please provide valid name for view");
   });
 
   test("returns false and a message if viewName already exists as a table name", () => {

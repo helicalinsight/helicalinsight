@@ -1,0 +1,14 @@
+{
+  "CONFIRM_TITLE": "确认",
+  "DELETE_TITLE": "删除确认",
+  "SAVE_TITLE": "保存",
+  "CANCEL": "取消",
+  "OK": "确定",
+  "YES": "是",
+  "NO": "否",
+  "CLOSE": "关闭",
+  "UNSAVED_CHANGES_MESSAGE": "确定要离开吗？未保存的更改可能会丢失。",
+  "DOWNLOADING_TITLE": "正在下载",
+  "PASTE_JSON_TITLE": "粘贴 JSON",
+  "LOAD": "加载"
+}

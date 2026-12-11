@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Button,
   Card,
@@ -52,6 +53,7 @@ import ProviderLogo, {
   setProviderPackages,
 } from "./ProviderLogo";
 import "./instantbi-settings-editor.scss";
+import { getRtlPlacement } from "../../../../../i18n/direction";
 
 const MANIFEST_CONTENT_ID = "Static/instantbi/instantbi-settings.ui";
 const PROVIDER_LAYOUT_FILE = "provider.ui.layout.json";
@@ -185,6 +187,7 @@ const ensureApiKeyEntries = (entries = []) => {
 };
 
 const ParameterKeyInput = ({ value, onChange, ...rest }) => {
+  const { t } = useTranslation();
   const hasStoredKey = Boolean(String(value || "").trim());
   const [draft, setDraft] = useState(
     hasStoredKey ? snakeToTitleLabel(value) : ""
@@ -212,7 +215,7 @@ const ParameterKeyInput = ({ value, onChange, ...rest }) => {
         value={snakeToTitleLabel(value)}
         title={value}
         suffix={
-          <Tooltip title="Edit parameter">
+          <Tooltip title={t("admin:EDIT_PARAMETER")}>
             <EditOutlined
               className="instantbi-settings-editor__param-edit"
               onMouseDown={(event) => event.preventDefault()}
@@ -229,7 +232,7 @@ const ParameterKeyInput = ({ value, onChange, ...rest }) => {
       {...rest}
       autoFocus={hasStoredKey}
       value={draft}
-      placeholder="Key (e.g. Max Tokens)"
+      placeholder={t("admin:KEY_EXAMPLE_PLACEHOLDER")}
       onChange={(event) => setDraft(event.target.value)}
       onBlur={commitDraft}
       onPressEnter={commitDraft}
@@ -399,6 +402,7 @@ const filterAvailableProviderOptions = (
  * Save/load uses InstantBI utility APIs (not Admin file write).
  */
 const InstantBISettingsEditor = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const Notify = notify(dispatch);
 
@@ -457,9 +461,8 @@ const InstantBISettingsEditor = () => {
           showSearch: true,
           optionFilterProp: "label",
           loading: false,
-          placeholder: "Search or type a model",
-          description:
-            "Search the catalog, or type a model name that is not listed. Save stores that name.",
+          placeholder: t("admin:SEARCH_OR_TYPE_MODEL"),
+          description: t("admin:SEARCH_CATALOG_MODEL_DESC"),
         });
       }
       setProviders(providerRows);
@@ -706,15 +709,15 @@ const InstantBISettingsEditor = () => {
       // Once installed (saved), register provider in InstantBI ui layout.
       await persistProviderLayout(values.provider, pkg);
       Notify.success({
-        type: "InstantBI Settings",
-        message: `Provider '${values.provider}' saved`,
+        type: t("admin:INSTANT_BI_SETTINGS"),
+        message: t("admin:PROVIDER_SAVED", { provider: values.provider }),
       });
       closeProviderDrawer();
       setReloadKey((key) => key + 1);
     } catch (err) {
       Notify.error({
-        type: "InstantBI Settings",
-        message: err?.message || "Failed to save provider",
+        type: t("admin:INSTANT_BI_SETTINGS"),
+        message: err?.message || t("admin:FAILED_TO_SAVE_PROVIDER"),
       });
     } finally {
       setSaving(false);
@@ -726,14 +729,14 @@ const InstantBISettingsEditor = () => {
     try {
       await utilityRequest(dispatch, endpoints.defaultProvider, { provider });
       Notify.success({
-        type: "InstantBI Settings",
-        message: `Default provider set to ${provider}`,
+        type: t("admin:INSTANT_BI_SETTINGS"),
+        message: t("admin:DEFAULT_PROVIDER_SET", { provider }),
       });
       setReloadKey((key) => key + 1);
     } catch (err) {
       Notify.error({
-        type: "InstantBI Settings",
-        message: err?.message || "Failed to set default provider",
+        type: t("admin:INSTANT_BI_SETTINGS"),
+        message: err?.message || t("admin:FAILED_TO_SET_DEFAULT_PROVIDER"),
       });
     } finally {
       setSaving(false);
@@ -756,14 +759,14 @@ const InstantBISettingsEditor = () => {
         )
       );
       Notify.success({
-        type: "InstantBI Settings",
-        message: "Developer settings saved",
+        type: t("admin:INSTANT_BI_SETTINGS"),
+        message: t("admin:DEVELOPER_SETTINGS_SAVED"),
       });
       setReloadKey((key) => key + 1);
     } catch (err) {
       Notify.error({
-        type: "InstantBI Settings",
-        message: err?.message || "Failed to save developer settings",
+        type: t("admin:INSTANT_BI_SETTINGS"),
+        message: err?.message || t("admin:FAILED_TO_SAVE_DEVELOPER_SETTINGS"),
       });
     } finally {
       setSaving(false);
@@ -795,11 +798,11 @@ const InstantBISettingsEditor = () => {
         onClick={() => openEditProvider(row)}
       >
         {isDefault ? (
-          <Tooltip title="Default provider">
+          <Tooltip title={t("admin:DEFAULT_PROVIDER")}>
             <CheckCircleFilled className="instantbi-provider-status-icon instantbi-provider-status-icon--default" />
           </Tooltip>
         ) : (
-          <Tooltip title="Set as default">
+          <Tooltip title={t("admin:SET_AS_DEFAULT")}>
             <PlusCircleFilled
               className="instantbi-provider-status-icon instantbi-provider-status-icon--set-default"
               onClick={(event) => {
@@ -813,11 +816,6 @@ const InstantBISettingsEditor = () => {
         <span className="instantbi-provider-title ellipsis" title={title}>
           {title}
         </span>
-        {row.model ? (
-          <span className="instantbi-provider-model ellipsis" title={row.model}>
-            {row.model}
-          </span>
-        ) : null}
       </Card.Grid>
     );
   };
@@ -831,7 +829,7 @@ const InstantBISettingsEditor = () => {
             icon={<SyncOutlined />}
             onClick={() => setReloadKey((key) => key + 1)}
           >
-            Retry
+            {t("common:RETRY")}
           </Button>
         </div>
       </div>
@@ -844,7 +842,7 @@ const InstantBISettingsEditor = () => {
         activeKey={activeTab}
         onChange={setActiveTab}
         tabBarExtraContent={
-          <Tooltip title="Refresh">
+          <Tooltip title={t("common:REFRESH")}>
             <Button
               size="small"
               icon={<SyncOutlined spin={loading} />}
@@ -853,7 +851,7 @@ const InstantBISettingsEditor = () => {
           </Tooltip>
         }
       >
-        <Tabs.TabPane tab="LLM Providers" key="llm">
+        <Tabs.TabPane tab={t("admin:LLM_PROVIDERS")} key="llm">
           <div className="instantbi-settings-editor__panel">
             <div className="instantbi-provider-toolbar">
               {providerSearchOpen ? (
@@ -861,7 +859,7 @@ const InstantBISettingsEditor = () => {
                   allowClear
                   autoFocus
                   size="small"
-                  placeholder="Search by provider or model"
+                  placeholder={t("admin:SEARCH_PROVIDER_OR_MODEL")}
                   value={providerFilter}
                   onChange={(event) => setProviderFilter(event.target.value)}
                   className="instantbi-provider-search"
@@ -871,7 +869,7 @@ const InstantBISettingsEditor = () => {
                 <span className="instantbi-provider-toolbar-spacer" />
               )}
               <Tooltip
-                title={providerSearchOpen ? "Hide search" : "Search providers or models"}
+                title={providerSearchOpen ? t("admin:HIDE_SEARCH") : t("admin:SEARCH_PROVIDERS_OR_MODELS")}
                 placement="bottomRight"
                 mouseEnterDelay={0.3}
                 overlayClassName="instantbi-provider-search-tooltip"
@@ -888,7 +886,7 @@ const InstantBISettingsEditor = () => {
                         return !open;
                       });
                     }}
-                    aria-label="Search providers or models"
+                    aria-label={t("admin:SEARCH_PROVIDERS_OR_MODELS")}
                   />
                 </span>
               </Tooltip>
@@ -907,32 +905,32 @@ const InstantBISettingsEditor = () => {
                       >
                         <span className="instantbi-provider-status-icon instantbi-provider-status-icon--add" />
                         <PlusCircleFilled className="instantbi-provider-add-icon" />
-                        <span className="instantbi-provider-title">Add Provider</span>
+                        <span className="instantbi-provider-title">{t("admin:ADD_PROVIDER")}</span>
                       </Card.Grid>
                     ) : null}
                   </>
                 ) : (
                   <Empty
                     image={Empty.PRESENTED_IMAGE_SIMPLE}
-                    description="No matching providers or models"
+                    description={t("admin:NO_MATCHING_PROVIDERS")}
                     style={{ width: "100%", padding: "24px 0" }}
                   />
                 )
               ) : (
                 <Empty
                   image={Empty.PRESENTED_IMAGE_SIMPLE}
-                  description="No providers configured"
+                  description={t("admin:NO_PROVIDERS_CONFIGURED")}
                   style={{ width: "100%", padding: "24px 0" }}
                 >
                   <Button type="primary" icon={<PlusOutlined />} onClick={openAddProvider}>
-                    Add provider
+                    {t("admin:ADD_PROVIDER")}
                   </Button>
                 </Empty>
               )}
             </Card>
           </div>
         </Tabs.TabPane>
-        <Tabs.TabPane tab="Developer Settings" key="developer">
+        <Tabs.TabPane tab={t("admin:DEVELOPER_SETTINGS")} key="developer">
           <div className="instantbi-settings-editor__panel instantbi-settings-editor__developer">
             {loading ? (
               <Skeleton active paragraph={{ rows: 10 }} />
@@ -960,7 +958,7 @@ const InstantBISettingsEditor = () => {
                     loading={saving}
                     onClick={saveDeveloperSettings}
                   >
-                    Save settings
+                    {t("admin:SAVE_SETTINGS")}
                   </Button>
                 </Space>
               </>
@@ -969,25 +967,27 @@ const InstantBISettingsEditor = () => {
         </Tabs.TabPane>
       </Tabs>
 
-      <Drawer
-        title={editingProvider ? `Edit Provider (${editingProvider})` : "Add Provider"}
+      <Drawer placement={getRtlPlacement("right")}
+        title={editingProvider ? `${t("admin:EDIT_PROVIDER")} (${editingProvider})` : t("admin:ADD_PROVIDER")}
         width={520}
         open={providerDrawerOpen}
         visible={providerDrawerOpen}
         onClose={closeProviderDrawer}
         destroyOnClose
         footer={
-          <Space style={{ float: "right" }}>
-            <Button onClick={closeProviderDrawer}>Cancel</Button>
-            <Button
-              type="primary"
-              icon={<SaveOutlined />}
-              loading={saving}
-              onClick={saveProvider}
-            >
-              Save
-            </Button>
-          </Space>
+          <div style={{ display: "flex", justifyContent: "flex-end" }}>
+            <Space>
+              <Button onClick={closeProviderDrawer}>{t("common:CANCEL")}</Button>
+              <Button
+                type="primary"
+                icon={<SaveOutlined />}
+                loading={saving}
+                onClick={saveProvider}
+              >
+                {t("common:SAVE")}
+              </Button>
+            </Space>
+          </div>
         }
       >
         <Form
@@ -1016,7 +1016,7 @@ const InstantBISettingsEditor = () => {
               }`}
               onClick={() => setProviderAdvancedOpen((open) => !open)}
             >
-              Advanced
+              {t("admin:ADVANCED")}
             </Button>
           </div>
           <UiFormGenerator
@@ -1053,13 +1053,13 @@ const InstantBISettingsEditor = () => {
                       </Form.Item>
                       <Form.Item
                         key={apiKeyField.key}
-                        label="API Key"
+                        label={t("admin:API_KEY")}
                         name={[apiKeyField.name, "value"]}
                         fieldKey={[apiKeyField.fieldKey, "value"]}
                         style={{ marginBottom: 12 }}
                       >
                         <SecretInput
-                          placeholder="API Key"
+                          placeholder={t("admin:API_KEY")}
                           visible={apiKeyVisible}
                           onVisibleChange={setApiKeyVisible}
                         />
@@ -1078,7 +1078,7 @@ const InstantBISettingsEditor = () => {
                       />
                       {advancedFields.length ? (
                         <div className="instantbi-settings-editor__parameters-title">
-                          Parameters
+                          {t("admin:PARAMETERS")}
                         </div>
                       ) : null}
                       {advancedFields.map((field) => (
@@ -1105,7 +1105,7 @@ const InstantBISettingsEditor = () => {
                               fieldKey={[field.fieldKey, "value"]}
                               style={{ marginBottom: 8 }}
                             >
-                              <Input placeholder="Value" />
+                              <Input placeholder={t("common:VALUE")} />
                             </Form.Item>
                           </Col>
                           <Col span={2}>
@@ -1122,7 +1122,7 @@ const InstantBISettingsEditor = () => {
                         icon={<PlusOutlined />}
                         onClick={() => add({ key: "", value: "" })}
                       >
-                        Add more parameters
+                        {t("admin:ADD_MORE_PARAMETERS")}
                       </Button>
                     </div>
                   ) : null}

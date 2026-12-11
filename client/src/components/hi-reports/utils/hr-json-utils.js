@@ -1,5 +1,6 @@
 import { cloneDeep, omit } from "lodash-es";
 import { unwrapStatePayload } from "../../common/json-editor";
+import i18n from "../../../i18n";
 
 // Runtime / session key that must not be overwritten from raw JSON
 export const REPORT_JSON_PROTECTED_KEYS = [
@@ -193,6 +194,24 @@ const findMetadataColumn = (metadata, field = {}) => {
   return column ? { table, column } : null;
 };
 
+const getFieldTableName = (field = {}) => {
+  const columnValue = field.column || field.fullyQualifiedColumn || "";
+  const qualified = typeof columnValue === "string" ? columnValue.trim() : "";
+  if (qualified.includes(".")) {
+    return qualified.split(".")[0];
+  }
+  return String(field.tableName || field.table || "").trim();
+};
+
+const isTableInMetadata = (metadata, tableName) => {
+  if (!tableName) return false;
+  const tables = metadata?.tables || {};
+  if (tables[tableName]) return true;
+  return Object.values(tables).some(
+    (table) => table?.name === tableName || table?.alias === tableName,
+  );
+};
+
 const fieldDatabaseMatchesMetadata = (field, metadata, matched) => {
   const fieldDatabase = String(
     field.databaseName || field.columnDatabase || "",
@@ -219,8 +238,9 @@ export const getReportJsonFetchDecision = (report = {}) => {
     return {
       shouldFetch: false,
       reason: "no-metadata",
-      message: "Metadata not found",
+      message: i18n.t("reportTranslation:METADATA_NOT_FOUND"),
       mismatchedFields: [],
+      restrictedFields: [],
     };
   }
 
@@ -234,19 +254,28 @@ export const getReportJsonFetchDecision = (report = {}) => {
       shouldFetch: false,
       reason: "no-fields",
       message:
-        "JSON applied successfully. Add columns/rows, then Generate to fetch data.",
+        i18n.t("reportTranslation:JSON_APPLIED_GENERATE_DATA"),
       mismatchedFields: [],
+      restrictedFields: [],
     };
   }
 
   const mismatchedFields = [];
+  const restrictedFields = [];
   columnAndRowFields.forEach((field) => {
     if (shouldSkipMetadataMatch(field)) {
       return;
     }
     const matched = findMetadataColumn(report.metadata, field);
     if (!matched) {
-      mismatchedFields.push(getFieldLabel(field));
+      // Metadata is user-scoped under security. A missing table means the
+      // field is not visible to this user, not that the report JSON is broken.
+      const tableName = getFieldTableName(field);
+      if (tableName && !isTableInMetadata(report.metadata, tableName)) {
+        restrictedFields.push(getFieldLabel(field));
+      } else {
+        mismatchedFields.push(getFieldLabel(field));
+      }
       return;
     }
     if (!fieldDatabaseMatchesMetadata(field, report.metadata, matched)) {
@@ -260,6 +289,18 @@ export const getReportJsonFetchDecision = (report = {}) => {
       reason: "metadata-mismatch",
       message: METADATA_MISMATCH_MESSAGE,
       mismatchedFields,
+      restrictedFields: [],
+    };
+  }
+
+  if (restrictedFields.length) {
+    const names = [...new Set(restrictedFields)];
+    return {
+      shouldFetch: false,
+      reason: "restricted-table",
+      message: i18n.t("reportTranslation:TABLE_COLUMN_NOT_AVAILABLE"),
+      mismatchedFields: [],
+      restrictedFields: names,
     };
   }
 
@@ -268,15 +309,19 @@ export const getReportJsonFetchDecision = (report = {}) => {
     reason: "matched",
     message: "",
     mismatchedFields: [],
+    restrictedFields: [],
   };
 };
 
 export const canFetchReportFromJson = (report = {}) =>
   getReportJsonFetchDecision(report).shouldFetch;
 
-export const buildMetadataMismatchReportData = (message = METADATA_MISMATCH_MESSAGE) => ({
+export const buildInvalidReportData = (message = METADATA_MISMATCH_MESSAGE) => ({
   invalid: true,
   message,
   data: [],
   loading: false,
 });
+
+export const buildMetadataMismatchReportData = (message = METADATA_MISMATCH_MESSAGE) =>
+  buildInvalidReportData(message);

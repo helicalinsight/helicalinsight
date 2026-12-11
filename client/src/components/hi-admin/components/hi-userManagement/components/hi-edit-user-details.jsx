@@ -1,4 +1,5 @@
 import { useMemo, useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import {
   Form,
@@ -28,11 +29,13 @@ import { InfoCircleOutlined } from "@ant-design/icons";
 import notify from "../../../../hi-notifications/notify";
 import { fetchRolesData, fetchUsersData } from "../helperMethods";
 import { Typography } from "antd";
+import { getRtlPlacement } from "../../../../../i18n/direction";
 
 const { Paragraph } = Typography;
 const { Link } = Anchor;
 
 const HIEditUserDetails = () => {
+  const { t } = useTranslation();
   const visible = useSelector((state) => state.admin.visibleDrawersUM.editUser);
   const orgData = useSelector((state) => state.admin.orgData);
   const userData = useSelector((state) => state.admin.userData);
@@ -155,7 +158,10 @@ const HIEditUserDetails = () => {
 
   const handleClick = (e, link) => {
     e.preventDefault();
-    document.getElementById(link?.title?.toLowerCase()).scrollIntoView(true);
+    const targetId = link?.href?.replace("/#", "");
+    if (targetId) {
+      document.getElementById(targetId)?.scrollIntoView(true);
+    }
   };
 
   return (
@@ -168,15 +174,10 @@ const HIEditUserDetails = () => {
       }}
       title={
         <span className="hi-drawer-title">
-          Edit
-          {
-            // #4200 fix
-            ` ${activeRecord?.name} ${type.toLowerCase()} `
-          }
-          details
+          {t("admin:EDIT_USER_TYPE_DETAILS", { name: activeRecord?.name, type: type?.toLowerCase() })}
         </span>
       }
-      placement="right"
+      placement={getRtlPlacement("right")}
       width={"60%"}
       className="my-drawer hi-add-user-form hi-um-edit-drawer"
     >
@@ -206,12 +207,12 @@ const HIEditUserDetails = () => {
                   >
                     <Col span={24} />
                     {type === "all" ? (
-                      <Divider orientation="left">User</Divider>
+                      <Divider orientation="left">{t("common:USER")}</Divider>
                     ) : null}
 
                     <Col span={12}>
                       <Form.Item
-                        label="New Password"
+                        label={t("admin:NEW_PASSWORD")}
                         name="password"
                         hasFeedback
                         rules={[
@@ -224,7 +225,7 @@ const HIEditUserDetails = () => {
                                 getFieldValue("password").length <= 60
                               ) {
                                 return Promise.reject(
-                                  new Error("Password at least six characters!")
+                                  new Error(t("admin:PASSWORD_MIN_LENGTH"))
                                 );
                               }
                               if (
@@ -232,9 +233,7 @@ const HIEditUserDetails = () => {
                                 getFieldValue("password").length > 60
                               ) {
                                 return Promise.reject(
-                                  new Error(
-                                    "Password not more than 60 characters"
-                                  )
+                                  new Error(t("admin:PASSWORD_MAX_LENGTH"))
                                 );
                               }
                               // #4190 -end
@@ -249,25 +248,25 @@ const HIEditUserDetails = () => {
                     <Col span={12}>
                       <Form.Item
                         name="email"
-                        label="Email"
+                        label={t("common:EMAIL")}
                         rules={[
                           {
                             required: true,
-                            message: "Please enter a valid email address", // #4191 fix
+                            message: t("admin:VALID_EMAIL_REQUIRED"), // #4191 fix
                           },
                           {
                             type: "email",
-                            message: "Please enter a valid email address", // #4191 fix
+                            message: t("admin:VALID_EMAIL_REQUIRED"), // #4191 fix
                           },
                         ]}
                       >
-                        <Input placeholder="Enter email address" />
+                        <Input placeholder={t("admin:ENTER_EMAIL_PLACEHOLDER")} />
                       </Form.Item>
                     </Col>
 
                     <Col span={12}>
                       <Form.Item
-                        label="Confirm Password"
+                        label={t("admin:CONFIRM_PASSWORD")}
                         name="confirmpassword"
                         dependencies={["password"]}
                         hasFeedback
@@ -279,7 +278,7 @@ const HIEditUserDetails = () => {
                               }
 
                               return Promise.reject(
-                                new Error("Passwords do not match!")
+                                new Error(t("admin:PASSWORDS_DO_NOT_MATCH"))
                               );
                             },
                           }),
@@ -294,7 +293,7 @@ const HIEditUserDetails = () => {
                         name="enabled"
                         valuePropName="checked"
                       >
-                        <Checkbox>Enabled</Checkbox>
+                        <Checkbox>{t("common:ENABLED")}</Checkbox>
                       </Form.Item>
                     </Col>
                     {
@@ -305,14 +304,13 @@ const HIEditUserDetails = () => {
                             className="hi-important-info"
                             type="danger"
                           >
-                            * Mandatory fields
+                            {t("admin:MANDATORY_FIELDS")}
                           </Paragraph>
                           <Paragraph
                             className="hi-important-info"
                             type="danger"
                           >
-                            Note: Please leave password field blank if you do
-                            not want to update
+                            {t("admin:LEAVE_PASSWORD_BLANK_NOTE")}
                           </Paragraph>
                         </Form.Item>
                       </Col>
@@ -324,15 +322,15 @@ const HIEditUserDetails = () => {
                           <Form.Item
                             wrapperCol={organization ? { span: 12 } : null}
                             name="organisation"
-                            label="Organization"
+                            label={t("common:ORGANIZATION")}
                           >
                             <Select
                               disabled={true}
-                              placeholder="--Please select an organization--"
+                              placeholder={t("admin:SELECT_ORGANIZATION_PLACEHOLDER")}
                               allowClear
                             >
                               <Select.Option key={"default_value"} value={-1}>
-                                --Please select an organization--
+                                {t("admin:SELECT_ORGANIZATION_PLACEHOLDER")}
                               </Select.Option>
                               {orgData?.length > 0 &&
                                 orgData?.map((item) => (
@@ -361,7 +359,7 @@ const HIEditUserDetails = () => {
                                   type="primary"
                                   className="hi-um-add-org-button"
                                 >
-                                  Add new Organization
+                                  {t("admin:ADD_NEW_ORGANIZATION")}
                                 </Button>
                               </Form.Item>
                               {visible && <HIAddOrgFormWithDrawer />}
@@ -379,11 +377,11 @@ const HIEditUserDetails = () => {
                 <section id="role">
                   <Row gutter={[8, 8]} className="hi-user-role-container">
                     {type === "all" ? (
-                      <Divider orientation="left">Role</Divider>
+                      <Divider orientation="left">{t("common:ROLE")}</Divider>
                     ) : null}
                     <Col span={23}></Col>
                     <Col span={1}>
-                      <Tooltip placement="left" title="Click on table selections to the left of ID to add a role">
+                      <Tooltip placement="left" title={t("admin:CLICK_TABLE_ADD_ROLE_TOOLTIP")}>
                         <InfoCircleOutlined />
                       </Tooltip>
                     </Col>
@@ -406,11 +404,11 @@ const HIEditUserDetails = () => {
                 <section id="profile">
                   <Row gutter={[8, 8]} className="hi-user-profile-container">
                     {type === "all" ? (
-                      <Divider orientation="left">Profile</Divider>
+                      <Divider orientation="left">{t("admin:PROFILE")}</Divider>
                     ) : null}
                     <Col span={23}>{visible && <HIProfileTable />}</Col>
                     <Col span={1}>
-                      <Tooltip placement='left' title="Click on table selections to the left of S No to add a profile">
+                      <Tooltip placement='left' title={t("admin:CLICK_TABLE_ADD_PROFILE_TOOLTIP")}>
                         <InfoCircleOutlined />
                       </Tooltip>
                     </Col>
@@ -424,7 +422,7 @@ const HIEditUserDetails = () => {
               {type !== "profile" && (
                 <Form.Item>
                   <Button htmlType="submit" type="primary">
-                    Save
+                    {t("common:SAVE")}
                   </Button>
                 </Form.Item>
               )}
@@ -440,19 +438,16 @@ const HIEditUserDetails = () => {
                     onClick={handleClick}
                   >
                     <Link
-                      // href="/#/admin/usermanagement/users/#user"
                       href="/#user"
-                      title="User"
+                      title={t("common:USER")}
                     />
                     <Link
-                      // href="/#/admin/usermanagement/users/#role"
                       href="/#role"
-                      title="Role"
+                      title={t("common:ROLE")}
                     />
                     <Link
                       href="/#profile"
-                      // href="/#/admin/usermanagement/users/#profile"
-                      title="Profile"
+                      title={t("admin:PROFILE")}
                     />
                   </Anchor>
                 </Space>

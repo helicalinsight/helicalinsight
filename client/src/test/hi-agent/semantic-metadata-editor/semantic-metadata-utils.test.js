@@ -25,6 +25,7 @@ describe("semantic-metadata-utils", () => {
   describe("ensureShape", () => {
     it("normalizes null and non-object input to the default shape", () => {
       expect(ensureShape(null)).toEqual({
+        description: "",
         domain: [],
         cube: [{ cubeName: "", dimensions: [], measures: [] }],
         diagnosticCapabilities: [],

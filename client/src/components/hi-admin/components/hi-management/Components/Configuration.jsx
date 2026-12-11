@@ -1,25 +1,27 @@
 import { useState, useEffect, useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import { Card, Row, Col, Table, Button, Drawer, Form, Input } from "antd";
 import { VList } from "virtuallist-antd";
 import { PlusOutlined } from "@ant-design/icons";
-
-const configColumns = [
-  {
-    title: "Key",
-    id: 30,
-    key: "key",
-    dataIndex: "configKey",
-  },
-  {
-    title: "Value",
-    id: 40,
-    key: "value",
-    dataIndex: "configValue",
-  },
-];
+import { getRtlPlacement } from "../../../../../i18n/direction";
 
 const Configuration = () => {
+  const { t } = useTranslation();
+  const configColumns = [
+    {
+      title: t("common:KEY"),
+      id: 30,
+      key: "key",
+      dataIndex: "configKey",
+    },
+    {
+      title: t("common:VALUE"),
+      id: 40,
+      key: "value",
+      dataIndex: "configValue",
+    },
+  ];
   const advancedData = useSelector(
     (store) => store.admin.managementAdvancedData
   );
@@ -73,13 +75,13 @@ const Configuration = () => {
                 icon={<PlusOutlined />}
                 onClick={showDrawer}
               >
-                Add configuration
+                {t("admin:ADD_CONFIGURATION")}
               </Button>
             </Col>
             <Drawer
-              title="Add configuration"
+              title={t("admin:ADD_CONFIGURATION")}
               size="large"
-              placement="right"
+              placement={getRtlPlacement("right")}
               onClose={onClose}
               visible={visible}
             >
@@ -87,30 +89,30 @@ const Configuration = () => {
                 <Row gutter={16}>
                   <Col span={24}>
                     <Form.Item
-                      label="Key"
+                      label={t("common:KEY")}
                       name="key"
                       rules={[
                         {
                           required: true,
-                          message: "Please enter a valid key.",
+                          message: t("admin:ENTER_VALID_KEY"),
                         },
                       ]}
                     >
-                      <Input placeholder="Key" />
+                      <Input placeholder={t("common:KEY")} />
                     </Form.Item>
                   </Col>
                   <Col span={24}>
                     <Form.Item
-                      label="Value"
+                      label={t("common:VALUE")}
                       name="value"
                       rules={[
                         {
                           required: true,
-                          message: "Please enter a valid value.",
+                          message: t("admin:ENTER_VALID_VALUE"),
                         },
                       ]}
                     >
-                      <Input placeholder="Value" />
+                      <Input placeholder={t("common:VALUE")} />
                     </Form.Item>
                   </Col>
                   <Col span={3}>
@@ -119,12 +121,12 @@ const Configuration = () => {
                       htmlType="submit"
                       icon={<PlusOutlined />}
                     >
-                      Add
+                      {t("common:ADD")}
                     </Button>
                   </Col>
                   <Col span={3}>
                     <Button type="danger" onClick={onClose}>
-                      Cancel
+                      {t("common:CANCEL")}
                     </Button>
                   </Col>
                 </Row>
@@ -142,7 +144,7 @@ const Configuration = () => {
             />
           </>
         ) : (
-          <Col data-testid ="hi-advanced-config-text">No configuration to display</Col>
+          <Col data-testid ="hi-advanced-config-text">{t("admin:NO_CONFIG_TO_DISPLAY")}</Col>
         )}
       </Row>
     </Card>

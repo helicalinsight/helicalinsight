@@ -11,7 +11,7 @@
 }
 .hi-overview-border-box {
   .hi-ellipses {
-    margin-left: 5% !important;
+    margin-inline-start: 5% !important;
   }
 }
 
@@ -30,7 +30,8 @@
   .hi-reload-configs {
     .hi-reload-configs-button {
       width: 100%;
-      padding: 4px 0 4px 4px;
+      padding-block: 4px;
+      padding-inline: 4px 0;
       display: flex;
       justify-content: start;
       align-items: center;
@@ -38,7 +39,8 @@
   }
 
   .hi-overview-padding-3 {
-    padding: 5px 5px 5px 10px;
+    padding-block: 5px;
+    padding-inline: 10px 5px;
     margin-bottom: 0px !important;
   }
   .ant-card-body {
@@ -60,7 +62,7 @@
   }
   .hi-overview-border-right {
     border: none;
-    border-right: 1px solid $hi-light-gray;
+    border-inline-end: 1px solid $hi-light-gray;
   }
   .hi-overview-no-border {
     border: none;
@@ -86,7 +88,8 @@
   }
 
   .hi-overview-select {
-    margin: 0 0 3px 3px;
+    margin-block: 0 3px;
+    margin-inline: 3px 0;
   }
 
   .hi-overview-cache {
@@ -114,7 +117,8 @@
     height: 16px;
   }
   .hi-overview-padding-2 {
-    padding: 10px 0 0 6px;
+    padding-block: 10px 0;
+    padding-inline: 6px 0;
     margin-bottom: 0px !important;
   }
 
@@ -140,7 +144,7 @@
     }
     .hi-logger-stats {
       font-weight: 500;
-      padding-right: 10px;
+      padding-inline-end: 10px;
       font-size: 30px;
     }
     .hi-overview-logger {

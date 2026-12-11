@@ -1,3 +1,4 @@
+import i18n from "../../../../../i18n";
 import { CONFIG_TYPES } from "./config-tree-utils";
 import {
   normalizeLayoutEntry,
@@ -230,9 +231,9 @@ export const buildCategorizedFiles = (layout, files = []) => {
     if (uncategorized.length) {
       categories.push({
         key: "other",
-        title: "Other",
+        title: i18n.t("admin:OTHER"),
         icon: "other",
-        description: "Configuration files not assigned to a layout category.",
+        description: i18n.t("admin:UNCATEGORIZED_CONFIG_FILES_DESC"),
         files: uncategorized.map((file) => ({
           ...file,
           title: file.title || file.name,

@@ -5,7 +5,7 @@
 .hr-report-area-open {
   width: 80%;
   height: 100%;
-  float: left;
+  float: inline-start;
 }
 .hr-report-area-open-fullscreen {
   width: 100%;
@@ -13,23 +13,23 @@
 .hr-editing-area-open {
   width: 20%;
   height: 100%;
-  float: left;
+  float: inline-start;
 }
 .hr-taskbar-csv-icon {
   width: 13px;
-  // margin-right: 2px;
+  // margin-inline-end: 2px;
 }
 // .hr-taskbar-csv-icon + span {
-//   margin-left: 4px !important;
+//   margin-inline-start: 4px !important;
 // }
 
 .pivot-icon {
   position: relative;
-  left: -6px;
+  inset-inline-start: -6px;
 }
 .vf-icon-new {
   position: relative;
-  left: 4px;
+  inset-inline-start: 4px;
 }
 
 .hi-preview {

@@ -1,18 +1,20 @@
 import { QuestionCircleOutlined } from "@ant-design/icons";
 import { Drawer, Tooltip } from "antd";
 import React, { useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import { Typography, Collapse } from "antd";
+import { getRtlPlacement } from "../../../i18n/direction";
 
 const { Title, Paragraph, Text } = Typography;
 
-const TabData = () => {
+const TabData = ({ t }) => {
   return (
     <div style={{ padding: "20px" }}>
-      <Title level={3}>Tab Properties</Title>
+      <Title level={3}>{t("dashboard:TAB_PROPERTIES")}</Title>
 
       <Paragraph>
-        <Text strong>You can use the below properties in the js editor.</Text>
+        <Text strong>{t("dashboard:JS_EDITOR_USE_BELOW_PROPERTIES")}</Text>
       </Paragraph>
 
       <Collapse>
@@ -29,13 +31,13 @@ properties.tab.centered = true;`}
   );
 };
 
-const TextData = () => {
+const TextData = ({ t }) => {
   return (
     <div style={{ padding: "20px" }}>
-      <Title level={3}>Text Properties</Title>
+      <Title level={3}>{t("dashboard:TEXT_PROPERTIES")}</Title>
 
       <Paragraph>
-        <Text strong>You can use the below properties in the js editor.</Text>
+        <Text strong>{t("dashboard:JS_EDITOR_USE_BELOW_PROPERTIES")}</Text>
       </Paragraph>
 
       <Collapse>
@@ -62,13 +64,13 @@ properties.text.text = "<p>hello</p>"  // normal heading size`}
   );
 };
 
-const ImageData = () => {
+const ImageData = ({ t }) => {
   return (
     <div style={{ padding: "20px" }}>
-      <Title level={3}>Image Properties</Title>
+      <Title level={3}>{t("dashboard:IMAGE_PROPERTIES")}</Title>
 
       <Paragraph>
-        <Text strong>You can use the below properties in the js editor.</Text>
+        <Text strong>{t("dashboard:JS_EDITOR_USE_BELOW_PROPERTIES")}</Text>
       </Paragraph>
 
       <Collapse>
@@ -84,13 +86,13 @@ properties.image.url="<Image URL>";`}
   );
 };
 
-const DropdownData = () => {
+const DropdownData = ({ t }) => {
   return (
     <div style={{ padding: "20px" }}>
-      <Title level={3}>Access Reprort with Dropdown</Title>
+      <Title level={3}>{t("dashboard:ACCESS_REPORT_WITH_DROPDOWN")}</Title>
 
       <Paragraph>
-        <Text strong> To access the report with js editor</Text>
+        <Text strong> {t("dashboard:TO_ACCESS_REPORT_WITH_JS_EDITOR")}</Text>
       </Paragraph>
 
       <Collapse>
@@ -108,16 +110,15 @@ open_report("1149_Views/000_Save_time_000/Report_Chart.hr");
 
       <Paragraph>
         <Text>
-          • If you need to open the report, just get the location from the
-          tooltip and use it in the on-change event.
+          {t("dashboard:DROPDOWN_HELP_1")}
         </Text>
       </Paragraph>
       <Paragraph>
-        <Text>• By default the report will open in the dashboard.</Text>
+        <Text>{t("dashboard:DROPDOWN_HELP_2")}</Text>
       </Paragraph>
 
       <Paragraph>
-        <Text strong> If you want to open the report in tab component</Text>
+        <Text strong> {t("dashboard:DROPDOWN_HELP_TAB_HEADING")}</Text>
       </Paragraph>
 
       <Collapse>
@@ -140,30 +141,24 @@ open_report("1149_Views/000_Save_time_000/Report_Chart.hr");
 
       <Paragraph>
         <Text>
-          • When configuring the options <Text strong>(opts)</Text>, make sure
-          to include the component ID of the specific tab where you want to add
-          the report. You can find this ID within the Tab component.
+          {t("dashboard:DROPDOWN_HELP_TAB_1")}
         </Text>
       </Paragraph>
 
       <Paragraph>
         <Text>
-          • The variable <Text strong>tabIdx</Text> represents the index of the
-          tab where the report should be added. If the user does not provide
-          this variable then by default, it will be added to the first tab.
+          {t("dashboard:DROPDOWN_HELP_TAB_2")}
         </Text>
       </Paragraph>
 
       <Paragraph>
         <Text>
-          • If you want to add the report in the second tab then you have to
-          give <Text strong>"tabIdx : 1"</Text>, by default it will start from
-          0.
+          {t("dashboard:DROPDOWN_HELP_TAB_3")}
         </Text>
       </Paragraph>
 
       <Paragraph>
-        <Text strong> If you want to add multiple reports into different tabs</Text>
+        <Text strong> {t("dashboard:DROPDOWN_HELP_MULTI_TAB_HEADING")}</Text>
       </Paragraph>
 
       <Collapse>
@@ -194,18 +189,18 @@ open_report("1149_Views/000_Save_time_000/Report_Chart.hr",optionThree);
 
       <Paragraph>
         <Text>
-          • Instead of <Text strong>opts</Text> you can declare it with any name.
+          {t("dashboard:DROPDOWN_HELP_MULTI_TAB_1")}
         </Text>
       </Paragraph>
       
       <Paragraph>
         <Text>
-          • Just make sure to include the <Text strong>component ID</Text> and the <Text strong>declared variable</Text> in the open report function.
+          {t("dashboard:DROPDOWN_HELP_MULTI_TAB_2")}
         </Text>
       </Paragraph>
       
       <Paragraph>
-        <Text strong> If you want to open the report in the custom position</Text>
+        <Text strong> {t("dashboard:DROPDOWN_HELP_CUSTOM_POS_HEADING")}</Text>
       </Paragraph>
 
       <Collapse>
@@ -226,10 +221,10 @@ open_report("1149_Views/000_Save_time_000/Report_Chart.hr");
 
       <Paragraph>
         <Text>
-          <Paragraph><Text strong>• x </Text> represents Grid-Left</Paragraph>
-          <Paragraph><Text strong>• y </Text> represents Grid-Top</Paragraph>
-          <Paragraph><Text strong>• h </Text> represents Grid-Height</Paragraph>
-          <Paragraph><Text strong>• w </Text> represents Grid-Width</Paragraph>
+          <Paragraph><Text strong>• x </Text> {t("dashboard:DROPDOWN_HELP_X")}</Paragraph>
+          <Paragraph><Text strong>• y </Text> {t("dashboard:DROPDOWN_HELP_Y")}</Paragraph>
+          <Paragraph><Text strong>• h </Text> {t("dashboard:DROPDOWN_HELP_H")}</Paragraph>
+          <Paragraph><Text strong>• w </Text> {t("dashboard:DROPDOWN_HELP_W")}</Paragraph>
         </Text>
       </Paragraph>
 
@@ -239,7 +234,7 @@ open_report("1149_Views/000_Save_time_000/Report_Chart.hr");
 
             
       <Paragraph>
-        <Text strong> If you want to open the report in the custom position inside the tab</Text>
+        <Text strong> {t("dashboard:DROPDOWN_HELP_CUSTOM_POS_TAB_HEADING")}</Text>
       </Paragraph>
 
       <Collapse>
@@ -258,27 +253,26 @@ open_report("1149_Views/000_Save_time_000/Report_Chart.hr");
       </Collapse>
 
       <Paragraph>
-        <Text strong>• compId </Text> represents the component id of tab
+        <Text strong>• compId </Text> {t("dashboard:DROPDOWN_HELP_COMP_ID")}
       </Paragraph>
 
       <Paragraph>
-        <Text>• The <Text strong>default position</Text> we will get , if we do not provide the layout in <Text strong> opts</Text></Text>
+        <Text>{t("dashboard:DROPDOWN_HELP_DEFAULT_POS")}</Text>
       </Paragraph>
       
     </div>
   );
 };
 
-const DashboardTabData = () => {
+const DashboardTabData = ({ t }) => {
   return (
     <div style={{ padding: "20px" }}>
-      <Title level={3}>Tab Properties</Title>
+      <Title level={3}>{t("dashboard:TAB_PROPERTIES")}</Title>
 
       <Paragraph>
         <Text>
           {" "}
-          You can use the below <Text strong>properties</Text> in the js editor
-          within in the dashboard.
+          {t("dashboard:JS_EDITOR_DASHBOARD_PROPERTIES_PREFIX")} <Text strong>{t("dashboard:PROPERTIES").toLowerCase()}</Text> {t("dashboard:JS_EDITOR_DASHBOARD_PROPERTIES_SUFFIX")}
         </Text>
       </Paragraph>
 
@@ -297,24 +291,22 @@ properties.tab["<tab-id>"].centered = true;`}
 
       <Paragraph>
         <Text>
-          • You can find the <Text strong>tab-id</Text> within the Tab
-          component.
+          • {t("dashboard:FIND_TAB_ID_HINT")}
         </Text>
       </Paragraph>
     </div>
   );
 };
 
-const DashboardTextData = () => {
+const DashboardTextData = ({ t }) => {
   return (
     <div style={{ padding: "20px" }}>
-      <Title level={3}>Text Properties</Title>
+      <Title level={3}>{t("dashboard:TEXT_PROPERTIES")}</Title>
 
       <Paragraph>
         <Text>
           {" "}
-          You can use the below <Text strong>properties</Text> in the js editor
-          within in the dashboard.
+          {t("dashboard:JS_EDITOR_DASHBOARD_PROPERTIES_PREFIX")} <Text strong>{t("dashboard:PROPERTIES").toLowerCase()}</Text> {t("dashboard:JS_EDITOR_DASHBOARD_PROPERTIES_SUFFIX")}
         </Text>
       </Paragraph>
 
@@ -343,24 +335,22 @@ properties.text["<text-id>"].text = "<p>hello</p>"  // normal heading size`}
 
       <Paragraph>
         <Text>
-          • You can find the <Text strong>text-id</Text> within the Text
-          component.
+          • {t("dashboard:FIND_TEXT_ID_HINT")}
         </Text>
       </Paragraph>
     </div>
   );
 };
 
-const DashboardImageData = () => {
+const DashboardImageData = ({ t }) => {
   return (
     <div style={{ padding: "20px" }}>
-      <Title level={3}>Image Properties</Title>
+      <Title level={3}>{t("dashboard:IMAGE_PROPERTIES")}</Title>
 
       <Paragraph>
         <Text>
           {" "}
-          You can use the below <Text strong>properties</Text> in the js editor
-          within in the dashboard.
+          {t("dashboard:JS_EDITOR_DASHBOARD_PROPERTIES_PREFIX")} <Text strong>{t("dashboard:PROPERTIES").toLowerCase()}</Text> {t("dashboard:JS_EDITOR_DASHBOARD_PROPERTIES_SUFFIX")}
         </Text>
       </Paragraph>
 
@@ -378,8 +368,7 @@ properties.image["<image-id>"].url="<Image URL>";`}
 
       <Paragraph>
         <Text>
-          • You can find the <Text strong>image-id</Text> within the Image
-          component.
+          • {t("dashboard:FIND_IMAGE_ID_HINT")}
         </Text>
       </Paragraph>
     </div>
@@ -387,6 +376,7 @@ properties.image["<image-id>"].url="<Image URL>";`}
 };
 
 const JsDrawer = ({ compType, isDashboard }) => {
+  const { t } = useTranslation();
   const [visible, setVisible] = useState(false);
 
   const showDrawer = () => {
@@ -401,34 +391,34 @@ const JsDrawer = ({ compType, isDashboard }) => {
   if (isDashboard) {
     dashboardContent = (
       <div>
-        <DashboardTabData />
-        <DashboardTextData />
-        <DashboardImageData />
+        <DashboardTabData t={t} />
+        <DashboardTextData t={t} />
+        <DashboardImageData t={t} />
       </div>
     );
   } else {
     dashboardContent = (
       <>
-        {compType === "tab" && <TabData />}
-        {compType === "text" && <TextData />}
-        {compType === "image" && <ImageData />}
-        {compType === "select-dropdown" && <DropdownData />}
+        {compType === "tab" && <TabData t={t} />}
+        {compType === "text" && <TextData t={t} />}
+        {compType === "image" && <ImageData t={t} />}
+        {compType === "select-dropdown" && <DropdownData t={t} />}
       </>
     );
   }
 
   return (
     <>
-      <Tooltip title="Please click here for information">
+      <Tooltip title={t("dashboard:JS_DRAWER_INFO_TOOLTIP")}>
         <QuestionCircleOutlined
-          style={{ marginLeft: "5px", fontSize: "10px" }}
+          style={{ marginInlineStart: "5px", fontSize: "10px" }}
           onClick={showDrawer}
         />
       </Tooltip>
 
       <Drawer
-        title={"JS Editor"}
-        placement="right"
+        title={t("dashboard:JS_EDITOR")}
+        placement={getRtlPlacement("right")}
         onClose={onClose}
         visible={visible}
         width={"60%"}

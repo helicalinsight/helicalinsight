@@ -1,0 +1,16 @@
+{
+  "NO_DATA": "No data available",
+  "SEARCH": "Search",
+  "RESET": "Reset",
+  "FILTER": "Filter",
+  "SORT_ASC": "Click to sort ascending",
+  "SORT_DESC": "Click to sort descending",
+  "CANCEL_SORT": "Click to cancel sorting",
+  "ROWS_PER_PAGE": "Rows per page",
+  "TOTAL_ITEMS": "Total {{total}} items",
+  "PAGE_INFO": "{{range0}}-{{range1}} of {{total}} items",
+  "SELECT_ALL": "Select all data",
+  "SELECT_INVERT": "Invert current page",
+  "SELECT_NONE": "Clear all data",
+  "SORT": "Sort"
+}

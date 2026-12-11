@@ -1,6 +1,9 @@
 import * as React from "react";
+import { useTranslation } from "react-i18next";
 
-const ViewPlaceholderSVG = (props) => (
+const ViewPlaceholderSVG = (props) => {
+    const { t } = useTranslation();
+    return (
     <svg
         role="img"
         width={700}
@@ -10,7 +13,7 @@ const ViewPlaceholderSVG = (props) => (
         preserveAspectRatio="none"
         {...props}
     >
-        <title id="loading-aria">{"Loading..."}</title>
+        <title id="loading-aria">{t("common:LOADING")}</title>
         <rect
             x={0}
             y={0}
@@ -77,8 +80,7 @@ const ViewPlaceholderSVG = (props) => (
             </linearGradient>
         </defs>
     </svg>
-
-
-);
+    );
+};
 
 export default ViewPlaceholderSVG;

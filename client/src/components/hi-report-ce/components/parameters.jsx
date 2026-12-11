@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import { Menu, Card, Dropdown, Input, Space, Tooltip, Typography, Checkbox } from "antd";
 import { handleAddParameters, handleAddDataSource } from "../../hi-sidebar/hi-reportCeSidebar";
 import notify from "../../hi-notifications/notify";
@@ -24,6 +25,7 @@ import {
   storeReportCeEditorData,
 } from "../../../redux/actions/reprotce.actions.js";
 import "../index.scss";
+import { getRtlPlacement } from "../../../i18n/direction";
 
 const { Text } = Typography;
 
@@ -58,6 +60,7 @@ const DataSourceDropdown = ({ dataSourceMenu, id }) => {
 };
 
 const Parameters = () => {
+  const { t, i18n } = useTranslation();
   const dispatch = useDispatch();
   const parametersData = useSelector((store) => store.reportCe.parametersData);
   const dataSourceData = useSelector((store) => store.reportCe.dataSourceData);
@@ -85,7 +88,7 @@ const Parameters = () => {
 
   const SqlDropdown = ({ sqlMenu, param }) => {
     return (
-      <Dropdown overlay={() => sqlMenu(param.id)} trigger={["click"]} placement="bottomRight">
+      <Dropdown overlay={() => sqlMenu(param.id)} trigger={["click"]} placement={getRtlPlacement("bottomRight", i18n.language)}>
         <Tooltip title={param.sql.type}>
           <span className="cursor-pointer">{param.sql.type[0].toUpperCase()}</span>
         </Tooltip>
@@ -118,7 +121,7 @@ const Parameters = () => {
     return (
       <Card style={{ padding: "5px" }}>
         <Space>
-          Quotes
+          {t('reportTranslation:QUOTES')}
           <Input size="small" style={{ width: "30px" }} />
           <Input size="small" style={{ width: "30px" }} />
         </Space>
@@ -146,7 +149,7 @@ const Parameters = () => {
               handleAddParameters("", dispatch, parametersData);
             }}
           >
-            Add Parameters
+            {t('reportTranslation:ADD_PARAMETERS')}
           </span>
         ) : (
           <Checkbox.Group
@@ -179,7 +182,7 @@ const Parameters = () => {
       return (
         <Menu>
           <Menu.Item onClick={() => handleAddDataSource("", dispatch, dataSourceData)}>
-            Add Datasource
+            {t('reportTranslation:ADD_DATA_SOURCE')}
           </Menu.Item>
         </Menu>
       );
@@ -216,7 +219,7 @@ const Parameters = () => {
   const handleConfigure = (param) => {
     if (editing) {
       Notify.error({
-        message: "Please click on Apply button to save changes.",
+        message: t('reportTranslation:PLEASE_CLICK_APPLY_TO_SAVE'),
         type: "warning",
       });
     } else {
@@ -263,7 +266,7 @@ const Parameters = () => {
                   <Dropdown
                     overlay={() => menu(param.id)}
                     trigger={["click"]}
-                    placement="bottomRight"
+                    placement={getRtlPlacement("bottomRight", i18n.language)}
                   >
                     <Tooltip className="cursor-pointer" title={param.type}>
                       {param.type[0]}
@@ -271,12 +274,12 @@ const Parameters = () => {
                   </Dropdown>
                 </span>
                 <span>
-                  <Tooltip title="Configuration">
+                  <Tooltip title={t('reportTranslation:CONFIGURATION')}>
                     <SettingOutlined onClick={() => handleConfigure(param)} />
                   </Tooltip>
                 </span>
                 <span>
-                  <Tooltip title="Edit">
+                  <Tooltip title={t('common:EDIT')}>
                     <EditOutlined
                       onClick={() => {
                         handleEdit(param, parametersData);
@@ -285,7 +288,7 @@ const Parameters = () => {
                   </Tooltip>
                 </span>
                 <span>
-                  <Tooltip title="Delete">
+                  <Tooltip title={t('common:DELETE')}>
                     <DeleteOutlined onClick={() => handleDelete(param, parametersData)} />
                   </Tooltip>
                 </span>
@@ -313,7 +316,7 @@ const Parameters = () => {
       {parametersData.length > 0 ? (
         renderParametrs()
       ) : (
-        <span className="cursor-pointer">Add Parameters</span>
+        <span className="cursor-pointer">{t('reportTranslation:ADD_PARAMETERS')}</span>
       )}
     </>
   );

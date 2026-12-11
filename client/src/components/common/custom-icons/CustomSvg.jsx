@@ -3888,7 +3888,7 @@ export const GoogleSpreadsheet = () => (
 export const HcrImageSvg = () => (
   <svg
     className={`icon`}
-    style={{ width: "0.8em", height: "0.8em", verticalAlign: "middle", fill: "currentColor", marginRight: 8 }}
+    style={{ width: "0.8em", height: "0.8em", verticalAlign: "middle", fill: "currentColor", marginInlineEnd: 8 }}
     viewBox="0 0 1024 1024"
     version="1.1"
     xmlns="http://www.w3.org/2000/svg"

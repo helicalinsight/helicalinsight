@@ -1,5 +1,6 @@
 import { MessageOutlined,ThunderboltOutlined } from '@ant-design/icons';
 import { Skeleton } from 'antd';
+import { useTranslation } from 'react-i18next';
 import LoadingBar from '../../../common/components/hi-loading-bar';
 import './chat-suggestions.scss';
 
@@ -11,12 +12,13 @@ const ChatSuggestions = ({
     botStatus = false,
     onAbortRecommendations = () => { },
 }) => {
+    const { t } = useTranslation();
     let suggestions = recommendations?.slice(0, 3) ?? [];
     return (
         <div className="chat-suggestions">
             <div className="chat-suggestions__header">
                 <span className="chat-suggestions__icon"><ThunderboltOutlined style={{color:"#6b7280"}}/></span>
-                <span className="chat-suggestions__label">Suggested</span>
+                <span className="chat-suggestions__label">{t("instantBi:SUGGESTED")}</span>
             </div>
 
             {loadingRecommendation ? (

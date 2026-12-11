@@ -1,0 +1,14 @@
+{
+  "CONFIRM_TITLE": "Confirmar",
+  "DELETE_TITLE": "Confirmación de eliminación",
+  "SAVE_TITLE": "Guardar",
+  "CANCEL": "Cancelar",
+  "OK": "Aceptar",
+  "YES": "Sí",
+  "NO": "No",
+  "CLOSE": "Cerrar",
+  "UNSAVED_CHANGES_MESSAGE": "¿Está seguro de que desea salir? Los cambios sin guardar pueden perderse.",
+  "DOWNLOADING_TITLE": "Descargando",
+  "PASTE_JSON_TITLE": "Pegar JSON",
+  "LOAD": "Cargar"
+}

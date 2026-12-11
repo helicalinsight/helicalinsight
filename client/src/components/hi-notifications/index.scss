@@ -72,15 +72,15 @@
     text-align: center;
   }
   .green-border-left {
-    border-left: 3px solid $hi-green;
+    border-inline-start: 3px solid $hi-green;
   }
   .red-border-left {
-    border-left: 3px solid $hi-red;
+    border-inline-start: 3px solid $hi-red;
   }
   .yellow-border-left {
-    border-left: 3px solid $hi-yellow;
+    border-inline-start: 3px solid $hi-yellow;
   }
   .blue-border-left {
-    border-left: 3px solid $hi-blue;
+    border-inline-start: 3px solid $hi-blue;
   }
 }

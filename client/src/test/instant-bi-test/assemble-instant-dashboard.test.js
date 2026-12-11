@@ -204,4 +204,130 @@ describe("assembleInstantDashboardConfig", () => {
     expect(gridItem.compType).toBe("dashboard-create-component");
     expect(gridItem.reportInfo.file.report_model).toEqual(reportModel);
   });
+
+  describe("shared dashboard date filters", () => {
+    const dateFilter = (alias, overrides = {}) => ({
+      column: {
+        id: "23779",
+        name: "sampletraveldata.public.travel_details.travel_date",
+      },
+      alias,
+      label: alias,
+      condition: "IS_BETWEEN",
+      values: ["year", "year"],
+      encloseInQuotes: false,
+      isRelative: true,
+      ...overrides,
+    });
+
+    const buildDashboard = () => {
+      const sourceModel = {
+        data_model: {
+          filters: [dateFilter("Year")],
+          customFilterExpression: " ${0} ",
+        },
+      };
+      const plainModel = {
+        data_model: {
+          filters: [dateFilter("travel_date")],
+          customFilterExpression: " ${0} ",
+        },
+      };
+      const yoyModel = {
+        data_model: {
+          filters: [
+            dateFilter("travel_date", { condition: "IS_ONE_OF", values: ["year", "year-1"] }),
+            dateFilter("travel_date", {
+              condition: "IS_BETWEEN",
+              values: ["DATE_TRUNC('YEAR', CURRENT_DATE)", "DATE_TRUNC('YEAR', CURRENT_DATE)"],
+              isRelative: false,
+              isCustomValue: true,
+            }),
+          ],
+          customFilterExpression: " ${0} OR ${1} ",
+        },
+      };
+      return {
+        items: [
+          {
+            component_id: "filter-a",
+            itemId: "2-2",
+            kind: "instant.filter",
+            title: "Year",
+            column: "travel_date",
+            table: "travel_details",
+            sourceItemId: "tile-source",
+            alias: "Year",
+            label: "Year",
+            layout: { x: 0, y: 0, w: 3, h: 1 },
+          },
+          {
+            // Duplicate of the same column; must not draw a second filter tile.
+            component_id: "filter-b",
+            itemId: "2-3",
+            kind: "instant.filter",
+            title: "Year",
+            column: "travel_details.travel_date",
+            sourceItemId: "tile-source",
+            alias: "Year",
+            label: "Year",
+            layout: { x: 3, y: 0, w: 3, h: 1 },
+          },
+          {
+            component_id: "tile-source",
+            itemId: "2-2",
+            kind: "instant",
+            title: "Source",
+            report_model: sourceModel,
+          },
+          {
+            component_id: "tile-plain",
+            itemId: "2-3",
+            kind: "instant",
+            title: "Plain",
+            report_model: plainModel,
+          },
+          {
+            component_id: "tile-yoy",
+            itemId: "2-1",
+            kind: "instant",
+            title: "YoY",
+            report_model: yoyModel,
+          },
+        ],
+      };
+    };
+
+    test("dedupes duplicate dashboard filters and binds plain tiles", () => {
+      const config = assembleInstantDashboardCreateConfig({
+        dashboardModel: buildDashboard(),
+        steps: [],
+      });
+
+      const filterComponents = config.gridItemsData.filter(
+        (item) => item.compType === "filter-component"
+      );
+      expect(filterComponents).toHaveLength(1);
+      expect(filterComponents[0].parameter.dashboardFilter).toMatchObject({
+        columnName: "Year",
+      });
+      expect(filterComponents[0].listeners).toEqual(["Year"]);
+
+      const tile = (componentId) =>
+        config.gridItemsData.find(
+          (item) => item.reportInfo?.component_id === componentId
+        );
+
+      expect(tile("tile-source").reportInfo.sharedFilter).toEqual({
+        column: "travel_date",
+        name: "Year",
+      });
+      expect(tile("tile-plain").reportInfo.sharedFilter).toEqual({
+        column: "travel_date",
+        name: "Year",
+      });
+      // A YoY tile keeps its own pair of clauses; it must not be overwritten.
+      expect(tile("tile-yoy").reportInfo.sharedFilter).toBeUndefined();
+    });
+  });
 });

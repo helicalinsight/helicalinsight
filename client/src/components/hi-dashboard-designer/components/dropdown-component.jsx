@@ -1,5 +1,6 @@
 import { Select } from "antd";
 import React, { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { errorHandlingLiquidJs } from "../../hi-reports/hi-editing-area/components/editor/css-editor";
 import { getGlobalVariables } from "../../../utils/utilities";
 import { getDashboardVariableScope } from "../utils/common-functions";
@@ -69,6 +70,7 @@ const getDropdownOptions = (dropdownValues) => {
 };
 
 const DropdownComponent = ({ editValues, gridItem }) => {
+  const { t } = useTranslation();
   const gridItemsData = useSelector(
     (state) => state.designer.present.gridItemsData
   );
@@ -103,9 +105,9 @@ const DropdownComponent = ({ editValues, gridItem }) => {
 
   return (
     <Select
-      style={{ marginLeft: "20px", width: "93%" }}
+      style={{ marginInlineStart: "20px", width: "93%" }}
       showSearch
-      placeholder="Select"
+      placeholder={t("dashboard:SELECT")}
       optionFilterProp="children"
       onChange={handleChange}
       filterOption={(input, option) =>

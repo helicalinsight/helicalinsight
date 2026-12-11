@@ -1,9 +1,11 @@
 import { Collapse, Input } from 'antd'
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useDispatch } from 'react-redux'
 import notify from '../../../../hi-notifications/notify'
 
 const OutlineDSFieldProperties = (props = {}) => {
+    const { t } = useTranslation();
     const {
         EditorPanels,
         outlineDsSelectedField,
@@ -41,7 +43,7 @@ const OutlineDSFieldProperties = (props = {}) => {
         }
         if (isBlank(value)) {
             notify(dispatch).warning({
-                message: "Field name cannot be empty",
+                message: t("cannedReports:FIELD_NAME_CANNOT_BE_EMPTY"),
                 type: "Front End",
             });
             return;
@@ -51,7 +53,7 @@ const OutlineDSFieldProperties = (props = {}) => {
                 update()
             } else {
                 notify(dispatch).warning({
-                    message: "Field name already exists",
+                    message: t("cannedReports:FIELD_NAME_ALREADY_EXISTS"),
                     type: "Front End",
                 });
             }
@@ -74,13 +76,13 @@ const OutlineDSFieldProperties = (props = {}) => {
             className="node-property-collapse"
         >
             <Collapse.Panel
-                header={<span className="node-property-title">Field</span>}
+                header={<span className="node-property-title">{t("cannedReports:FIELD")}</span>}
                 key={"field"}
                 data-testid="hcr-outline-ds-node-field-collapse"
             >
                 <div className="property-group-wrapper" >
                     <div>
-                        <div className="property-label" >Name</div>
+                        <div className="property-label" >{t("common:NAME")}</div>
                         <Input
                             value={name}
                             onChange={(e) => {

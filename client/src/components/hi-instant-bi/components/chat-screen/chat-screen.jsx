@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import { v4 as uuidv4 } from "uuid";
 import { patchIBChatMessage, removeIBChatMessage, updateBIBotStatus, updateIBActivePreview, updateIBChatMessageList, updateIBPreviewData } from '../../../../redux/actions/instant-bi.actions';
@@ -14,6 +15,7 @@ import MessageList from './message-list';
 import { thinkStepSequenceId } from './think-plan-helpers';
 
 const InstantBIChatScreen = (props = {}) => {
+    const { t } = useTranslation();
     const {
         metadata,
         isMetadataPresent,
@@ -245,7 +247,7 @@ const InstantBIChatScreen = (props = {}) => {
             ...item,
             vizLoading: true,
             vizError: '',
-            vizActivityTrail: ['Preparing visualization from report model…'],
+            vizActivityTrail: [t("instantBi:PREPARING_VIZ_FROM_REPORT_MODEL")],
         }));
 
         try {
@@ -261,8 +263,8 @@ const InstantBIChatScreen = (props = {}) => {
                 patchThinkQuestionHistory(planMessageId, questionIndex, (item) => ({
                     ...item,
                     vizLoading: false,
-                    vizError: res?.botMessage || 'Unable to load visualization.',
-                    vizActivityTrail: ['Visualization failed.'],
+                    vizError: res?.botMessage || t("instantBi:UNABLE_TO_LOAD_VISUALIZATION"),
+                    vizActivityTrail: [t("instantBi:VISUALIZATION_FAILED")],
                 }));
                 return;
             }
@@ -276,15 +278,15 @@ const InstantBIChatScreen = (props = {}) => {
                 data: res.data,
                 vf: res.vf,
                 vizDetails: res.fullChatResponse?.viz || {},
-                vizActivityTrail: ['Visualization ready.'],
+                vizActivityTrail: [t("instantBi:VISUALIZATION_READY")],
                 chat_seq_id: showSeqId,
             }));
         } catch (error) {
             patchThinkQuestionHistory(planMessageId, questionIndex, (item) => ({
                 ...item,
                 vizLoading: false,
-                vizError: error?.message || 'Unable to load visualization.',
-                vizActivityTrail: ['Visualization failed.'],
+                vizError: error?.message || t("instantBi:UNABLE_TO_LOAD_VISUALIZATION"),
+                vizActivityTrail: [t("instantBi:VISUALIZATION_FAILED")],
             }));
         }
     }
@@ -479,7 +481,7 @@ const InstantBIChatScreen = (props = {}) => {
                             messages={messageList}
                             onSend={handleSendMessage}
                             botStatus={botStatus}
-                            botMessage={activeReport?.botMessage || (chatMode === "think" ? "Thinking through your question" : chatMode === "auto" ? "Analyzing your question" : "Bot is Typing")}
+                            botMessage={activeReport?.botMessage || (chatMode === "think" ? t("instantBi:THINKING_THROUGH_QUESTION") : chatMode === "auto" ? t("instantBi:ANALYZING_QUESTION") : t("instantBi:BOT_IS_TYPING"))}
                             activeReport={activeReport}
                             metadataLoading={loading}
                             chatMode={chatMode}
@@ -506,10 +508,10 @@ const InstantBIChatScreen = (props = {}) => {
             </div>
             {openSource ?
                 <Watermark
-                    text={`Powered by ${metaInfo.productName}©${metaInfo.version}`}
+                    text={t("instantBi:POWERED_BY", { productName: metaInfo.productName, version: metaInfo.version })}
                     link={metaInfo.link || "https://www.helicalinsight.com/"}
                     placement="bottom-right"
-                    tooltip="Please upgrade your license to remove this watermark."
+                    tooltip={t("instantBi:UPGRADE_LICENSE_WATERMARK")}
                     right={10}
                 />
                 : null}

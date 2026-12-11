@@ -1,4 +1,5 @@
 import React, { useRef } from "react";
+import { useTranslation } from "react-i18next";
 import {
   CopyOutlined,
   SaveOutlined,
@@ -15,7 +16,7 @@ export function JsonEditorPanel({
   onSave = () => { },
   onCopy = () => { },
   hasUnsavedChanges = false,
-  saveTitle = "Save JSON",
+  saveTitle,
   className = "json-editor-panel",
   toolbarClassName = "json-editor-panel-toolbar",
   editorClassName = "monaco-json-editor",
@@ -25,10 +26,13 @@ export function JsonEditorPanel({
   showToolbar = active,
   showSave = true,
 }) {
+  const { t } = useTranslation();
   const editorRef = useRef(null);
+  const resolvedSaveTitle = saveTitle ?? t("settings:SAVE_JSON");
   const toolbarActions = [
     {
-      title: "Find & Replace",
+      key: "find-replace",
+      title: t("settings:FIND_AND_REPLACE"),
       onClick: () => {
         editorRef.current?.focus();
         editorRef.current
@@ -37,11 +41,12 @@ export function JsonEditorPanel({
       },
       icon: SearchOutlined,
     },
-    { title: "Copy JSON", onClick: onCopy, icon: CopyOutlined },
+    { key: "copy-json", title: t("settings:COPY_JSON"), onClick: onCopy, icon: CopyOutlined },
     ...(showSave
       ? [
           {
-            title: saveTitle,
+            key: "save-json",
+            title: resolvedSaveTitle,
             onClick: onSave,
             disabled: !hasUnsavedChanges,
             showIndicator: hasUnsavedChanges,
@@ -54,8 +59,8 @@ export function JsonEditorPanel({
   return (
     <div className={className}>
       <div className={toolbarClassName}>
-        {showToolbar && toolbarActions.map(({ title, icon: Icon, ...actionProps }) => (
-          <ToolbarIconButton key={title} title={title} {...actionProps}>
+        {showToolbar && toolbarActions.map(({ key, title, icon: Icon, ...actionProps }) => (
+          <ToolbarIconButton key={key} title={title} {...actionProps}>
             <Icon className={iconClassName} />
           </ToolbarIconButton>
         ))}

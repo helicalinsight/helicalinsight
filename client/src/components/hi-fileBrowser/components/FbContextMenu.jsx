@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Col, Menu, Modal, Popconfirm, Progress, Row, Typography } from "antd";
 import { useDispatch, useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import {
   fileBrowserActions,
   appActions,
@@ -11,6 +12,7 @@ import {
 } from "../../../redux/actions";
 import { AGENT_INTERACT_ACTION, contextMenuEditOptions } from "../constants.js";
 import { routesUrl } from "../../../app/constants";
+import { buildLocalizedHashPath } from "../../../i18n/languageRouting";
 import { filterValues } from "../../hi-metadata/components/editor/security/validatedTable/validatedTable";
 import { cloneDeep } from "lodash-es";
 import { removeAllReports } from "../../../redux/actions/hreport.actions";
@@ -21,6 +23,7 @@ import { ExclamationCircleOutlined } from "@ant-design/icons";
 const { updateRoute } = appActions;
 
 const FbContextMenu = (props) => {
+  const { t, i18n } = useTranslation();
   const dispatch = useDispatch();
   const { setMenuVisible, record, menuOptions, closeFbOnCallback, copyOrCutItemDetails, files, hiddenFileInput, selectedRecordRef } = props;
   const applicationSettingsData = useSelector((state) => state.app.applicationSettingsData);
@@ -75,9 +78,10 @@ const FbContextMenu = (props) => {
       if (item.id === "onw") {
         const path = record.path.split("/");
         path.splice(-1);
+        const reportPath = `/report-viewer?dir=${path.join("/")}&file=${record.name}&mode=open`;
         const newUrl =
           window.baseURL +
-          `#/report-viewer?dir=${path.join("/")}&file=${record.name}&mode=open`;
+          buildLocalizedHashPath(i18n.resolvedLanguage || i18n.language, reportPath);
         window.open(newUrl);
       }
     }
@@ -86,10 +90,12 @@ const FbContextMenu = (props) => {
       if (metadataMode === "edit" && record.extension.includes('metadata')) {
         dispatch(fileBrowserActions.setShowFileBrowser(false));
         Modal.confirm({
-          title: <Typography.Text style={{ paddingInline: "11px" }}>Open Another Metadata File?</Typography.Text>,
+          title: <Typography.Text style={{ paddingInline: "11px" }}>{t("fileBrowser:OPEN_ANOTHER_METADATA_TITLE")}</Typography.Text>,
           icon: <></>,
           closable: true,
-          content: <div style={{ padding: "24px 16px", "borderBlock": "1px solid #f0f0f0", margin: "14px -10px -14px" }}><Typography.Text>{"Are you sure you want to open another metadata file? This will discard any unsaved changes."}</Typography.Text></div>,
+          content: <div style={{ padding: "24px 16px", "borderBlock": "1px solid #f0f0f0", margin: "14px -10px -14px" }}><Typography.Text>{t("fileBrowser:OPEN_ANOTHER_METADATA_CONFIRM")}</Typography.Text></div>,
+          okText: t("common:OK"),
+          cancelText: t("common:CANCEL"),
           bodyStyle: { padding: "14px 10px" },
           width: "520px",
           onOk: () => {
@@ -296,14 +302,14 @@ const FbContextMenu = (props) => {
           }
           return isResourceExist ? <Popconfirm
             title={<HIPopConfirm
-              title={`${'Skip Or Override'}`}
-              description={<p>Choose to skip or override the file(s) or resource(s) you are copying if it already exists. Skipping preserves the original, overriding replaces it.
+              title={t("fileBrowser:SKIP_OR_OVERRIDE")}
+              description={<p>{t("fileBrowser:SKIP_OR_OVERRIDE_DESC")}
                 {/* Are you sure you want to overwrite the resource <b>{copyOrCutItemDetails?.sourceName}</b> in the current path with new one? */}
               </p>} />}
             onConfirm={() => { onContextMenuItemClick({ ...item, isSkipped: true }) }}
-            okText="Skip"
+            okText={t("fileBrowser:SKIP")}
             onCancel={() => { onContextMenuItemClick({ ...item, isSkipped: false }) }}
-            cancelText="Override"
+            cancelText={t("fileBrowser:OVERRIDE")}
             placement='left'
           >
             <Menu.Item
@@ -312,7 +318,7 @@ const FbContextMenu = (props) => {
               key={`menu${i}`}
               icon={item.icon}
             >
-              {item.name}
+              {item.labelKey ? t(item.labelKey) : item.name}
             </Menu.Item>
           </Popconfirm> : <Menu.Item
             disabled={!Boolean(copyOrCutItemDetails)}
@@ -324,7 +330,7 @@ const FbContextMenu = (props) => {
               onContextMenuItemClick(item);
             }}
           >
-            {item.name}
+            {item.labelKey ? t(item.labelKey) : item.name}
           </Menu.Item>
 
         } else if (item.id === 'imp') {
@@ -339,7 +345,7 @@ const FbContextMenu = (props) => {
                 hiddenFileInput.current.click();
               }}
             >
-              {item.name}
+              {item.labelKey ? t(item.labelKey) : item.name}
             </Menu.Item>
           </>
         } else {
@@ -357,7 +363,7 @@ const FbContextMenu = (props) => {
               onContextMenuItemClick(item);
             }}
           >
-            {item.name}
+            {item.labelKey ? t(item.labelKey) : item.name}
           </Menu.Item>
         }
       })}

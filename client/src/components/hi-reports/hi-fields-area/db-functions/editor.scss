@@ -4,7 +4,7 @@
 
     .db-func-list-item {
         cursor: pointer;
-        padding-left: 6px;
+        padding-inline-start: 6px;
 
         &:hover {
             background-color: aliceblue;
@@ -26,7 +26,7 @@
     font-style: italic;
     font-size: 17px;
     font-weight: bold;
-    margin-right: 5px;
+    margin-inline-end: 5px;
 }
 
 .auto-suggest-area {}
@@ -64,7 +64,6 @@
             position: absolute;
             width: 80%;
             left: 50%;
-            right: 50%;
             bottom: -4px;
             transform: translateX(-50%);
             transition: border-color 0.3s cubic-bezier(0.645, 0.045, 0.355, 1);
@@ -81,7 +80,6 @@
             position: absolute;
             width: 80%;
             left: 50%;
-            right: 50%;
             bottom: -4px;
             transform: translateX(-50%);
             transition: border-color 0.3s cubic-bezier(0.645, 0.045, 0.355, 1);

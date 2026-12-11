@@ -1,42 +1,49 @@
 import { InfoCircleOutlined, CloseOutlined } from "@ant-design/icons";
 import Editor from "@monaco-editor/react";
 import { Button, Carousel, Row, Space, Tooltip, Typography } from "antd";
+import { useTranslation } from "react-i18next";
 import { monacoReactCodeEditorOptions } from "../../hi-reports/utils/constants";
 import "../../hi-reports/hi-viz-area/hi-viz-area.scss";
 
 const { Text } = Typography;
 
 /** Instant BI VF editor UI (HReport file untouched). */
-export const IbVfEditorTitle = ({ slide = 1, onToggleInfo }) => (
-  <Space className="custom-chart-title">
-    <Text>{slide === 1 ? "VF Editor" : "VF Editor Info"}</Text>
-    <Tooltip
-      title={
-        slide === 1 ? "Click to see the info" : "Click to go back to editor"
-      }
-    >
-      <span
-        className="custom-chart-info-icon"
-        data-testid="ib-vf-editor-info-icon"
-        onClick={onToggleInfo}
+export const IbVfEditorTitle = ({ slide = 1, onToggleInfo }) => {
+  const { t } = useTranslation();
+  return (
+    <Space className="custom-chart-title">
+      <Text>{slide === 1 ? t("instantBi:VF_EDITOR") : t("instantBi:VF_EDITOR_INFO")}</Text>
+      <Tooltip
+        title={
+          slide === 1 ? t("instantBi:CLICK_TO_SEE_INFO") : t("instantBi:CLICK_TO_GO_BACK_TO_EDITOR")
+        }
       >
-        {slide === 1 ? <InfoCircleOutlined /> : <CloseOutlined />}
-      </span>
-    </Tooltip>
-  </Space>
-);
+        <span
+          className="custom-chart-info-icon"
+          data-testid="ib-vf-editor-info-icon"
+          onClick={onToggleInfo}
+        >
+          {slide === 1 ? <InfoCircleOutlined /> : <CloseOutlined />}
+        </span>
+      </Tooltip>
+    </Space>
+  );
+};
 
-export const IbVfEditorFooter = ({ onApply }) => (
-  <Row justify="end" data-testid="ib-vf-editor-footer">
-    <Button
-      onClick={onApply}
-      type="primary"
-      data-testid="ib-vf-editor-apply-button"
-    >
-      Apply
-    </Button>
-  </Row>
-);
+export const IbVfEditorFooter = ({ onApply }) => {
+  const { t } = useTranslation();
+  return (
+    <Row justify="end" data-testid="ib-vf-editor-footer">
+      <Button
+        onClick={onApply}
+        type="primary"
+        data-testid="ib-vf-editor-apply-button"
+      >
+        {t("common:APPLY")}
+      </Button>
+    </Row>
+  );
+};
 
 export const IbVfEditorBody = ({
   code = "",
@@ -44,33 +51,35 @@ export const IbVfEditorBody = ({
   slide = 1,
   carouselRef,
   editorHeight = "70vh",
-}) => (
-  <Carousel ref={carouselRef} dots={false}>
-    <div
-      className="hi-custom-chart-editor-container"
-      data-testid="ib-vf-editor-container"
-    >
-      <Editor
-        value={code}
-        onChange={onChange}
-        options={monacoReactCodeEditorOptions}
-        height={editorHeight}
-        defaultLanguage="javascript"
-      />
-      {!code?.length && (
-        <div className="hi-custom-chart-placeholder-container">
-          <span className="placeholder-text">Please write your script here</span>
+}) => {
+  const { t } = useTranslation();
+  return (
+    <Carousel ref={carouselRef} dots={false}>
+      <div
+        className="hi-custom-chart-editor-container"
+        data-testid="ib-vf-editor-container"
+      >
+        <Editor
+          value={code}
+          onChange={onChange}
+          options={monacoReactCodeEditorOptions}
+          height={editorHeight}
+          defaultLanguage="javascript"
+        />
+        {!code?.length && (
+          <div className="hi-custom-chart-placeholder-container">
+            <span className="placeholder-text">{t("instantBi:WRITE_SCRIPT_PLACEHOLDER")}</span>
+          </div>
+        )}
+      </div>
+      {slide === 2 && (
+        <div className="ib-vf-editor-info">
+          <h2>{t("instantBi:VF_INFO_HEADING")}</h2>
+          <p>
+            {t("instantBi:VF_INFO_DESCRIPTION")}
+          </p>
         </div>
       )}
-    </div>
-    {slide === 2 && (
-      <div className="ib-vf-editor-info">
-        <h2>VF (Visualization Framework) Info</h2>
-        <p>
-          Edit the VF template to customize this chart. Click Apply to update
-          the preview.
-        </p>
-      </div>
-    )}
-  </Carousel>
-);
+    </Carousel>
+  );
+};

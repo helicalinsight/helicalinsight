@@ -439,6 +439,8 @@ const hreportReducer = (state = intialState, action) => {
 					database: current.database,
 					isCube: current.isCube,
 					cube: current.cube,
+					// Keep chat ids / insight so Explain remains while the canvas is rebuilt.
+					...(current.instantSemantic ? { instantSemantic: current.instantSemantic } : {}),
 					combine: false,
 				};
 			});
@@ -680,6 +682,7 @@ const hreportReducer = (state = intialState, action) => {
 				draft.reports = draft.reports.map((report) => {
 					if (report.active) {
 						report.activeTool = id;
+						report.editingPaneSeq = (report.editingPaneSeq || 0) + 1;
 					}
 					return report;
 				});

@@ -5,6 +5,7 @@ import {
 import { Card, Col, Dropdown, Menu, Row, Tag, Tooltip, Typography } from "antd";
 import React from 'react';
 import { useDrag } from 'react-dnd';
+import { useTranslation } from "react-i18next";
 import { MEASURE_NAME, MEASURE_VALUE } from '../../../../../../redux/reducers/initialStates';
 import { getFieldDisplayName } from "../../../../../../utils/utilities";
 import { dropIntoMarks, getActiveMarksOptionForMeasureField } from '../../../utils/marks-utils';
@@ -41,6 +42,7 @@ export default MeasureFields
 
 
 export const MeasureField = (props) => {
+  const { t } = useTranslation();
   const { field = {}, marksList, selectedType, customChart, reportFields = [] } = props || {}
   let fieldName = getFieldDisplayName(field)
   const dispatch = useDispatch()
@@ -86,7 +88,7 @@ export const MeasureField = (props) => {
         onClick={() => handleAdd(field, "column")}
         value={field}
       >
-        Add To Columns
+        {t("reportTranslation:ADD_TO_COLUMNS")}
       </Menu.Item>
       <Menu.Item
         key="addToRows"
@@ -94,12 +96,12 @@ export const MeasureField = (props) => {
         value={field}
         className="add-to-rows"
       >
-        Add To Rows
+        {t("reportTranslation:ADD_TO_ROWS")}
       </Menu.Item>
       {selectedType && (
         <Menu.SubMenu
           key="addToMarks"
-          title="Add To Marks"
+          title={t("reportTranslation:ADD_TO_MARKS")}
           popupClassName="metafield-field-sub-menu"
         >
           {marks.length > 0 ? (
@@ -116,7 +118,7 @@ export const MeasureField = (props) => {
               }
             })
           ) : (
-            <Menu.Item>{"No items found!"}</Menu.Item>
+            <Menu.Item>{t("reportTranslation:NO_ITEMS_FOUND")}</Menu.Item>
           )}
         </Menu.SubMenu>
       )}
@@ -135,7 +137,7 @@ export const MeasureField = (props) => {
         icon={dataTypeIcon}
         key={column}
       >
-        <Tooltip title={"Use this field in rows/columns/marks."} >
+        <Tooltip title={t("reportTranslation:USE_FIELD_IN_SHELVES")} >
           <Text
             ellipsis={true}
             className="field-label" >

@@ -1,13 +1,15 @@
 import { Row } from 'antd';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import InstantBITooltip from '../../instant-bi-tooltip-title';
-import { tabItems, ChartView, isIbTableChart } from '../../utils/common-utils';
+import { getTabItems, ChartView, isIbTableChart } from '../../utils/common-utils';
 import CommonMarkdownTable from '../../utils/common-markdown-table';
 import InstantBIResponseMetadata from '../instant-bi-response-metadata';
 
 const InstantBIPreviewContent = (props) => {
+    const { t } = useTranslation();
     const {
         messageList = [],
         activePreview: {
@@ -36,7 +38,7 @@ const InstantBIPreviewContent = (props) => {
             {visible && (
                 <Row justify={"end"}>
                     <div className="icon-tabs-container-preview">
-                        {tabItems.map((item) => (
+                        {getTabItems(t).map((item) => (
                             <InstantBITooltip
                                 key={item.key}
                                 title={item.title}

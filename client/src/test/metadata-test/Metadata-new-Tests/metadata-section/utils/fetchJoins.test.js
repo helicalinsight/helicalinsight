@@ -6,7 +6,14 @@ import {
 import { uuid } from "../../../../../utils/uuid";
 import requests from "../../../../../base/requests";
 
-jest.mock("../../../../../base/requests");
+// Provide the mock factory directly so importing the real requests barrel does
+// not pull in the i18n module chain while this isolated unit test is loading.
+jest.mock("../../../../../base/requests", () => ({
+  __esModule: true,
+  default: {
+    metadata: jest.fn(),
+  },
+}));
 
 describe("fetchJoins", () => {
   const dataSource = [

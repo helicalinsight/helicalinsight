@@ -1,0 +1,15 @@
+{
+  "TITLE": "Notificaciones",
+  "NO_NOTIFICATIONS": "Sin notificaciones",
+  "CLEAR_ALL": "Limpiar todo",
+  "MARK_ALL_READ": "Marcar todo como leído",
+  "VIEW_DETAILS": "Ver detalles",
+  "ERROR_DETAILS": "Detalles del error",
+  "DOWNLOAD_PROGRESS": "Progreso de descarga",
+  "DOWNLOAD_COMPLETE": "Descarga completa",
+  "DOWNLOAD_FAILED": "Error en la descarga",
+  "CANCEL_DOWNLOAD": "Cancelar descarga",
+  "NOTIFICATION_DETAILS": "Detalles de la notificación",
+  "CLICK_TO_SHOW_MORE": "Haga clic para ver más",
+  "FRONTEND": "Interfaz"
+}

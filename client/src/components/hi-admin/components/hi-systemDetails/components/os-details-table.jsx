@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { Table, Row, Col, Tooltip, Skeleton } from "antd";
 import { SyncOutlined, FullscreenExitOutlined, FullscreenOutlined } from "@ant-design/icons";
@@ -12,30 +13,30 @@ import requests from "../../../../../base/requests";
 import LoadingBar from "../../../../common/components/hi-loading-bar";
 import OsSkeleton from "../../../../common/custom-icons/CustomSkeletons/systemDetails/OsSkeleton"
 
-const osDataColumns = [
-  {
-    title: <Tooltip title="Key">Key</Tooltip>,
-    dataIndex: "osname",
-    render: (cell) => (
-      <Tooltip title={cell} placement="topLeft">
-        {cell}
-      </Tooltip>
-    ),
-  },
-  {
-    title: <Tooltip title="Value">Value</Tooltip>,
-    dataIndex: "ossource",
-    render: (cell) => (
-      <Tooltip title={cell} placement="topLeft">
-        {cell}
-      </Tooltip>
-    ),
-  },
-];
-
 let osTableVirtualProps = {};
 
 const OsDetailsTable = ({ apiRef, handleAbort }) => {
+  const { t } = useTranslation();
+  const osDataColumns = [
+    {
+      title: <Tooltip title={t("common:KEY")}>{t("common:KEY")}</Tooltip>,
+      dataIndex: "osname",
+      render: (cell) => (
+        <Tooltip title={cell} placement="topLeft">
+          {cell}
+        </Tooltip>
+      ),
+    },
+    {
+      title: <Tooltip title={t("common:VALUE")}>{t("common:VALUE")}</Tooltip>,
+      dataIndex: "ossource",
+      render: (cell) => (
+        <Tooltip title={cell} placement="topLeft">
+          {cell}
+        </Tooltip>
+      ),
+    },
+  ];
   let osDataSource = useSelector((store) => store.admin.osDetails);
   const expandOsTable = useSelector((store) => store.admin.osTableExpand);
   const dispatch = useDispatch();
@@ -98,7 +99,7 @@ const OsDetailsTable = ({ apiRef, handleAbort }) => {
           if (refresh) {
             Notify.success({
               type: "Network Call",
-              message: "Refreshed OS Details Successfully",
+              message: t("admin:REFRESHED_OS_DETAILS_SUCCESS"),
             });
           }
         },
@@ -117,9 +118,9 @@ const OsDetailsTable = ({ apiRef, handleAbort }) => {
         <Col span={24} className="table-heading-container">
           <Row align="middle" justify="space-between">
             <Col span={12}>
-              <Tooltip title="OS Details" placement="right">
+              <Tooltip title={t("admin:OS_DETAILS")} placement="right">
                 <span className="hi-system-table-title" data-testid="os-details">
-                  OS Details
+                  {t("admin:OS_DETAILS")}
                 </span>
               </Tooltip>
             </Col>
@@ -127,7 +128,7 @@ const OsDetailsTable = ({ apiRef, handleAbort }) => {
             <Col span={2}>
               <Row gutter={[16, 16]} justify="end">
                 <Col span={10}>
-                  <Tooltip title="Refresh OS Details" placement="left">
+                  <Tooltip title={t("admin:REFRESH_OS_DETAILS")} placement="left">
                     <SyncOutlined
                     data-testid = "os-details-table-refresh"
                       onClick={() => {
@@ -139,7 +140,7 @@ const OsDetailsTable = ({ apiRef, handleAbort }) => {
                 </Col>
 
                 {expandOsTable ? (
-                  <Tooltip title="Collapse">
+                  <Tooltip title={t("common:COLLAPSE")}>
                     <Col data-testid ="os-details-table-collapse" span={10}>
                       <FullscreenExitOutlined
                         onClick={() => {
@@ -150,7 +151,7 @@ const OsDetailsTable = ({ apiRef, handleAbort }) => {
                   </Tooltip>
                 ) : (
                   <Col data-testid ="os-details-table-expand" span={10}>
-                    <Tooltip title="Expand">
+                    <Tooltip title={t("common:EXPAND")}>
                       <FullscreenOutlined
                         onClick={() => {
                           dispatch(storeSystemDetailsOsTableExpand(true));

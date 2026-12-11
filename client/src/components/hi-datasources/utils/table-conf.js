@@ -1,25 +1,27 @@
-const defaultColumns = [
+const getDefaultColumns = (t) => [
     {
-      title: 'Name',
+      title: t ? t('common:NAME') : 'Name',
       dataIndex: 'name',
       key: 'name',
     },
     {
-      title: 'Description',
+      title: t ? t('common:DESCRIPTION') : 'Description',
       dataIndex: 'description',
       key: 'description',
     },
     {
-      title: 'Type',
+      title: t ? t('common:TYPE') : 'Type',
       dataIndex: 'type',
       key: 'type',
     },
     {
-      title: 'Default',
+      title: t ? t('common:DEFAULT') : 'Default',
       dataIndex: 'defaultValue',
       key: 'defaultValue',
     },
 ]
+
+const defaultColumns = getDefaultColumns();
 
 const csvConf = {
     title: "CSV Configuration",
@@ -448,9 +450,33 @@ const exampleConfMapping = {
 `,
 }
 
-export function getTableConfData(type, name) {
+const confTitleKeys = {
+    "Flatfile csv": "datasource:CSV_CONFIGURATION",
+    "Flatfile excel": "datasource:EXCEL_CONFIGURATION",
+    "Flatfile json": "datasource:JSON_CONFIGURATION",
+    "Flatfile parquet": "datasource:PARQUET_CONFIGURATION",
+};
+
+export function getTableConfData(type, name, t) {
    const conf = tableConfMapping[type]?.[name];
-   return conf || { title: "", columns: [], data: []}
+   if (!conf) {
+       return { title: "", columns: [], data: []};
+   }
+   const sectionKey = String(name || "").toUpperCase().replace(/[^A-Z0-9]+/g, "_");
+   return {
+       ...conf,
+       title: t && confTitleKeys[name] ? t(confTitleKeys[name]) : conf.title,
+       columns: t ? getDefaultColumns(t) : conf.columns,
+       data: t
+         ? (conf.data || []).map((row) => {
+             const rowKey = String(row.name || "").toUpperCase().replace(/[^A-Z0-9]+/g, "_");
+             return {
+               ...row,
+               description: t(`datasource:CONF_${sectionKey}_${rowKey}`, row.description),
+             };
+           })
+         : conf.data,
+   };
 }
 
 export function getExampleConf(name) {

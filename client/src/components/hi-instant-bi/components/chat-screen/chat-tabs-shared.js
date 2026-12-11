@@ -1,3 +1,5 @@
+import i18n from "../../../../i18n";
+
 /**
  * Shared ChatTabs shell — normal/fast and think steps use the same icon section.
  * Mode-specific fields (data, sql, viz, handlers) are merged by the caller.
@@ -13,7 +15,7 @@ export const getSharedChatTabsShell = ({
   workingLines = [],
   workingActive = false,
   workingQuestion = "",
-  workingFallback = "No workings recorded for this response.",
+  workingFallback = i18n.t("instantBi:NO_WORKINGS_RECORDED_RESPONSE"),
   streamingEnabled = false,
 } = {}) => ({
   hasMessage,
@@ -22,7 +24,7 @@ export const getSharedChatTabsShell = ({
   setIsMaximized,
   defaultTab: "preview",
   previewFirst: true,
-  semanticLabel: "Semantic",
+  semanticLabel: i18n.t("instantBi:SEMANTIC"),
   // Working is the streamed activity trail. Hide it outside create mode.
   showWorkingTab: !isOpenMode && !isEditMode && Boolean(streamingEnabled),
   workingLines: !isOpenMode && !isEditMode && streamingEnabled ? workingLines : [],

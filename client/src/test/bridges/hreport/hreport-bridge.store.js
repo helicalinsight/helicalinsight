@@ -91,6 +91,8 @@ const actionCreators = {
     updateSubVizType: jest.fn((payload) => ({ type: 'UPDATE_SUB_VIZ_TYPE', payload })),
     toggleCombineCharts: jest.fn((payload) => ({ type: 'TOGGLE_COMBINE_CHARTS', payload })),
     setHReportLoading: jest.fn((payload) => ({ type: 'SET_HREPORT_LOADING', payload })),
+    // The bridge writes the access-error canvas state through this action.
+    loadReportData: jest.fn((payload) => ({ type: 'LOAD_REPORT_DATA', payload })),
     setReportSemantic: jest.fn((payload) => ({ type: 'SET_REPORT_SEMANTIC', payload })),
     updateAggregations: jest.fn((payload) => ({ type: 'UPDATE_AGGREGATIONS', payload })),
     toggleFloating: jest.fn((payload) => ({ type: 'TOGGLE_FLOATING', payload })),
@@ -99,6 +101,21 @@ const actionCreators = {
     changeEditorContent: jest.fn((payload) => ({ type: 'CHANGE_EDITOR_CONTENT', payload })),
     applyReportScripts: jest.fn((payload) => ({ type: 'APPLY_REPORT_SCRIPTS', payload })),
     updateCanvasField: jest.fn((payload) => ({ type: 'UPDATE_CANVAS_FIELD', payload })),
+    changeReport: jest.fn((payload) => ({ type: 'CHANGE_REPORT', payload })),
+    resetReportCanvas: jest.fn((payload) => ({ type: 'RESET_REPORT_CANVAS', payload })),
+    updateReportFile: jest.fn((payload) => {
+        const report = latestReport();
+        if (report) {
+            report.reportInfo = {
+                ...(report.reportInfo || {}),
+                location: payload.location,
+                uuid: payload.uuid,
+                reportName: payload.reportName,
+            };
+            report.mode = payload.mode;
+        }
+        return { type: 'UPDATE_REPORT_FILE', payload };
+    }),
     // Store the title on the report so the chart snapshot can read it, the same way the reducer does.
     updateReportProperty: jest.fn((payload) => {
         const report = latestReport();
@@ -113,6 +130,11 @@ const bridgeUtils = {
     // This file replaces the bridge utils module, so the helper has to live on the mock too.
     hasSemanticEntries: (value) =>
         Boolean(value && typeof value === "object" && !Array.isArray(value) && Object.keys(value).length),
+    exploredSemanticPayload: (details) => (
+        details && typeof details === "object" && !Array.isArray(details) && Object.keys(details).length
+            ? details
+            : null
+    ),
     checkReportsAvailable: jest.fn(() => state.reports.length > 0),
     getReportById: jest.fn((dispatchArg, reportId) =>
         state.reports.find((item) => item.id === reportId) || {}

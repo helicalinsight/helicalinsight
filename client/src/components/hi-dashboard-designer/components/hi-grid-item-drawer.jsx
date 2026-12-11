@@ -1,4 +1,5 @@
 import { Drawer, Space, Button, Tooltip } from "antd";
+import { useTranslation } from "react-i18next";
 import { HIPropertyPane } from "../../common";
 import { useSelector, useDispatch } from "react-redux";
 import {
@@ -24,8 +25,10 @@ import "./hi-dashboard-drawer/index.scss";
 import { useEffect, useRef } from "react";
 import { getComponentHeight, getComponentWidth, handleDashboardDesignerKeyPress,  } from "../utils/common-functions";
 import notify from "../../hi-notifications/notify";
+import { getRtlPlacement } from "../../../i18n/direction";
 
 const HIGridItemDrawer = (desginerProps = {}) => {
+  const { t, i18n } = useTranslation();
   const { setRefresh } = desginerProps  
   // variables
   const applyRef = useRef(null)
@@ -70,7 +73,7 @@ const HIGridItemDrawer = (desginerProps = {}) => {
   if(columnsInfos && breakpointsInfos){
     const width = getComponentWidth(gridItemId, 217);
     const height = getComponentHeight(gridItemId, 210);
-    const heightWidth = `The grid currently has a width of ${width} pixels and a height of ${height} pixels. The asterisk (*) indicates the present screen size.`
+    const heightWidth = t("dashboard:GRID_DIMENSIONS_INFO", { width, height });
     columnsInfos.infos.push(heightWidth);
     breakpointsInfos.infos.push(heightWidth);
   }
@@ -162,7 +165,7 @@ const HIGridItemDrawer = (desginerProps = {}) => {
     
     const codeEditorsCondition=(groupId==="html" || groupId==="css" ||groupId==="javascript")  && condition
     if(codeEditorsCondition){
-      notify(dispatch).warning({message:"You have clicked reset but there might be some residue left. Please consider refreshing the page to ensure that all the changes have been reset properly."})
+      notify(dispatch).warning({message: t("dashboard:RESET_RESIDUE_WARNING")})
     }
       }
 
@@ -171,17 +174,17 @@ const HIGridItemDrawer = (desginerProps = {}) => {
       case "dashboard-designer-component":
         return gridItemData?.reportInfo?.file?.title;
       case "text":
-        return "Text";
+        return t("dashboard:TEXT");
       case "image":
-        return "Image";
+        return t("dashboard:IMAGE");
       case "tab":
-        return "Tab";
+        return t("dashboard:TAB");
       case "grouped-component":
-        return "Group";
+        return t("common:GROUP");
       case "select-dropdown":
-        return "Dropdown";
+        return t("dashboard:DROPDOWN");
       case "html-component":
-        return "HTML";
+        return t("dashboard:HTML");
       default:
         return groupId[0]?.toUpperCase() + groupId?.slice(1);
     }
@@ -211,7 +214,7 @@ const HIGridItemDrawer = (desginerProps = {}) => {
   return (
     <Drawer
       title={<span className="hi-drawer-title">{`${getHeader()}`}</span>}
-      placement={drawerPositions[currentDrawerPosition]}
+      placement={getRtlPlacement(drawerPositions[currentDrawerPosition], i18n.language)}
       mask
       width={expandDrawer ? "90%" : "35%"}
       className="hi-dashboard-drawer"
@@ -219,7 +222,7 @@ const HIGridItemDrawer = (desginerProps = {}) => {
       visible={visible}
       extra={
         <Space>
-          <Tooltip title="Change layout">
+          <Tooltip title={t("dashboard:CHANGE_LAYOUT")}>
             <Button
               icon={<LayoutOutlined />}
               className="hi-icon"
@@ -230,7 +233,7 @@ const HIGridItemDrawer = (desginerProps = {}) => {
             />
           </Tooltip>
           {expandDrawer ? (
-            <Tooltip title="Shrink drawer">
+            <Tooltip title={t("dashboard:SHRINK_DRAWER")}>
               <Button
                 icon={<ShrinkOutlined />}
                 className="hi-icon"
@@ -241,7 +244,7 @@ const HIGridItemDrawer = (desginerProps = {}) => {
               />
             </Tooltip>
           ) : (
-            <Tooltip title="Expand drawer">
+            <Tooltip title={t("dashboard:EXPAND_DRAWER")}>
               <Button
                 icon={<ArrowsAltOutlined />}
                 className="hi-icon"

@@ -39,11 +39,13 @@ const filterByOptions = [
 	{
 		value: 'efw',
 		label: 'Report',
+		labelKey: 'fileBrowser:FILTER_REPORT',
 		icon: <FileOutlined />
 	},
 	{
 		value: 'efwsr',
 		label: 'Saved Report',
+		labelKey: 'fileBrowser:FILTER_SAVED_REPORT',
 		icon: <SaveOutlined />
 	},
 	// {
@@ -54,51 +56,61 @@ const filterByOptions = [
 	{
 		value: 'hr',
 		label: 'Helical Report',
+		labelKey: 'fileBrowser:FILTER_HELICAL_REPORT',
 		icon: <BarChartOutlined />
 	},
 	{
 		value: 'efwce',
 		label: 'Community Report',
+		labelKey: 'fileBrowser:FILTER_COMMUNITY_REPORT',
 		icon: <EditFilled />
 	},
 	{
 		value: 'hcr',
 		label: 'Canned Report',
+		labelKey: 'fileBrowser:FILTER_CANNED_REPORT',
 		icon: <FileTextOutlined />
 	},
 	{
 		value: 'efwdd',
 		label: 'Dashboard Designer',
+		labelKey: 'fileBrowser:FILTER_DASHBOARD_DESIGNER',
 		icon: <PictureOutlined />
 	},
 	{
 		value: 'metadata',
 		label: 'Metadata',
+		labelKey: 'fileBrowser:FILTER_METADATA',
 		icon: <TableOutlined />
 	},
 	{
 		value: 'efwresult',
 		label: 'Result',
+		labelKey: 'fileBrowser:FILTER_RESULT',
 		icon: <CloudDownloadOutlined />
 	},
 	{
 		value: 'cube',
 		label: 'Cube',
+		labelKey: 'fileBrowser:FILTER_CUBE',
 		icon: <CustomIcon name="Cube" />
 	},
 	{
 		value: 'instant',
 		label: 'Instant',
+		labelKey: 'fileBrowser:FILTER_INSTANT',
 		icon: <HIIcon name="hi-instant-bi-svg" />
 	},
 	{
 		value: 'image',
 		label: 'Image',
+		labelKey: 'fileBrowser:FILTER_IMAGE',
 		icon: <FileImageOutlined />
 	},
 	{
 		value: 'model',
 		label: 'Semantic Model',
+		labelKey: 'fileBrowser:FILTER_SEMANTIC_MODEL',
 		icon: <CustomIcon name="Cube" />
 	}
 ];
@@ -122,6 +134,7 @@ const getFilterOptionsForExtensions = (fileExtensions, extensionOptions = null) 
 		return {
 			value: ext,
 			label: 'Unknown',
+			labelKey: 'fileBrowser:UNKNOWN',
 			icon: defaultUnknownExtensionIcon,
 			isUnknown: true
 		};
@@ -136,11 +149,13 @@ const getExtensionIcon = (extension) => {
 const groupByOptions = [
 	{
 		value: 'none',
-		label: 'Default'
+		label: 'Default',
+		labelKey: 'common:DEFAULT'
 	},
 	{
 		value: 'extension',
-		label: 'File Type'
+		label: 'File Type',
+		labelKey: 'fileBrowser:FILE_TYPE'
 	}
 ];
 
@@ -148,6 +163,7 @@ const allContextMenuOptions = [
 	{
 		id: 'chr',
 		name: 'Create Report',
+		labelKey: 'fileBrowser:CREATE_REPORT',
 		types: [ 'file' ],
 		extensions: [ 'metadata', 'cube' ],
 		icon: <EditOutlined />,
@@ -162,6 +178,7 @@ const allContextMenuOptions = [
 	{
 		id: 'opn',
 		name: 'Open',
+		labelKey: 'common:OPEN',
 		types: [ 'file' ], // mandatory
 		icon: <ArrowRightOutlined />,
 		extensions: [ 'hr', 'efwdd', 'instant', 'hcr', 'image' ], // optional
@@ -175,6 +192,7 @@ const allContextMenuOptions = [
 	{
 		id: 'onw',
 		name: 'Open in new window',
+		labelKey: 'fileBrowser:OPEN_IN_NEW_WINDOW',
 		types: [ 'file' ],
 		icon: <SelectOutlined rotate={90} />,
 		extensions: [ 'hr', 'efwdd', 'instant', 'hcr', 'image' ],
@@ -188,6 +206,7 @@ const allContextMenuOptions = [
 	{
 		id: 'nwf',
 		name: 'New Folder',
+		labelKey: 'fileBrowser:NEW_FOLDER',
 		types: [ 'folder' ],
 		//addFor: ["General"],
 		//page: 'adhoc'
@@ -198,6 +217,7 @@ const allContextMenuOptions = [
 	{
 		id: 'edt',
 		name: 'Edit',
+		labelKey: 'fileBrowser:EDIT',
 		types: [ 'file' ],
 		icon: <HIIcon name="hi-edit-box" />,
 		extensions: [ 'metadata', 'hr', 'efwdd', 'cube', 'instant', 'hcr', 'image', 'model' ],
@@ -211,6 +231,7 @@ const allContextMenuOptions = [
 	{
 		id: 'rnm',
 		name: 'Rename',
+		labelKey: 'fileBrowser:RENAME',
 		types: [ 'folder', 'file' ],
 		icon: <RetweetOutlined />,
 		disabled: false,
@@ -228,6 +249,7 @@ const allContextMenuOptions = [
 	{
 		id: 'dlt',
 		name: 'Delete',
+		labelKey: 'fileBrowser:DELETE',
 		types: [ 'folder', 'file' ],
 		icon: <DeleteOutlined />,
 		disabled: false,
@@ -236,6 +258,7 @@ const allContextMenuOptions = [
 	{
 		id: 'imp',
 		name: 'Import',
+		labelKey: 'fileBrowser:IMPORT',
 		types: [ 'folder' ],
 		// extensions: [ 'efw', 'efwsr', 'report', 'hr', 'efwce', 'hcr', 'efwdd', 'efwresult' ],
 		icon: <ImportOutlined />,
@@ -252,6 +275,7 @@ const allContextMenuOptions = [
 	{
 		id: 'exp',
 		name: 'Export',
+		labelKey: 'fileBrowser:EXPORT',
 		types: [ 'folder', 'file' ],
 		icon: <DownloadOutlined />,
 		disabled: false,
@@ -261,6 +285,7 @@ const allContextMenuOptions = [
 	{
 		id: 'cpy',
 		name: 'Copy',
+		labelKey: 'fileBrowser:COPY',
 		types: [ 'folder', 'file' ],
 		icon: <CopyOutlined />,
 		disabled: false,
@@ -269,6 +294,7 @@ const allContextMenuOptions = [
 	{
 		id: 'cut',
 		name: 'Cut',
+		labelKey: 'fileBrowser:CUT',
 		types: [ 'folder', 'file' ],
 		icon: <ScissorOutlined />,
 		disabled: false,
@@ -277,6 +303,7 @@ const allContextMenuOptions = [
 	{
 		id: 'pst',
 		name: 'Paste',
+		labelKey: 'fileBrowser:PASTE',
 		types: [ 'folder' ],
 		// extensions: [ 'efw', 'efwsr', 'report', 'hr', 'efwce', 'hcr', 'efwdd', 'efwresult' ],
 		icon: <SnippetsOutlined />,
@@ -292,6 +319,7 @@ const allContextMenuOptions = [
 	{
 		id: 'shr',
 		name: 'Share',
+		labelKey: 'fileBrowser:SHARE',
 		types: [ 'folder', 'file' ],
 		icon: <ShareAltOutlined />,
 		disabled: false,
@@ -301,6 +329,7 @@ const allContextMenuOptions = [
 	{
 		id: 'shp',
 		name: 'Show Properties',
+		labelKey: 'fileBrowser:SHOW_PROPERTIES',
 		types: [ 'folder', 'file' ],
 		icon: <SnippetsOutlined />,
 		disabled: false,
@@ -309,10 +338,10 @@ const allContextMenuOptions = [
 ];
 
 const tableColumnsConfig = [
-	{ label: 'Last Modified', value: 'lastModified' },
-	{ label: 'Path', value: 'path' },
-	{ label: 'Extension', value: 'extension' },
-	{ label: 'Permission Level', value: 'permissionLevel' }
+	{ label: 'Last Modified', labelKey: 'fileBrowser:LAST_MODIFIED', value: 'lastModified' },
+	{ label: 'Path', labelKey: 'fileBrowser:PATH', value: 'path' },
+	{ label: 'Extension', labelKey: 'fileBrowser:EXTENSION', value: 'extension' },
+	{ label: 'Permission Level', labelKey: 'fileBrowser:PERMISSION_LEVEL', value: 'permissionLevel' }
 ];
 
 const filtersForRoutes = [
@@ -372,6 +401,7 @@ const contextMenuEditOptions = [
 const agentInteractContextMenuOption = {
 	id: 'intr',
 	name: 'Interact',
+	labelKey: 'fileBrowser:INTERACT',
 	types: [ 'file' ],
 	extensions: [ 'model' ],
 	icon: <HIIcon name="hi-instant-bi-svg" />,

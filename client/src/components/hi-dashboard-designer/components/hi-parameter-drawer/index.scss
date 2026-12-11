@@ -37,6 +37,19 @@
   .ant-drawer-body {
     padding: 5px !important;
   }
+  html:not([lang="en"]) & {
+    .ant-drawer-header {
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 10px 14px;
+    }
+    .ant-drawer-title {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
 
   
   @media screen and (max-width: 900px) {

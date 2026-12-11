@@ -1,4 +1,5 @@
 import { Table, message, Popconfirm, Tooltip, Typography, Dropdown, Button, Space, Menu, Input, Skeleton } from 'antd';
+import i18n from '../../../../../../i18n';
 import {
 	EditOutlined,
 	DeleteOutlined,
@@ -56,7 +57,7 @@ const getColumnSearchProps = ({dataIndex, diceStorageFieldSearchText, diceStorag
 					onChange={(e) =>
 						setSelectedKeys(e.target.value ? [e.target.value] : [])
 					}
-					placeholder={`Search ${dataIndex}`}
+					placeholder={i18n.t("admin:SEARCH_FIELD", { field: dataIndex })}
 					onSearch={(value) => {
 						// console.log(value)
 						handleSearch({value, confirm, dataIndex, dispatch});
@@ -179,7 +180,7 @@ export const diceStorageColumns = ({ tabName, diceStorageFieldSearchText, diceSt
 		columnsData.push(obj);
 	});
 	columnsData.push({
-		title: () => <Tooltip title="Actions">Actions</Tooltip>, //'Actions',
+		title: () => <Tooltip title={i18n.t("common:ACTIONS")}>{i18n.t("common:ACTIONS")}</Tooltip>, //'Actions',
 		dataIndex: 'Actions',
 		key: 'Actions',
 		// width: 100,
@@ -238,7 +239,7 @@ export const handleDump = ({ dumpType = 'sample', fullPath, dispatch, objKey, ap
 	if (!(fileName && path)) {
 		notify(dispatch).warning({
 			type: 'Validation',
-			message: 'Please save metadata before dumping'
+			message: i18n.t("admin:SAVE_METADATA_BEFORE_DUMP")
 		});
 		return;
 	}
@@ -303,12 +304,12 @@ const dumpMenu = ({ dispatch, fullPath, key: objKey, apiRef }) => (
 		}}
 		items={[
 			{
-				label: 'Sample Dump',
+				label: i18n.t("admin:SAMPLE_DUMP"),
 				key: 'sample'
 				//   icon: <UserOutlined />,
 			},
 			{
-				label: 'Deep Dump',
+				label: i18n.t("admin:DEEP_DUMP"),
 				key: 'deep'
 				//   icon: <UserOutlined />,
 			}
@@ -339,7 +340,7 @@ export const diceStorageDataSource = ({ tabName, tableData = [], searchVal = '',
 				<div className="table-actions">
 					<Dropdown overlay={dumpMenu({ dispatch, fullPath: ele.fileDetails.path, key: ele.key, apiRef })}>
 						<Space>
-							Create
+							{i18n.t("common:CREATE")}
 						</Space>
 						{/* <Button>
 							<Space>
@@ -351,7 +352,7 @@ export const diceStorageDataSource = ({ tabName, tableData = [], searchVal = '',
 					{/* <Tooltip title="Schedule"><ScheduleOutlined /></Tooltip> */}
 					{/* <Tooltip title="Refresh"><ReloadOutlined /></Tooltip> */}
 					<Popconfirm
-						title="Are you sure you want to delete?"
+						title={i18n.t("common:CONFIRM_DELETE")}
 						onConfirm={() =>
 							deleteConfirm({
 								ele,
@@ -361,10 +362,10 @@ export const diceStorageDataSource = ({ tabName, tableData = [], searchVal = '',
 								// setSecurityTableData
 							})}
 						onCancel={deleteCancel}
-						okText="Ok"
-						cancelText="Cancel"
+						okText={i18n.t("common:OK")}
+						cancelText={i18n.t("common:CANCEL")}
 					>
-						<Tooltip title="Delete"><DeleteOutlined className="table-action" /></Tooltip>
+						<Tooltip title={i18n.t("common:DELETE")}><DeleteOutlined className="table-action" /></Tooltip>
 					</Popconfirm>
 				</div></>
 			)

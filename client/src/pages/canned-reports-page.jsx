@@ -17,6 +17,7 @@ import {
 import { Pagination, Row, Tooltip } from "antd";
 import { isEmpty, isEqual } from "lodash";
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { v4 as uuidv4 } from "uuid";
 import requests from "../base/requests";
@@ -82,9 +83,11 @@ import {
   hcrUndo
 } from "../redux/actions/hcr.actions";
 import HCRJsonEditor from "../components/hi-canned-reports/hcr-json-editor";
+import i18n from "../i18n";
 export let flowchartInstance, nodesPositions, queryTempuuidsMap;
 
 const CannedReportsPage = (props) => {
+  const { t, i18n } = useTranslation();
   const hcrTabData = useSelector(
     (state) => state.cannedReports.present.hcrTabData,
   );
@@ -760,7 +763,7 @@ const CannedReportsPage = (props) => {
       );
     } else {
       notify(dispatch).warning({
-        message: "Maximum Tabs Created",
+        message: i18n.t("cannedReports:MAXIMUM_TABS_CREATED"),
         type: "Front End",
       });
     }
@@ -791,7 +794,7 @@ const CannedReportsPage = (props) => {
       if (!areRangeFiltersValid) {
         notify(dispatch).warning({
           message:
-            "Range filters are not completed, please select start and end range parameters in all range filters.",
+            i18n.t("cannedReports:RANGE_FILTERS_INCOMPLETE"),
           type: "Front End",
         });
         return;
@@ -835,6 +838,7 @@ const CannedReportsPage = (props) => {
           canvasProperties,
           groupCount,
           groupsOrder,
+          enableJRXML,
           previewFormData,
           hcrExportProperties,
           handleUpdateQueryuuids,
@@ -860,20 +864,20 @@ const CannedReportsPage = (props) => {
 
   let taskbar = [
     {
-      tooltip: "Save",
+      tooltip: i18n.t("common:SAVE"),
       icon: <SaveOutlined />,
       dropdown: [
         {
-          tooltip: "Save",
-          name: "Save",
+          tooltip: i18n.t("common:SAVE"),
+          name: i18n.t("common:SAVE"),
           icon: <SaveOutlined />,
           callBack: () => {
             saveHcr();
           },
         },
         {
-          tooltip: "Save As",
-          name: "Save As",
+          tooltip: i18n.t("common:SAVE_AS"),
+          name: i18n.t("common:SAVE_AS"),
           icon: <SaveFilled />,
           callBack: () => {
             saveAsHcr();
@@ -883,7 +887,7 @@ const CannedReportsPage = (props) => {
       itemClz: "hcr-mr-18",
     },
     {
-      tooltip: "Undo",
+      tooltip: i18n.t("common:UNDO"),
       icon: (
         <UndoOutlined
           style={{
@@ -897,7 +901,7 @@ const CannedReportsPage = (props) => {
       disabled: !canUndo,
     },
     {
-      tooltip: "Redo",
+      tooltip: i18n.t("common:REDO"),
       icon: (
         <RedoOutlined
           style={{
@@ -917,14 +921,14 @@ const CannedReportsPage = (props) => {
   }, []);
 
   const previewShowItem = {
-    tooltip: "Preview",
+    tooltip: i18n.t("common:PREVIEW"),
     icon: <FolderViewOutlined />,
     callBack: () => {
       if (isUpdatingCanvasPageStyles) {
         Notify.warning({
           type: "Frontend",
           message:
-            "Page Style not saved. Please save for the changes to reflect.",
+            i18n.t("cannedReports:PAGE_STYLE_NOT_SAVED"),
         });
         return;
       }
@@ -949,7 +953,7 @@ const CannedReportsPage = (props) => {
   };
 
   const previewCloseItem = {
-    tooltip: "close preview",
+    tooltip: i18n.t("cannedReports:CLOSE_PREVIEW"),
     icon: <CloseOutlined />,
     callBack: () => {
       previewClosedRef.current = true;
@@ -1014,12 +1018,12 @@ const CannedReportsPage = (props) => {
           itemRender={(current, type, originalElement) => {
             if (type === "prev") {
               return (
-                <Tooltip title="Go to Previous Page"><span ref={prevPageRef}>{originalElement}</span></Tooltip>
+                <Tooltip title={t("common:PREVIOUS")}><span ref={prevPageRef}>{originalElement}</span></Tooltip>
               );
             }
             if (type === "next") {
               return (
-                <Tooltip title="Go to Next Page"><span ref={nextPageRef}>{originalElement}</span></Tooltip>
+                <Tooltip title={t("common:NEXT")}><span ref={nextPageRef}>{originalElement}</span></Tooltip>
               );
             }
             return originalElement;
@@ -1027,7 +1031,7 @@ const CannedReportsPage = (props) => {
         />
         {
           showStopIcon ?
-            <Tooltip title="Abort streaming">
+            <Tooltip title={t("cannedReports:ABORT_STREAMING")}>
               <StopOutlined
                 style={{
                   fontSize: openMode ? 11 : 18,
@@ -1041,13 +1045,13 @@ const CannedReportsPage = (props) => {
             : null
         }
         {
-          isStreamToggle ? <Tooltip title={isUpdateAvailable ? "Update is available for this page, refresh to get latest data." : "Refresh page"}>
+          isStreamToggle ? <Tooltip title={isUpdateAvailable ? t("cannedReports:UPDATE_AVAILABLE_FOR_PAGE") : t("cannedReports:REFRESH_PAGE")}>
             <div className="hcr-refresh-icon-container">
               {isUpdateAvailable ? <div className='hcr-refresh-icon-update-dot' /> : null}
               <SyncOutlined
                 style={{
                   fontSize: openMode ? 11 : 18,
-                  marginLeft: showStopIcon ? 10 : 0,
+                  marginInlineStart: showStopIcon ? 10 : 0,
                   cursor: "pointer",
                 }}
                 onClick={() => onRefreshUpdatePage(pageDetails?.currentPageNo)}
@@ -1084,7 +1088,7 @@ const CannedReportsPage = (props) => {
   const handleShare = () => {
     if (!saveDetails?.location || !saveDetails?.uuid) {
       Notify.warning({
-        message: "Please save the canned report to a valid location!!!",
+        message: i18n.t("cannedReports:SAVE_CANNED_REPORT_VALID_LOCATION"),
       });
       return;
     }
@@ -1096,7 +1100,7 @@ const CannedReportsPage = (props) => {
   const handeCloseJSONViewer = () => setOpenJsonViewer(false);
 
   const taskbarShare = {
-    tooltip: "Share",
+    tooltip: i18n.t("common:SHARE"),
     icon: <HIIcon name="hi-share" />,
     callBack: handleShare,
     itemClz: "hcr-mr-18",
@@ -1110,7 +1114,7 @@ const CannedReportsPage = (props) => {
   };
 
   const jsonViewer = {
-    tooltip: "Canned Report Spec",
+    tooltip: i18n.t("cannedReports:CANNED_REPORT_SPEC"),
     icon: <FileTextOutlined />,
     callBack: handleOpenJSONViewer,
     itemClz: "hcr-mr-18"
@@ -1167,14 +1171,14 @@ const CannedReportsPage = (props) => {
   }, [reportExport]);
 
   const taskbarExport = {
-    tooltip: "Export",
+    tooltip: i18n.t("common:EXPORT"),
     icon: <ExportOutlined />,
     dropdown: getDropdownOptions("hcr", (format) => setReportExport(format)),
     itemClz: "hcr-mr-18",
   };
 
   const taskbarFilter = {
-    tooltip: "Filter",
+    tooltip: i18n.t("common:FILTER"),
     icon: <FilterOutlined />,
     callBack: () => {
       dispatch(hcrActions.updateHcrFiltersDrawerStatus());
@@ -1230,7 +1234,7 @@ const CannedReportsPage = (props) => {
       if (!areRangeFiltersValid) {
         notify(dispatch).warning({
           message:
-            "Range filters are not completed, please select start and end range parameters in all range filters.",
+            i18n.t("cannedReports:RANGE_FILTERS_INCOMPLETE"),
           type: "Front End",
         });
         return;
@@ -1277,6 +1281,7 @@ const CannedReportsPage = (props) => {
       canvasProperties,
       groupCount,
       groupsOrder,
+      enableJRXML,
       previewFormData,
       hcrExportProperties,
       handleUpdateQueryuuids,
@@ -1581,6 +1586,7 @@ const CannedReportsPage = (props) => {
               { key: "hcrExportProperties", value: res.state.exportProperties },
               { key: "subDataSets", value: subDataSets },
               { key: "tableStyles", value: tableStyles },
+              { key: "enableJRXML", value: res.state.enableJRXML ?? false },
             ];
             if (res.state.selectedQueryId) {
               const advancedComponents = nodes?.filter(({ category }) => ["advancedTable", "crosstab", "chart"].includes(category)) || [];
@@ -1588,7 +1594,7 @@ const CannedReportsPage = (props) => {
                 const isMainQueryInAdvancedComponent = advancedComponents.some(({ selectedQueryID }) => selectedQueryID === res.state.selectedQueryId);
                 if (isMainQueryInAdvancedComponent) {
                   notify(dispatch).warning({
-                    message: "Main Report Dataset is currently used in one or more component dataset mappings. Please assign a separate dataset/subdataset for component-level data binding.",
+                    message: i18n.t("cannedReports:MAIN_DATASET_IN_USE"),
                     type: "Front End",
                   });
                 }
@@ -1613,7 +1619,7 @@ const CannedReportsPage = (props) => {
         );
       } else {
         notify(dispatch).warning({
-          message: "tab list is reached to 4, close any tab to edit new report",
+          message: i18n.t("cannedReports:TAB_LIMIT_4_REACHED"),
           type: "Front End",
         });
       }
@@ -1668,10 +1674,10 @@ const CannedReportsPage = (props) => {
       type: "Save",
       form: (
         <SaveItems
-          formHeading="CannedReport file name"
+          formHeading={i18n.t("cannedReports:REPORT_FILE_NAME")}
           onFormSumbit={onFormSumbit}
-          saveButtonText="Save"
-          cancelButtonText="Cancel"
+          saveButtonText={i18n.t("common:SAVE")}
+          cancelButtonText={i18n.t("common:CANCEL")}
           inputValue={
             Object.keys(saveDetails || {}).length
               ? reportName
@@ -1816,7 +1822,8 @@ const CannedReportsPage = (props) => {
     ) {
       const taskbarItems = [
         {
-          title: "Filters",
+          key: "filters",
+          title: t("cannedReports:FILTERS"),
           icon: <FunnelPlotOutlined />,
           callback: () => {
             dispatch(hcrActions.updateHcrFiltersDrawerStatus());
@@ -1829,20 +1836,22 @@ const CannedReportsPage = (props) => {
           callback: () => { },
         },
         {
-          title: "Export",
+          key: "export",
+          title: t("cannedReports:EXPORT"),
           icon: <ExportOutlined />,
           // callback: e=> toggleToolsAreaShelf(dispatch),
           dropdown: true,
           menu: getMenuOptions("hcr", (format) => setReportExport(format)),
         },
         {
-          title: "Refresh",
+          key: "refresh",
+          title: t("common:REFRESH"),
           icon: <SyncOutlined />,
           // callback: e=> toggleToolsAreaShelf(dispatch),
           dropdown: true,
           menu: [
             {
-              title: "Cache",
+              title: t("reportTranslation:CACHE"),
               key: "cache",
               icon: <SyncOutlined />,
               callback: () => {
@@ -1855,7 +1864,7 @@ const CannedReportsPage = (props) => {
               },
             },
             {
-              title: "Current Report",
+              title: t("cannedReports:CURRENT_REPORT"),
               key: "currentReport",
               icon: <ReloadOutlined />,
               callback: () => {
@@ -1879,7 +1888,7 @@ const CannedReportsPage = (props) => {
       ].filter(Boolean);
       props.renderTaskbar(taskbarItems);
     }
-  }, [reportName, exportType, isStreamComplete, isAborted, appliedFilters]);
+  }, [reportName, exportType, isStreamComplete, isAborted, appliedFilters, i18n.language]);
 
   const { width, height } = getCanvasDimensions(canvasProperties);
   const showPreviewError = previewError || isAborted;

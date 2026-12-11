@@ -1,5 +1,7 @@
 import { Button, Col, Drawer, Row, Spin } from 'antd';
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { getRtlPlacement } from "../../../i18n/direction";
 
 const isHTML = (content) => {
     const doc = new DOMParser().parseFromString(content, "text/html");
@@ -7,6 +9,7 @@ const isHTML = (content) => {
 };
 
 const EmailPreview = (props = {}) => {
+    const { t } = useTranslation();
     const { onPreviewClick = () => { }, loading = false, data = {} } = props
     const [open, setOpen] = useState(false);
 
@@ -33,9 +36,9 @@ const EmailPreview = (props = {}) => {
         }
     };
 
-    const renderItem = (key, value, testId) => {
+    const renderItem = (key, label, value, testId) => {
         return <Row style={{ marginBottom: '16px' }} >
-            <Col span={4}><strong>{key}</strong> :</Col>
+            <Col span={4}><strong>{label}</strong> :</Col>
             <Col span={12}>
                 {renderValue(key, value)}
             </Col>
@@ -45,9 +48,9 @@ const EmailPreview = (props = {}) => {
     const DisplayContent = () => {
         return (
             <div>
-                {renderItem('To', data?.recipients)}
-                {renderItem('Subject', data?.subject)}
-                {renderItem('Body', data?.body)}
+                {renderItem('To', t('common:TO'), data?.recipients)}
+                {renderItem('Subject', t('users:EMAIL_SUBJECT'), data?.subject)}
+                {renderItem('Body', t('users:EMAIL_BODY'), data?.body)}
             </div>
         );
     };
@@ -70,8 +73,8 @@ const EmailPreview = (props = {}) => {
         <div className='hi-email-preview-container'>
             <Drawer
                 data-testid="hi-viewer-email-preview"
-                title={<span>Email Preview</span>}
-                placement="right"
+                title={<span>{t('users:EMAIL_PREVIEW')}</span>}
+                placement={getRtlPlacement("right")}
                 onClose={() => setOpen(false)}
                 visible={open}
                 width={500}
@@ -90,7 +93,7 @@ const EmailPreview = (props = {}) => {
                 }}
                 onClick={handleClick}
             >
-                Preview
+                {t('common:PREVIEW')}
             </Button>
         </div>
     )

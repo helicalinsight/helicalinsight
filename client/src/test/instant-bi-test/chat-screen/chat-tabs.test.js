@@ -3,13 +3,34 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { Router, useHistory } from 'react-router-dom';
 import { createMemoryHistory } from 'history';
-import ChatTabs from '../../../components/hi-instant-bi/components/chat-screen/chat-tabs';
-import InstantChartView from '../../../components/hi-instant-bi/components/chat-screen/chart-view';
-import { changeReport } from '../../../redux/actions/hreport.actions';
+
+// Mock muze wasm fetch (js/muze/*.module.wasm via whatwg-fetch/XHR) which
+// otherwise rejects with "TypeError: Network request failed" mid-suite.
+// Must be installed BEFORE requiring chat-tabs (which transitively imports
+// hreport/muze), so use dynamic requires after this mock.
+const __originalFetch = global.fetch;
+global.fetch = jest.fn((url, ...rest) => {
+    const urlStr = String(url);
+    if (urlStr.includes('.wasm') || urlStr.includes('muze')) {
+        return new Promise(() => {});
+    }
+    return __originalFetch ? __originalFetch(url, ...rest) : Promise.reject(new Error('fetch not available'));
+});
+afterAll(() => {
+    global.fetch = __originalFetch;
+});
+
+// eslint-disable-next-line @typescript-eslint/no-var-requires
+const ChatTabs = require('../../../components/hi-instant-bi/components/chat-screen/chat-tabs').default;
+// eslint-disable-next-line @typescript-eslint/no-var-requires
+const InstantChartView = require('../../../components/hi-instant-bi/components/chat-screen/chart-view').default;
+// eslint-disable-next-line @typescript-eslint/no-var-requires
+const { changeReport } = require('../../../redux/actions/hreport.actions');
 
 jest.mock('../../../components/hi-instant-bi/utils/common-utils', () => ({
     __esModule: true,
     getHReportSelectedChartType: jest.fn(() => ''),
+    getInstantBIAgentSubject: jest.fn(() => ({})),
 }));
 
 jest.mock('react-markdown', () => ({

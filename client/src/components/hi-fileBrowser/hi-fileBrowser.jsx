@@ -1,5 +1,6 @@
 import React, { useEffect } from "react";
 import { useSelector, useDispatch } from "react-redux";
+import { useTranslation } from "react-i18next";
 import "./hi-fileBrowser.scss";
 import { Skeleton, Drawer, Typography, Row, Col, Tooltip, Modal } from "antd";
 import { GlobalFilters, FbTable } from "./components";
@@ -30,6 +31,7 @@ const HIFileBrowser = (props) => {
 };
 
 const FileBrowserWrapper = (props) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const showFileBrowser = useSelector((state) => state.fileBrowser.showFileBrowser);
   const applicationSettingsData = useSelector((state) => state.app.applicationSettingsData);
@@ -98,13 +100,11 @@ const FileBrowserWrapper = (props) => {
             {mode !== "compact" && (
               <Col>
                 <Title className="filebrowser-header" level={4}>
-                  File Browser
+                  {t("fileBrowser:TITLE")}
                   <Tooltip
                     placement="bottom"
                     color="#000"
-                    title={
-                      "Select folder/file and then right click for context menu operations"
-                    }
+                    title={t("fileBrowser:CONTEXT_MENU_HINT")}
                     overlayInnerStyle={{
                       height: "100%",
                       width: "100%",
@@ -114,7 +114,7 @@ const FileBrowserWrapper = (props) => {
                     <InfoCircleOutlined
                       style={{
                         fontSize: "0.8rem",
-                        marginLeft: 4,
+                        marginInlineStart: 4,
                         cursor: "pointer",
                       }}
                     />

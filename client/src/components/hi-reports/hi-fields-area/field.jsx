@@ -4,6 +4,7 @@ import { useDrag, useDrop } from 'react-dnd'
 import { Tag, Dropdown, Input, Typography, Tooltip } from "antd"
 import { useSelector } from "react-redux";
 import { useDispatch } from "react-redux";
+import { useTranslation } from "react-i18next";
 import {
     CheckCircleOutlined, CloseOutlined, SortAscendingOutlined, VerticalAlignMiddleOutlined, SortDescendingOutlined,
     NumberOutlined, CalendarOutlined, FileTextOutlined, CheckOutlined,
@@ -20,6 +21,7 @@ import { isRawDbFunction } from "../utils/base.js";
 const { Text } = Typography
 
 const ReportField = props => {
+    const { t } = useTranslation();
     const dispatch = useDispatch()
     const Notify = notify(dispatch);
     const [editing, setEditing] = useState(false)
@@ -101,7 +103,7 @@ const ReportField = props => {
         if (!value) return null
         let isAliasExist = fields.some(field => getFieldDisplayName(field) === value)
         if (isAliasExist && field.addedAs !== "drillthrough_field") {
-            return Notify.warning({ message: `${value} already exists in Rows, Columns, or Marks.` });
+            return Notify.warning({ message: t("reportTranslation:FIELD_ALREADY_EXISTS", { value }) });
         }
         dispatch(updateFieldAlias({ id: field.id, alias: value }))
     }
@@ -161,7 +163,7 @@ const ReportField = props => {
                     icon={editing ? null :
                         <>
                             {isRAWFunctionUsed ?
-                                <Tooltip title="Native query used.">
+                                <Tooltip title={t("reportTranslation:NATIVE_QUERY_USED")}>
                                     <InfoCircleOutlined />
                                 </Tooltip> : null
                             }

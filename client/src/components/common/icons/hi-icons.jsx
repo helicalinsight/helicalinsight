@@ -70,7 +70,7 @@ const HcrHorJustifyIcon = () => <Icon component={hcrHorJustifySvg} />;
 const HcrShrtCutArw = () => <Icon component={hcrShrtCutArwSvg} className={`hi-navbar-share-icon`} />;
 const HcrVerticalJustifyIcon = () => <Icon component={hcrVerticalJustifySvg} />;
 const HcrPageBreakIcon = (props) => <Icon component={hcrPageBreakSvg} className={props.className} />;
-const HCRCrosstTabIcon = () => <Icon component={hcrCrossTabSvg} />;
+const HCRCrosstTabIcon = (props) => <Icon component={hcrCrossTabSvg} className={props.className} />;
 
 const HIIcon = (props) => {
   const { name, color } = props;
@@ -124,7 +124,7 @@ const HIIcon = (props) => {
     case "hi-instant-bi-svg":
       return <HIInstantBISvg {...props} />;
     case "hi-hcr-crosstab":
-      return <HCRCrosstTabIcon />;
+      return <HCRCrosstTabIcon {...props} />;
     default:
       return <HIColumnsIcon />;
   }

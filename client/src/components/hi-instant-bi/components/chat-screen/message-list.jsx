@@ -1,6 +1,7 @@
 import { ArrowDownOutlined, LoadingOutlined } from '@ant-design/icons';
 import { Row, Spin } from 'antd';
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import InfiniteScroll from 'react-infinite-scroll-component';
 import { useSlashMode } from '../../slash/slash-mode';
 import { useSequentialChatLoad } from '../../utils/use-sequential-chat-load';
@@ -9,6 +10,7 @@ import MetadataNotConnected from './metadata-not-connected';
 import { DashboardViewProvider } from './dashboard-view-coordinator';
 
 const MessageList = (props = {}) => {
+    const { t } = useTranslation();
     const {
         messages = [],
         isMetadataPresent,
@@ -132,7 +134,7 @@ const MessageList = (props = {}) => {
                             style={{ padding: "5px" }}
                         >
                             <Spin
-                                tip="Loading"
+                                tip={t("common:LOADING")}
                                 size="large"
                                 indicator={<LoadingOutlined />}
                             />

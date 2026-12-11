@@ -20,7 +20,7 @@
 
 .hi-datasource-card .help-icon {
   font-size: 10px !important;
-  margin-left: 5px;
+  margin-inline-start: 5px;
 }
 
 .hi-datasource-card .gridstyle {

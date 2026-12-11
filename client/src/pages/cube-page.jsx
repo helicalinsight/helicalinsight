@@ -11,8 +11,10 @@ import { convertResponseToCubeFieldsData, handleCubeFormdata, saveCubeSelectedMe
 import { appActions, fileBrowserActions } from "../redux/actions";
 import SaveItems from "../components/hi-fileBrowser/SaveItems";
 import React, { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 export function HICubePage({ urlObj = {} }) {
+    const { t } = useTranslation();
     const cubeState = useSelector((store) => store.cube);
     const { cubeFieldsData, cubeMode, isCubeTableModeNormal, metadataTablesData, metadataDetails, cubeForEdit, cubeDataAfterSave } = cubeState;
     const dispatch = useDispatch();
@@ -93,10 +95,10 @@ export function HICubePage({ urlObj = {} }) {
             type: "Save",
             form: (
                 <SaveItems
-                    formHeading="Cube file name"
+                    formHeading={t("cube:CUBE_FILE_NAME")}
                     onFormSumbit={onFormSumbit}
-                    saveButtonText={filebrowserFor === 'saveAs' ? "Save As" : "Save"}
-                    cancelButtonText="Cancel"
+                    saveButtonText={filebrowserFor === 'saveAs' ? t("common:SAVE_AS") : t("common:SAVE")}
+                    cancelButtonText={t("common:CANCEL")}
                     inputValue={filebrowserFor === 'saveAs' ? cubeForEdit.fileName : 'cube-1'}
                 />
             ),
@@ -171,18 +173,18 @@ export function HICubePage({ urlObj = {} }) {
 
     const taskBarItems = [
         {
-            tooltip: 'Save', icon: <SaveOutlined />, dropdown: [
-                { tooltip: 'Save', name: 'Save', icon: <SaveOutlined />, callBack: onSave },
-                { tooltip: 'Save As', name: 'Save As', icon: <SaveFilled />, callBack: onSaveAs }
+            tooltip: t("common:SAVE"), icon: <SaveOutlined />, dropdown: [
+                { tooltip: t("common:SAVE"), name: t("common:SAVE"), icon: <SaveOutlined />, callBack: onSave },
+                { tooltip: t("common:SAVE_AS"), name: t("common:SAVE_AS"), icon: <SaveFilled />, callBack: onSaveAs }
             ]
         },
         {
-            tooltip: "Share",
+            tooltip: t("common:SHARE"),
             icon: <HIIcon name="hi-share" />,
             callBack: handleShare,
         },
         {
-            tooltip: isCubeTableModeNormal ? 'Switch To Advance' : 'Switch To Normal',
+            tooltip: isCubeTableModeNormal ? t("cube:SWITCH_TO_ADVANCE") : t("cube:SWITCH_TO_NORMAL"),
             icon: <SettingOutlined />,
             callBack: onSwitchToAdvance,
         },

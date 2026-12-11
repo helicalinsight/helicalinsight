@@ -1,7 +1,9 @@
 import HIIcon from "../../../common/icons/hi-icons";
+import { useTranslation } from "react-i18next";
 
 const canvasDefaultNodeHeight = 30;
 const PageBreakNode = (props) => {
+    const { t } = useTranslation();
     const { size, data, position, key, isElementRender } = props;
     const {
         label,
@@ -24,12 +26,12 @@ const PageBreakNode = (props) => {
             style={{
                 alignItems: "center",
                 display: "flex",
-                justifyContent: isElementRender ? "none" : "center",
+                justifyContent: "flex-start",
             }}
         >
-            <div className="element-wrapper" style={{ width: 103 }}>
+            <div className="element-wrapper">
                 <HIIcon name="hcr-page-break" className={"ele-icn"} />
-                <span style={{ height: 20 }}>Page Break</span>
+                <span style={{ minHeight: 20 }}>{t("cannedReports:PAGE_BREAK")}</span>
             </div>
         </div>
     ) : (

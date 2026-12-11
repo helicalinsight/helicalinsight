@@ -6,8 +6,6 @@ import com.helicalinsight.datasource.GlobalDsGlobalIdFinder;
 import com.helicalinsight.efw.utility.JsonUtils;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.config.ConfigurableBeanFactory;
-import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import java.sql.Connection;
@@ -29,12 +27,15 @@ public class JdbcServiceImpl implements IJdbcService {
 
     @Autowired
     private IJdbcConnectionService jdbcConnectionService;
-    private final ThreadLocal<Integer> limit = new ThreadLocal<>();
-
 
     @Override
     public JsonObject execute(@NotNull String connectionsFile, Integer connectionId, String sql) {
-        return  this.jdbcDao.query(getConnection(connectionsFile, connectionId), sql);
+        return execute(connectionsFile, connectionId, sql, null);
+    }
+
+    @Override
+    public JsonObject execute(@NotNull String connectionsFile, Integer connectionId, String sql, Integer limit) {
+        return this.jdbcDao.query(getConnection(connectionsFile, connectionId), sql, limit);
     }
     @Override
     public ResultSet executeForResultSet(@NotNull String connectionsFile, Integer connectionId, String sql) {
@@ -53,23 +54,9 @@ public class JdbcServiceImpl implements IJdbcService {
              json=globalDsGlobalIdFinder.getDataSourceJson(connectionId);
          }
          Connection connection = this.jdbcConnectionService.getDatabaseConnection(json);
-         Integer currentLimit = limit.get();
-         try {
-             if (currentLimit != null && jdbcDao instanceof JdbcDaoImpl) {
-                 ((JdbcDaoImpl) this.jdbcDao).setLimit(currentLimit);
-             }
-         } finally {
-             limit.remove();
-         }
-         
          return connection;
     }
-    
 
-    public void setLimit(Integer limit) {
-        this.limit.set(limit);
-    }
-    
     @Override
     public void streamForResultSet(String connectionFile, Integer connectionId, String sql, CallBack<ResultSet> callBack) {
          this.jdbcDao.streamResult(getConnection(connectionFile, connectionId), sql, callBack);

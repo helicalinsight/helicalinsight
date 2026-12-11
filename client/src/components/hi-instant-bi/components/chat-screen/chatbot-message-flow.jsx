@@ -1,9 +1,11 @@
 import { InfoCircleOutlined } from '@ant-design/icons';
 import { Popover } from 'antd';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import "./chatbot-message-flow.scss"
 
 const ChatBotMessageFlow = (props) => {
+    const { t } = useTranslation();
     const { flow = [] } = props || {}
     const [open, setOpen] = useState(false);
 
@@ -25,7 +27,7 @@ const ChatBotMessageFlow = (props) => {
     return (
         <Popover
             content={content}
-            title={"Message Flow"}
+            title={t("instantBi:MESSAGE_FLOW")}
             trigger="click"
             open={open}
             onOpenChange={handleOpenChange}

@@ -26,7 +26,7 @@ afterAll(() => {
     global.fetch = __originalFetch;
 });
 
-const App = ({ intial_hreport_state, reportId, appStore = null }) => {
+const App = ({ intial_hreport_state, reportId, appStore = null, mode = undefined }) => {
   const store = appStore || configureStore({
     reducer: reducers,
     middleware: (getDefaultMiddleware) =>
@@ -48,13 +48,24 @@ const App = ({ intial_hreport_state, reportId, appStore = null }) => {
   return (
     <DndProvider backend={HTML5Backend}>
       <Provider store={store}>
-        <Filters reportId={reportId} />
+        <Filters reportId={reportId} mode={mode} />
       </Provider>
     </DndProvider>
   );
 };
 
 describe("Hreport filters", () => {
+  test("hides Advance mode in read-only open mode", () => {
+    render(
+      <App
+        intial_hreport_state={intialFiltersState}
+        reportId={"test_123"}
+        mode="open"
+      />,
+    );
+    expect(screen.queryByTestId(/filters-advance-btn-test_123/i)).toBeNull();
+  });
+
   test("Render text filter", async () => {
     render(<App intial_hreport_state={intialFiltersState} reportId={"test_123"} />);
     expect(screen.queryByTestId(/filters-advance-btn-test_123/i)).toBeTruthy();

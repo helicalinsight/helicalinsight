@@ -4,6 +4,7 @@ import { Button, Drawer, Empty, Radio, Row, Spin, Tabs, Tooltip } from 'antd';
 import Parser from 'html-react-parser';
 import { isEqual } from 'lodash-es';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import requests from '../../base/requests';
 import { isOpenSource } from '../../utils/utilities';
@@ -12,8 +13,10 @@ import notify from '../hi-notifications/notify';
 import Watermark from '../hi-reports/hi-viz-area/watermark/watermark';
 import ToolbarIconButton from '../common/toolbar-icon-button';
 import "../common/json-editor/json-editor.scss";
+import { getRtlPlacement } from "../../i18n/direction";
 
 const JRXMLViewer = (props) => {
+    const { t, i18n } = useTranslation();
     const { activeReport, showJRXML, onClose = () => { } } = props || {};
     const { jrxmlPath } = activeReport || {};
 
@@ -32,7 +35,7 @@ const JRXMLViewer = (props) => {
                 setLoading(false);
             }, (err) => {
                 setLoading(false);
-                Notify.error(err?.message || 'Failed to load JRXML');
+                Notify.error(err?.message || t("cannedReports:FAILED_TO_LOAD_JRXML"));
             });
         }
     }, [jrxmlPath])
@@ -62,10 +65,10 @@ const JRXMLViewer = (props) => {
                     {jrxml &&
                         <>
                             <div className="json-editor-panel-toolbar">
-                                <ToolbarIconButton key={"Copy"} title={"Copy"} onClick={onCopy}>
+                                <ToolbarIconButton key={"Copy"} title={t("common:COPY")} onClick={onCopy}>
                                     <CopyOutlined className="json-editor-panel-icon" />
                                 </ToolbarIconButton>
-                                <ToolbarIconButton key={"Download JRXML"} title={"Download JRXML"} onClick={onDownload}>
+                                <ToolbarIconButton key={"Download JRXML"} title={t("cannedReports:DOWNLOAD_JRXML")} onClick={onDownload}>
                                     <DownloadOutlined className="json-editor-panel-icon" />
                                 </ToolbarIconButton>
                             </div>
@@ -83,8 +86,8 @@ const JRXMLViewer = (props) => {
     }
 
     return (
-        <Drawer
-            title="JRXML"
+        <Drawer placement={getRtlPlacement("right", i18n.language)}
+            title={t("cannedReports:JRXML")}
             width={"45%"}
             onClose={onClose}
             visible={showJRXML}
@@ -99,6 +102,7 @@ const JRXMLViewer = (props) => {
 
 
 const PreviewArea = (props = {}) => {
+    const { t } = useTranslation();
     const { previewTag, flowchartInstance, setIsPreviewLoading, isPreviewLoading, reportMode, setAppliedFilters, urlParameters } = props || {};
     // const [filterDragObj, setFilterDragObj] = useState({ x: 0, y: (window.screen.availHeight - 45) / 2 });
     const activeReport = useSelector(state => state.cannedReports.present.hcrTabData.panes.find(pane => pane.key === state.cannedReports.present.hcrTabData.activeKey), isEqual) || {};
@@ -123,10 +127,10 @@ const PreviewArea = (props = {}) => {
                     )}
                     {openSource ?
                         <Watermark
-                            text={`Powered by ${metaInfo.productName}©${metaInfo.version}`}
+                            text={t("cannedReports:POWERED_BY_WATERMARK", { productName: metaInfo.productName, version: metaInfo.version })}
                             link={metaInfo.link || "https://www.helicalinsight.com/"}
                             placement="bottom-right"
-                            tooltip="Please upgrade your license to remove this watermark."
+                            tooltip={t("cannedReports:UPGRADE_LICENSE_WATERMARK_TOOLTIP")}
                         />
                         : null}
                 </div>

@@ -61,6 +61,7 @@ describe('getHreportSaveInputName', () => {
         'Untitled1',
         'Untitled 2',
         'Untitled_12',
+        'untitled_1',
         undefined,
     ])(
         'preserves the default name for a new report named %s',

@@ -16,7 +16,7 @@
   }
 
   .scheduling-title {
-    padding-left: 10px;
+    padding-inline-start: 10px;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -24,7 +24,7 @@
 
   .scheduling-refresh-button {
     text-align: end;
-    padding-right: 7px;
+    padding-inline-end: 7px;
   }
 
   .plugin-refresh-button {
@@ -34,7 +34,7 @@
   }
 
   .scheduling-alert-icon {
-    padding-left: 5px;
+    padding-inline-start: 5px;
   }
 
   .scheduling-alert {
@@ -63,7 +63,7 @@
   }
 
   .actions-card {
-    margin-right: 5px;
+    margin-inline-end: 5px;
   }
 
   .scheduling-email-recipients {
@@ -114,7 +114,8 @@
 
 .hi-scheduling-tabs {
   .ant-tabs-nav {
-    margin: 0 0 8px 8px;
+    margin-block: 0 8px;
+    margin-inline: 8px 0;
   }
 }
 
@@ -147,15 +148,15 @@
 .system-schedule-toggle {
   display: inline-flex;
   align-items: center;
-  margin-left: 8px;
+  margin-inline-start: 8px;
   white-space: nowrap;
 }
 
 .system-schedule-drawer {
   .system-schedule-form {
     .ui-form-generator-section__body {
-      padding-left: 0;
-      border-left: none;
+      padding-inline-start: 0;
+      border-inline-start: none;
     }
 
     &.ant-form-horizontal {
@@ -166,7 +167,7 @@
 
       .ant-form-item-label {
         padding-bottom: 0;
-        padding-right: 8px;
+        padding-inline-end: 8px;
 
         > label {
           height: auto;
@@ -181,7 +182,7 @@
         }
 
         .ant-form-item-control {
-          margin-left: 0;
+          margin-inline-start: 0;
         }
       }
     }

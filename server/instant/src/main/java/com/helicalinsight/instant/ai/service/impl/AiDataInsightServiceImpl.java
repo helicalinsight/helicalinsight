@@ -109,12 +109,10 @@ public class AiDataInsightServiceImpl implements IInstantBIService {
             JsonObject responseObject = "/instant-to-hr".equals(downstreamEndpoint)
                     ? InstantBIUtils.prepareConvertHreportResponse(botResponse)
                     : InstantBIUtils.prepareDataInsightResponse(botResponse);
-
-            JsonObject mainObject = new JsonObject();
-            mainObject.addProperty("status", 1);
-            mainObject.add("response", responseObject);
-
-            InstantBIUtils.sendResponse(response, ControllerUtils.isAjax(request), mainObject);
+            InstantBIUtils.sendResponse(
+                    response,
+                    ControllerUtils.isAjax(request),
+                    InstantBIUtils.buildStatusEnvelope(responseObject));
         } catch (EfwServiceException exception) {
             if (InstantBIUtils.isAbortException(exception)) {
                 logger.info("Request aborted for endpoint={} requestId={}",

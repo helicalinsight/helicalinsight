@@ -28,16 +28,16 @@
     border: none;
     background-color: white;
     padding: 0;
-    padding-left: 11px;
+    padding-inline-start: 11px;
   }
 }
 
 .schedule-ends-options {
   // border: 1px solid red;
-  margin-left: 110px;
+  margin-inline-start: 110px;
 
   @media screen and (max-width: 575px) {
-    margin-left: 0px;
+    margin-inline-start: 0px;
   }
 }
 
@@ -97,5 +97,5 @@
 }
 
 .ql-tooltip{
-  margin-left: 135px;
+  margin-inline-start: 135px;
 }

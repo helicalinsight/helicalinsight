@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Form, Input } from "antd";
 import { cloneDeep } from "lodash";
 import {
@@ -14,44 +15,30 @@ import {
   toLayoutContentId,
 } from "./system-schedule.utils";
 
-const CRON_HELP =
-  "Quartz cron with 6 fields: second minute hour day-of-month month day-of-week.\n\n" +
-  "Examples:\n" +
-  "• 0 0 12 * * ? — every day at noon\n" +
-  "• 0 0/5 * * * ? — every 5 minutes\n" +
-  "• 0 0 9 ? * MON-FRI — weekdays at 09:00\n" +
-  "• 0 0 0 1 * ? — first day of each month at midnight\n\n" +
-  "Special characters: * any, ? no specific value, - range, / increment, , list.";
+const getFieldHelp = (t) => ({
+  id: t("admin:SCHED_HELP_ID"),
+  enabled: t("admin:SCHED_HELP_ENABLED"),
+  paused: t("admin:SCHED_HELP_PAUSED"),
+  expireDate: t("admin:SCHED_HELP_EXPIRE_DATE"),
+  cron: t("admin:SCHED_HELP_CRON"),
+  scheduledTime: t("admin:SCHED_HELP_SCHEDULED_TIME"),
+  timeZone: t("admin:SCHED_HELP_TIME_ZONE"),
+  "task.class": t("admin:SCHED_HELP_TASK_CLASS"),
+  "task.script": t("admin:SCHED_HELP_TASK_SCRIPT"),
+  "task.function": t("admin:SCHED_HELP_TASK_FUNCTION"),
+});
 
-const EXPIRE_DATE_HELP =
-  "Allowed values:\n" +
-  "• never — the schedule does not expire\n" +
-  "• yyyy-MM-dd'T'HH:mm:ss — expire at a specific date and time, for example 2026-12-31T23:59:59";
-
-const FIELD_HELP = {
-  id: "Unique identifier for this system schedule.",
-  enabled: "When ticked, this schedule is active and can run.",
-  paused: "When ticked, the schedule is kept but will not run until resumed.",
-  expireDate: EXPIRE_DATE_HELP,
-  cron: CRON_HELP,
-  scheduledTime: "Time of day in HH:mm:ss, for example 09:30:00.",
-  timeZone: "Optional time zone ID, for example Asia/Kolkata. Leave blank to use the server default.",
-  "task.class": "Fully qualified Java class that implements the scheduled task.",
-  "task.script": "Groovy script file name, for example cleanup.groovy.",
-  "task.function": "Method to invoke in the Groovy script. Defaults to execute.",
-};
-
-const TASK_TYPE_FIELD = {
+const getTaskTypeField = (t) => ({
   name: "taskType",
-  label: "Task type",
+  label: t("admin:SCHED_TASK_TYPE"),
   type: "radio",
   span: 24,
   options: [
     { label: "Java", value: "java" },
     { label: "Groovy", value: "groovy" },
   ],
-  description: "Choose whether this schedule runs a Java class or a Groovy script.",
-};
+  description: t("admin:SCHED_TASK_TYPE_DESC"),
+});
 
 const NEW_SCHEDULE_TEMPLATE = {
   id: "",
@@ -74,153 +61,158 @@ const NEW_SCHEDULE_TEMPLATE = {
   },
 };
 
-const FALLBACK_LAYOUT = {
-  id: "system-schedule.default",
-  title: "System Schedule",
-  description: "Configure identity, timing, task, and email notification",
-  width: 720,
-  sections: [
-    {
-      key: "identity",
-      title: "Identity",
-      fields: [
-        {
-          name: "id",
-          label: "Schedule ID",
-          type: "text",
-          required: true,
-          readOnlyOnEdit: true,
-          span: 24,
-          description: FIELD_HELP.id,
-        },
-        {
-          name: "title",
-          label: "Name",
-          type: "text",
-          span: 24,
-          placeholder: "Friendly display name",
-        },
-        {
-          name: "description",
-          label: "Description",
-          type: "textarea",
-          span: 24,
-          minRows: 1,
-          maxRows: 3,
-        },
-        {
-          name: "enabled",
-          label: "Enabled",
-          type: "boolean",
-          span: 12,
-          description: FIELD_HELP.enabled,
-        },
-        {
-          name: "paused",
-          label: "Paused",
-          type: "boolean",
-          span: 12,
-          description: FIELD_HELP.paused,
-        },
-      ],
-    },
-    {
-      key: "schedule",
-      title: "Schedule",
-      fields: [
-        {
-          name: "expireDate",
-          label: "Expire date",
-          type: "text",
-          span: 12,
-          placeholder: "never or 2026-12-31T23:59:59",
-          description: FIELD_HELP.expireDate,
-        },
-        {
-          name: "scheduledTime",
-          label: "Scheduled time",
-          type: "text",
-          span: 12,
-          placeholder: "HH:mm:ss",
-          description: FIELD_HELP.scheduledTime,
-        },
-        {
-          name: "cron",
-          label: "Cron expression",
-          type: "text",
-          span: 16,
-          placeholder: "0 0 12 * * ?",
-          description: FIELD_HELP.cron,
-        },
-        {
-          name: "timeZone",
-          label: "Time zone",
-          type: "text",
-          span: 8,
-          placeholder: "Asia/Kolkata",
-          description: FIELD_HELP.timeZone,
-        },
-      ],
-    },
-    {
-      key: "task",
-      title: "Task",
-      fields: [
-        TASK_TYPE_FIELD,
-        {
-          name: "task.class",
-          label: "Java class",
-          type: "text",
-          span: 24,
-          placeholder: "com.example.MyTask",
-          description: FIELD_HELP["task.class"],
-          visibleWhen: { field: "taskType", equals: "java" },
-        },
-        {
-          name: "task.script",
-          label: "Groovy script",
-          type: "text",
-          span: 16,
-          placeholder: "cleanup.groovy",
-          description: FIELD_HELP["task.script"],
-          visibleWhen: { field: "taskType", equals: "groovy" },
-        },
-        {
-          name: "task.function",
-          label: "Function",
-          type: "text",
-          span: 8,
-          placeholder: "execute",
-          description: FIELD_HELP["task.function"],
-          visibleWhen: { field: "taskType", equals: "groovy" },
-        },
-      ],
-    },
-    {
-      key: "email",
-      title: "Email notification",
-      fields: [
-        {
-          name: "email.enabled",
-          label: "Send email",
-          type: "boolean",
-          span: 8,
-          description: "When ticked, an email is sent after the schedule runs.",
-        },
-        {
-          name: "email.to",
-          label: "To",
-          type: "text",
-          span: 16,
-          placeholder: "Leave blank to use systemadmin",
-        },
-      ],
-    },
-  ],
+const getFallbackLayout = (t) => {
+  const fieldHelp = getFieldHelp(t);
+  return {
+    id: "system-schedule.default",
+    title: t("admin:SCHED_SYSTEM_SCHEDULE"),
+    description: t("admin:SCHED_SYSTEM_SCHEDULE_DESC"),
+    width: 720,
+    sections: [
+      {
+        key: "identity",
+        title: t("admin:SCHED_SECTION_IDENTITY"),
+        fields: [
+          {
+            name: "id",
+            label: t("admin:SCHED_SCHEDULE_ID"),
+            type: "text",
+            required: true,
+            readOnlyOnEdit: true,
+            span: 24,
+            description: fieldHelp.id,
+          },
+          {
+            name: "title",
+            label: t("common:NAME"),
+            type: "text",
+            span: 24,
+            placeholder: t("admin:SCHED_FRIENDLY_DISPLAY_NAME"),
+          },
+          {
+            name: "description",
+            label: t("common:DESCRIPTION"),
+            type: "textarea",
+            span: 24,
+            minRows: 1,
+            maxRows: 3,
+          },
+          {
+            name: "enabled",
+            label: t("common:ENABLED"),
+            type: "boolean",
+            span: 12,
+            description: fieldHelp.enabled,
+          },
+          {
+            name: "paused",
+            label: t("admin:SCHED_PAUSED"),
+            type: "boolean",
+            span: 12,
+            description: fieldHelp.paused,
+          },
+        ],
+      },
+      {
+        key: "schedule",
+        title: t("admin:SCHEDULE"),
+        fields: [
+          {
+            name: "expireDate",
+            label: t("admin:SCHED_EXPIRE_DATE"),
+            type: "text",
+            span: 12,
+            placeholder: t("admin:SCHED_EXPIRE_DATE_PLACEHOLDER"),
+            description: fieldHelp.expireDate,
+          },
+          {
+            name: "scheduledTime",
+            label: t("admin:SCHED_SCHEDULED_TIME"),
+            type: "text",
+            span: 12,
+            placeholder: "HH:mm:ss",
+            description: fieldHelp.scheduledTime,
+          },
+          {
+            name: "cron",
+            label: t("admin:SCHED_CRON_EXPRESSION"),
+            type: "text",
+            span: 16,
+            placeholder: "0 0 12 * * ?",
+            description: fieldHelp.cron,
+          },
+          {
+            name: "timeZone",
+            label: t("admin:SCHED_TIME_ZONE"),
+            type: "text",
+            span: 8,
+            placeholder: "Asia/Kolkata",
+            description: fieldHelp.timeZone,
+          },
+        ],
+      },
+      {
+        key: "task",
+        title: t("admin:SCHED_SECTION_TASK"),
+        fields: [
+          getTaskTypeField(t),
+          {
+            name: "task.class",
+            label: t("admin:SCHED_JAVA_CLASS"),
+            type: "text",
+            span: 24,
+            placeholder: "com.example.MyTask",
+            description: fieldHelp["task.class"],
+            visibleWhen: { field: "taskType", equals: "java" },
+          },
+          {
+            name: "task.script",
+            label: t("admin:SCHED_GROOVY_SCRIPT"),
+            type: "text",
+            span: 16,
+            placeholder: "cleanup.groovy",
+            description: fieldHelp["task.script"],
+            visibleWhen: { field: "taskType", equals: "groovy" },
+          },
+          {
+            name: "task.function",
+            label: t("admin:SCHED_FUNCTION"),
+            type: "text",
+            span: 8,
+            placeholder: "execute",
+            description: fieldHelp["task.function"],
+            visibleWhen: { field: "taskType", equals: "groovy" },
+          },
+        ],
+      },
+      {
+        key: "email",
+        title: t("admin:SCHED_EMAIL_NOTIFICATION"),
+        fields: [
+          {
+            name: "email.enabled",
+            label: t("admin:SCHED_SEND_EMAIL"),
+            type: "boolean",
+            span: 8,
+            description: t("admin:SCHED_SEND_EMAIL_DESC"),
+          },
+          {
+            name: "email.to",
+            label: t("admin:SCHED_TO"),
+            type: "text",
+            span: 16,
+            placeholder: t("admin:SCHED_EMAIL_TO_PLACEHOLDER"),
+          },
+        ],
+      },
+    ],
+  };
 };
 
-const enhanceSystemScheduleLayout = (layout) => {
-  const next = cloneDeep(layout && layout.sections ? layout : FALLBACK_LAYOUT);
+const enhanceSystemScheduleLayout = (layout, t) => {
+  const fallbackLayout = getFallbackLayout(t);
+  const fieldHelp = getFieldHelp(t);
+  const next = cloneDeep(layout && layout.sections ? layout : fallbackLayout);
   const walk = (sections = []) => {
     sections.forEach((section) => {
       const key = String(section.key || section.title || "").toLowerCase();
@@ -241,49 +233,49 @@ const enhanceSystemScheduleLayout = (layout) => {
           (field) => field.name === "task.function"
         );
         section.fields = [
-          TASK_TYPE_FIELD,
+          getTaskTypeField(t),
           {
             ...(classField || {}),
             name: "task.class",
-            label: classField?.label || "Java class",
+            label: classField?.label || t("admin:SCHED_JAVA_CLASS"),
             type: classField?.type || "text",
             span: 24,
             placeholder: classField?.placeholder || "com.example.MyTask",
-            description: classField?.description || FIELD_HELP["task.class"],
+            description: classField?.description || fieldHelp["task.class"],
             visibleWhen: { field: "taskType", equals: "java" },
           },
           {
             ...(scriptField || {}),
             name: "task.script",
-            label: scriptField?.label || "Groovy script",
+            label: scriptField?.label || t("admin:SCHED_GROOVY_SCRIPT"),
             type: scriptField?.type || "text",
             span: 16,
             placeholder: scriptField?.placeholder || "cleanup.groovy",
-            description: scriptField?.description || FIELD_HELP["task.script"],
+            description: scriptField?.description || fieldHelp["task.script"],
             visibleWhen: { field: "taskType", equals: "groovy" },
           },
           {
             ...(functionField || {}),
             name: "task.function",
-            label: functionField?.label || "Function",
+            label: functionField?.label || t("admin:SCHED_FUNCTION"),
             type: functionField?.type || "text",
             span: 8,
             placeholder: functionField?.placeholder || "execute",
-            description: functionField?.description || FIELD_HELP["task.function"],
+            description: functionField?.description || fieldHelp["task.function"],
             visibleWhen: { field: "taskType", equals: "groovy" },
           },
           ...extras,
         ];
       }
       (section.fields || []).forEach((field) => {
-        if (FIELD_HELP[field.name] && !field.description && !field.help) {
-          field.description = FIELD_HELP[field.name];
+        if (fieldHelp[field.name] && !field.description && !field.help) {
+          field.description = fieldHelp[field.name];
         }
         if (field.name === "cron" && !field.placeholder) {
           field.placeholder = "0 0 12 * * ?";
         }
         if (field.name === "expireDate" && !field.placeholder) {
-          field.placeholder = "never or 2026-12-31T23:59:59";
+          field.placeholder = t("admin:SCHED_EXPIRE_DATE_PLACEHOLDER");
         }
       });
       if (Array.isArray(section.sections) && section.sections.length) {
@@ -414,6 +406,7 @@ const valuesToSchedule = (values, selectedRecord, isAdd, layoutId) => {
  * Add/Edit form UI is generated via common/ui-generator from layout JSON.
  */
 export const useSystemScheduleEditors = ({ dispatch, Notify, onSaved }) => {
+  const { t } = useTranslation();
   const [form] = Form.useForm();
   const [saving, setSaving] = useState(false);
   const [editVisible, setEditVisible] = useState(false);
@@ -421,7 +414,7 @@ export const useSystemScheduleEditors = ({ dispatch, Notify, onSaved }) => {
   const [jsonVisible, setJsonVisible] = useState(false);
   const [isAdd, setIsAdd] = useState(false);
   const [selectedRecord, setSelectedRecord] = useState(null);
-  const [formLayout, setFormLayout] = useState(FALLBACK_LAYOUT);
+  const [formLayout, setFormLayout] = useState(() => getFallbackLayout(t));
   const [layoutId, setLayoutId] = useState(DEFAULT_LAYOUT_CONTENT_ID);
   const [scriptContent, setScriptContent] = useState("");
   const [scriptName, setScriptName] = useState("");
@@ -429,7 +422,8 @@ export const useSystemScheduleEditors = ({ dispatch, Notify, onSaved }) => {
 
   const applyLayoutAndOpen = (layout, record, addMode) => {
     const resolved = enhanceSystemScheduleLayout(
-      layout && layout.sections ? layout : FALLBACK_LAYOUT
+      layout && layout.sections ? layout : getFallbackLayout(t),
+      t
     );
     setFormLayout(resolved);
     setLayoutId(
@@ -450,11 +444,11 @@ export const useSystemScheduleEditors = ({ dispatch, Notify, onSaved }) => {
       layout: DEFAULT_LAYOUT_CONTENT_ID,
       onSuccess: (res) => {
         setSaving(false);
-        applyLayoutAndOpen(res || FALLBACK_LAYOUT, NEW_SCHEDULE_TEMPLATE, true);
+        applyLayoutAndOpen(res || getFallbackLayout(t), NEW_SCHEDULE_TEMPLATE, true);
       },
       onError: () => {
         setSaving(false);
-        applyLayoutAndOpen(FALLBACK_LAYOUT, NEW_SCHEDULE_TEMPLATE, true);
+        applyLayoutAndOpen(getFallbackLayout(t), NEW_SCHEDULE_TEMPLATE, true);
       },
     });
   };
@@ -466,11 +460,11 @@ export const useSystemScheduleEditors = ({ dispatch, Notify, onSaved }) => {
       layout: record?.layout || DEFAULT_LAYOUT_CONTENT_ID,
       onSuccess: (res) => {
         setSaving(false);
-        applyLayoutAndOpen(res || FALLBACK_LAYOUT, record, false);
+        applyLayoutAndOpen(res || getFallbackLayout(t), record, false);
       },
       onError: () => {
         setSaving(false);
-        applyLayoutAndOpen(FALLBACK_LAYOUT, record, false);
+        applyLayoutAndOpen(getFallbackLayout(t), record, false);
       },
     });
   };
@@ -508,7 +502,7 @@ export const useSystemScheduleEditors = ({ dispatch, Notify, onSaved }) => {
   const saveSchedule = () => {
     form.validateFields().then((values) => {
       if (!values.id) {
-        Notify.error?.({ type: "System Schedule", message: "Id is required" });
+        Notify.error?.({ type: t("admin:SYSTEM_SCHEDULE"), message: t("admin:ID_IS_REQUIRED") });
         return;
       }
       const schedule = valuesToSchedule(values, selectedRecord, isAdd, layoutId);
@@ -561,9 +555,9 @@ export const useSystemScheduleEditors = ({ dispatch, Notify, onSaved }) => {
 
   const drawerTitle = isAdd
     ? formLayout?.title
-      ? `Add ${formLayout.title}`
-      : "Add System Schedule"
-    : `Edit ${formLayout?.title || "Schedule"}${
+      ? `${t("common:ADD")} ${formLayout.title}`
+      : t("admin:ADD_SYSTEM_SCHEDULE")
+    : `${t("common:EDIT")} ${formLayout?.title || t("common:SCHEDULE")}${
         selectedRecord ? ` — ${selectedRecord.jobId || selectedRecord.id}` : ""
       }`;
 
@@ -602,7 +596,7 @@ export const useSystemScheduleEditors = ({ dispatch, Notify, onSaved }) => {
         onClose={() => setScriptVisible(false)}
         onSave={saveScript}
         saving={saving}
-        title={`Edit Script${scriptName ? ` - ${scriptName}` : ""}`}
+        title={`${t("admin:EDIT_SCRIPT")}${scriptName ? ` - ${scriptName}` : ""}`}
         width={800}
         className="my-drawer system-schedule-drawer"
       >
@@ -618,7 +612,7 @@ export const useSystemScheduleEditors = ({ dispatch, Notify, onSaved }) => {
         onClose={() => setJsonVisible(false)}
         onSave={saveJson}
         saving={saving}
-        title="Edit systemschedule.json"
+        title={t("admin:EDIT_SYSTEMSCHEDULE_JSON")}
         width={900}
         className="my-drawer system-schedule-drawer"
       >

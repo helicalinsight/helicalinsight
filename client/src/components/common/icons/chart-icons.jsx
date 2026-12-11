@@ -28,7 +28,7 @@ import {
   ConvertChartSvg,
 } from "./chart-icons-svg"
 
-const style = { marginRight: "5px" }
+const style = { marginInlineEnd: "5px" }
 
 const PivotTableIcon = () => <Icon component={PivotTableSvg} />;
 const PivotTableIconNew = () => <Icon component={PivotTableSvgNew} />;

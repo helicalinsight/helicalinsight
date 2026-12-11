@@ -149,7 +149,7 @@
 
         .search-icon {
             position: absolute;
-            left: 16px;
+            inset-inline-start: 16px;
             color: #666;
             z-index: 1;
         }
@@ -297,14 +297,14 @@
             border-radius: 50%;
             position: absolute;
             top: 2px;
-            right: 2px;
+            inset-inline-end: 2px;
         }
     }
 
     .ib-action-buttons {
         display: flex;
         gap: 16px;
-        margin-left: auto;
+        margin-inline-start: auto;
 
         .icon-button {
             display: flex;
@@ -328,7 +328,7 @@
         // }
 
        .send-button {
-          padding-left: 10px;
+          padding-inline-start: 10px;
         background: #fff;
         //   color: #fff !important;
      }
@@ -377,7 +377,7 @@
             background: #fff;
             border-bottom: 1px solid #e5e5e5;
             border-radius: 12px;
-            text-align: left;
+            text-align: start;
             cursor: pointer;
             transition: all 0.2s ease;
             width: fit-content;
@@ -432,7 +432,7 @@
             border-radius: 50%;
             position: absolute;
             top: 4px;
-            right: 4px;
+            inset-inline-end: 4px;
         }
 
         .anticon {

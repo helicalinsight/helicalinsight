@@ -11,9 +11,11 @@ import { fileBrowserActions } from "../redux/actions";
 import { handleSaveReportCeFile } from "../components/hi-report-ce/utils/handleSave";
 import { getFormData } from "../components/hi-report-ce/utils/getFormData";
 import HILayout from "../layouts/hi-layout";
+import { useTranslation } from "react-i18next";
 
 
 const HIReportCEPage = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   // const Notify = notify();
   // const [showFb, setShowFb] = useState(false);
@@ -67,18 +69,18 @@ const HIReportCEPage = () => {
 
   const taskBarItems = [
     {
-      tooltip: "Save",
+      tooltip: t("common:SAVE"),
       icon: <SaveOutlined />,
       dropdown: [
         {
-          tooltip: "Save",
-          name: "Save",
+          tooltip: t("common:SAVE"),
+          name: t("common:SAVE"),
           icon: <SaveOutlined />,
           callBack: onSave,
         },
         {
-          tooltip: "Save As",
-          name: "Save As",
+          tooltip: t("common:SAVE_AS"),
+          name: t("common:SAVE_AS"),
           icon: <SaveFilled />,
           callBack: onSaveAs,
         },

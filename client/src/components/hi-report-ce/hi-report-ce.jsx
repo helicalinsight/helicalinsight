@@ -1,5 +1,7 @@
 import { useState, useEffect } from "react";
 import { useSelector, useDispatch } from "react-redux";
+import { useTranslation } from "react-i18next";
+import { mirrorGridLayoutsForRtl } from "../../i18n/direction";
 import { Row, Col, Image, Select } from "antd";
 import {
   storeReportCeTypesDetails,
@@ -35,6 +37,7 @@ export const typesDetails = (dispatch) => {
 };
 
 const HIReportCE = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const editing = useSelector((store) => store.reportCe.editing);
   const dataSourceData = useSelector((store) => store.reportCe.dataSourceData);
@@ -144,7 +147,7 @@ const HIReportCE = () => {
   const onSelectDatasource = (value, e) => {
     if (editing) {
       Notify.error({
-        message: "Please click on Apply button to save changes.",
+        message: t('reportTranslation:PLEASE_CLICK_APPLY_TO_SAVE'),
         type: "warning",
       });
     } else {
@@ -160,7 +163,7 @@ const HIReportCE = () => {
   const onSelectParameter = (value, e) => {
     if (editing) {
       Notify.error({
-        message: "Please click on Apply button to save changes.",
+        message: t('reportTranslation:PLEASE_CLICK_APPLY_TO_SAVE'),
         type: "warning",
       });
     } else {
@@ -170,7 +173,7 @@ const HIReportCE = () => {
   const onSelectReport = (value, e) => {
     if (editing) {
       Notify.error({
-        message: "Please click on Apply button to save changes.",
+        message: t('reportTranslation:PLEASE_CLICK_APPLY_TO_SAVE'),
         type: "warning",
       });
     } else {
@@ -221,7 +224,7 @@ const HIReportCE = () => {
   const handleDataSource = () => {
     if (editing) {
       Notify.error({
-        message: "Please click on Apply button to save changes.",
+        message: t('reportTranslation:PLEASE_CLICK_APPLY_TO_SAVE'),
         type: "warning",
       });
     } else {
@@ -237,7 +240,7 @@ const HIReportCE = () => {
   const handleDashboard = () => {
     if (editing) {
       Notify.error({
-        message: "Please click on Apply button to save changes.",
+        message: t('reportTranslation:PLEASE_CLICK_APPLY_TO_SAVE'),
         type: "warning",
       });
     } else {
@@ -252,7 +255,7 @@ const HIReportCE = () => {
   const handleParameters = () => {
     if (editing) {
       Notify.error({
-        message: "Please click on Apply button to save changes.",
+        message: t('reportTranslation:PLEASE_CLICK_APPLY_TO_SAVE'),
         type: "warning",
       });
     } else {
@@ -268,7 +271,7 @@ const HIReportCE = () => {
   const handleReport = () => {
     if (editing) {
       Notify.error({
-        message: "Please click on Apply button to save changes.",
+        message: t('reportTranslation:PLEASE_CLICK_APPLY_TO_SAVE'),
         type: "warning",
       });
     } else {
@@ -298,7 +301,7 @@ const HIReportCE = () => {
                   key="1"
                   onClick={handleDataSource}
                 >
-                  Data Source
+                  {t('reportTranslation:DATA_SOURCE')}
                 </li>
                 <li
                   className={classNames({
@@ -308,7 +311,7 @@ const HIReportCE = () => {
                   key="2"
                   onClick={handleDashboard}
                 >
-                  Dashboard Layout
+                  {t('reportTranslation:DASHBOARD_LAYOUT')}
                 </li>
                 <li
                   className={classNames({
@@ -318,7 +321,7 @@ const HIReportCE = () => {
                   key="3"
                   onClick={handleParameters}
                 >
-                  Parameter
+                  {t('reportTranslation:PARAMETER')}
                 </li>
                 <li
                   className={classNames({
@@ -329,7 +332,7 @@ const HIReportCE = () => {
                   key="4"
                   onClick={handleReport}
                 >
-                  Reports
+                  {t('reportTranslation:TITLE')}
                 </li>
               </ul>
             </Col>
@@ -387,7 +390,7 @@ const HIReportCE = () => {
   return (
     <ResponsiveGridLayout
       {...layoutProps}
-      layouts={storedLayouts}
+      layouts={mirrorGridLayoutsForRtl(storedLayouts, layoutProps.cols)}
       className="hi-report-ce-container"
     >
       <div key="report-ce-sidebar" className="report-ce-sidebar">

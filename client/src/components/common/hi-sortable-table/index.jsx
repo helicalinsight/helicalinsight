@@ -1,4 +1,5 @@
 import React from 'react';
+import { withTranslation } from 'react-i18next';
 import './index.scss';
 import { Table } from 'antd';
 import { SortableContainer, SortableElement, SortableHandle } from 'react-sortable-hoc';
@@ -74,7 +75,7 @@ class SortableTable extends React.Component {
                     columns={
                         [
                             {
-                                title: 'Sort',
+                                title: this.props.t('DataTable:SORT'),
                                 dataIndex: 'sort',
                                 width: 30,
                                 className: 'drag-visible',
@@ -97,4 +98,4 @@ class SortableTable extends React.Component {
     }
 }
 
-export default SortableTable
+export default withTranslation()(SortableTable)

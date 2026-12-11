@@ -1,4 +1,5 @@
 import { Row, Col, Image, Typography, Button, Card, Skeleton } from "antd";
+import { useTranslation } from "react-i18next";
 import { useSelector, useDispatch } from "react-redux";
 import { useEffect } from "react";
 import "../index.scss";
@@ -10,6 +11,7 @@ import CustomSkeletonLicenseCard from "../../../../common/custom-icons/CustomSke
 const { Text } = Typography;
 
 const HILicenseCard = () => {
+  const { t } = useTranslation();
   const productData = useSelector((state) => state.admin?.productData);
 
   const isFetched = useSelector((state) => state.admin?.isFetched?.productData);
@@ -34,7 +36,7 @@ const HILicenseCard = () => {
       ) : (
         <Card
           size="small"
-          title="License Details"
+          title={t("admin:LICENSE_DETAILS")}
           hoverable={isFetched}
           className="hi-overview hi-overview-border-box hi-height-30 hi-license-details"
         >
@@ -58,32 +60,32 @@ const HILicenseCard = () => {
                         ellipsis="true"
                         copyable={{
                           text: productData["Version"],
-                          tooltips: ["Copy Version Details", "Copied"],
+                          tooltips: [t("admin:COPY_VERSION_DETAILS"), t("common:COPIED")],
                         }}
                       />
                     </Text>
                   </Col>
                   <Col span={24}>
                     <Text ellipsis="true">
-                      Build : {productData["Build"]}
+                      {t("admin:BUILD")} : {productData["Build"]}
                       <Text
                         copyable={{
                           text: productData["Build"],
-                          tooltips: ["Copy Build Details", "Copied"],
+                          tooltips: [t("admin:COPY_BUILD_DETAILS"), t("common:COPIED")],
                         }}
                       />
                     </Text>
                   </Col>
                   {licence && <Col span={24}>
                     <Text ellipsis="true">
-                      License Type : {productData["License Type"]}
+                      {t("admin:LICENSE_TYPE")} : {productData["License Type"]}
                     </Text>
                   </Col>}
                   {licence && <Col span={24}>
                     <Text ellipsis="true">
-                      Expiration Date :{" "}
+                      {t("admin:EXPIRATION_DATE")} :{" "}
                       {`${productData["Expiration"]} ${daysLeft
-                        ? `( ${daysLeft} ${daysLeft > 1 ? "days left" : "day left"
+                        ? `( ${daysLeft} ${daysLeft > 1 ? t("admin:DAYS_LEFT") : t("admin:DAY_LEFT")
                         } )`
                         : ""
                         }`}
@@ -96,7 +98,7 @@ const HILicenseCard = () => {
                       target="_blank"
                       className="hi-upgrade-btn"
                     >
-                      Upgrade
+                      {t("admin:UPGRADE")}
                     </Button>
                   </Col>
                 </Row>

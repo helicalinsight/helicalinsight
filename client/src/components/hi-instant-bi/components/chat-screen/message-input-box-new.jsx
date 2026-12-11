@@ -1,6 +1,7 @@
 import { LoadingOutlined, SendOutlined, BulbOutlined, ThunderboltOutlined, DeleteOutlined } from '@ant-design/icons';
-import { Select, Tooltip } from 'antd';
+import { Modal, Select, Tooltip } from 'antd';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { changeIBInputValue, clearIBChatMessages, updateInstantBILayout, updateRecommendationsVisibility } from '../../../../redux/actions/instant-bi.actions';
 import BeatLoader from './beat-loader';
 import ChatSuggestions from './chat-suggestions';
@@ -11,7 +12,7 @@ import AiDisclaimer from './ai-disclaimer';
 import TutorialInfo from '../../../common/hi-tutorial';
 import { CustomIcon } from '../../../common/custom-icons/CustomIcon';
 import { getVizHeight } from '../../utils/common-utils';
-import { DASHBOARD_ENVIRONMENT, SLASH_ENVIRONMENT, useSlashMode } from '../../slash/slash-mode';
+import { DASHBOARD_ENVIRONMENT, SLASH_ENVIRONMENT, SLASH_MODE, useSlashMode } from '../../slash/slash-mode';
 
 const BrainIcon = (props = {}) => (
     <svg
@@ -37,30 +38,20 @@ const BrainIcon = (props = {}) => (
 const CHAT_MODE_OPTIONS = [
     {
         value: "auto",
-        title: "Auto",
+        titleKey: "common:AUTO",
         icon: <ThunderboltOutlined />,
     },
     {
         value: "fast",
-        title: "Fast",
+        titleKey: "instantBi:MODE_FAST",
         icon: <BulbOutlined />,
     },
     {
         value: "think",
-        title: "Think",
+        titleKey: "instantBi:MODE_THINK",
         icon: <BrainIcon />,
     },
 ];
-
-const chatModeSelectOptions = CHAT_MODE_OPTIONS.map((option) => ({
-    value: option.value,
-    label: (
-        <span className="ib-chat-mode-option">
-            {option.icon}
-            <span className="ib-chat-mode-option__label">{option.title}</span>
-        </span>
-    ),
-}));
 
 const CHAT_MODES = CHAT_MODE_OPTIONS.map((option) => option.value);
 
@@ -70,6 +61,16 @@ export const resolveChatMode = (mode) => {
 };
 
 const MessageInputBoxNew = (props = {}) => {
+    const { t } = useTranslation();
+    const chatModeSelectOptions = CHAT_MODE_OPTIONS.map((option) => ({
+        value: option.value,
+        label: (
+            <span className="ib-chat-mode-option">
+                {option.icon}
+                <span className="ib-chat-mode-option__label">{t(option.titleKey)}</span>
+            </span>
+        ),
+    }));
     const {
         onSend = () => { },
         botStatus,
@@ -132,7 +133,7 @@ const MessageInputBoxNew = (props = {}) => {
          if (!isMetadataPresent) {
            Notify.warning({
              type: "Frontend",
-             message: "Please select/connect a semantic model before sending message.",
+             message: t("instantBi:SELECT_SEMANTIC_MODEL_WARNING"),
            });
            return;
          }
@@ -144,7 +145,7 @@ const MessageInputBoxNew = (props = {}) => {
         }
     }
     // Slash only. Stops a running request and removes every message in this chat.
-    const handleClearChat = () => {
+    const clearChat = () => {
         if (botStatus) onAbortRequest()
         const reportId = activeReport?.id || activeReportId
         const activeChatID = activeReport?.activeChatID
@@ -153,7 +154,33 @@ const MessageInputBoxNew = (props = {}) => {
         }
         setInputValue('')
     }
+    const handleClearChat = () => {
+        Modal.confirm({
+            title: "Clear chat?",
+            content: "Are you sure you want to clear this chat? All chats will be removed.",
+            okText: "Clear",
+            cancelText: "Cancel",
+            onOk: clearChat,
+        });
+    }
     const connectedAgentName = subject?.model?.file ?? subject?.agent?.file ?? metadata?.data?.modelName ?? "";
+    const handleConnectOrChangeSemanticModel = () => {
+        if (!isMetadataPresent) {
+            connectMetadata();
+            return;
+        }
+        Modal.confirm({
+            title: "Change semantic model?",
+            content: slashMode
+                ? "Are you sure you want to choose another semantic model? Your current Slash chat will be cleared and all report tabs will be reset to a single new report."
+                : "Are you sure you want to choose another semantic model? Your current chat will be reset.",
+            okText: "Change model",
+            cancelText: "Cancel",
+            onOk: () => {
+                connectMetadata();
+            },
+        });
+    };
     const metadataContainer = (
       <div className="left-icons-container">
         {!isOpenMode && (
@@ -162,21 +189,16 @@ const MessageInputBoxNew = (props = {}) => {
               <InstantBITooltip
                 title={
                   !isMetadataPresent
-                    ? "Connect your Semantic Model to start using Instant BI"
-                    : `Chatting with: ${connectedAgentName}`
+                    ? t("instantBi:CONNECT_SEMANTIC_MODEL_TO_START", {
+                        productName: slashMode ? SLASH_MODE : "Instant BI",
+                      })
+                    : t("instantBi:CHATTING_WITH", { name: connectedAgentName })
                 }
               >
                 <button
                   className="ib-metadata-button"
                   data-testid="hi-instant-bi-agent-icon"
-                  onClick={() => {
-                    if (!isMetadataPresent) {
-                      connectMetadata();
-                      return;
-                    }
-                    // handleOpenMetadataShelf()
-                    return;
-                  }}
+                  onClick={handleConnectOrChangeSemanticModel}
                 >
                   {!isMetadataPresent && (
                     <div className="ib-metadata-not-present-dot" />
@@ -197,25 +219,41 @@ const MessageInputBoxNew = (props = {}) => {
             </TutorialInfo>
           </>
         )}
+        {slashMode ? (
+          <InstantBITooltip title="Clear chat">
+            <span>
+              <button
+                type="button"
+                className="ib-metadata-button"
+                onClick={handleClearChat}
+                data-testid="ib-slash-clear-chat"
+                aria-label="Clear chat"
+                disabled={!isMetadataPresent}
+              >
+                <DeleteOutlined />
+              </button>
+            </span>
+          </InstantBITooltip>
+        ) : null}
       </div>
     );
 
     const sendButtonContainer = (
         <div className="ib-action-buttons">
             {botStatus ? (
-                <InstantBITooltip title="Abort this request">
+                <InstantBITooltip title={t("instantBi:ABORT_REQUEST")}>
                     <button
                         className="icon-button ib-metadata-button stop-button"
                         onClick={() => onAbortRequest()}
                         data-testid="ib-chat-abort-button"
-                        aria-label="Abort this request"
+                        aria-label={t("instantBi:ABORT_REQUEST")}
                     >
                         <span className="ib-stop-icon" aria-hidden="true" />
                     </button>
                 </InstantBITooltip>
             ) : (
                 <TutorialInfo elementKey="hi-instant-bi-send-query" placement="topRight">
-                    <InstantBITooltip title={`Press Ctrl+Enter or Shift+Enter to add a new line or Press Enter to send.`} >
+                    <InstantBITooltip title={t("instantBi:SEND_SHORTCUT_HINT")} >
                         <button
                             className="icon-button ib-metadata-button send-button"
                             onClick={() => handleSendMessage(inputValue)}
@@ -263,9 +301,9 @@ const MessageInputBoxNew = (props = {}) => {
                 </div>
               )}
               {botStatus ?
-                <Tooltip title={"click to abort this request"}>
+                <Tooltip title={t("instantBi:CLICK_TO_ABORT_REQUEST")}>
                     <div className='instant-bi-beat-loader' onClick={() => onAbortRequest()}>
-                        <span>{botMessage || "Let me find out what I can do…"}</span>
+                        <span>{botMessage || t("instantBi:LET_ME_FIND_OUT")}</span>
                         <BeatLoader />
                     </div>
                 </Tooltip> : null}
@@ -285,7 +323,7 @@ const MessageInputBoxNew = (props = {}) => {
                         <textarea
                             type="text"
                             id="ib-search-input"
-                            placeholder={slashNeedsModel ? "Connect a semantic model to get started..." : slashMode ? "Ask about your data..." : "Ask anything about your data here..."}
+                            placeholder={slashNeedsModel ? "Connect a semantic model to get started..." : slashMode ? "Ask about your data..." : t("instantBi:ASK_ANYTHING_PLACEHOLDER")}
                             value={inputValue}
                             onChange={handleChange}
                             rows={rows}
@@ -315,9 +353,12 @@ const MessageInputBoxNew = (props = {}) => {
                             {metadataContainer}
                             <InstantBITooltip
                                 title={
-                                    CHAT_MODE_OPTIONS.find(
-                                        (option) => option.value === resolveChatMode(chatMode)
-                                    )?.title || "Chat mode"
+                                    (() => {
+                                        const found = CHAT_MODE_OPTIONS.find(
+                                            (option) => option.value === resolveChatMode(chatMode)
+                                        );
+                                        return found ? t(found.titleKey) : t("instantBi:CHAT_MODE");
+                                    })()
                                 }
                             >
                                 <span className="ib-chat-mode-select-wrap">
@@ -325,11 +366,11 @@ const MessageInputBoxNew = (props = {}) => {
                                         className="ib-chat-mode-select"
                                         value={resolveChatMode(chatMode)}
                                         onChange={(value) => onChatModeChange(value)}
-                                        disabled={botStatus}
+                                        disabled={botStatus || !isMetadataPresent}
                                         options={chatModeSelectOptions}
                                         dropdownClassName="ib-chat-mode-select-dropdown"
                                         data-testid="ib-chat-mode-select"
-                                        aria-label="Chat mode"
+                                        aria-label={t("instantBi:CHAT_MODE")}
                                         dropdownMatchSelectWidth={false}
                                         showArrow={false}
                                         suffixIcon={null}
@@ -337,19 +378,6 @@ const MessageInputBoxNew = (props = {}) => {
                                 </span>
                             </InstantBITooltip>
                         </div>
-                        {slashMode && (
-                            <InstantBITooltip title="Clear chat">
-                                <button
-                                    type="button"
-                                    className="icon-button ib-metadata-button ib-slash-clear-chat"
-                                    onClick={handleClearChat}
-                                    data-testid="ib-slash-clear-chat"
-                                    aria-label="Clear chat"
-                                >
-                                    <DeleteOutlined />
-                                </button>
-                            </InstantBITooltip>
-                        )}
                         {sendButtonContainer}
                     </div>
 

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ReloadOutlined } from "@ant-design/icons"
 import { Controlled as CodeMirror } from 'react-codemirror2';
 import { useSelector, useDispatch } from "react-redux"
+import { useTranslation } from "react-i18next";
 import { generateReport } from '../../../utils/base';
 import LoadingBar from '../../../../common/components/hi-loading-bar';
 import notify from '../../../../../components/hi-notifications/notify'
@@ -18,6 +19,7 @@ const { Text } = Typography;
 
 
 const SqlEditor = (props) => {
+    const { t } = useTranslation();
     let { reportId } = props
     const dispatch = useDispatch()
     const refreshRef = useRef()
@@ -54,7 +56,7 @@ const SqlEditor = (props) => {
           if (isMatchingShortcut(keysPressed, ['q', 'c'])) {
             if (sqlString.length && navigator.clipboard) {
                 navigator.clipboard.writeText(sqlString);
-                Notify.success({ message: "SQL copied to clipboard successfully!" })
+                Notify.success({ message: t("reportTranslation:SQL_COPIED_SUCCESS") })
             } else {
                 // Notify.warning({ message: "There is no data to Copy!" })
             }
@@ -69,7 +71,7 @@ const SqlEditor = (props) => {
                 className="hi-scripts-collapse height100percent" >
                 <Panel showArrow={false} header={
                     <div>
-                        SQL Viewer
+                        {t("reportTranslation:SQL_VIEWER")}
                         {isFetching && <LoadingBar handleClick={props.abortFetchData} />}
                     </div>} key={"sql"}
                     className="sql-container height100percent"
@@ -78,7 +80,7 @@ const SqlEditor = (props) => {
                                     className="reload-btn" >
                                     {!isFetching && 
                                     <ShortCutText scLocation="HR SQ" text="R" menuItem={true}>
-                                        <Tooltip title={isFetching ? "" : "Reload"} >
+                                        <Tooltip title={isFetching ? "" : t("common:RELOAD")} >
                                         <ReloadOutlined />
                                     </Tooltip>
                                     </ShortCutText>
@@ -92,7 +94,7 @@ const SqlEditor = (props) => {
                                     copyable={{
                                         onCopy: () => {
                                             return !sqlString.length ?
-                                                Notify.warning({ message: "There is no data to Copy!" })
+                                                Notify.warning({ message: t("reportTranslation:NO_DATA_TO_COPY") })
                                                 : null
                                         },
                                         text: sqlString,

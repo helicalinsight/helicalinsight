@@ -1,0 +1,15 @@
+{
+  "TITLE": "الإشعارات",
+  "NO_NOTIFICATIONS": "لا توجد إشعارات",
+  "CLEAR_ALL": "مسح الكل",
+  "MARK_ALL_READ": "تحديد الكل كمقروء",
+  "VIEW_DETAILS": "عرض التفاصيل",
+  "ERROR_DETAILS": "تفاصيل الخطأ",
+  "DOWNLOAD_PROGRESS": "تقدم التنزيل",
+  "DOWNLOAD_COMPLETE": "اكتمل التنزيل",
+  "DOWNLOAD_FAILED": "فشل التنزيل",
+  "CANCEL_DOWNLOAD": "إلغاء التنزيل",
+  "NOTIFICATION_DETAILS": "تفاصيل الإشعار",
+  "CLICK_TO_SHOW_MORE": "انقر لعرض المزيد",
+  "FRONTEND": "الواجهة الأمامية"
+}

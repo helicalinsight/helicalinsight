@@ -57,7 +57,7 @@
   .radio-btn-container {
     position: absolute;
     top: 2px;
-    right: 4px;
+    inset-inline-end: 4px;
     display: flex;
     align-items: center;
 
@@ -72,11 +72,13 @@
     }
 
     .radio-btn-item:first-child {
-      border-radius: 8px 0 0 8px;
+      border-start-start-radius: 8px;
+      border-end-start-radius: 8px;
     }
 
     .radio-btn-item:last-child {
-      border-radius: 0 8px 8px 0;
+      border-start-end-radius: 8px;
+      border-end-end-radius: 8px;
     }
   }
 

@@ -22,6 +22,10 @@ jest.mock("react-redux", () => ({
   useDispatch: () => jest.fn(),
 }));
 
+jest.mock("react-i18next", () => ({
+  useTranslation: () => ({ t: (key) => key }),
+}));
+
 jest.mock("../../../base/requests", () => {
   const mockHcrImageServiceRequest = jest.fn();
   const mockCannedReport = jest.fn(() => ({
@@ -106,7 +110,7 @@ describe("ImageNode", () => {
     };
     render(<ImageNode {...props} />);
     expect(screen.getByTestId("file-image-icon")).toBeInTheDocument();
-    expect(screen.getByText("Test Image")).toBeInTheDocument();
+    expect(screen.getByText("cannedReports:IMAGE")).toBeInTheDocument();
   });
 
   it("it should display FileImageOutlined placeholder when imagePath is empty", () => {

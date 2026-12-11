@@ -2,6 +2,7 @@ import { ArrowLeftOutlined } from "@ant-design/icons";
 import { Image, Skeleton, Tooltip } from "antd";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import { v4 as uuidv4 } from "uuid";
 import { useWindowSize } from "../../../customHooks/useWindowSize.js";
 import ErrorFallback from "../../../errorBoundry/ErrorFallback.jsx";
@@ -38,6 +39,7 @@ import Watermark from "./watermark/watermark.jsx";
 
 
 const VizArea = (props) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const chartAreaRef = useRef();
   const [containerHeight, setContainerHeight] = useState(10);
@@ -363,12 +365,12 @@ const VizArea = (props) => {
   if (isAborted) {
     content = (
       <div className="muze-message-container">
-        <Tooltip Tooltip title="Go back to previous view" >
+        <Tooltip Tooltip title={t("reportTranslation:GO_BACK_PREVIOUS_VIEW")} >
           <span className="abort-return-button" onClick={handleBack}>
             <ArrowLeftOutlined />
           </span>
         </Tooltip >
-        <div className="viz-invalid-state"> No Records/No Data </div>
+        <div className="viz-invalid-state"> {t("reportTranslation:NO_RECORDS_NO_DATA")} </div>
       </div >
     );
   } else if (!selectedType) {
@@ -397,7 +399,7 @@ const VizArea = (props) => {
               className="hr-cache-time-text"
               data-testid="hr-cache-time-text"
             >
-              {" Last Cached: "}
+              {` ${t("reportTranslation:LAST_CACHED")}: `}
               {timeFrom}
             </span>
             <span
@@ -430,7 +432,7 @@ const VizArea = (props) => {
 
   if (selectedType !== "Table" && data && data.length === 0) {
     invalid = true
-    message = message || "No Records/ no data"
+    message = message || t("reportTranslation:NO_RECORDS_NO_DATA")
   }
   if (selectedType === "Table" && !data?.length && message?.length) {
     invalid = true
@@ -454,7 +456,7 @@ const VizArea = (props) => {
   if (invalid && reportSelectedType === "Table") {
     content = (
       <div className="muze-message-container">
-        <Tooltip Tooltip title="Go back to previous view" >
+        <Tooltip Tooltip title={t("reportTranslation:GO_BACK_PREVIOUS_VIEW")} >
           <span className="abort-return-button" onClick={handleBack}> <ArrowLeftOutlined /> </span>
         </Tooltip>
         {/* <div style={{position:"relative"}} >
@@ -471,16 +473,16 @@ const VizArea = (props) => {
   }
 
   if (selectedType === "CrossTab") {
-    content = <div className="viz-invalid-state">Crosstab has been removed, please switch to Grid table.</div>
+    content = <div className="viz-invalid-state">{t("reportTranslation:CROSSTAB_REMOVED_MSG")}</div>
   }
 
   return (
     <ErrorFallback
       {...props}
-      errMessage="Invalid data. Please use proper configuration"
+      errMessage={t("reportTranslation:INVALID_DATA_CONFIG")}
       errTemplate={
         <div className="muze-message-container" style={{ height: `${chartAreaHeight}px` }}>
-          <div className="viz-invalid-state"> Invalid data. Please use proper configuration </div>
+          <div className="viz-invalid-state"> {t("reportTranslation:INVALID_DATA_CONFIG")} </div>
         </div>
       }
     >
@@ -507,7 +509,7 @@ const VizArea = (props) => {
             text={`Powered by ${metaInfo.productName}©${metaInfo.version}`}
             link={metaInfo.link || "https://www.helicalinsight.com/"}
             placement="bottom-right"
-            tooltip="Please upgrade your license to remove this watermark."
+            tooltip={t("reportTranslation:UPGRADE_LICENSE_WATERMARK")}
           />
           : null}
       </div>

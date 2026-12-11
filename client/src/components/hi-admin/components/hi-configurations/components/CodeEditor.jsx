@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Button } from "antd";
 import { SaveOutlined } from "@ant-design/icons";
 import Editor from "@monaco-editor/react";
@@ -28,6 +29,7 @@ const CodeEditor = ({
   onSave,
   height = "100%",
 }) => {
+  const { t } = useTranslation();
   const [localValue, setLocalValue] = useState(value ?? "");
   const lastEmittedRef = useRef(value ?? "");
 
@@ -66,7 +68,7 @@ const CodeEditor = ({
           loading={saving}
           onClick={() => onSave?.(localValue)}
         >
-          Save
+          {t("common:SAVE")}
         </Button>
       </div>
     </div>

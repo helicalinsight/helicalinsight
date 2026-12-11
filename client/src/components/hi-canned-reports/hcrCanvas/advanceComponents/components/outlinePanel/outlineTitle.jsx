@@ -1,14 +1,17 @@
 import { Tooltip } from 'antd'
 import React, { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { getRtlPlacement } from '../../../../../../i18n/direction'
 import { FieldItem } from '../../../hcrFields'
 import { OutlineDSContextMenu, OutlineTableContextMenu } from './outlineContextMenu'
 
 const OutlineTitle = (props = {}) => {
+    const { i18n } = useTranslation();
     const { title = null, data = {}, draggable = false, contextMenu, dsContextMenu = false, ...rest } = props || {}
     const [visible, setVisible] = useState(null)
 
     function getTooltipTitle(title, tooltip) {
-        return <Tooltip title={tooltip} placement="topRight"><div>{title}</div></Tooltip>
+        return <Tooltip title={tooltip} placement={getRtlPlacement("topRight", i18n.language)}><div>{title}</div></Tooltip>
     }
 
     if (draggable) {

@@ -1,7 +1,9 @@
 import { Dropdown, Menu } from 'antd';
 import { isEmpty } from 'lodash';
+import { useTranslation } from 'react-i18next';
 import { useDispatch } from 'react-redux';
 import { v4 as uuidv4 } from 'uuid';
+import { getRtlPlacement } from '../../../../../../i18n/direction';
 import { hcrActions, hcrRedo, hcrUndo } from '../../../../../../redux/actions';
 import { HCR_TABLE_DATA_CELL_WIDTH } from '../../../../hcr-constants';
 import { getInitialGroupData } from '../../../hcrCanvasPaneHelperMethods';
@@ -9,6 +11,7 @@ import { getHCRCrosstabContextMenu, getHCRTableContextMenu, getOutlineDSContextM
 
 
 const ContextMenu = (props = {}) => {
+  const { i18n } = useTranslation();
   const {
     title = "",
     visible,
@@ -31,7 +34,7 @@ const ContextMenu = (props = {}) => {
       onVisibleChange={(visible) => onVisibleChange(visible)}
       overlay={contextMenu}
       trigger={["contextMenu"]}
-      placement="bottomLeft"
+      placement={getRtlPlacement("bottomLeft", i18n.language)}
     >
       {title}
     </Dropdown>

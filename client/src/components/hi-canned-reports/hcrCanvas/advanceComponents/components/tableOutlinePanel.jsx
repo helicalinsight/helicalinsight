@@ -2,8 +2,10 @@ import { DownOutlined } from '@ant-design/icons';
 import { Card, Dropdown, Menu, Tooltip, Tree } from 'antd';
 import { isEmpty } from 'lodash';
 import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import { v4 as uuidv4 } from 'uuid';
+import { getRtlPlacement } from '../../../../../i18n/direction';
 import useSubDataSet from '../../../../../hooks/useSubDataSet';
 import { hcrActions, hcrRedo, hcrUndo } from '../../../../../redux/actions';
 import { HCR_TABLE_DATA_CELL_WIDTH, hcrDSQuery } from '../../../hcr-constants';
@@ -12,6 +14,7 @@ import { getHCRTableContextMenu, getHcrTableOutlineData, getOutlineDSContextMenu
 import { getInitialGroupData, getSubDataSet } from '../../hcrCanvasPaneHelperMethods';
 
 export const HCRTableContextMenu = (props = {}) => {
+    const { i18n } = useTranslation();
     const {
         onVisibleChange = () => { },
         visible,
@@ -204,7 +207,7 @@ export const HCRTableContextMenu = (props = {}) => {
             onVisibleChange={(visible) => onVisibleChange(visible)}
             overlay={contextMenu}
             trigger={["contextMenu"]}
-            placement="bottomRight"
+            placement={getRtlPlacement("bottomRight", i18n.language)}
         >
             {title}
         </Dropdown>
@@ -212,6 +215,7 @@ export const HCRTableContextMenu = (props = {}) => {
 }
 
 const HCRTableDatasetContextMenu = (props = {}) => {
+    const { i18n } = useTranslation();
     const {
         visible,
         title = null,
@@ -414,7 +418,7 @@ const HCRTableDatasetContextMenu = (props = {}) => {
             onVisibleChange={(visible) => onVisibleChange(visible)}
             overlay={contextMenu}
             trigger={["contextMenu"]}
-            placement="bottomLeft"
+            placement={getRtlPlacement("bottomLeft", i18n.language)}
         >
             {title}
         </Dropdown>
@@ -422,6 +426,7 @@ const HCRTableDatasetContextMenu = (props = {}) => {
 }
 
 const RenderTitle = (props = {}) => {
+    const { i18n } = useTranslation();
     const {
         title = "",
         data = {},
@@ -433,7 +438,7 @@ const RenderTitle = (props = {}) => {
     const [visible, setVisible] = useState(null)
 
     function getTooltipTitle(title, tooltip) {
-        return <Tooltip title={tooltip} placement="topRight"><div>{title}</div></Tooltip>
+        return <Tooltip title={tooltip} placement={getRtlPlacement("topRight", i18n.language)}><div>{title}</div></Tooltip>
     }
 
     if (draggable) {

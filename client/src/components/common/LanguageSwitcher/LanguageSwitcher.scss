@@ -1,0 +1,51 @@
+.hi-language-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+
+  .hi-language-switcher-icon {
+    display: inline-flex;
+    align-items: center;
+    font-size: 16px;
+    color: #333;
+  }
+
+  .hi-language-switcher-select {
+    width: auto;
+    font-size: 13px;
+    line-height: 1;
+
+    .ant-select-selector {
+      display: inline-flex;
+      align-items: center;
+      padding: 0 2px !important;
+    }
+
+    &.ant-select-single.ant-select-show-arrow .ant-select-selection-item {
+      display: inline-flex;
+      align-items: center;
+      line-height: normal !important;
+      padding-top: 2px;
+      padding-inline-start: 0 !important;
+      padding-inline-end: 14px !important;
+      padding-left: 0;
+      padding-right: 14px;
+    }
+
+    &.ant-select-rtl.ant-select-single.ant-select-show-arrow .ant-select-selection-item {
+      padding-left: 14px !important;
+      padding-right: 0 !important;
+    }
+
+    .ant-select-arrow {
+      right: 2px !important;
+      left: auto !important;
+    }
+
+    &.ant-select-rtl .ant-select-arrow {
+      left: 2px !important;
+      right: auto !important;
+    }
+  }
+}

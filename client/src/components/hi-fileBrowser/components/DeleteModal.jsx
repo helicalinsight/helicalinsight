@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Typography, Modal } from "antd";
 import { useSelector, useDispatch } from "react-redux";
+import { useTranslation } from "react-i18next";
 import { deleteItemById } from "../helperMethods.js";
 import { fileBrowserActions, hcrActions } from "../../../redux/actions";
 import requests from "../../../base/requests";
@@ -9,6 +10,7 @@ import { capitalize } from "lodash-es";
 const { Text } = Typography;
 
 const DeleteModal = ({ extensionOptions }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const Notify = notify(dispatch);
   const [isDeleteModalVisible, setIsDeleteModalVisible] = useState(false);
@@ -74,24 +76,31 @@ const DeleteModal = ({ extensionOptions }) => {
     // }
   };
 
+  const deleteTitle = clickedContextRecord?.type === "folder"
+    ? t("fileBrowser:DELETING_FOLDER")
+    : clickedContextRecord?.type === "file"
+      ? t("fileBrowser:DELETING_FILE")
+      : t("fileBrowser:DELETING_ITEM");
+
+  const itemName = clickedContextRecord
+    ? clickedContextRecord.type === "folder"
+      ? clickedContextRecord.name
+      : clickedContextRecord.title
+    : "";
+
   return (
     <Modal
       data-testid="hi-file-browser-del-modal"
-      title={`Deleting ${clickedContextRecord && capitalize(clickedContextRecord.type)}`}
+      title={deleteTitle}
       visible={isDeleteModalVisible}
       onOk={onDeleteItem}
       onCancel={handleCancel}
+      okText={t("common:OK")}
+      cancelText={t("common:CANCEL")}
       confirmLoading={confirmLoading}
     >
       <Text>
-        Are you sure you want to delete{" "}
-        <b>
-          {clickedContextRecord &&
-            (clickedContextRecord.type === "folder"
-              ? clickedContextRecord.name
-              : clickedContextRecord.title)}
-        </b>
-        ?
+        {t("fileBrowser:CONFIRM_DELETE_ITEM", { name: itemName })}
       </Text>
     </Modal>
   );

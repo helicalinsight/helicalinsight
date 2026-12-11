@@ -1,4 +1,5 @@
 import { Button, Card, Col, Popconfirm, Row, Switch, Tooltip } from "antd";
+import { useTranslation } from "react-i18next";
 import {
   CaretRightOutlined,
   CodeOutlined,
@@ -24,22 +25,23 @@ export const SystemScheduleRowActions = ({
   onEdit,
   onEditScript,
 }) => {
+  const { t } = useTranslation();
   const available = record.availableActions || [];
 
   return (
     <div className="system-schedule-actions" style={{ display: "flex", flexWrap: "wrap" }}>
       {available.includes("edit") && (
-        <Tooltip title="Edit">
+        <Tooltip title={t("common:EDIT")}>
           <Button type="text" icon={<EditOutlined />} onClick={() => onEdit?.(record)} />
         </Tooltip>
       )}
       {available.includes("editScript") && (
-        <Tooltip title="Edit Script">
+        <Tooltip title={t("admin:EDIT_SCRIPT")}>
           <Button type="text" icon={<CodeOutlined />} onClick={() => onEditScript?.(record)} />
         </Tooltip>
       )}
       {available.includes("trigger") && (
-        <Tooltip title="Trigger Now">
+        <Tooltip title={t("admin:TRIGGER_NOW")}>
           <Button
             type="text"
             icon={<ReloadOutlined />}
@@ -51,7 +53,7 @@ export const SystemScheduleRowActions = ({
         </Tooltip>
       )}
       {available.includes("pause") && (
-        <Tooltip title="Pause">
+        <Tooltip title={t("common:PAUSE")}>
           <Button
             type="text"
             icon={<PauseOutlined />}
@@ -60,16 +62,16 @@ export const SystemScheduleRowActions = ({
         </Tooltip>
       )}
       {available.includes("resume") && (
-        <Tooltip title="Resume">
+        <Tooltip title={t("common:RESUME")}>
           <Button
             type="text"
-            icon={<CaretRightOutlined />}
+            icon={<CaretRightOutlined className="hi-no-rtl-flip" />}
             onClick={() => onAction({ action: "resume", id: record.jobId }, record)}
           />
         </Tooltip>
       )}
       {available.includes("disable") && (
-        <Tooltip title="Disable">
+        <Tooltip title={t("admin:DISABLE")}>
           <Button
             type="text"
             icon={<StopOutlined />}
@@ -78,7 +80,7 @@ export const SystemScheduleRowActions = ({
         </Tooltip>
       )}
       {available.includes("enable") && (
-        <Tooltip title="Enable">
+        <Tooltip title={t("admin:ENABLE")}>
           <Button
             type="text"
             icon={<PlayCircleOutlined />}
@@ -91,13 +93,13 @@ export const SystemScheduleRowActions = ({
           title={
             <PopconfirmBody
               intent="delete"
-              description="Are you sure you want to delete this system schedule?"
+              description={t("admin:CONFIRM_DELETE_SYSTEM_SCHEDULE")}
             />
           }
           placement="left"
           onConfirm={() => onAction({ action: "delete", id: record.jobId }, record)}
         >
-          <Tooltip title="Delete">
+          <Tooltip title={t("common:DELETE")}>
             <Button
               type="text"
               icon={<DeleteOutlined />}
@@ -113,41 +115,47 @@ export const SystemScheduleRowActions = ({
 /**
  * Header toolbar shown when System Schedules toggle is on.
  */
-export const SystemScheduleActionsCard = ({ onRefresh, onAdd, onEditJson }) => (
-  <Card hoverable className="actions-card">
-    <Row justify="end" align="middle">
-      <Col>
-        <Tooltip title="Add system schedule">
-          <Button data-testid="system-add" type="text" icon={<PlusOutlined />} onClick={onAdd}>
-            Add
-          </Button>
-        </Tooltip>
-        <Tooltip title="Edit configuration in JSON editor">
-          <Button
-            data-testid="system-edit-json"
-            type="text"
-            icon={<EditOutlined />}
-            onClick={onEditJson}
-          >
-            Edit
-          </Button>
-        </Tooltip>
-        <Tooltip title="Refresh system schedule list">
-          <Button data-testid="refresh" type="text" icon={<SyncOutlined />} onClick={onRefresh}>
-            Refresh
-          </Button>
-        </Tooltip>
-      </Col>
-    </Row>
-  </Card>
-);
+export const SystemScheduleActionsCard = ({ onRefresh, onAdd, onEditJson }) => {
+  const { t } = useTranslation();
+  return (
+    <Card hoverable className="actions-card">
+      <Row justify="end" align="middle">
+        <Col>
+          <Tooltip title={t("admin:ADD_SYSTEM_SCHEDULE")}>
+            <Button data-testid="system-add" type="text" icon={<PlusOutlined />} onClick={onAdd}>
+              {t("common:ADD")}
+            </Button>
+          </Tooltip>
+          <Tooltip title={t("admin:EDIT_CONFIG_IN_JSON")}>
+            <Button
+              data-testid="system-edit-json"
+              type="text"
+              icon={<EditOutlined />}
+              onClick={onEditJson}
+            >
+              {t("common:EDIT")}
+            </Button>
+          </Tooltip>
+          <Tooltip title={t("admin:REFRESH_SYSTEM_SCHEDULE_LIST")}>
+            <Button data-testid="refresh" type="text" icon={<SyncOutlined />} onClick={onRefresh}>
+              {t("common:REFRESH")}
+            </Button>
+          </Tooltip>
+        </Col>
+      </Row>
+    </Card>
+  );
+};
 
 /**
  * Super-admin toggle to switch the schedule table to system schedules.
  */
-export const SystemScheduleToggle = ({ checked, onChange }) => (
-  <span className="system-schedule-toggle" data-testid="system-schedule-toggle">
-    <Switch checked={checked} onChange={onChange} size="small" />
-    <span style={{ marginLeft: 8 }}>System Schedules</span>
-  </span>
-);
+export const SystemScheduleToggle = ({ checked, onChange }) => {
+  const { t } = useTranslation();
+  return (
+    <span className="system-schedule-toggle" data-testid="system-schedule-toggle">
+      <Switch checked={checked} onChange={onChange} size="small" />
+      <span style={{ marginInlineStart: 8 }}>{t("admin:SYSTEM_SCHEDULES")}</span>
+    </span>
+  );
+};

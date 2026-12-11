@@ -2,7 +2,7 @@
   position: fixed;
   background: #fff;
   color: brown;
-  text-align: left;
+  text-align: start;
   z-index: 9999;
   border: 1px solid #ddd;
   box-shadow: 0 6px 12px rgba(0, 0, 0, 0.175);
@@ -54,7 +54,7 @@
   }
 
   .drill-through-icon {
-    float: right;
+    float: inline-end;
   }
 }
 
@@ -76,7 +76,7 @@
 }
 
 .cell-menu .field-name {
-  float: left;
+  float: inline-start;
   width: 60%;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -86,7 +86,7 @@
 
 .cell-menu .field-value {
   font-weight: 600;
-  float: left;
+  float: inline-start;
   width: 40%;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -95,7 +95,7 @@
 }
 
 .cell-menu .close-btn {
-  float: right;
+  float: inline-end;
   padding: 3px;
 }
 
@@ -112,7 +112,7 @@
 }
 
 .cell-menu .global-check {
-  float: right;
+  float: inline-end;
 }
 
 .cell-menu .global-check input {
@@ -138,7 +138,7 @@
 }
 
 .drag-div .content-title {
-  padding-left: 10px;
+  padding-inline-start: 10px;
 }
 
 .global-filter-input {
@@ -156,7 +156,7 @@
   background-color: #fff;
   position: absolute;
   top: 0px;
-  right: 0px;
+  inset-inline-end: 0px;
   z-index: 999;
 }
 

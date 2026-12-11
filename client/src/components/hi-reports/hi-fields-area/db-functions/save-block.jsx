@@ -3,12 +3,14 @@
 import React from 'react';
 import { Button } from 'antd';
 import { useDispatch } from "react-redux";
+import { useTranslation } from "react-i18next";
 
 
 import { saveDataBaseFunction } from '../utils/utilities';
 
 
 const SaveBlock = (props) => {
+    const { t } = useTranslation();
     const dispatch = useDispatch()
     let { databaseFunctions, fields, editingField } = props
     const handleSave = () => {
@@ -19,7 +21,7 @@ const SaveBlock = (props) => {
     }
     return (
         <div className="db-editor-actions" >
-            <Button onClick={handleSave} type="primary" data-testid="save-db-function">Save</Button>
+            <Button onClick={handleSave} type="primary" data-testid="save-db-function">{t("common:SAVE")}</Button>
         </div>
     )
 }

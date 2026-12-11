@@ -13,7 +13,8 @@
     margin: 10px;
   }
   .ant-drawer-body {
-    padding: 10px 0px 24px 24px !important;
+    padding-block: 10px 24px !important;
+    padding-inline: 24px 0 !important;
   }
 }
 
@@ -61,7 +62,7 @@
     }
   }
   .hi-org-card {
-    border-right: 1px solid $hi-light-gray;
+    border-inline-end: 1px solid $hi-light-gray;
     text-align: center;
     .hi-icon {
       padding: 20px;

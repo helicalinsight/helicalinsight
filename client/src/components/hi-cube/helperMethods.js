@@ -13,6 +13,7 @@ import { v4 as uuidv4 } from "uuid";
 import { cubeEditorMeasureData } from './cubeConstants';
 import { formatArrayAsCommaSeparated } from './cubeSemanticFields';
 import { cloneDeep } from 'lodash-es';
+import i18n from '../../i18n';
 const { Text, Paragraph } = Typography;
 // const { handleCubeSaveRequest } = cubeRequests(dispatch);
 
@@ -178,8 +179,8 @@ export const saveCubeSelectedMetadataFileDetails = ({dispatch, record, cubeMode}
 export const validateCubeDomainAndDescription = ({
   cubeFieldsData,
   dispatch,
-  domainLabel = "Domain",
-  descriptionLabel = "Description",
+  domainLabel = i18n.t("cube:DOMAIN"),
+  descriptionLabel = i18n.t("common:DESCRIPTION"),
 }) => {
 	const domain = formatArrayAsCommaSeparated(cubeFieldsData.domainName || []).trim();
 	const description = (cubeFieldsData.cubeDescription ?? '').trim();
@@ -188,7 +189,13 @@ export const validateCubeDomainAndDescription = ({
 	if (!description) missing.push(descriptionLabel);
 	if (missing.length) {
 		notify(dispatch).warning({
-			message: `${missing.join(' and ')} ${missing.length > 1 ? 'are' : 'is'} required before saving.`,
+			message:
+				missing.length > 1
+					? i18n.t("cube:DOMAIN_AND_DESCRIPTION_REQUIRED", {
+							domain: missing[0],
+							description: missing[1],
+						})
+					: i18n.t("cube:FIELD_REQUIRED_BEFORE_SAVING", { field: missing[0] }),
 			type: 'Front End',
 		});
 		return false;
@@ -405,7 +412,7 @@ export const handleCubeFormdata = ({ dispatch, location, type, fileName, cubeFie
 			} else {
 				notify(dispatch).error({
 					type: 'Front End',
-					message: 'Unable to save: cube identifier is missing. Please reopen the cube and try again.',
+					message: i18n.t("cube:CUBE_ID_MISSING_ERROR"),
 				});
 			}
 		});

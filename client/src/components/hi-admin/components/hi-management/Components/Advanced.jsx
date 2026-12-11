@@ -1,4 +1,5 @@
 import { useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import { Row, Col, Card, Switch as Toggler } from "antd";
 import { useDispatch } from "react-redux";
 import { modifyAdvancedData } from "../../../../../redux/actions/admin.actions";
@@ -8,6 +9,7 @@ import notify from "../../../../hi-notifications/notify";
 const advancedDiceUri = "monitor/system/management";
 
 const Advanced = () => {
+  const { t } = useTranslation();
   const advancedData = useSelector((store) => store.admin.managementAdvancedData);
   const dispatch = useDispatch();
   const Notify = notify(dispatch);
@@ -87,19 +89,19 @@ const Advanced = () => {
       <Row className="advanced-container">
         <Col span={24}>
           <Row>
-            <Col data-testid ="hi-advanced-text-one" span={8}>DICE Master</Col>
+            <Col data-testid ="hi-advanced-text-one" span={8}>{t("admin:DICE_MASTER")}</Col>
             <Toggler size="small" checked={advancedData?.master} onClick={onClickMaster} />
           </Row>
         </Col>
         <Col span={24}>
           <Row>
-            <Col data-testid ="hi-advanced-text-two" span={8}>DICE Worker</Col>
+            <Col data-testid ="hi-advanced-text-two" span={8}>{t("admin:DICE_WORKER")}</Col>
             <Toggler size="small" checked={advancedData?.worker} onClick={onClickWorker} />
           </Row>
         </Col>
         <Col span={24}>
           <Row>
-            <Col data-testid ="hi-advanced-text-three" span={8}>DICE Application</Col>
+            <Col data-testid ="hi-advanced-text-three" span={8}>{t("admin:DICE_APPLICATION")}</Col>
             <Toggler size="small" checked={advancedData?.spark} onClick={onClickSpark} />
           </Row>
         </Col>

@@ -20,6 +20,10 @@ public interface IJdbcDao {
 
     JsonObject query(Connection connection, String sql);
 
+    default JsonObject query(Connection connection, String sql, Integer limit) {
+        return query(connection, sql);
+    }
+
     default ResultSet getResultSet(@Nullable Connection connection, String sql) {
         return null;
 

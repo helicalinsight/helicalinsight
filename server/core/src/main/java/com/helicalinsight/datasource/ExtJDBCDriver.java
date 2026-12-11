@@ -78,11 +78,12 @@ public class ExtJDBCDriver extends JDBCDriver {
         Connection connection = getConnection(url, user, password, driver);
         //All query executions should be through IJdbcDao for the purpose of query cancellation if timeout occurs
         IJdbcDao bean = ApplicationContextAccessor.getBean(IJdbcDao.class);
-        if (requestParameterJson.has("maxRows") && (bean instanceof JdbcDaoImpl)) {
-            ((JdbcDaoImpl) bean).setLimit(requestParameterJson.get("maxRows").getAsInt());
+        Integer maxRows = null;
+        if (requestParameterJson.has("maxRows")) {
+            maxRows = requestParameterJson.get("maxRows").getAsInt();
             query = GsonUtility.optStringValue(requestParameterJson,"processedLimitQuery", query);
         }
-        return bean.query(connection, query);
+        return bean.query(connection, query, maxRows);
     }
     /**
      * getQuery(JsonObject dataMapTagContent, JsonObject requestParameterJson)

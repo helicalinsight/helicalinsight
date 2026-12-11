@@ -3,14 +3,30 @@ import "../../../../utils/polyfill/url";
 import { configureStore } from "@reduxjs/toolkit";
 import { act, fireEvent, render, screen,  } from "@testing-library/react";
 import { Provider } from "react-redux";
-import reducers from "../../../../redux";
 import axios from "axios";
 import { DndProvider } from "react-dnd";
 import { HTML5Backend } from "react-dnd-html5-backend";
-import { HIAddRoleFormWithDrawer,  } from "../../../../components/hi-admin/components/hi-userManagement/components";
 import { storeData } from "./bug-6193-2-mock-data";
 import { ConfigProvider } from "antd";
 import '@testing-library/jest-dom';
+
+// Mock muze wasm fetch which otherwise rejects with "Network request failed" mid-suite.
+const __originalFetch = global.fetch;
+global.fetch = jest.fn((url, ...rest) => {
+  const urlStr = String(url);
+  if (urlStr.includes(".wasm") || urlStr.includes("muze")) {
+    return new Promise(() => {});
+  }
+  return __originalFetch ? __originalFetch(url, ...rest) : Promise.reject(new Error("fetch not available"));
+});
+afterAll(() => {
+  global.fetch = __originalFetch;
+});
+
+// eslint-disable-next-line @typescript-eslint/no-var-requires
+const reducers = require("../../../../redux").default;
+// eslint-disable-next-line @typescript-eslint/no-var-requires
+const { HIAddRoleFormWithDrawer } = require("../../../../components/hi-admin/components/hi-userManagement/components");
 
 const crypto = require("crypto");
 
@@ -49,7 +65,7 @@ describe("User Management Add Role Form Drawer Test", () => {
     
     fireEvent.keyDown(document, { key: "Enter", code: "Enter" });
     fireEvent.keyUp(document, { key: "Enter", code: "Enter" });
-    const errorMsg="Role name at least three characters"
+    const errorMsg = "Role name must be at least three characters";
     const validationMessage = await screen.findByText(errorMsg);
     expect(validationMessage).toHaveTextContent(errorMsg);
   });
@@ -64,7 +80,7 @@ describe("User Management Add Role Form Drawer Test", () => {
     
 //     fireEvent.keyDown(document, { key: "Enter", code: "Enter" });
 //     fireEvent.keyUp(document, { key: "Enter", code: "Enter" });
-//     const errorMsg="Role name at least three characters"
+//     const errorMsg="Role name must be at least three characters"
 //     const validationMessage = await screen.findByText(errorMsg);
 //     expect(validationMessage).toHaveTextContent(errorMsg);
 //   });
@@ -79,7 +95,7 @@ describe("User Management Add Role Form Drawer Test", () => {
     
     })
 
-    const errorMessage = queryByText("Role name at least three characters");
+    const errorMessage = queryByText("Role name must be at least three characters");
     expect(errorMessage).toBe(null)
   });
 
@@ -109,7 +125,7 @@ describe("User Management Add Role Form Drawer Test", () => {
     
     })
 
-    const errorMessage = queryByText("Role name can only use A-Z, a-z, 0-9, . and _ and can have spaces");
+    const errorMessage = queryByText("Role name can only use A-Z, a-z, 0-9, ., —, –, $, _, @, ,, &, -, /, !, +, and can have spaces");
     expect(errorMessage).toBe(null)
   });
 });

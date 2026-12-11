@@ -1,17 +1,17 @@
 import { useEffect } from "react";
 import moment from "moment"
-import { getCurrentDate,getFilterDataType } from "../../../../../utils/filter-utils";
+import { getCurrentDate, getFilterDataType } from "../../../../../utils/filter-utils";
 import { HiDatePicker } from "./hi-datepicker.jsx";
 
 const DatePicker = props => {
-    let { filter, valueDateFunc } = props
+    let { filter, valueDateFunc, triggerOnChangeOnMount = true } = props
     let { datePart } = filter
     let dataType = getFilterDataType(filter)
-    useEffect(()=>{
-        if(!filter.values.length) {
+    useEffect(() => {
+        if (!filter.values.length) {
             changeDateTime(moment())
         }
-    },[datePart])
+    }, [datePart])
     const changeDateTime = dateTime => {
         if (valueDateFunc === "individual") {
             if (dataType === "dateTime") {
@@ -61,6 +61,7 @@ const DatePicker = props => {
                 datePart={datePart}
                 mode={props.mode}
                 format={props?.format}
+                triggerOnChangeOnMount={triggerOnChangeOnMount}
             />
         </div>
     )

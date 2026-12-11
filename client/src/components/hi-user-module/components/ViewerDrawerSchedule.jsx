@@ -1,4 +1,5 @@
 import React, { useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Button, Form, Drawer, Steps, Space, Tooltip } from "antd";
 import { useSelector, useDispatch } from "react-redux";
 import moment from "moment";
@@ -10,6 +11,7 @@ import { EmailOptions } from "./EmailOptions";
 import requests from "../../../base/requests";
 import EmailPreview from "./EmailPreview";
 import notify from "../../hi-notifications/notify";
+import { getRtlPlacement } from "../../../i18n/direction";
 
 const { Step } = Steps;
 
@@ -19,6 +21,7 @@ const initialPreviewState = {
 }
 
 const ViewerDrawerSchedule = (props) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const viewModeInfo = useSelector((state) => state.app.viewModeInfo);
   const { file, extension } = viewModeInfo;
@@ -66,11 +69,11 @@ const ViewerDrawerSchedule = (props) => {
     let newFormObjects = [];
     if (formObjects.length > 0) {
       newFormObjects = formObjects.filter(
-        (e) => e.key !== steps[current].title.toLowerCase()
+        (e) => e.key !== steps[current].key
       );
     }
     newFormObjects.push({
-      key: steps[current].title.toLowerCase(),
+      key: steps[current].key,
       formObj: currentForm.getFieldsValue(),
     });
     setFormObjects(newFormObjects);
@@ -166,7 +169,7 @@ const ViewerDrawerSchedule = (props) => {
 
   const onPreview = () => {
     if (duplicateFiltersPresent) {
-      Notify.warning({ message: 'Duplicate filters detected in parameters. Please note that while mailing only one filter name will be sent from duplicate filter names. If there is any change in filter values in open mode that time we will always get recently changed filter values as preview output.' });
+      Notify.warning({ message: t("users:DUPLICATE_FILTERS_WARNING") });
     }
     return new Promise((resolve, reject) => {
       setPreviewState({ ...initialPreviewState, loading: true });
@@ -200,7 +203,8 @@ const ViewerDrawerSchedule = (props) => {
 
   const steps = [
     {
-      title: "Email",
+      key: "email",
+      title: t("common:EMAIL"),
       content: (
         <EmailOptions
           form={emailForm}
@@ -213,7 +217,8 @@ const ViewerDrawerSchedule = (props) => {
       formForStep: emailForm,
     },
     {
-      title: "Schedule",
+      key: "schedule",
+      title: t("common:SCHEDULE"),
       content: (
         <SchedulingOptions
           apiRef={apiRef}
@@ -233,7 +238,7 @@ const ViewerDrawerSchedule = (props) => {
   );
 
   const style =
-    steps.find((e, i) => i === current)?.title === "Schedule"
+    steps.find((e, i) => i === current)?.key === "schedule"
       ? {}
       : { height: "100%" };
 
@@ -243,11 +248,11 @@ const ViewerDrawerSchedule = (props) => {
       size={"large"}
       title={
         <span>
-          Schedule
+          {t("common:SCHEDULE")}
           <Tooltip
             placement="bottom"
             color="#000"
-            title={"Default report parameters will be used while Schedule"}
+            title={t("users:DEFAULT_PARAMS_SCHEDULE_TOOLTIP")}
             overlayInnerStyle={{
               height: "100%",
               width: "100%",
@@ -257,7 +262,7 @@ const ViewerDrawerSchedule = (props) => {
             <InfoCircleOutlined
               style={{
                 fontSize: "0.6rem",
-                marginLeft: 4,
+                marginInlineStart: 4,
                 cursor: "pointer",
                 width: "10px",
                 height: "16px"
@@ -266,7 +271,7 @@ const ViewerDrawerSchedule = (props) => {
           </Tooltip>
         </span>
       }
-      placement="right"
+      placement={getRtlPlacement("right")}
       onClose={onClose}
       visible={viewerScheduleModalVisible}
       zIndex={999}
@@ -274,7 +279,7 @@ const ViewerDrawerSchedule = (props) => {
       maskClosable={false}
       extra={
         <Space>
-          <Button data-testid="hi-viewer-drawer-cancelbtn" onClick={onClose}>Cancel</Button>
+          <Button data-testid="hi-viewer-drawer-cancelbtn" onClick={onClose}>{t("common:CANCEL")}</Button>
           {current === steps.length - 1 && (
             <Button
               type="primary"
@@ -284,7 +289,7 @@ const ViewerDrawerSchedule = (props) => {
                 setSubmitClicked(true);
               }}
             >
-              {submitClicked ? "Scheduling..." : "Schedule"}
+              {submitClicked ? t("users:SCHEDULING_IN_PROGRESS") : t("common:SCHEDULE")}
             </Button>
           )}
           {current !== steps.length - 1 ?
@@ -298,7 +303,7 @@ const ViewerDrawerSchedule = (props) => {
         <>
           <Steps current={current}>
             {steps.map((item) => (
-              <Step key={item.title} title={item.title} />
+              <Step key={item.key} title={item.title} />
             ))}
           </Steps>
           <div style={{ margin: "20px 0", ...style }}>
@@ -307,10 +312,10 @@ const ViewerDrawerSchedule = (props) => {
           <div>
             {current < steps.length - 1 && (
               <Button data-testid="hi-viewer-drawer-nextbtn" type="primary" onClick={() => next()}>
-                Next
+                {t("common:NEXT")}
               </Button>
             )}
-            {current > 0 && <Button data-testid="hi-viewer-drawer-previousbtn" onClick={() => prev()}>Previous</Button>}
+            {current > 0 && <Button data-testid="hi-viewer-drawer-previousbtn" onClick={() => prev()}>{t("common:PREVIOUS")}</Button>}
           </div>
         </>
       )}

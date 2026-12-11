@@ -3,6 +3,7 @@ import { Card, } from 'antd';
 import { useState } from 'react';
 import { useDrop } from 'react-dnd';
 import { useDispatch, useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import { removeFieldFromMarks } from '../../../../../redux/actions/hreport.actions';
 import ReportField from '../../../hi-fields-area/field';
 import { checkMarkFieldDisable, dropIntoMarks } from "../../utils/marks-utils";
@@ -11,6 +12,7 @@ import { getMarkTitle } from './utils';
 
 
 const Mark = props => {
+    const { t } = useTranslation();
     const dispatch = useDispatch()
     const [dropdown, setDropdown] = useState(null)
     let disabled = false
@@ -50,7 +52,7 @@ const Mark = props => {
     return (
         <div ref={!disabled ? drop : null}>
             <Card
-                title={getMarkTitle(selectedType, subVizType, markType)}
+                title={t(`reportTranslation:MARK_${getMarkTitle(selectedType, subVizType, markType).toUpperCase()}`, getMarkTitle(selectedType, subVizType, markType))}
                 className={!disabled ? "hi-mark-field" : "hi-mark-field-disabled"}
                 // extra={<a href="#">More</a>}
                 size="small" >

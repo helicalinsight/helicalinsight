@@ -1,17 +1,20 @@
 import React, { useLayoutEffect, useState, useEffect } from "react";
 import { Layout, notification } from "antd";
+import { useTranslation } from "react-i18next";
 import NavbarLeftMenu from "./hi-navbarLeftMenu/navbarLeftMenu";
 import { useDispatch, useSelector } from "react-redux";
 import Taskbar from "./hi-taskbar/Taskbar";
 import UserActions from "./hi-userActions/UserActions";
 import { v4 as uuidv4 } from "uuid";
 import { appActions } from "../../redux/actions";
+import { getRtlPlacement } from "../../i18n/direction";
 import "./navbar.scss";
 
 const { Header } = Layout;
 const screenSizeBreakPoint = 1180;
 
 const HINavbar = (props) => {
+  const { t } = useTranslation();
   let { taskbar, urlObj={}, hideToggleSidebar } = props;
   const [width, setWidth] = useState(window.innerWidth);
   const dispatch = useDispatch();
@@ -37,13 +40,14 @@ const HINavbar = (props) => {
     return (
       <>
         <span>{applicationSettingsData.license.remainingDayMessage}</span>
-        <span> Please </span>
+        <span> {t("Header:PLEASE_RENEW_PREFIX")} </span>
         <a
           href="https://www.helicalinsight.com/contact-us/"
           target="_blank"
+          rel="noreferrer"
           className="renew-license"
         >
-          renew now
+          {t("Header:RENEW_NOW")}
         </a>
       </>
     );
@@ -59,7 +63,7 @@ const HINavbar = (props) => {
         const args = {
           description: <Message />,
           duration: 0,
-          placement: "topRight",
+          placement: getRtlPlacement("topRight"),
           key,
           onClose: () => dispatch(appActions.storeShowLicense(false)),
         };

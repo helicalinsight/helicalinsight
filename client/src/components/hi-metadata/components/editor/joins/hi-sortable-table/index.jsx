@@ -3,6 +3,7 @@ import { Skeleton, Table } from 'antd';
 import { arrayMoveImmutable } from 'array-move';
 import { isEqual } from 'lodash';
 import React from 'react';
+import { withTranslation } from 'react-i18next';
 import { SortableContainer, SortableElement, SortableHandle } from 'react-sortable-hoc';
 import { VList } from "virtuallist-antd";
 import './index.scss';
@@ -108,7 +109,7 @@ class SortableTable extends React.Component {
                         this.props.loading ? this.props.columns.map(d => ({ ...d, render: renderSkeleton })) :
                             [
                                 {
-                                    title: 'Sort',
+                                    title: this.props.t('common:SORT'),
                                     dataIndex: 'sort',
                                     width: 50,
                                     className: 'drag-visible',
@@ -131,4 +132,4 @@ class SortableTable extends React.Component {
     }
 }
 
-export default SortableTable
+export default withTranslation()(SortableTable)

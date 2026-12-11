@@ -15,7 +15,6 @@ import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import java.sql.Connection;
@@ -32,7 +31,6 @@ import java.util.concurrent.*;
  * @author Rajasekhar
  */
 @Component
-@Scope("prototype")
 public class JdbcDaoImpl implements IJdbcDao {
     private static final Logger logger = LoggerFactory.getLogger(JdbcDaoImpl.class);
 
@@ -40,12 +38,6 @@ public class JdbcDaoImpl implements IJdbcDao {
     
     @Autowired
     private TaskExecutorService taskExecutorService;
-    
-    private Integer limit;
-
-    public void setLimit(Integer limit) {
-        this.limit = limit;
-    }
 
     @SuppressWarnings("unchecked")
 	@Override
@@ -191,8 +183,14 @@ public class JdbcDaoImpl implements IJdbcDao {
     }
     
     
+    @Override
+    public JsonObject query(@Nullable Connection connection, String sql) {
+        return query(connection, sql, null);
+    }
+
     @SuppressWarnings("unchecked")
-	public JsonObject query(@Nullable Connection connection, String sql) {
+    @Override
+	public JsonObject query(@Nullable Connection connection, String sql, Integer limit) {
         if (connection == null || sql == null) {
             throw new IllegalArgumentException("Nopes! The connection object or sql is null");
         }
@@ -298,10 +296,6 @@ public class JdbcDaoImpl implements IJdbcDao {
         }
     }
 
-    public void setLimit() {
-
-    }
-    
     private final void cleanup(Connection connection, Statement statement,  
     		String currentThreadName,  ActiveQueryRegistry registry) {
     	

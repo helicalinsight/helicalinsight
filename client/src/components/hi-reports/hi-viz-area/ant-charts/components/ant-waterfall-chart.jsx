@@ -11,6 +11,7 @@ import CellCard from '../../cell-card';
 import Toolbar from '../../toolbar';
 import { checkIsContinousField, getPropertyElement, getPropertyFieldInfo, getPropertyText } from '../../utils/utillities';
 import { antdChartCategoryColors, antdChartContinuousColors, divStyles, getChartTooltipTemplate, setStyles } from '../ant-utils';
+import i18n from "../../../../../i18n";
 
 const AntWaterFallChart = (props) => {
     const {
@@ -53,7 +54,7 @@ const AntWaterFallChart = (props) => {
     if (columnMeasures?.length) {
         Notify.error({
             type: "Frontend",
-            message: "There is an issue with this generated chart. Please add Measure in rows to see the correct Waterfall Chart",
+            message: i18n.t("reportTranslation:WATERFALL_CHART_ADD_MEASURE_ROWS"),
         });
     }
 

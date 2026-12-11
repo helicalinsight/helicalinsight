@@ -1,10 +1,12 @@
 import { Collapse, Tooltip } from 'antd';
+import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
 import { hcrCanvasPaneHelperMethods } from '../../hcrCanvasPaneHelperMethods';
 
 const { getHcrPropertyTooltipInfo } = hcrCanvasPaneHelperMethods;
 
 const CellProperties = (props = {}) => {
+    const { t } = useTranslation();
     const { onCellPropertyChange = () => { }, data = {}, EditorPanels, tableStyles = [], isCrosstab } = props || {}
     const { selectedCells = [], cells = {} } = data
     const HcrPropertiesConfiguration = useSelector(
@@ -49,13 +51,13 @@ const CellProperties = (props = {}) => {
     if (cell) {
         inputNumberFields = [
             {
-                label: getHcrPropertyTooltipInfo({ label: "Width", tooltip: tooltip_alignmentWidth, }),
+                label: getHcrPropertyTooltipInfo({ label: t("common:WIDTH"), tooltip: tooltip_alignmentWidth, }),
                 value: cell.width,
                 key: "width",
                 min: 50
             },
             {
-                label: getHcrPropertyTooltipInfo({ label: "Height", tooltip: tooltip_alignmentHeight, }),
+                label: getHcrPropertyTooltipInfo({ label: t("common:HEIGHT"), tooltip: tooltip_alignmentHeight, }),
                 value: cell.height,
                 key: "height",
                 min: 25
@@ -64,7 +66,7 @@ const CellProperties = (props = {}) => {
 
         inputTextFields = [
             {
-                label: getHcrPropertyTooltipInfo({ label: "Print When Expression", tooltip: tooltip_alignmentHeight, }),
+                label: getHcrPropertyTooltipInfo({ label: t("cannedReports:PRINT_WHEN_EXPRESSION"), tooltip: tooltip_alignmentHeight, }),
                 key: "printWhenExp",
                 tooltip: tooltip_printWhenExpression,
                 value: cell.printWhenExp
@@ -73,7 +75,7 @@ const CellProperties = (props = {}) => {
 
         selectFields = [
             {
-                label: <div className="property-label">Style</div>,
+                label: <div className="property-label">{t("cannedReports:STYLE")}</div>,
                 key: "styleNameReference",
                 tooltip: "",
                 value: cell.styleNameReference,
@@ -82,7 +84,7 @@ const CellProperties = (props = {}) => {
         ]
         if (isCrosstab) {
             selectFields.push({
-                label: <div className="property-label"><Tooltip title="Change will be reflected when you preview the report, in canvas it'll show as Vertical layout.">Layout</Tooltip></div>,
+                label: <div className="property-label"><Tooltip title={t("cannedReports:CROSSTAB_CELL_LAYOUT_TOOLTIP")}>{t("cannedReports:LAYOUT")}</Tooltip></div>,
                 key: "layout",
                 tooltip: "",
                 value: cell.layout || "Vertical Layout",
@@ -104,7 +106,7 @@ const CellProperties = (props = {}) => {
                 className="node-property-collapse"
             >
                 <Collapse.Panel
-                    header={<span className="node-property-title">Cell</span>}
+                    header={<span className="node-property-title">{t("cannedReports:CELL")}</span>}
                     key={"cell"}
                 >
                     <div className="property-group-wrapper">

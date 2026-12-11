@@ -2,6 +2,7 @@
 import { isEqual } from "lodash-es";
 import { connect } from "react-redux";
 import React from "react";
+import { withTranslation } from "react-i18next";
 import notify from "../components/hi-notifications/notify";
 
 class ErrorFallback extends React.Component{
@@ -24,8 +25,9 @@ class ErrorFallback extends React.Component{
         }
     }
     render(){
+      const { t } = this.props;
       if(this.state.error){
-        return <div> {this.props.errTemplate || "Something Went Wrong"} </div>
+        return <div> {this.props.errTemplate || t("ErrorBoundary:SOMETHING_WENT_WRONG")} </div>
       }
       return(
         <>{this.props.children}</>
@@ -33,4 +35,4 @@ class ErrorFallback extends React.Component{
     }
   }
   
-  export default connect(null,null)(ErrorFallback);
+  export default connect(null,null)(withTranslation()(ErrorFallback));

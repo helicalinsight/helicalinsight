@@ -1,4 +1,5 @@
 import { ArrowLeftOutlined } from "@ant-design/icons";
+import { useTranslation } from "react-i18next";
 import { Tooltip } from "antd";
 import { cloneDeep, isEmpty } from "lodash";
 import { v4 as uuidv4 } from "uuid";
@@ -23,6 +24,7 @@ import {
 } from "../hcr-constants";
 import { checkIfBandIsDeleted, getReqNodeData } from "../hcrHelperMethods";
 import { HCR_TABLE_CELL_PROPERTIES } from "./advanceComponents/contants";
+import i18n from "../../../i18n";
 
 const {
   handleDiagramPageSize,
@@ -373,7 +375,7 @@ const handleNodeSelection = (node, dispatch) => {
         const Notify = notify(dispatch)
         Notify.warning({
           type: "Frontend",
-          message: "Please configure crosstab first.",
+          message: i18n.t("cannedReports:CONFIGURE_CROSSTAB_FIRST"),
         });
       }
     }
@@ -1143,7 +1145,7 @@ export const getCrosstabConfigV2 = ({
       height: totalCellHeight,
       nodeIds: [],
       type: "crosstabHeaderCell",
-      label: "Crosstab Header",
+      label: i18n.t("cannedReports:CROSSTAB_HEADER"),
       styleNameReference: null
     },
     width,
@@ -1257,19 +1259,23 @@ export const getLabel = ({ label, tooltip, isRequired, placement }) => {
   );
 };
 //HCR nodata in preview
-export const NoDataTemplate = ({ message, handleBack }) => (
-  <div className="hcr-no-data-template">
-    <Tooltip title="Go back to previous view">
-      <span className="hcr-abort-return-button" onClick={handleBack}>
-        <ArrowLeftOutlined />
-      </span>
-    </Tooltip>
-    <div className="no-data-content">
-      <h3>{message?.title}</h3>
-      <p>{message?.description}</p>
+export const NoDataTemplate = ({ message, handleBack }) => {
+  const { t } = useTranslation();
+
+  return (
+    <div className="hcr-no-data-template">
+      <Tooltip title={t("reportTranslation:GO_BACK_PREVIOUS_VIEW")}>
+        <span className="hcr-abort-return-button" onClick={handleBack}>
+          <ArrowLeftOutlined />
+        </span>
+      </Tooltip>
+      <div className="no-data-content">
+        <h3>{message?.title}</h3>
+        <p>{message?.description}</p>
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 //  error message extractt
 export const getErrorMessage = (
@@ -1946,25 +1952,15 @@ export const getHCRCrosstabLayoutOptions = (layoutOptions = {}, allowed = "cell"
   return options;
 }
 
-export const getHCRAdvanceComponentQueryMenu = (activeTab = {}, queryId) => {
-  let { dsPaneTypes = [], subDataSets = [] } = activeTab || {};
-  let querySelectMenu = [];
-  subDataSets = subDataSets?.filter((subDS) => subDS.id !== queryId) || [];
-
-  const queriesMenu = dsPaneTypes
+export const getHCRAdvanceComponentQueryMenu = (activeTab = {}) => {
+  const { dsPaneTypes = [] } = activeTab || {};
+  return dsPaneTypes
     ?.find((ele) => ele.dataSourcePane === hcrDSQuery)
     ?.menu?.filter(
       (ele) =>
         ele.executeQueryData?.data.length ||
         ele.executeQueryData?.field.length,
     ) || [];
-
-  querySelectMenu = queriesMenu;
-  if (subDataSets?.length) {
-    querySelectMenu = querySelectMenu.filter((query) => !subDataSets.some((subDS) => subDS.id === query.id));
-  }
-
-  return querySelectMenu;
 }
 
 

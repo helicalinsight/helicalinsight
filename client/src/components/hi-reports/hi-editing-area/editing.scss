@@ -39,7 +39,7 @@ $advanced-card-width: 250;
       line-height: 25px;
     }
     .menu-icon {
-      margin-right:5px;
+      margin-inline-end:5px;
     }
     .menu-item {
       display:flex;
@@ -49,7 +49,7 @@ $advanced-card-width: 250;
   .hr-editing-area-content {
     height: 96%;
     width: 100%;
-    float: left;
+    float: inline-start;
     .ant-collapse {
       width: 100%;
       .ant-collapse-content-box {
@@ -192,7 +192,7 @@ $advanced-card-width: 250;
       .hi-viz-item-text {}
 
       .hi-viz-item-text-ml {
-        margin-left: 16px;
+        margin-inline-start: 16px;
       }
     }
     .hi-viz-item-disabled{
@@ -241,7 +241,7 @@ $advanced-card-width: 250;
         width: 35px;
         height: 32px;
         .ant-typography-copy-success{
-          margin-right: 0.5rem;
+          margin-inline-end: 0.5rem;
         }
       }
       .hi-code-editor {
@@ -256,7 +256,8 @@ $advanced-card-width: 250;
     }
     .change-metadata {
       .ant-table-cell {
-        padding: 0px 5px 0px 0px;
+        padding-block: 0px;
+        padding-inline: 0px 5px;
       }
     }
     .values-area {
@@ -334,7 +335,7 @@ $advanced-card-width: 250;
       }
       .drill-item-icon {
         color: green;
-        padding-left: 10px;
+        padding-inline-start: 10px;
       }
       .reports-btn {
         // padding: 0px 15px;
@@ -342,7 +343,7 @@ $advanced-card-width: 250;
         cursor: pointer;
       }
       .hr-drill-through-refresh-icon{
-        margin-left: 8px;
+        margin-inline-start: 8px;
         cursor: pointer;
       }
     }
@@ -426,12 +427,12 @@ $advanced-card-width: 250;
             color: #000;
           }
           .ant-btn > .anticon + span {
-            margin-left: 0px !important;
+            margin-inline-start: 0px !important;
           }
         }
         .filters-drop-left-extended {
           width: 105px;
-          right: 0px;
+          inset-inline-end: 0px;
           border: 1px solid #ddd;
           background: #fff;
           padding: 0px 2px;
@@ -449,7 +450,7 @@ $advanced-card-width: 250;
       }
     }
     .range-value-max {
-      float: right;
+      float: inline-end;
       width: 45%;
     }
     .range-value-min {
@@ -512,7 +513,7 @@ $advanced-card-width: 250;
     }
     .filters-abort-btn{
       position: absolute;
-      right: 0px;
+      inset-inline-end: 0px;
     }
     .ant-card-body {
       height: auto;
@@ -610,7 +611,7 @@ $advanced-card-width: 250;
   .relative-list-info-icon{
     cursor: pointer;
     font-size: 12px;
-    margin-left:  6px;
+    margin-inline-start:  6px;
   }
 }
 
@@ -628,7 +629,7 @@ $advanced-card-width: 250;
   .advanced-mode-tabs {
     height:28px;
     .item{
-      float: left;
+      float: inline-start;
       width: 50%;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -670,7 +671,7 @@ $advanced-card-width: 250;
       height: 23px;
       line-height: 1;
       margin: 2px 0px;
-      text-align: left;
+      text-align: start;
     }
     .cascade-filter {
       width: 200px;
@@ -729,7 +730,7 @@ $advanced-card-width: 250;
 }
 .hr-operations-container{
   .inject-btn{
-    text-align:right;
+    text-align:end;
     .ant-btn {
       padding: 2px 5px;
       height: 25px;
@@ -771,7 +772,7 @@ $advanced-card-width: 250;
   margin-top:4px;
 }
 .hi-css-editor-btn{
-  text-align:right;
+  text-align:end;
     .ant-btn {
       padding: 2px 5px;
       height: 25px;

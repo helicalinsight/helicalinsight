@@ -1,5 +1,6 @@
 import '@testing-library/jest-dom';
 import { cleanup } from '@testing-library/react';
+import '../i18n';
 const React = require('react');
 const crypto = require('crypto');
 

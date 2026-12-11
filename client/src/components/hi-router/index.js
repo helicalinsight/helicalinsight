@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector, useStore } from "react-redux";
 import { Empty, Layout, Modal } from "antd";
 import {
@@ -53,6 +54,7 @@ const {
   hwfUrl
 } = routesUrl;
 export const HIRoutes = () => {
+  const { t } = useTranslation();
   const urlObj = useApplicationSettingsCheckLayer();
   const applicationSettingsData = useSelector(
     (state) => state.app.applicationSettingsData
@@ -65,10 +67,22 @@ export const HIRoutes = () => {
   const isAuthenticated = useSelector((state) => state.app.isAuthenticated);
   const activeRoute = useSelector((state) => state.app.activeRoute);
   const accessDeniedInfo = useSelector((state) => state.app.accessDeniedInfo);
+  const history = useHistory();
   const location = useLocation();
   const { pathname, search } = location;
   // #/instant-bi?mode=slash&env=... renders Slash instead of the normal Instant BI page.
   const slashCheck = readInstantBiSlashCheck(pathname, search, instantBIUrl);
+
+  const slashEnvironment = slashCheck?.environment;
+
+  useEffect(() => {
+    if (!slashEnvironment) return;
+    const canonical = `${instantBIUrl}?mode=slash&env=${encodeURIComponent(slashEnvironment)}`;
+    if (`${pathname}${search}` !== canonical) {
+      history.replace(canonical);
+    }
+  }, [history, pathname, search, slashEnvironment]);
+
   const store = useStore();
 
   const routesMap = useMemo(
@@ -170,12 +184,7 @@ export const HIRoutes = () => {
                   <Prompt
                     // when={/metadata/.test(activeRoute) || /helical-report/.test(activeRoute) || /dashboard-designer/.test(activeRoute)}
                     when={checkWhen()}
-                    message={() =>
-                      `Are you sure you want to leave ${defaultRoutes.find(
-                        (ele) => ele.addInNavbar && activeRoute.match(ele.url)
-                      )?.title
-                      } ?`
-                    }
+                    message={() => t("common:UNSAVED_CHANGES")}
                   />
                   {item.url === instantBIUrl && slashCheck ? (
                     // Slash is a code entry, not a navbar item. env comes from the check URL.
@@ -189,16 +198,16 @@ export const HIRoutes = () => {
             <Route path="/access-denied">
               <HIResults
                 status="404"
-                btnContent="Go To HomePage"
+                btnContent={t("ErrorBoundary:GO_TO_HOMEPAGE")}
                 title={
                   accessDeniedInfo?.title
                     ? accessDeniedInfo?.title
-                    : "Access Denied"
+                    : t("admin:ACCESS_DENIED")
                 }
                 subTitle={
                   accessDeniedInfo?.subTitle
                     ? accessDeniedInfo?.subTitle
-                    : "Access Denied. You don't have sufficient privileges to access the requested resource."
+                    : t("ErrorBoundary:ACCESS_DENIED_SUBTITLE")
                 }
                 redirectRoute={
                   applicationSettingsData.userData.user.roles?.includes(
@@ -213,7 +222,7 @@ export const HIRoutes = () => {
             <Route path="*">
               <HIResults
                 status="404"
-                btnContent="Go To HomePage"
+                btnContent={t("ErrorBoundary:GO_TO_HOMEPAGE")}
                 redirectRoute={
                   applicationSettingsData.userData.user.roles?.includes(
                     roleTypes.roleAdmin

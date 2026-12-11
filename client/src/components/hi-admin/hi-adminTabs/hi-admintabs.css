@@ -33,7 +33,7 @@
 .hi-admin-tabs .hi-tabs-menu .menu-item {
   line-height: 28px;
   font-size: 13px;
-  border-right: 1px solid #ddd;
+  border-inline-end: 1px solid #ddd;
 }
 
 .hi-admin-tabs .hi-tabs-menu .menu-first-item {

@@ -84,11 +84,22 @@ describe("generate Report test cases", () => {
   test("loadReportData is dispatched when mode is not 'edit' or 'create'", () => {
     const dispatch = jest.fn();
     const getApi = jest.fn();
-    const activeReport = { id: 1, name: "Report 1", fields: ["!"], generateQuery: false, getFormData: false };
+    const activeReport = {
+      id: 1,
+      name: "Report 1",
+      fields: ["!"],
+      filters: [],
+      metadata: { name: "test", formData: {} },
+      options: { sample: "full", limitBy: 100 },
+      generateQuery: false,
+      getFormData: false,
+    };
     const mode = "open";
     generateReport({ ...activeReport, mode }, dispatch, getApi);
 
-    expect(dispatch).toHaveBeenCalledTimes(1);
+    expect(dispatch).toHaveBeenCalledWith(
+      expect.objectContaining({ type: "LOAD_REPORT_DATA" })
+    );
   });
 
   test("to get the database function from fields", () => {

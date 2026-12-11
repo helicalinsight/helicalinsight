@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import { Controlled as ControlledEditor } from "react-codemirror2";
 import { Row, Col, Button } from "antd";
 import {
@@ -21,6 +22,7 @@ import "codemirror/addon/edit/closetag";
 import "../index.scss";
 
 const Editor = ({ language, value, setEditorState }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const dataSourceData = useSelector((store) => store.reportCe.dataSourceData);
   const parametersData = useSelector((store) => store.reportCe.parametersData);
@@ -131,13 +133,13 @@ const Editor = ({ language, value, setEditorState }) => {
           type="primary"
           style={{
             bottom: 50,
-            left: "90%",
+            insetInlineStart: "90%",
             position: "absolute",
             zIndex: 100,
           }}
           onClick={handleSaveEditorData}
         >
-          Save
+          {t('common:SAVE')}
         </Button>
       </Col>
     </Row>
