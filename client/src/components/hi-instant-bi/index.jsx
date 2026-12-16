@@ -14,11 +14,12 @@ import InstantBIPreview from "./components/preview/instant-bi-preview";
 import "./index.scss";
 import { createInsantBIGridItems } from "./utils/common-utils";
 import { fetchInstantBIChartList } from "./utils/instant-bi-requests";
+import { themeColor } from "../../theme/themeStyle";
 
 const ResponsiveGridLayout = WidthProvider(Responsive);
 
 const styles = {
-  border: '1px solid #ddd',
+  border: `1px solid ${themeColor("bd", "#ddd")}`,
 }
 
 const HIInstantBIModule = (props) => {

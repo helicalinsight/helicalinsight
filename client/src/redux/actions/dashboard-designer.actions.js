@@ -219,3 +219,7 @@ export const updateDashboardStateThroughEditor = (payload) => {
 export const updateDashboardInstantSubject= (payload) => {
   return { type: actionTypes.UDPATE_INSTANT_SUBJECT, payload }
 }
+
+export const updateDashboardInstantDashboard = (payload) => {
+  return { type: actionTypes.UPDATE_INSTANT_DASHBOARD, payload }
+}

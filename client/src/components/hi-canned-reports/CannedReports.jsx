@@ -6,7 +6,7 @@ import {
   SaveOutlined,
   SyncOutlined,
 } from "@ant-design/icons";
-import { Editor } from "@monaco-editor/react";
+import { Editor } from "../../theme/ThemedEditor";
 import {
   Button,
   Col,
@@ -58,6 +58,7 @@ import PreviewColumnSettings from "../common/components/preview-column-settings.
 import LoadingBar from "../common/components/hi-loading-bar.jsx";
 import QuerySettings from "../common/components/query-settings.jsx";
 import { getRtlPlacement } from "../../i18n/direction";
+import { themeColor } from "../../theme/themeStyle";
 const { Paragraph, Title, Text } = Typography;
 
 const hcrSidebarWidth = 16.4;
@@ -404,7 +405,7 @@ function CannedReports({
           <Col
             className="hcr-sidebar"
             style={{
-              background: "white",
+              background: themeColor("bg", "white"),
               width: `${hcrSidebarWidth}%`,
             }}
           >
@@ -559,7 +560,7 @@ function CannedReports({
                   />
                 </div>
               </div>
-              <div style={{ background: "white" }}>
+              <div style={{ background: themeColor("bg", "white") }}>
                 <PanelGroup direction="vertical" style={{ height: "87.5vh" }}>
                   <Panel>
                     <div className={"editor-container hcr-editor-container"}>

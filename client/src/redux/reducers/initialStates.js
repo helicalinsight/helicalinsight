@@ -179,6 +179,9 @@ const dashboardDesignerIntialState = {
   toggleToolsAreaShelf: true,
   openCompactFbBrower: false,
   replaceReportId: null,
+  instantSubject: null,
+  // Instant BI dashboard model + chat context for the Dashboard Spec toggle.
+  instantDashboard: null,
 };
 
 const reportCEIntialState = {

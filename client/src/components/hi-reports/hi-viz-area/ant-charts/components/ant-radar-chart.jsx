@@ -4,12 +4,13 @@ import { isEmpty } from 'lodash';
 import React from 'react';
 import { useDispatch } from 'react-redux';
 import { setMenuData } from '../../../../../redux/actions/hreport.actions';
+import { getChartTextColor } from '../../../../../theme/chartTheme';
 import { getFieldDisplayName } from '../../../../../utils/utilities';
 import { generateColorRange, generateColorsFromRange, getEachFieldColor, getFieldData, getFieldName, getFiledValueColor, getHTMLColorFormat, getPropertyAxisRange } from '../../../hi-editing-area/utils/property-utils';
 import CellCard from '../../cell-card';
 import Toolbar from '../../toolbar';
 import { checkIsContinousField, getPropertyElement, getPropertyFieldInfo, getPropertyText } from '../../utils/utillities';
-import { antdChartCategoryColors, antdChartContinuousColors, divStyles, getAntChartLegendLabelConfig, getChartTooltipTemplate, setStyles } from '../ant-utils';
+import { antdChartCategoryColors, antdChartContinuousColors, getFallbackChartColors, divStyles, getAntChartLegendLabelConfig, getChartTooltipTemplate, setStyles } from '../ant-utils';
 
 const AntRadarChart = (props) => {
     const {
@@ -146,7 +147,7 @@ const AntRadarChart = (props) => {
         legend: legendPosition === "none" ? false : { position: legendPosition ? legendPosition : "bottom", ...getAntChartLegendLabelConfig(report, colorField) },
         label: {
             style: {
-                fill: labelsColor ? labelsColor : '#000'
+                fill: labelsColor ? labelsColor : getChartTextColor('#000')
             },
             content: (data) => {
                 if (labelField || !isEmpty(measuresLabelFields)) {
@@ -213,7 +214,7 @@ const AntRadarChart = (props) => {
         config.seriesField = colorField
         let actualColorField = fields.find(field => getFieldDisplayName(field) === colorField);
         if (checkIsContinousField(actualColorField)) {
-            config.color = themeColors?.length ? themeColors : antdChartContinuousColors
+            config.color = themeColors?.length ? themeColors : getFallbackChartColors(antdChartContinuousColors)
         } else {
             config.color = themeColors?.length ? themeColors : antdChartCategoryColors
         }

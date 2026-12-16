@@ -1,7 +1,26 @@
 {
   "version": 1,
-  "default_theme": "default",
+  "default_theme": "corporate-pro",
+  "aliases": {
+    "corporate blue": "corporate-pro",
+    "corporate-blue": "corporate-pro",
+    "corporate pro": "corporate-pro",
+    "corporate-pro": "corporate-pro",
+    "default": "corporate-pro",
+    "default blue": "corporate-pro"
+  },
   "themes": {
+    "corporate-pro": {
+      "name": "Corporate Blue",
+      "id": "corporate-pro",
+      "textPrimary": "#ffffff",
+      "borderColor": "#1890ff",
+      "horizontalMargin": 10,
+      "verticalMargin": 10,
+      "background": "#ffffff",
+      "dashboardComponent": "#ffffff",
+      "componentHeader": "#1890ff"
+    },
     "default": {
       "name": "Default Blue",
       "id": "default",

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "antd";
 import { SaveOutlined } from "@ant-design/icons";
-import Editor from "@monaco-editor/react";
+import Editor from "../../../../../theme/ThemedEditor";
 
 const DEFAULT_OPTIONS = {
   minimap: { enabled: false },

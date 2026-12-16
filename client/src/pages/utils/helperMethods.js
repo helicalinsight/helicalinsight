@@ -7,6 +7,7 @@ const HREPORT_TITLE_EXCLUDED_MODES = [
     "instant-bi-open",
     "dashboard-create",
     "dashboard-instant-filter",
+    "instant.dashboard.filter",
 ]
 
 export const shouldUpdateHreportDocumentTitle = (mode) =>

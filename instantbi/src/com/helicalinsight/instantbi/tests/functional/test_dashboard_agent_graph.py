@@ -290,7 +290,6 @@ def test_dashboard_agent_uses_tool_calls(monkeypatch):
         return {
             "items": payload["items"],
             "dashboard_config": {"theme": "default"},
-            "templateId": "analytical-grid",
             "layout": [{"itemId": payload["items"][0]["component_id"], "x": 0, "y": 0, "w": 6, "h": 4}],
         }
 
@@ -314,7 +313,6 @@ def test_dashboard_agent_uses_tool_calls(monkeypatch):
     assert result["final_answer"] == "West region drives travel cost."
     assert result["asked_questions"] == ["Travel cost by region"]
     assert result["attempt_count"] >= 5
-    assert result["dashboard"]["templateId"] == "analytical-grid"
     charts = [step for step in result["collected_data"] if step.get("include_in_dashboard")]
     assert len(charts) == 1
     assert charts[0]["report_model"]["viz_model"]["chart"]["viz"] == "Bar"
@@ -436,7 +434,6 @@ def test_execute_plan_runs_charts_in_order(monkeypatch):
         return {
             "items": extras + items,
             "dashboard_config": {"theme": "default"},
-            "templateId": "analytical-grid",
             "layout": [
                 {"itemId": "kpiFake", "component_id": "kpiFake"},
                 {"itemId": items[0]["id"], "component_id": items[0]["component_id"]},
@@ -530,7 +527,6 @@ def test_execute_plan_continues_after_failed_chart(monkeypatch):
         lambda payload: {
             "items": payload["items"],
             "dashboard_config": {},
-            "templateId": "analytical-grid",
             "layout": [],
         },
     )
@@ -583,7 +579,6 @@ def test_dashboard_node_skips_empty_viz_model(monkeypatch):
         lambda payload: {
             "items": payload["items"],
             "dashboard_config": {},
-            "templateId": "analytical-grid",
             "layout": [],
         },
     )

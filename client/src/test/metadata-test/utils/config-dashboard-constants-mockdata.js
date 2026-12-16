@@ -197,6 +197,12 @@ const gridSettingsWithHeaderChange = [
         ]
     },
     {
+        "key": "theme",
+        "values": {
+            "appliedTheme": ""
+        }
+    },
+    {
         "key": "grid",
         "values": {
             "allowOverlap": false,
@@ -372,6 +378,12 @@ const columnBreakPointsConstantsResult = [
                 "tooltip": "Extra Extra Small Screens(xxs)"
             }
         ]
+    },
+    {
+        "key": "theme",
+        "values": {
+            "appliedTheme": ""
+        }
     },
     {
         "key": "grid",

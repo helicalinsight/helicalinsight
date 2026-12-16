@@ -8,6 +8,7 @@ import { useWindowSize } from "../../../../../customHooks/useWindowSize";
 import { radioButtonConditions } from "../../../../../utils/filter-utils";
 import LoadingBar from "../../../../common/components/hi-loading-bar";
 import { previousStateInstance } from "../../utils/filter-utils";
+import { themeColor } from "../../../../../theme/themeStyle";
 
 const { Text } = Typography;
 
@@ -17,9 +18,6 @@ const FilterValues = (props) => {
   const dataIdsRef = useRef();
   const cascadeParentFilterValuesRef = useRef();
   const [height, setHeight] = useState(105);
-  const [vListStyles, setVListStyles] = useState({
-    background: props?.filterBGColor || "#fff",
-  })
   const resizableDivRef = useRef(null);
 
   const [, offsetHeight] = useWindowSize();
@@ -95,16 +93,12 @@ const FilterValues = (props) => {
   }, [valuesList?.length, offsetHeight, filter, loading]);
 
   useEffect(() => {
-    if (['filter'].includes(mode) && isFilterComponent) { // 7771 changes
+    if (['filter', 'instant.dashboard.filter'].includes(mode) && isFilterComponent) { // 7771 changes
       let tempHeight = valuesList?.length * 28;
       if (tempHeight > offsetHeight - 150) {
         tempHeight = offsetHeight - 150
       }
       setHeight(tempHeight)
-      setVListStyles({
-        zIndex: 99999999,
-        background: props?.filterBGColor || "#fff",
-      })
     }
   }, [offsetHeight, valuesList?.length])
 
@@ -150,11 +144,17 @@ const FilterValues = (props) => {
   };
 
 
+  const resolvedBg = props?.filterBGColor || themeColor("bg", "#fff");
+  const vListStyles = {
+    ...(isFilterComponent && ["filter"].includes(mode) ? { zIndex: 99999999 } : {}),
+    background: resolvedBg,
+  };
+
   const containerStyles = {
     height,
     resize: !isFilterComponent ? "vertical" : 'none',
-    overflow: "auto",
-    background: props?.filterBGColor || "#fff",
+    overflow: !isFilterComponent ? "hidden" : "auto",
+    background: resolvedBg,
     paddingInlineEnd: !isFilterComponent ? 4 : 0
   }
 

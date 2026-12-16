@@ -87,7 +87,7 @@
 .hi-field-menu {
   border: 1px solid rgba(0, 0, 0, 0.15) !important;
   border-radius: 4px;
-  box-shadow: 0 6px 12px rgb(0 0 0 / 18%);
+  box-shadow: var(--hi-shadow, 0 6px 12px rgb(0 0 0 / 18%));
   background-clip: padding-box;
 
   .group-end {

@@ -4,12 +4,13 @@ import { isEmpty } from 'lodash';
 import React from 'react';
 import { useDispatch } from 'react-redux';
 import { setMenuData } from '../../../../../redux/actions/hreport.actions';
+import { getChartTextColor } from '../../../../../theme/chartTheme';
 import { getFieldDisplayName } from '../../../../../utils/utilities';
 import { generateColorRange, generateColorsFromRange, getEachFieldColor, getFieldData, getFieldName, getFiledValueColor, getHTMLColorFormat } from '../../../hi-editing-area/utils/property-utils';
 import CellCard from '../../cell-card';
 import Toolbar from '../../toolbar';
 import { checkIsContinousField, getPropertyElement, getPropertyFieldInfo, getPropertyText } from '../../utils/utillities';
-import { antdChartCategoryColors, antdChartContinuousColors, divStyles, getChartTooltipTemplate, setStyles } from '../ant-utils';
+import { antdChartCategoryColors, antdChartContinuousColors, getFallbackChartColors, divStyles, getChartTooltipTemplate, setStyles } from '../ant-utils';
 import ErrorArea from './ant-error-area';
 import notify from '../../../../hi-notifications/notify';
 
@@ -111,7 +112,7 @@ const AntStakedRoseChart = (props = {}) => {
         config.interactions = [{ type: "element-active" }, { type: "element-highlight" }];
         let actualColorField = fields.find(field => getFieldDisplayName(field) === colorField);
         if (checkIsContinousField(actualColorField)) {
-            config.color = themeColors?.length ? themeColors : antdChartContinuousColors
+            config.color = themeColors?.length ? themeColors : getFallbackChartColors(antdChartContinuousColors)
         } else {
             config.color = themeColors?.length ? themeColors : antdChartCategoryColors
         }
@@ -121,7 +122,7 @@ const AntStakedRoseChart = (props = {}) => {
         config.label = {
             fields: [labelField],
             style: {
-                fill: labelsColor ? labelsColor : '#000000'
+                fill: labelsColor ? labelsColor : getChartTextColor('#000000')
             },
             content: (data) => {
                 const { isApplyClicked, fieldType, formatField } = getPropertyFieldInfo(report, labelField)

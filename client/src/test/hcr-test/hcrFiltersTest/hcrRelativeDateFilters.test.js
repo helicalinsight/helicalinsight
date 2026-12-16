@@ -7,6 +7,7 @@ import {
     updateHCRRelativeDateFilters,
 } from "../../../components/hi-canned-reports/hcrHelperMethods";
 import { anchorConstant } from "../../../utils/filter-utils";
+import moment from "moment";
 
 const ANCHOR_DATE = "2024-05-01 10:00:00";
 
@@ -117,6 +118,113 @@ function applyFilterChange({ value, filter, prevFilters, relativeChange }) {
 }
 
 describe("HCR relative date filters", () => {
+    test.each([
+        ["Date Range", "Date", "YYYY-MM-DD", "DD-MM-YYYY", "2020-01-02", "2021-03-04"],
+        ["Date and Time Range", "Date and Time", "YYYY-MM-DD HH:mm:ss", "DD-MM-YYYY HH:mm", "2020-01-02 12:34:56.0", "2021-03-04 09:08:07.0"],
+    ])("handles empty and populated %s defaults in preview form data", (rangeType, endType, valueFormat, displayFormat, savedStart, savedEnd) => {
+        for (const [startDefault, endDefault] of [
+            ["   ", savedEnd],
+            [savedStart, "   "],
+            ["", ""],
+            [undefined, undefined],
+            [`  ${savedStart}  `, `  ${savedEnd}  `],
+        ]) {
+            const before = moment();
+            const filters = getHcrParameterFilters({
+                parameters: { menu: [
+                    { id: "start", name: "startdate", type: "java.lang.String", canvasValues: {
+                        filterType: rangeType, start: "startdate", end: "enddate", defaultValue: startDefault,
+                        displayFormat, valueFormat, isChecked: false,
+                    } },
+                    { id: "end", name: "enddate", type: "java.lang.String", canvasValues: {
+                        filterType: endType, defaultValue: endDefault, displayFormat, valueFormat, isChecked: true,
+                    } },
+                ] },
+                hcrDiagramNodesData: [],
+            });
+            const after = moment();
+            const range = filters.find((filter) => filter.condition === "IN_RANGE");
+            const formData = buildPreviewFormData(updateDateRangeFilterValues(filters));
+
+            [startDefault, endDefault].forEach((defaultValue, index) => {
+                const selected = moment(range.values[index]);
+                const name = index === 0 ? "startdate" : "enddate";
+                expect(selected.isValid()).toBe(true);
+                if (defaultValue?.trim()) {
+                    expect(range.values[index]).toBe(defaultValue.trim());
+                } else {
+                    expect(selected.isBetween(before.clone().startOf(rangeType === "Date Range" ? "day" : "second"), after.clone().endOf("second"), undefined, "[]")).toBe(true);
+                }
+                const expected = selected.format(valueFormat);
+                expect(formData.connectionDetails[name]).toBe(expected);
+                const parameter = formData.designerProperties.parameters.find((item) => item.name === name);
+                expect(parameter.value).toBe(expected);
+                expect(parameter.defaultExpression).toBe(expected);
+            });
+        }
+    });
+
+    test.each([
+        ["Date", "DD-MM-YYYY", "YYYY-MM-DD", "YYYY-MM-DD"],
+        ["Date and Time", "DD-MM-YYYY HH:mm", "YYYY-MM-DD HH:mm:ss", "YYYY-MM-DD HH:mm:ss.S"],
+    ])("uses the current %s in form data when the default is empty", (filterType, displayFormat, valueFormat, internalFormat) => {
+        for (const defaultValue of ["", "   ", undefined]) {
+            const before = moment();
+            const filters = getHcrParameterFilters({
+                parameters: { menu: [{
+                    id: "date-1",
+                    name: "Parameter1",
+                    type: "java.lang.String",
+                    canvasValues: { filterType, defaultValue, displayFormat, valueFormat, isChecked: false },
+                }] },
+                hcrDiagramNodesData: [],
+            });
+            const after = moment();
+            const selected = moment(filters[0].values[0], internalFormat, true);
+            const formData = buildPreviewFormData(filters);
+
+            expect(selected.isValid()).toBe(true);
+            expect(selected.isBetween(before.clone().startOf(filterType === "Date" ? "day" : "second"), after.clone().endOf("second"), undefined, "[]")).toBe(true);
+            expect(formData.connectionDetails.Parameter1).toBe(selected.format(valueFormat));
+            expect(formData.designerProperties.parameters.find((item) => item.name === "Parameter1").value).toBe(selected.format(valueFormat));
+        }
+    });
+
+    test.each([
+        ["java.lang.String", "2013-01-01"],
+        ["java.lang.Integer", "2013-01-01"],
+        ["java.util.Collection", ["2013-01-01"]],
+    ])("preserves the selected date in preview form data for %s", (className, expected) => {
+        const formData = buildPreviewFormData([{
+            label: "year",
+            className,
+            condition: "EQUALS",
+            dataType: "date",
+            values: ["2013-01-01"],
+            displayFormat: "DD-MM-YYYY",
+            valueFormat: "YYYY-MM-DD",
+        }]);
+
+        expect(formData.connectionDetails.year).toEqual(expected);
+        const parameter = formData.designerProperties.parameters.find((item) => item.name === "year");
+        expect(parameter.value).toEqual(expected);
+        expect(parameter.defaultExpression).toEqual(expected);
+    });
+
+    test("converts the internal date to the configured value format", () => {
+        const formData = buildPreviewFormData([{
+            label: "year",
+            className: "java.lang.String",
+            condition: "EQUALS",
+            dataType: "date",
+            values: ["2013-01-01"],
+            displayFormat: "DD-MM-YYYY",
+            valueFormat: "DD/MM/YYYY",
+        }]);
+
+        expect(formData.connectionDetails.year).toBe("01/01/2013");
+    });
+
     describe("updateHCRRelativeDateFilters", () => {
         test("replaces date filter values with values derived from its anchor", () => {
             const filter = {

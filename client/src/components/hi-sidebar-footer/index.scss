@@ -1,7 +1,7 @@
 @import "../../styles/variables.scss";
 
 .sidebar-footer-bg-light-blue {
-  background-color: $hi-light-blue;
+  background-color: var(--hi-bg-panel, #{$hi-light-blue});
 }
 .sidebar-footer-bg-white {
   background-color: $hi-white;

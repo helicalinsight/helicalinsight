@@ -193,7 +193,7 @@ def __getattr__(name: str):  # noqa: N807
         ),
         # dashboard
         "dashboard_max_sub_questions": lambda: max(
-            1, int(_raw.get("dashboard", {}).get("max_sub_questions", 5))
+            1, int(_raw.get("dashboard", {}).get("max_sub_questions", 10))
         ),
         "dashboard_default_mode": lambda: str(
             _raw.get("dashboard", {}).get("default_mode", "balanced") or "balanced"

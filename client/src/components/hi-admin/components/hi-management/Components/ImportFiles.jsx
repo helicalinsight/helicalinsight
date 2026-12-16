@@ -15,6 +15,7 @@ import { useStreamConsole } from "../../../../../hooks/useStreamConsole";
 import StreamConsole from "../../../../common/stream-console/StreamConsole";
 import { transferPhaseMessage } from "../../../../../base/resumable-transfer";
 import i18n from "../../../../../i18n";
+import { themeColor } from "../../../../../theme/themeStyle";
 let source;
 
 const FILES_AND_FOLDER_OPTION = "filesAndFolder";
@@ -550,7 +551,7 @@ const ImportFiles = () => {
                   <>
                     <Progress percent={uploadedPercentage} />
                     {canPauseResume ? (
-                      <div style={{ fontSize: 12, color: "rgba(0,0,0,0.45)", marginTop: 4 }}>
+                      <div style={{ fontSize: 12, color: themeColor("fg", "rgba(0,0,0,0.45)"), marginTop: 4 }}>
                         {transferPhaseMessage(uploadPhase, "upload")}
                       </div>
                     ) : null}

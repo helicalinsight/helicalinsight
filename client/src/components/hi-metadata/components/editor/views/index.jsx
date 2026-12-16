@@ -11,6 +11,7 @@ import notify from '../../../../hi-notifications/notify';
 import { processSessionVariables } from '../../../utils';
 import { getViewPayload } from '../../../utils/views/getViewPayload';
 import ViewEditor from './viewEditor';
+import { themeColor } from '../../../../../theme/themeStyle';
 
 const { Paragraph } = Typography;
 
@@ -343,7 +344,7 @@ const RenderViewTab = ({ eachView, activeView, renderButton = true, isOption = f
         <Button
             key={eachView.uuid}
             block
-            style={isMultiConnection ? { background: '#F2DEDE' } : {}}
+            style={isMultiConnection ? { background: themeColor('bg', '#F2DEDE') } : {}}
             disabled={isMultiConnection}
             onClick={() => {
                 if (isOption) {

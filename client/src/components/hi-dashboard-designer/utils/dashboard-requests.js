@@ -19,6 +19,7 @@ import { replacePathsInJson } from "./recursive-functions";
 import { cloneDeep, isEmpty } from "lodash";
 import { openMetadata } from "../../hi-reports/utils/base";
 import createIBDashboardBridge, {
+  applyDashboardThemeMode,
   applyInstantDashboardGridSpacing,
   DASHBOARD_CREATE_TILE,
   withInstantDashboardGridSpacing,
@@ -147,7 +148,10 @@ export const editTheDashboard = ({
         }
 
         const layout = removeLayoutConstants(res.state.componentSettings?.layout);
-        const gridSettingsData = appendDesignerConstants({ constantData: gridSettingsConstants, apiData: res.state.componentSettings?.gridSettingsData })
+        const gridSettingsData = appendDesignerConstants({
+          constantData: gridSettingsConstants,
+          apiData: res.state.componentSettings?.gridSettingsData,
+        });
         dashboardVariables = res.state.variables;
         const dashboardData = res.state.componentSettings?.dashboardData;
         const gridIndex = res.state.componentSettings?.gridIndex;
@@ -187,7 +191,8 @@ export const editTheDashboard = ({
           : dashboardConfig;
         dispatch(storeDashboardConfig(nextConfig));
         if (dashboardConfig.instantSubject || hasInstantTiles) {
-          applyInstantDashboardGridSpacing(dispatch);
+          applyInstantDashboardGridSpacing(dispatch, dashboardConfig);
+          applyDashboardThemeMode(dispatch, dashboardConfig);
         }
       }
       // const { gridItemsData, layout } = convertGridItemsData(components);

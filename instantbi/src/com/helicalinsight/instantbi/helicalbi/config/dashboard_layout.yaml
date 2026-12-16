@@ -1,0 +1,104 @@
+# Dashboard layout density and filter-group rules.
+#
+# The values mirror the client dashboard-themes.json density presets and
+# density-presets.js breakpointsForColumns so both sides share one contract.
+# The backend is authoritative: it emits final widget coordinates plus the
+# grid contract that the client applies verbatim (no scaling on the client).
+version: 1
+
+# Default dashboard density. A caller may override it with
+# dashboard_config.density (none | roomy | cozy | compact).
+default_density: compact
+
+# Pixel widths for the responsive breakpoints. These are applied as-is by the
+# client; the density below supplies the column count for each breakpoint.
+screen_breakpoints:
+  lg: 1200
+  md: 996
+  sm: 768
+  xs: 480
+  xxs: 240
+
+# Canonical layout grid. Tile rectangles are authored here and every density
+# scales x/w by columns / base.columns and y/h by base.row_height / row_height.
+# Filter and apply-reset rows are 3 grid rows tall in every density.
+base:
+  columns: 12
+  row_height: 100
+  tiles:
+    viz:          { width: 6,  height: 4 }
+    kpi:          { width: 3,  height: 2 }
+    summary:      { width: 12, height: 1 }
+    summary_long: { width: 12, height: 2 }
+    svg:          { width: 12, height: 1 }
+    filter:       { width: 3,  height: 1, max_height: 3 }
+    apply_reset:  { width: 2,  height: 1, max_height: 3 }
+
+# Filters and the apply-reset button form one flush filter row with gap 0.
+# The LLM places the row and the server keeps its coordinates. In think mode
+# there is no story banner, so the filter row is level 0 (y=0) and the KPI
+# row (when present) starts at level 1 (y = filter height); the filter row has
+# a minimum height of 3 grid rows.
+filter_group:
+  max_filters: 4
+  gap: 0
+  padding: 0
+  # Filters are always composed as one side-by-side horizontal row.
+  orientation: horizontal
+  # Used only when the layout LLM does not return a usable position.
+  default:
+    orientation: horizontal
+    position: top
+  allowed:
+    # horizontal -> filters left-to-right, apply-reset inline after the last
+    # filter; the block sits on the top or bottom edge.
+    horizontal: [top, bottom]
+
+densities:
+  none:
+    name: None
+    columns: 12
+    row_height: 100
+    horizontal_margin: 10
+    vertical_margin: 10
+    aspect_ratio: "12:100"
+    columns_by_breakpoint: { lg: 12, md: 12, sm: 6, xs: 4, xxs: 2 }
+
+  roomy:
+    name: Roomy
+    columns: 12
+    row_height: 20
+    horizontal_margin: 16
+    vertical_margin: 16
+    aspect_ratio: "12:20"
+    columns_by_breakpoint: { lg: 12, md: 12, sm: 6, xs: 4, xxs: 2 }
+
+  cozy:
+    name: Cozy
+    columns: 24
+    row_height: 50
+    horizontal_margin: 10
+    vertical_margin: 10
+    aspect_ratio: "24:50"
+    columns_by_breakpoint: { lg: 24, md: 24, sm: 12, xs: 8, xxs: 4 }
+
+  compact:
+    name: Compact
+    columns: 24
+    row_height: 10
+    horizontal_margin: 6
+    vertical_margin: 6
+    aspect_ratio: "24:10"
+    columns_by_breakpoint: { lg: 24, md: 24, sm: 12, xs: 8, xxs: 4 }
+    # Compact keeps filters and the apply button at a minimum height of 3 rows
+    # while the charts use a capped height so the whole dashboard stays compact
+    # on screen. Without a story banner the filter row is level 0 and the KPI
+    # row level 1.
+    tiles:
+      viz:          { max_height: 16 }
+      kpi:          { max_height: 8 }
+      summary:      { max_height: 10 }
+      summary_long: { max_height: 12 }
+      svg:          { max_height: 4 }
+      filter:       { width: 2, max_height: 3 }
+      apply_reset:  { width: 3, max_height: 3 }

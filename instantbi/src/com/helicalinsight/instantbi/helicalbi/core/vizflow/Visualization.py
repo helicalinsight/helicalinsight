@@ -33,6 +33,10 @@ class Visualization:
         data = data[:10]
 
         content = "Not generated"
+        # Capture the plan's viz_hint before the selection LLM overwrites it.
+        planned_hint = str(
+            state.get("planned_viz_hint") or state.get("viz_hint") or ""
+        ).strip()
         try:
             previous_viz = get_last_n_viz(state["thread_id"])
 
@@ -65,6 +69,29 @@ class Visualization:
             state["vf_title"] = response.visualization_title
             state["viz_hint"] = response.visualization_type
             state["viz_reason"] = getattr(response, "reason", "") or ""
+
+            # The plan's viz_hint (from the strategy slot) wins over this
+            # pick when it is compatible with the actual data shape; the
+            # deterministic filler also receives it as planned_viz_hint.
+            if planned_hint:
+                try:
+                    from helicalbi.viz._chart_selection import (
+                        infer_chart_shape,
+                        possible_chart_options,
+                    )
+                    from helicalbi.viz.viz_model_fill import resolve_chart_name
+
+                    resolved = resolve_chart_name(planned_hint)
+                    dims, measures, ordered = infer_chart_shape(data_md)
+                    compatible = {
+                        opt.visualization_type
+                        for opt in possible_chart_options(dims, measures, ordered)
+                    }
+                    if resolved in compatible:
+                        state["viz_hint"] = resolved
+                    state["planned_viz_hint"] = planned_hint
+                except Exception:
+                    logger.exception("Planned viz hint restore failed")
 
             add_viz_response(state["thread_id"], response)
         except Exception:

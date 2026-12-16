@@ -11,6 +11,8 @@ from helicalbi.sql_agent.constants import (
     DEFAULT_MAX_TOOL_LOOPS,
     DEFAULT_RESULT_ROW_CAP,
     DEFAULT_SCHEMA_TOP_K,
+    MIN_KPI_QUESTIONS,
+    MIN_SUPPORTING_QUESTIONS,
     RECURSION_LIMIT,
     THINK_EXTRA_QUESTIONS,
 )
@@ -30,6 +32,8 @@ from helicalbi.sql_agent.prompt import (
 
 __all__ = [
     "DEFAULT_SCHEMA_TOP_K",
+    "MIN_KPI_QUESTIONS",
+    "MIN_SUPPORTING_QUESTIONS",
     "DEFAULT_DASHBOARD_SUB_QUESTIONS",
     "THINK_EXTRA_QUESTIONS",
     "DEFAULT_MAX_TOOL_LOOPS",

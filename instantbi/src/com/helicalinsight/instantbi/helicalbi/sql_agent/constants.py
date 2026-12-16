@@ -32,7 +32,7 @@ STRATEGY_INVERTED_PYRAMID = "inverted_pyramid"
 STRATEGY_PROGRESSIVE_DISCLOSURE = "progressive_disclosure"
 STRATEGY_MECE = "mece_metric_structuring"
 STRATEGY_SEMANTIC_COLOR = "semantic_color_coding"
-# Retired layouts. They used the same template as the layout they alias to.
+# Retired layouts. They alias to the layout they share.
 STRATEGY_INTENT_LAYOUT = "intent_driven_layout"
 STRATEGY_SO_WHAT = "so_what_contextual_anchoring"
 LAYOUT_ALIASES = {
@@ -73,13 +73,11 @@ PERSONA_KEY_STRATEGY_ID = "strategy_id"
 PERSONA_KEY_STRATEGIES = "strategies"
 PERSONA_KEY_STRATEGY = "strategy"
 PERSONA_KEY_STRATEGY_GUIDE = "strategy_guide"
-PERSONA_KEY_TEMPLATE_ID = "template_id"
-ATTACH_DROPPED_KEYS = (PERSONA_KEY_STRATEGY_GUIDE, PERSONA_KEY_TEMPLATE_ID)
+ATTACH_DROPPED_KEYS = (PERSONA_KEY_STRATEGY_GUIDE,)
 PUBLIC_PERSONA_STRIPPED_KEYS = (
     PERSONA_KEY_STRATEGY,
     PERSONA_KEY_STRATEGIES,
     PERSONA_KEY_STRATEGY_GUIDE,
-    PERSONA_KEY_TEMPLATE_ID,
     PERSONA_KEY_STRATEGY_ID,
 )
 
@@ -94,7 +92,7 @@ SELECTED_DIAGNOSTIC_CAPABILITY_KEY = "diagnostic_capability"
 # --------------------------------------------------------------------------------------
 DEFAULT_MAX_CHARTS = 5
 FALLBACK_MAX_CHARTS = 3  # used when max_charts is falsy (0/None)
-DEFAULT_CHART_LEVEL = "middle"
+DEFAULT_CHART_LEVEL = "L1"
 DEFAULT_VIZ_HINT = "bar"
 DEFAULT_CHART_TITLE = "Chart"
 DEFAULT_CHART_PURPOSE = "reference slot"
@@ -289,13 +287,23 @@ OPERATION_KEYWORDS: dict[str, tuple[str, ...]] = {
 }
 
 # --------------------------------------------------------------------------------------
+# Agent knobs (also re-exported from config.py for historical imports)
+# --------------------------------------------------------------------------------------
+# Minimum KPI questions every generated plan must contain. They are framed
+# over the dashboard filter dimensions so one filter set drives every KPI;
+# diagnostic capabilities (when configured) control the measures/dimensions.
+MIN_KPI_QUESTIONS = 4
+# Minimum supporting (non-KPI) questions every generated plan should also
+# contain (breakdowns/trends connected to the same dashboard filters), so
+# a plan is never only KPI cards.
+MIN_SUPPORTING_QUESTIONS = 4
+
 # Prompt text
 # --------------------------------------------------------------------------------------
 PROMPT_NONE = "(none)"
 
 STRATEGY_PROMPT_SELECTED = "Selected strategy: {strategy_id}"
 STRATEGY_PROMPT_TITLE = "Title: {title}"
-STRATEGY_PROMPT_TEMPLATE = "Layout template name: {template_id}"
 STRATEGY_PROMPT_PURPOSE = "Purpose: {purpose}"
 STRATEGY_PROMPT_CHART_INTRO = (
     "Chart slots (band + viz only — write questions from the semantic model "
@@ -321,7 +329,10 @@ DIAGNOSTIC_PROMPT_RULE = (
     "  * Rule: When the question is about an applicable measure, cover each listed use. "
     "A use may be an analytical strategy (for example trend, segment, or measureDecomposition), "
     "a measure, a dimension, or another semantic-model item. "
-    "Frame 3 to 5 targeted questions rather than exhaustive breakdowns."
+    f"Frame at least {MIN_KPI_QUESTIONS} KPI questions (viz_hint kpi) for the applicable measures, each connected "
+    "to the dashboard filters through its components (the filter dimensions in components only — "
+    "never mention filters or the dashboard in the question text; write plain business questions) "
+    "so one filter set drives every KPI, and cover each listed use across the questions rather than exhaustive breakdowns."
 )
 
 THINK_PROMPT_HEADER = (
@@ -356,13 +367,19 @@ THINK_PROMPT_MEASURE = "- measure {name}{origin}: include this measure in the in
 THINK_PROMPT_DIMENSION = "- dimension {name}: break an applicable measure down by this dimension."
 THINK_PROMPT_OTHER = "- {name}: use this semantic-model item when it is present in the grounding pack."
 THINK_PROMPT_FOOTER = (
-    "Write 3 to 5 flat questions about the applicable measures. "
+    f"Write at least {MIN_KPI_QUESTIONS} KPI questions (viz_hint kpi) about the applicable measures, "
+    "plus supporting breakdowns only within the allowed scope. "
+    "Each KPI question must be connected to the dashboard filters through its fields, not its wording: "
+    "never mention filters or the dashboard in chart.question; set components to the "
+    "measures and filter dimensions each question uses, so one filter set drives every KPI. "
     "Set chart.operation to the strategy name. "
-    "Set measure_hints to the applicable measures and any required measures. "
-    "Set components to the measures and dimensions each question uses."
+    "Set measure_hints to the applicable measures and any required measures."
 )
 THINK_PROMPT_FOOTER_LOCKED = (
     "Write one flat question per allowed strategy. "
+    f"Among the questions, at least {MIN_KPI_QUESTIONS} must be KPI questions (viz_hint kpi) when {MIN_KPI_QUESTIONS} or more "
+    "questions are written, framed only with the allowed measures and dimensions so the "
+    "dashboard filters drive them. "
     "Add one drill-down question only when the next analysis needs a value found by that question. "
     "The drill-down uses the same strategy, measures, and dimensions, and sets uses_prior_value to true. "
     "Each question uses only the allowed measures and dimensions. "
@@ -405,7 +422,10 @@ ERROR_INVALID_ANALYTICAL_PAYLOAD = "Invalid analytical operations catalog payloa
 # Agent knobs (also re-exported from config.py for historical imports)
 # --------------------------------------------------------------------------------------
 DEFAULT_SCHEMA_TOP_K = 5
-DEFAULT_DASHBOARD_SUB_QUESTIONS = 5
+# Total questions per plan by default: the KPI minimum plus supporting
+# breakdown/trend questions (also the app-config ceiling in
+# application_config.yaml: dashboard.max_sub_questions).
+DEFAULT_DASHBOARD_SUB_QUESTIONS = 10
 THINK_EXTRA_QUESTIONS = 0
 DEFAULT_MAX_TOOL_LOOPS = 32
 DEFAULT_RESULT_ROW_CAP = 50

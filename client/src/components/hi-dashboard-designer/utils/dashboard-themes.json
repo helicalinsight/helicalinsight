@@ -1,0 +1,3173 @@
+{
+  "version": 1,
+  "defaultTheme": "",
+  "densityPresets": {
+    "default": "none",
+    "options": [
+      {
+        "id": "none",
+        "name": "None",
+        "columns": 12,
+        "rowHeight": 100,
+        "horizontalMargin": 10,
+        "verticalMargin": 10,
+        "aspectRatio": "12:100"
+      },
+      {
+        "id": "roomy",
+        "name": "Roomy",
+        "columns": 12,
+        "rowHeight": 20,
+        "horizontalMargin": 16,
+        "verticalMargin": 16,
+        "aspectRatio": "12:20"
+      },
+      {
+        "id": "cozy",
+        "name": "Cozy",
+        "columns": 24,
+        "rowHeight": 50,
+        "horizontalMargin": 10,
+        "verticalMargin": 10,
+        "aspectRatio": "24:50"
+      },
+      {
+        "id": "compact",
+        "name": "Compact",
+        "columns": 24,
+        "rowHeight": 10,
+        "horizontalMargin": 6,
+        "verticalMargin": 6,
+        "aspectRatio": "24:10"
+      }
+    ]
+  },
+  "themes": {
+    "Vibrant Spectrum": {
+      "id": "vibrant-spectrum",
+      "name": "Vibrant Spectrum",
+      "aliases": [],
+      "border": {
+        "enable": true,
+        "borderWidth": 1,
+        "borderStyle": "solid",
+        "color": {
+          "r": 155,
+          "g": 93,
+          "b": 229,
+          "a": 100
+        },
+        "borderRadius": 0
+      },
+      "background": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "shadow": {
+        "enable": true,
+        "xOffset": 0,
+        "yOffset": 2,
+        "blur": 6,
+        "spread": 0,
+        "color": {
+          "r": 155,
+          "g": 93,
+          "b": 229,
+          "a": 20
+        }
+      },
+      "header": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 155,
+          "g": 93,
+          "b": 229,
+          "a": 100
+        },
+        "customColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "chartColor": "#FF6B6B"
+    },
+    "Soft Pastels": {
+      "id": "soft-pastels",
+      "name": "Soft Pastels",
+      "aliases": [],
+      "border": {
+        "enable": true,
+        "borderWidth": 1,
+        "borderStyle": "solid",
+        "color": {
+          "r": 207,
+          "g": 186,
+          "b": 240,
+          "a": 100
+        },
+        "borderRadius": 1
+      },
+      "background": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "shadow": {
+        "enable": true,
+        "xOffset": 0,
+        "yOffset": 2,
+        "blur": 6,
+        "spread": 0,
+        "color": {
+          "r": 207,
+          "g": 186,
+          "b": 240,
+          "a": 20
+        }
+      },
+      "header": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 207,
+          "g": 186,
+          "b": 240,
+          "a": 100
+        },
+        "customColor": {
+          "r": 17,
+          "g": 24,
+          "b": 39,
+          "a": 100
+        }
+      },
+      "chartColor": "#FFB5B5"
+    },
+    "Corporate Pro": {
+      "id": "corporate-pro",
+      "name": "Corporate Pro",
+      "aliases": [
+        "Corporate Blue",
+        "corporate-blue",
+        "default",
+        "Default Blue",
+        "Ant Design",
+        "antd"
+      ],
+      "border": {
+        "enable": true,
+        "borderWidth": 1,
+        "borderStyle": "solid",
+        "color": {
+          "r": 24,
+          "g": 144,
+          "b": 255,
+          "a": 100
+        },
+        "borderRadius": 2
+      },
+      "background": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "shadow": {
+        "enable": true,
+        "xOffset": 0,
+        "yOffset": 2,
+        "blur": 8,
+        "spread": 0,
+        "color": {
+          "r": 0,
+          "g": 0,
+          "b": 0,
+          "a": 15
+        }
+      },
+      "header": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 24,
+          "g": 144,
+          "b": 255,
+          "a": 100
+        },
+        "customColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "chartColor": "#2C3E50"
+    },
+    "Earth Tones": {
+      "id": "earth-tones",
+      "name": "Earth Tones",
+      "aliases": [],
+      "border": {
+        "enable": true,
+        "borderWidth": 1,
+        "borderStyle": "solid",
+        "color": {
+          "r": 107,
+          "g": 68,
+          "b": 35,
+          "a": 100
+        },
+        "borderRadius": 3
+      },
+      "background": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "shadow": {
+        "enable": true,
+        "xOffset": 0,
+        "yOffset": 2,
+        "blur": 6,
+        "spread": 0,
+        "color": {
+          "r": 107,
+          "g": 68,
+          "b": 35,
+          "a": 20
+        }
+      },
+      "header": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 107,
+          "g": 68,
+          "b": 35,
+          "a": 100
+        },
+        "customColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "chartColor": "#7E735F"
+    },
+    "Modern Bold": {
+      "id": "modern-bold",
+      "name": "Modern Bold",
+      "aliases": [],
+      "border": {
+        "enable": true,
+        "borderWidth": 1,
+        "borderStyle": "solid",
+        "color": {
+          "r": 46,
+          "g": 41,
+          "b": 78,
+          "a": 100
+        },
+        "borderRadius": 4
+      },
+      "background": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "shadow": {
+        "enable": true,
+        "xOffset": 0,
+        "yOffset": 2,
+        "blur": 6,
+        "spread": 0,
+        "color": {
+          "r": 46,
+          "g": 41,
+          "b": 78,
+          "a": 20
+        }
+      },
+      "header": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 46,
+          "g": 41,
+          "b": 78,
+          "a": 100
+        },
+        "customColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "chartColor": "#FF0066"
+    },
+    "Cool Breeze": {
+      "id": "cool-breeze",
+      "name": "Cool Breeze",
+      "aliases": [
+        "Nordic Frost",
+        "nordic-frost"
+      ],
+      "border": {
+        "enable": true,
+        "borderWidth": 1,
+        "borderStyle": "solid",
+        "color": {
+          "r": 203,
+          "g": 213,
+          "b": 225,
+          "a": 100
+        },
+        "borderRadius": 0
+      },
+      "background": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 248,
+          "g": 250,
+          "b": 252,
+          "a": 100
+        }
+      },
+      "shadow": {
+        "enable": true,
+        "xOffset": 0,
+        "yOffset": 1,
+        "blur": 4,
+        "spread": 0,
+        "color": {
+          "r": 100,
+          "g": 116,
+          "b": 139,
+          "a": 15
+        }
+      },
+      "header": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 248,
+          "g": 250,
+          "b": 252,
+          "a": 100
+        },
+        "customColor": {
+          "r": 30,
+          "g": 41,
+          "b": 59,
+          "a": 100
+        }
+      },
+      "chartColor": "#3D84A8"
+    },
+    "Warm Gradient": {
+      "id": "warm-gradient",
+      "name": "Warm Gradient",
+      "aliases": [],
+      "border": {
+        "enable": true,
+        "borderWidth": 1,
+        "borderStyle": "solid",
+        "color": {
+          "r": 255,
+          "g": 123,
+          "b": 137,
+          "a": 100
+        },
+        "borderRadius": 1
+      },
+      "background": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "shadow": {
+        "enable": true,
+        "xOffset": 0,
+        "yOffset": 2,
+        "blur": 6,
+        "spread": 0,
+        "color": {
+          "r": 255,
+          "g": 123,
+          "b": 137,
+          "a": 20
+        }
+      },
+      "header": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 255,
+          "g": 123,
+          "b": 137,
+          "a": 100
+        },
+        "customColor": {
+          "r": 17,
+          "g": 24,
+          "b": 39,
+          "a": 100
+        }
+      },
+      "chartColor": "#FF7B89"
+    },
+    "Blue Scale": {
+      "id": "blue-scale",
+      "name": "Blue Scale",
+      "aliases": [],
+      "border": {
+        "enable": true,
+        "borderWidth": 1,
+        "borderStyle": "solid",
+        "color": {
+          "r": 0,
+          "g": 24,
+          "b": 69,
+          "a": 100
+        },
+        "borderRadius": 2
+      },
+      "background": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "shadow": {
+        "enable": true,
+        "xOffset": 0,
+        "yOffset": 2,
+        "blur": 6,
+        "spread": 0,
+        "color": {
+          "r": 0,
+          "g": 24,
+          "b": 69,
+          "a": 20
+        }
+      },
+      "header": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 0,
+          "g": 24,
+          "b": 69,
+          "a": 100
+        },
+        "customColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "chartColor": "#0466C8"
+    },
+    "Neon Nights": {
+      "id": "neon-nights",
+      "name": "Neon Nights",
+      "aliases": [],
+      "border": {
+        "enable": true,
+        "borderWidth": 1,
+        "borderStyle": "solid",
+        "color": {
+          "r": 1,
+          "g": 1,
+          "b": 43,
+          "a": 100
+        },
+        "borderRadius": 3
+      },
+      "background": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "shadow": {
+        "enable": true,
+        "xOffset": 0,
+        "yOffset": 2,
+        "blur": 6,
+        "spread": 0,
+        "color": {
+          "r": 1,
+          "g": 1,
+          "b": 43,
+          "a": 20
+        }
+      },
+      "header": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 1,
+          "g": 1,
+          "b": 43,
+          "a": 100
+        },
+        "customColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "chartColor": "#FF2A6D"
+    },
+    "Autumn Mood": {
+      "id": "autumn-mood",
+      "name": "Autumn Mood",
+      "aliases": [],
+      "border": {
+        "enable": true,
+        "borderWidth": 1,
+        "borderStyle": "solid",
+        "color": {
+          "r": 40,
+          "g": 54,
+          "b": 24,
+          "a": 100
+        },
+        "borderRadius": 4
+      },
+      "background": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "shadow": {
+        "enable": true,
+        "xOffset": 0,
+        "yOffset": 2,
+        "blur": 6,
+        "spread": 0,
+        "color": {
+          "r": 40,
+          "g": 54,
+          "b": 24,
+          "a": 20
+        }
+      },
+      "header": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 40,
+          "g": 54,
+          "b": 24,
+          "a": 100
+        },
+        "customColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "chartColor": "#D4A373"
+    },
+    "Fiery Sunset": {
+      "id": "fiery-sunset",
+      "name": "Fiery Sunset",
+      "aliases": [],
+      "border": {
+        "enable": true,
+        "borderWidth": 1,
+        "borderStyle": "solid",
+        "color": {
+          "r": 3,
+          "g": 7,
+          "b": 30,
+          "a": 100
+        },
+        "borderRadius": 0
+      },
+      "background": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "shadow": {
+        "enable": true,
+        "xOffset": 0,
+        "yOffset": 2,
+        "blur": 6,
+        "spread": 0,
+        "color": {
+          "r": 3,
+          "g": 7,
+          "b": 30,
+          "a": 20
+        }
+      },
+      "header": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 3,
+          "g": 7,
+          "b": 30,
+          "a": 100
+        },
+        "customColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "chartColor": "#03071e"
+    },
+    "Earthy Tones": {
+      "id": "earthy-tones",
+      "name": "Earthy Tones",
+      "aliases": [],
+      "border": {
+        "enable": true,
+        "borderWidth": 1,
+        "borderStyle": "solid",
+        "color": {
+          "r": 88,
+          "g": 47,
+          "b": 14,
+          "a": 100
+        },
+        "borderRadius": 1
+      },
+      "background": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "shadow": {
+        "enable": true,
+        "xOffset": 0,
+        "yOffset": 2,
+        "blur": 6,
+        "spread": 0,
+        "color": {
+          "r": 88,
+          "g": 47,
+          "b": 14,
+          "a": 20
+        }
+      },
+      "header": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 88,
+          "g": 47,
+          "b": 14,
+          "a": 100
+        },
+        "customColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "chartColor": "#582f0e"
+    },
+    "Warm Earth Tones": {
+      "id": "warm-earth-tones",
+      "name": "Warm Earth Tones",
+      "aliases": [],
+      "border": {
+        "enable": true,
+        "borderWidth": 1,
+        "borderStyle": "solid",
+        "color": {
+          "r": 88,
+          "g": 49,
+          "b": 1,
+          "a": 100
+        },
+        "borderRadius": 2
+      },
+      "background": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "shadow": {
+        "enable": true,
+        "xOffset": 0,
+        "yOffset": 2,
+        "blur": 6,
+        "spread": 0,
+        "color": {
+          "r": 88,
+          "g": 49,
+          "b": 1,
+          "a": 20
+        }
+      },
+      "header": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 88,
+          "g": 49,
+          "b": 1,
+          "a": 100
+        },
+        "customColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "chartColor": "#ffedd8"
+    },
+    "Sunny Citrus Burst": {
+      "id": "sunny-citrus-burst",
+      "name": "Sunny Citrus Burst",
+      "aliases": [],
+      "border": {
+        "enable": true,
+        "borderWidth": 1,
+        "borderStyle": "solid",
+        "color": {
+          "r": 255,
+          "g": 123,
+          "b": 0,
+          "a": 100
+        },
+        "borderRadius": 3
+      },
+      "background": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "shadow": {
+        "enable": true,
+        "xOffset": 0,
+        "yOffset": 2,
+        "blur": 6,
+        "spread": 0,
+        "color": {
+          "r": 255,
+          "g": 123,
+          "b": 0,
+          "a": 20
+        }
+      },
+      "header": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 255,
+          "g": 123,
+          "b": 0,
+          "a": 100
+        },
+        "customColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "chartColor": "#ff7b00"
+    },
+    "Crimson Passion": {
+      "id": "crimson-passion",
+      "name": "Crimson Passion",
+      "aliases": [
+        "Crimson Ops",
+        "crimson-ops"
+      ],
+      "border": {
+        "enable": true,
+        "borderWidth": 1,
+        "borderStyle": "solid",
+        "color": {
+          "r": 220,
+          "g": 38,
+          "b": 38,
+          "a": 100
+        },
+        "borderRadius": 4
+      },
+      "background": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "shadow": {
+        "enable": true,
+        "xOffset": 0,
+        "yOffset": 2,
+        "blur": 6,
+        "spread": 0,
+        "color": {
+          "r": 220,
+          "g": 38,
+          "b": 38,
+          "a": 18
+        }
+      },
+      "header": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 220,
+          "g": 38,
+          "b": 38,
+          "a": 100
+        },
+        "customColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "chartColor": "#A11D33"
+    },
+    "Mystic Purple Hues": {
+      "id": "mystic-purple-hues",
+      "name": "Mystic Purple Hues",
+      "aliases": [
+        "Royal Purple",
+        "royal-purple",
+        "material3",
+        "Material 3",
+        "violet",
+        "Violet"
+      ],
+      "border": {
+        "enable": true,
+        "borderWidth": 1,
+        "borderStyle": "solid",
+        "color": {
+          "r": 139,
+          "g": 92,
+          "b": 246,
+          "a": 100
+        },
+        "borderRadius": 0
+      },
+      "background": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 250,
+          "g": 245,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "shadow": {
+        "enable": true,
+        "xOffset": 0,
+        "yOffset": 4,
+        "blur": 14,
+        "spread": 0,
+        "color": {
+          "r": 139,
+          "g": 92,
+          "b": 246,
+          "a": 20
+        }
+      },
+      "header": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 139,
+          "g": 92,
+          "b": 246,
+          "a": 100
+        },
+        "customColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "chartColor": "#6818A5"
+    },
+    "Twilight Blues": {
+      "id": "twilight-blues",
+      "name": "Twilight Blues",
+      "aliases": [
+        "Midnight Slate",
+        "midnight-slate",
+        "midnight",
+        "Midnight"
+      ],
+      "border": {
+        "enable": true,
+        "borderWidth": 1,
+        "borderStyle": "solid",
+        "color": {
+          "r": 56,
+          "g": 68,
+          "b": 89,
+          "a": 100
+        },
+        "borderRadius": 1
+      },
+      "background": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 30,
+          "g": 41,
+          "b": 59,
+          "a": 100
+        }
+      },
+      "shadow": {
+        "enable": true,
+        "xOffset": 0,
+        "yOffset": 4,
+        "blur": 12,
+        "spread": 0,
+        "color": {
+          "r": 0,
+          "g": 0,
+          "b": 0,
+          "a": 40
+        }
+      },
+      "header": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 30,
+          "g": 41,
+          "b": 59,
+          "a": 100
+        },
+        "customColor": {
+          "r": 34,
+          "g": 211,
+          "b": 238,
+          "a": 100
+        }
+      },
+      "chartColor": "#97DFFC"
+    },
+    "Sunset Ember": {
+      "id": "sunset-ember",
+      "name": "Sunset Ember",
+      "aliases": [
+        "Sunset Amber",
+        "sunset-amber",
+        "coral",
+        "Coral"
+      ],
+      "border": {
+        "enable": true,
+        "borderWidth": 1,
+        "borderStyle": "solid",
+        "color": {
+          "r": 245,
+          "g": 158,
+          "b": 11,
+          "a": 100
+        },
+        "borderRadius": 2
+      },
+      "background": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 255,
+          "g": 251,
+          "b": 235,
+          "a": 100
+        }
+      },
+      "shadow": {
+        "enable": true,
+        "xOffset": 0,
+        "yOffset": 3,
+        "blur": 10,
+        "spread": 0,
+        "color": {
+          "r": 245,
+          "g": 158,
+          "b": 11,
+          "a": 20
+        }
+      },
+      "header": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 245,
+          "g": 158,
+          "b": 11,
+          "a": 100
+        },
+        "customColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "chartColor": "#FFB950"
+    },
+    "Lavender Bliss": {
+      "id": "lavender-bliss",
+      "name": "Lavender Bliss",
+      "aliases": [],
+      "border": {
+        "enable": true,
+        "borderWidth": 1,
+        "borderStyle": "solid",
+        "color": {
+          "r": 165,
+          "g": 100,
+          "b": 211,
+          "a": 100
+        },
+        "borderRadius": 3
+      },
+      "background": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "shadow": {
+        "enable": true,
+        "xOffset": 0,
+        "yOffset": 2,
+        "blur": 6,
+        "spread": 0,
+        "color": {
+          "r": 165,
+          "g": 100,
+          "b": 211,
+          "a": 20
+        }
+      },
+      "header": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 165,
+          "g": 100,
+          "b": 211,
+          "a": 100
+        },
+        "customColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "chartColor": "#a564d3"
+    },
+    "Tropical Waters": {
+      "id": "tropical-waters",
+      "name": "Tropical Waters",
+      "aliases": [
+        "Ocean Teal",
+        "ocean-teal",
+        "fluent2",
+        "Fluent 2"
+      ],
+      "border": {
+        "enable": true,
+        "borderWidth": 1,
+        "borderStyle": "solid",
+        "color": {
+          "r": 13,
+          "g": 148,
+          "b": 136,
+          "a": 100
+        },
+        "borderRadius": 4
+      },
+      "background": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 240,
+          "g": 253,
+          "b": 250,
+          "a": 100
+        }
+      },
+      "shadow": {
+        "enable": true,
+        "xOffset": 0,
+        "yOffset": 2,
+        "blur": 8,
+        "spread": 0,
+        "color": {
+          "r": 13,
+          "g": 148,
+          "b": 136,
+          "a": 20
+        }
+      },
+      "header": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 13,
+          "g": 148,
+          "b": 136,
+          "a": 100
+        },
+        "customColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "chartColor": "#0377A8"
+    },
+    "Minted Serenity": {
+      "id": "minted-serenity",
+      "name": "Minted Serenity",
+      "aliases": [
+        "Emerald Executive",
+        "emerald-executive",
+        "forest",
+        "Forest"
+      ],
+      "border": {
+        "enable": true,
+        "borderWidth": 1,
+        "borderStyle": "solid",
+        "color": {
+          "r": 16,
+          "g": 185,
+          "b": 129,
+          "a": 100
+        },
+        "borderRadius": 0
+      },
+      "background": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "shadow": {
+        "enable": true,
+        "xOffset": 0,
+        "yOffset": 2,
+        "blur": 6,
+        "spread": 0,
+        "color": {
+          "r": 16,
+          "g": 185,
+          "b": 129,
+          "a": 20
+        }
+      },
+      "header": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 16,
+          "g": 185,
+          "b": 129,
+          "a": 100
+        },
+        "customColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "chartColor": "#52B788"
+    },
+    "volcano": {
+      "id": "volcano",
+      "name": "volcano",
+      "aliases": [],
+      "border": {
+        "enable": true,
+        "borderWidth": 1,
+        "borderStyle": "solid",
+        "color": {
+          "r": 97,
+          "g": 11,
+          "b": 0,
+          "a": 100
+        },
+        "borderRadius": 1
+      },
+      "background": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "shadow": {
+        "enable": true,
+        "xOffset": 0,
+        "yOffset": 2,
+        "blur": 6,
+        "spread": 0,
+        "color": {
+          "r": 97,
+          "g": 11,
+          "b": 0,
+          "a": 20
+        }
+      },
+      "header": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 97,
+          "g": 11,
+          "b": 0,
+          "a": 100
+        },
+        "customColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "chartColor": "#fff2e8"
+    },
+    "gold": {
+      "id": "gold",
+      "name": "gold",
+      "aliases": [
+        "Golden Lux",
+        "golden-lux"
+      ],
+      "border": {
+        "enable": true,
+        "borderWidth": 2,
+        "borderStyle": "solid",
+        "color": {
+          "r": 212,
+          "g": 175,
+          "b": 55,
+          "a": 100
+        },
+        "borderRadius": 2
+      },
+      "background": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 15,
+          "g": 23,
+          "b": 42,
+          "a": 100
+        }
+      },
+      "shadow": {
+        "enable": true,
+        "xOffset": 0,
+        "yOffset": 4,
+        "blur": 16,
+        "spread": 0,
+        "color": {
+          "r": 212,
+          "g": 175,
+          "b": 55,
+          "a": 25
+        }
+      },
+      "header": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 15,
+          "g": 23,
+          "b": 42,
+          "a": 100
+        },
+        "customColor": {
+          "r": 212,
+          "g": 175,
+          "b": 55,
+          "a": 100
+        }
+      },
+      "chartColor": "#FAAD14"
+    },
+    "yellow": {
+      "id": "yellow",
+      "name": "yellow",
+      "aliases": [],
+      "border": {
+        "enable": true,
+        "borderWidth": 1,
+        "borderStyle": "solid",
+        "color": {
+          "r": 97,
+          "g": 71,
+          "b": 0,
+          "a": 100
+        },
+        "borderRadius": 3
+      },
+      "background": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "shadow": {
+        "enable": true,
+        "xOffset": 0,
+        "yOffset": 2,
+        "blur": 6,
+        "spread": 0,
+        "color": {
+          "r": 97,
+          "g": 71,
+          "b": 0,
+          "a": 20
+        }
+      },
+      "header": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 97,
+          "g": 71,
+          "b": 0,
+          "a": 100
+        },
+        "customColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "chartColor": "#feffe6"
+    },
+    "lime": {
+      "id": "lime",
+      "name": "lime",
+      "aliases": [],
+      "border": {
+        "enable": true,
+        "borderWidth": 1,
+        "borderStyle": "solid",
+        "color": {
+          "r": 37,
+          "g": 64,
+          "b": 0,
+          "a": 100
+        },
+        "borderRadius": 4
+      },
+      "background": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "shadow": {
+        "enable": true,
+        "xOffset": 0,
+        "yOffset": 2,
+        "blur": 6,
+        "spread": 0,
+        "color": {
+          "r": 37,
+          "g": 64,
+          "b": 0,
+          "a": 20
+        }
+      },
+      "header": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 37,
+          "g": 64,
+          "b": 0,
+          "a": 100
+        },
+        "customColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "chartColor": "#fcffe6"
+    },
+    "green": {
+      "id": "green",
+      "name": "green",
+      "aliases": [],
+      "border": {
+        "enable": true,
+        "borderWidth": 1,
+        "borderStyle": "solid",
+        "color": {
+          "r": 9,
+          "g": 43,
+          "b": 0,
+          "a": 100
+        },
+        "borderRadius": 0
+      },
+      "background": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "shadow": {
+        "enable": true,
+        "xOffset": 0,
+        "yOffset": 2,
+        "blur": 6,
+        "spread": 0,
+        "color": {
+          "r": 9,
+          "g": 43,
+          "b": 0,
+          "a": 20
+        }
+      },
+      "header": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 9,
+          "g": 43,
+          "b": 0,
+          "a": 100
+        },
+        "customColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "chartColor": "#f6ffed"
+    },
+    "cyan": {
+      "id": "cyan",
+      "name": "cyan",
+      "aliases": [],
+      "border": {
+        "enable": true,
+        "borderWidth": 1,
+        "borderStyle": "solid",
+        "color": {
+          "r": 0,
+          "g": 35,
+          "b": 41,
+          "a": 100
+        },
+        "borderRadius": 1
+      },
+      "background": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "shadow": {
+        "enable": true,
+        "xOffset": 0,
+        "yOffset": 2,
+        "blur": 6,
+        "spread": 0,
+        "color": {
+          "r": 0,
+          "g": 35,
+          "b": 41,
+          "a": 20
+        }
+      },
+      "header": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 0,
+          "g": 35,
+          "b": 41,
+          "a": 100
+        },
+        "customColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "chartColor": "#e6fffb"
+    },
+    "geekblue": {
+      "id": "geekblue",
+      "name": "geekblue",
+      "aliases": [],
+      "border": {
+        "enable": true,
+        "borderWidth": 1,
+        "borderStyle": "solid",
+        "color": {
+          "r": 3,
+          "g": 8,
+          "b": 82,
+          "a": 100
+        },
+        "borderRadius": 2
+      },
+      "background": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "shadow": {
+        "enable": true,
+        "xOffset": 0,
+        "yOffset": 2,
+        "blur": 6,
+        "spread": 0,
+        "color": {
+          "r": 3,
+          "g": 8,
+          "b": 82,
+          "a": 20
+        }
+      },
+      "header": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 3,
+          "g": 8,
+          "b": 82,
+          "a": 100
+        },
+        "customColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "chartColor": "#f0f5ff"
+    },
+    "purple": {
+      "id": "purple",
+      "name": "purple",
+      "aliases": [],
+      "border": {
+        "enable": true,
+        "borderWidth": 1,
+        "borderStyle": "solid",
+        "color": {
+          "r": 18,
+          "g": 3,
+          "b": 56,
+          "a": 100
+        },
+        "borderRadius": 3
+      },
+      "background": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "shadow": {
+        "enable": true,
+        "xOffset": 0,
+        "yOffset": 2,
+        "blur": 6,
+        "spread": 0,
+        "color": {
+          "r": 18,
+          "g": 3,
+          "b": 56,
+          "a": 20
+        }
+      },
+      "header": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 18,
+          "g": 3,
+          "b": 56,
+          "a": 100
+        },
+        "customColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "chartColor": "#f9f0ff"
+    },
+    "magenta": {
+      "id": "magenta",
+      "name": "magenta",
+      "aliases": [],
+      "border": {
+        "enable": true,
+        "borderWidth": 1,
+        "borderStyle": "solid",
+        "color": {
+          "r": 82,
+          "g": 3,
+          "b": 57,
+          "a": 100
+        },
+        "borderRadius": 4
+      },
+      "background": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "shadow": {
+        "enable": true,
+        "xOffset": 0,
+        "yOffset": 2,
+        "blur": 6,
+        "spread": 0,
+        "color": {
+          "r": 82,
+          "g": 3,
+          "b": 57,
+          "a": 20
+        }
+      },
+      "header": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 82,
+          "g": 3,
+          "b": 57,
+          "a": 100
+        },
+        "customColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "chartColor": "#fff0f6"
+    },
+    "grey": {
+      "id": "grey",
+      "name": "grey",
+      "aliases": [
+        "Minimal Mono",
+        "minimal-mono",
+        "mono",
+        "Mono",
+        "Carbon",
+        "carbon",
+        "Spectrum",
+        "spectrum",
+        "Primer",
+        "primer",
+        "Polaris",
+        "polaris"
+      ],
+      "border": {
+        "enable": true,
+        "borderWidth": 1,
+        "borderStyle": "solid",
+        "color": {
+          "r": 229,
+          "g": 231,
+          "b": 235,
+          "a": 100
+        },
+        "borderRadius": 0
+      },
+      "background": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "shadow": {
+        "enable": false
+      },
+      "header": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        },
+        "customColor": {
+          "r": 17,
+          "g": 24,
+          "b": 39,
+          "a": 100
+        }
+      },
+      "chartColor": "#666666"
+    },
+    "Desert": {
+      "id": "desert",
+      "name": "Desert",
+      "aliases": [],
+      "border": {
+        "enable": true,
+        "borderWidth": 1,
+        "borderStyle": "solid",
+        "color": {
+          "r": 0,
+          "g": 18,
+          "b": 25,
+          "a": 100
+        },
+        "borderRadius": 1
+      },
+      "background": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "shadow": {
+        "enable": true,
+        "xOffset": 0,
+        "yOffset": 2,
+        "blur": 6,
+        "spread": 0,
+        "color": {
+          "r": 0,
+          "g": 18,
+          "b": 25,
+          "a": 20
+        }
+      },
+      "header": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 0,
+          "g": 18,
+          "b": 25,
+          "a": 100
+        },
+        "customColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "chartColor": "#001219"
+    },
+    "Vibrant Orchid": {
+      "id": "vibrant-orchid",
+      "name": "Vibrant Orchid",
+      "aliases": [],
+      "border": {
+        "enable": true,
+        "borderWidth": 1,
+        "borderStyle": "solid",
+        "color": {
+          "r": 58,
+          "g": 12,
+          "b": 163,
+          "a": 100
+        },
+        "borderRadius": 2
+      },
+      "background": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "shadow": {
+        "enable": true,
+        "xOffset": 0,
+        "yOffset": 2,
+        "blur": 6,
+        "spread": 0,
+        "color": {
+          "r": 58,
+          "g": 12,
+          "b": 163,
+          "a": 20
+        }
+      },
+      "header": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 58,
+          "g": 12,
+          "b": 163,
+          "a": 100
+        },
+        "customColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "chartColor": "#f72585"
+    },
+    "Soft Blossom": {
+      "id": "soft-blossom",
+      "name": "Soft Blossom",
+      "aliases": [],
+      "border": {
+        "enable": true,
+        "borderWidth": 1,
+        "borderStyle": "solid",
+        "color": {
+          "r": 254,
+          "g": 200,
+          "b": 154,
+          "a": 100
+        },
+        "borderRadius": 3
+      },
+      "background": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "shadow": {
+        "enable": true,
+        "xOffset": 0,
+        "yOffset": 2,
+        "blur": 6,
+        "spread": 0,
+        "color": {
+          "r": 254,
+          "g": 200,
+          "b": 154,
+          "a": 20
+        }
+      },
+      "header": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 254,
+          "g": 200,
+          "b": 154,
+          "a": 100
+        },
+        "customColor": {
+          "r": 17,
+          "g": 24,
+          "b": 39,
+          "a": 100
+        }
+      },
+      "chartColor": "#fec5bb"
+    },
+    "Autumn Harvest": {
+      "id": "autumn-harvest",
+      "name": "Autumn Harvest",
+      "aliases": [],
+      "border": {
+        "enable": true,
+        "borderWidth": 1,
+        "borderStyle": "solid",
+        "color": {
+          "r": 39,
+          "g": 125,
+          "b": 161,
+          "a": 100
+        },
+        "borderRadius": 4
+      },
+      "background": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "shadow": {
+        "enable": true,
+        "xOffset": 0,
+        "yOffset": 2,
+        "blur": 6,
+        "spread": 0,
+        "color": {
+          "r": 39,
+          "g": 125,
+          "b": 161,
+          "a": 20
+        }
+      },
+      "header": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 39,
+          "g": 125,
+          "b": 161,
+          "a": 100
+        },
+        "customColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "chartColor": "#f94144"
+    },
+    "Pastel Dreams": {
+      "id": "pastel-dreams",
+      "name": "Pastel Dreams",
+      "aliases": [],
+      "border": {
+        "enable": true,
+        "borderWidth": 1,
+        "borderStyle": "solid",
+        "color": {
+          "r": 163,
+          "g": 196,
+          "b": 243,
+          "a": 100
+        },
+        "borderRadius": 0
+      },
+      "background": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "shadow": {
+        "enable": true,
+        "xOffset": 0,
+        "yOffset": 2,
+        "blur": 6,
+        "spread": 0,
+        "color": {
+          "r": 163,
+          "g": 196,
+          "b": 243,
+          "a": 20
+        }
+      },
+      "header": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 163,
+          "g": 196,
+          "b": 243,
+          "a": 100
+        },
+        "customColor": {
+          "r": 17,
+          "g": 24,
+          "b": 39,
+          "a": 100
+        }
+      },
+      "chartColor": "#fbf8cc"
+    },
+    "Ocean Breeze": {
+      "id": "ocean-breeze",
+      "name": "Ocean Breeze",
+      "aliases": [],
+      "border": {
+        "enable": true,
+        "borderWidth": 1,
+        "borderStyle": "solid",
+        "color": {
+          "r": 84,
+          "g": 71,
+          "b": 140,
+          "a": 100
+        },
+        "borderRadius": 1
+      },
+      "background": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "shadow": {
+        "enable": true,
+        "xOffset": 0,
+        "yOffset": 2,
+        "blur": 6,
+        "spread": 0,
+        "color": {
+          "r": 84,
+          "g": 71,
+          "b": 140,
+          "a": 20
+        }
+      },
+      "header": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 84,
+          "g": 71,
+          "b": 140,
+          "a": 100
+        },
+        "customColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "chartColor": "#54478c"
+    },
+    "Neon Spectrum": {
+      "id": "neon-spectrum",
+      "name": "Neon Spectrum",
+      "aliases": [],
+      "border": {
+        "enable": true,
+        "borderWidth": 1,
+        "borderStyle": "solid",
+        "color": {
+          "r": 88,
+          "g": 10,
+          "b": 255,
+          "a": 100
+        },
+        "borderRadius": 2
+      },
+      "background": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "shadow": {
+        "enable": true,
+        "xOffset": 0,
+        "yOffset": 2,
+        "blur": 6,
+        "spread": 0,
+        "color": {
+          "r": 88,
+          "g": 10,
+          "b": 255,
+          "a": 20
+        }
+      },
+      "header": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 88,
+          "g": 10,
+          "b": 255,
+          "a": 100
+        },
+        "customColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "chartColor": "#ff0000"
+    },
+    "Vibrant Citrus": {
+      "id": "vibrant-citrus",
+      "name": "Vibrant Citrus",
+      "aliases": [],
+      "border": {
+        "enable": true,
+        "borderWidth": 1,
+        "borderStyle": "solid",
+        "color": {
+          "r": 153,
+          "g": 0,
+          "b": 102,
+          "a": 100
+        },
+        "borderRadius": 3
+      },
+      "background": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "shadow": {
+        "enable": true,
+        "xOffset": 0,
+        "yOffset": 2,
+        "blur": 6,
+        "spread": 0,
+        "color": {
+          "r": 153,
+          "g": 0,
+          "b": 102,
+          "a": 20
+        }
+      },
+      "header": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 153,
+          "g": 0,
+          "b": 102,
+          "a": 100
+        },
+        "customColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "chartColor": "#669900"
+    },
+    "Fresh Bloom": {
+      "id": "fresh-bloom",
+      "name": "Fresh Bloom",
+      "aliases": [],
+      "border": {
+        "enable": true,
+        "borderWidth": 1,
+        "borderStyle": "solid",
+        "color": {
+          "r": 255,
+          "g": 97,
+          "b": 118,
+          "a": 100
+        },
+        "borderRadius": 4
+      },
+      "background": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "shadow": {
+        "enable": true,
+        "xOffset": 0,
+        "yOffset": 2,
+        "blur": 6,
+        "spread": 0,
+        "color": {
+          "r": 255,
+          "g": 97,
+          "b": 118,
+          "a": 20
+        }
+      },
+      "header": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 255,
+          "g": 97,
+          "b": 118,
+          "a": 100
+        },
+        "customColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "chartColor": "#ff61ab"
+    },
+    "Muted Ocean": {
+      "id": "muted-ocean",
+      "name": "Muted Ocean",
+      "aliases": [],
+      "border": {
+        "enable": true,
+        "borderWidth": 1,
+        "borderStyle": "solid",
+        "color": {
+          "r": 24,
+          "g": 94,
+          "b": 167,
+          "a": 100
+        },
+        "borderRadius": 0
+      },
+      "background": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "shadow": {
+        "enable": true,
+        "xOffset": 0,
+        "yOffset": 2,
+        "blur": 6,
+        "spread": 0,
+        "color": {
+          "r": 24,
+          "g": 94,
+          "b": 167,
+          "a": 20
+        }
+      },
+      "header": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 24,
+          "g": 94,
+          "b": 167,
+          "a": 100
+        },
+        "customColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "chartColor": "#48698e"
+    },
+    "Radiant Spectrum": {
+      "id": "radiant-spectrum",
+      "name": "Radiant Spectrum",
+      "aliases": [],
+      "border": {
+        "enable": true,
+        "borderWidth": 1,
+        "borderStyle": "solid",
+        "color": {
+          "r": 88,
+          "g": 10,
+          "b": 255,
+          "a": 100
+        },
+        "borderRadius": 1
+      },
+      "background": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "shadow": {
+        "enable": true,
+        "xOffset": 0,
+        "yOffset": 2,
+        "blur": 6,
+        "spread": 0,
+        "color": {
+          "r": 88,
+          "g": 10,
+          "b": 255,
+          "a": 20
+        }
+      },
+      "header": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 88,
+          "g": 10,
+          "b": 255,
+          "a": 100
+        },
+        "customColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "chartColor": "#ff0000"
+    },
+    "Neon Vibes": {
+      "id": "neon-vibes",
+      "name": "Neon Vibes",
+      "aliases": [],
+      "border": {
+        "enable": true,
+        "borderWidth": 1,
+        "borderStyle": "solid",
+        "color": {
+          "r": 127,
+          "g": 0,
+          "b": 255,
+          "a": 100
+        },
+        "borderRadius": 2
+      },
+      "background": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "shadow": {
+        "enable": true,
+        "xOffset": 0,
+        "yOffset": 2,
+        "blur": 6,
+        "spread": 0,
+        "color": {
+          "r": 127,
+          "g": 0,
+          "b": 255,
+          "a": 20
+        }
+      },
+      "header": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 127,
+          "g": 0,
+          "b": 255,
+          "a": 100
+        },
+        "customColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "chartColor": "#44d800"
+    },
+    "Electric Pulse": {
+      "id": "electric-pulse",
+      "name": "Electric Pulse",
+      "aliases": [],
+      "border": {
+        "enable": true,
+        "borderWidth": 1,
+        "borderStyle": "solid",
+        "color": {
+          "r": 4,
+          "g": 0,
+          "b": 255,
+          "a": 100
+        },
+        "borderRadius": 3
+      },
+      "background": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "shadow": {
+        "enable": true,
+        "xOffset": 0,
+        "yOffset": 2,
+        "blur": 6,
+        "spread": 0,
+        "color": {
+          "r": 4,
+          "g": 0,
+          "b": 255,
+          "a": 20
+        }
+      },
+      "header": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 4,
+          "g": 0,
+          "b": 255,
+          "a": 100
+        },
+        "customColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "chartColor": "#ff0000"
+    },
+    "Neon Rainbow": {
+      "id": "neon-rainbow",
+      "name": "Neon Rainbow",
+      "aliases": [],
+      "border": {
+        "enable": true,
+        "borderWidth": 1,
+        "borderStyle": "solid",
+        "color": {
+          "r": 0,
+          "g": 0,
+          "b": 255,
+          "a": 100
+        },
+        "borderRadius": 4
+      },
+      "background": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "shadow": {
+        "enable": true,
+        "xOffset": 0,
+        "yOffset": 2,
+        "blur": 6,
+        "spread": 0,
+        "color": {
+          "r": 0,
+          "g": 0,
+          "b": 255,
+          "a": 20
+        }
+      },
+      "header": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 0,
+          "g": 0,
+          "b": 255,
+          "a": 100
+        },
+        "customColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "chartColor": "#ff0000"
+    },
+    "Vivid Flash": {
+      "id": "vivid-flash",
+      "name": "Vivid Flash",
+      "aliases": [],
+      "border": {
+        "enable": true,
+        "borderWidth": 1,
+        "borderStyle": "solid",
+        "color": {
+          "r": 106,
+          "g": 0,
+          "b": 255,
+          "a": 100
+        },
+        "borderRadius": 0
+      },
+      "background": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "shadow": {
+        "enable": true,
+        "xOffset": 0,
+        "yOffset": 2,
+        "blur": 6,
+        "spread": 0,
+        "color": {
+          "r": 106,
+          "g": 0,
+          "b": 255,
+          "a": 20
+        }
+      },
+      "header": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 106,
+          "g": 0,
+          "b": 255,
+          "a": 100
+        },
+        "customColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "chartColor": "#6a00ff"
+    },
+    "Midnight Shadows": {
+      "id": "midnight-shadows",
+      "name": "Midnight Shadows",
+      "aliases": [],
+      "border": {
+        "enable": true,
+        "borderWidth": 1,
+        "borderStyle": "solid",
+        "color": {
+          "r": 47,
+          "g": 28,
+          "b": 16,
+          "a": 100
+        },
+        "borderRadius": 1
+      },
+      "background": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "shadow": {
+        "enable": true,
+        "xOffset": 0,
+        "yOffset": 2,
+        "blur": 6,
+        "spread": 0,
+        "color": {
+          "r": 47,
+          "g": 28,
+          "b": 16,
+          "a": 20
+        }
+      },
+      "header": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 47,
+          "g": 28,
+          "b": 16,
+          "a": 100
+        },
+        "customColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "chartColor": "#664d00"
+    },
+    "Midnight Tones": {
+      "id": "midnight-tones",
+      "name": "Midnight Tones",
+      "aliases": [],
+      "border": {
+        "enable": true,
+        "borderWidth": 1,
+        "borderStyle": "solid",
+        "color": {
+          "r": 33,
+          "g": 36,
+          "b": 63,
+          "a": 100
+        },
+        "borderRadius": 2
+      },
+      "background": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "shadow": {
+        "enable": true,
+        "xOffset": 0,
+        "yOffset": 2,
+        "blur": 6,
+        "spread": 0,
+        "color": {
+          "r": 33,
+          "g": 36,
+          "b": 63,
+          "a": 20
+        }
+      },
+      "header": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 33,
+          "g": 36,
+          "b": 63,
+          "a": 100
+        },
+        "customColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "chartColor": "#095b53"
+    },
+    "Moonlit Forest": {
+      "id": "moonlit-forest",
+      "name": "Moonlit Forest",
+      "aliases": [],
+      "border": {
+        "enable": true,
+        "borderWidth": 1,
+        "borderStyle": "solid",
+        "color": {
+          "r": 13,
+          "g": 14,
+          "b": 20,
+          "a": 100
+        },
+        "borderRadius": 3
+      },
+      "background": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "shadow": {
+        "enable": true,
+        "xOffset": 0,
+        "yOffset": 2,
+        "blur": 6,
+        "spread": 0,
+        "color": {
+          "r": 13,
+          "g": 14,
+          "b": 20,
+          "a": 20
+        }
+      },
+      "header": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 13,
+          "g": 14,
+          "b": 20,
+          "a": 100
+        },
+        "customColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "chartColor": "#0d0e14"
+    },
+    "Dark Ember": {
+      "id": "dark-ember",
+      "name": "Dark Ember",
+      "aliases": [],
+      "border": {
+        "enable": true,
+        "borderWidth": 1,
+        "borderStyle": "solid",
+        "color": {
+          "r": 54,
+          "g": 8,
+          "b": 37,
+          "a": 100
+        },
+        "borderRadius": 4
+      },
+      "background": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "shadow": {
+        "enable": true,
+        "xOffset": 0,
+        "yOffset": 2,
+        "blur": 6,
+        "spread": 0,
+        "color": {
+          "r": 54,
+          "g": 8,
+          "b": 37,
+          "a": 20
+        }
+      },
+      "header": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 54,
+          "g": 8,
+          "b": 37,
+          "a": 100
+        },
+        "customColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "chartColor": "#361c0e"
+    },
+    "Velvet Shadows": {
+      "id": "velvet-shadows",
+      "name": "Velvet Shadows",
+      "aliases": [],
+      "border": {
+        "enable": true,
+        "borderWidth": 1,
+        "borderStyle": "solid",
+        "color": {
+          "r": 28,
+          "g": 0,
+          "b": 53,
+          "a": 100
+        },
+        "borderRadius": 0
+      },
+      "background": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "shadow": {
+        "enable": true,
+        "xOffset": 0,
+        "yOffset": 2,
+        "blur": 6,
+        "spread": 0,
+        "color": {
+          "r": 28,
+          "g": 0,
+          "b": 53,
+          "a": 20
+        }
+      },
+      "header": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 28,
+          "g": 0,
+          "b": 53,
+          "a": 100
+        },
+        "customColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "chartColor": "#44026c"
+    },
+    "Antique": {
+      "id": "antique",
+      "name": "Antique",
+      "aliases": [],
+      "border": {
+        "enable": true,
+        "borderWidth": 1,
+        "borderStyle": "solid",
+        "color": {
+          "r": 98,
+          "g": 83,
+          "b": 119,
+          "a": 100
+        },
+        "borderRadius": 1
+      },
+      "background": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "shadow": {
+        "enable": true,
+        "xOffset": 0,
+        "yOffset": 2,
+        "blur": 6,
+        "spread": 0,
+        "color": {
+          "r": 98,
+          "g": 83,
+          "b": 119,
+          "a": 20
+        }
+      },
+      "header": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 98,
+          "g": 83,
+          "b": 119,
+          "a": 100
+        },
+        "customColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "chartColor": "#855c75"
+    },
+    "Paired": {
+      "id": "paired",
+      "name": "Paired",
+      "aliases": [],
+      "border": {
+        "enable": true,
+        "borderWidth": 1,
+        "borderStyle": "solid",
+        "color": {
+          "r": 106,
+          "g": 61,
+          "b": 154,
+          "a": 100
+        },
+        "borderRadius": 2
+      },
+      "background": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "shadow": {
+        "enable": true,
+        "xOffset": 0,
+        "yOffset": 2,
+        "blur": 6,
+        "spread": 0,
+        "color": {
+          "r": 106,
+          "g": 61,
+          "b": 154,
+          "a": 20
+        }
+      },
+      "header": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 106,
+          "g": 61,
+          "b": 154,
+          "a": 100
+        },
+        "customColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "chartColor": "#a6cee3"
+    },
+    "Pastel": {
+      "id": "pastel",
+      "name": "Pastel",
+      "aliases": [],
+      "border": {
+        "enable": true,
+        "borderWidth": 1,
+        "borderStyle": "solid",
+        "color": {
+          "r": 135,
+          "g": 197,
+          "b": 95,
+          "a": 100
+        },
+        "borderRadius": 3
+      },
+      "background": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "shadow": {
+        "enable": true,
+        "xOffset": 0,
+        "yOffset": 2,
+        "blur": 6,
+        "spread": 0,
+        "color": {
+          "r": 135,
+          "g": 197,
+          "b": 95,
+          "a": 20
+        }
+      },
+      "header": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 135,
+          "g": 197,
+          "b": 95,
+          "a": 100
+        },
+        "customColor": {
+          "r": 17,
+          "g": 24,
+          "b": 39,
+          "a": 100
+        }
+      },
+      "chartColor": "#66c5cc"
+    },
+    "Prism": {
+      "id": "prism",
+      "name": "Prism",
+      "aliases": [],
+      "border": {
+        "enable": true,
+        "borderWidth": 1,
+        "borderStyle": "solid",
+        "color": {
+          "r": 111,
+          "g": 64,
+          "b": 112,
+          "a": 100
+        },
+        "borderRadius": 4
+      },
+      "background": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "shadow": {
+        "enable": true,
+        "xOffset": 0,
+        "yOffset": 2,
+        "blur": 6,
+        "spread": 0,
+        "color": {
+          "r": 111,
+          "g": 64,
+          "b": 112,
+          "a": 20
+        }
+      },
+      "header": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 111,
+          "g": 64,
+          "b": 112,
+          "a": 100
+        },
+        "customColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "chartColor": "#5f4690"
+    },
+    "Vivid": {
+      "id": "vivid",
+      "name": "Vivid",
+      "aliases": [],
+      "border": {
+        "enable": true,
+        "borderWidth": 1,
+        "borderStyle": "solid",
+        "color": {
+          "r": 36,
+          "g": 121,
+          "b": 108,
+          "a": 100
+        },
+        "borderRadius": 0
+      },
+      "background": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "shadow": {
+        "enable": true,
+        "xOffset": 0,
+        "yOffset": 2,
+        "blur": 6,
+        "spread": 0,
+        "color": {
+          "r": 36,
+          "g": 121,
+          "b": 108,
+          "a": 20
+        }
+      },
+      "header": {
+        "enable": true,
+        "backgroundColor": {
+          "r": 36,
+          "g": 121,
+          "b": 108,
+          "a": 100
+        },
+        "customColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 100
+        }
+      },
+      "chartColor": "#e58606"
+    }
+  }
+}

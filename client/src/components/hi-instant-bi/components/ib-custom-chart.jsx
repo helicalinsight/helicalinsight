@@ -22,6 +22,7 @@ import {
 import GridTable from "../../hi-reports/hi-viz-area/s2-charts/s2chart";
 import { buildGridTableReport } from "../../hi-reports/hi-viz-area/s2-charts/build-grid-table-report";
 import "../../hi-reports/hi-viz-area/table/table.scss";
+import { useChartThemeKey } from "../../../theme/ThemeProvider";
 import {
   applyIbCompactPlotTheme,
   isIbCircularChart,
@@ -178,7 +179,10 @@ const IBCustomChart = (props) => {
   const code = customChart.code || "";
   const useCompactTheme = Boolean(compact);
   const circular = isIbCircularChart(chartName, code);
-  const cacheKey = `${dataId}::${code}::${compact ? "c" : "d"}`;
+  // Charts and grid tables read the theme when they are built; the theme key
+  // (constant in the Light theme) rebuilds them after a theme switch.
+  const chartThemeKey = useChartThemeKey();
+  const cacheKey = `${dataId}::${code}::${compact ? "c" : "d"}::${chartThemeKey}`;
 
   const viewport = useMemo(
     () => ({

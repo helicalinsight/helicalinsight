@@ -52,6 +52,18 @@ import {
     getRelativeDateFromValue,
 } from '../../../utils/filter-utils';
 
+// Dashboard theme entry points for hreport. Other modules must use these
+// instead of importing the hreport theme action directly.
+export {
+    applyDashboardThemeToReports,
+    applyDashboardThemeToReportModel,
+    clearDashboardThemeFromReports,
+    clearDashboardThemeFromReportModel,
+    getDashboardThemeReportProperties,
+    mergeReportThemeProperties,
+    shouldClearDashboardThemeColors,
+} from './hreport-theme';
+
 function getHreportInfo(reportModel = {}) {
     const {
         viz = {},
@@ -527,7 +539,13 @@ function createHReportBridge(props = {}) {
         if (isObject(field.table)) {
             return String(field.table.name || field.table.alias || "");
         }
-        const qualified = isString(field.column) ? field.column : field.column?.name;
+        // The filter is flattened by getHreportInfo, so a dotted
+        // schema.table.column can arrive as `name` (column object stripped)
+        // rather than `column.name`. Read every shape before giving up.
+        const qualified =
+            (isString(field.column) ? field.column : field.column?.name)
+            || field.name
+            || field.columnName;
         if (!isString(qualified)) return "";
         const parts = qualified.split(".").filter(Boolean);
         return parts.length > 1 ? parts[parts.length - 2] : "";

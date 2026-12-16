@@ -1100,7 +1100,7 @@ html:not([lang="en"]) .hcr-filters-drawer {
 }
 
 .preview-hcr-nodes {
-	box-shadow: 0px 0px 4px 0px rgba(0, 0, 0, 0.2);
+	box-shadow: var(--hi-shadow-sm, 0px 0px 4px 0px rgba(0, 0, 0, 0.2));
 	width: fit-content;
 	margin: 3px auto;
 	position: relative;
@@ -1279,7 +1279,7 @@ html[dir="rtl"] .xflow-json-schema-form .xflow-json-schema-form-body [data-node-
 	border-radius: 2px !important;
 	border: 1px solid #1890ff !important;
 	outline: none !important;
-	box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2) !important;
+	box-shadow: 0 0 0 2px var(--hi-focus-ring, rgba(24, 144, 255, 0.2)) !important;
 }
 
 .side-tick-check {
@@ -1427,6 +1427,21 @@ html[dir="rtl"] .xflow-json-schema-form .xflow-json-schema-form-body [data-node-
 }
 
 .hcr-json-editor-drawer {
+	.hi-HCR-json-editor-title {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		font-size: 16px;
+		font-weight: 500;
+		line-height: 22px;
+		color: rgba(0, 0, 0, 0.85);
+
+		.hcr-model-format-toggle {
+			margin-inline-start: auto;
+			font-weight: 400;
+		}
+	}
+
 	.ant-drawer-body {
 		padding: 0;
 		height: calc(100% - 55px);

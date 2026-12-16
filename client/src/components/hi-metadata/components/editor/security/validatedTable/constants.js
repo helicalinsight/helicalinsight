@@ -19,6 +19,7 @@ import constants from '../../../../../../constants';
 import { mapTablesColumnsWithUniqueKey } from '../securityHelperMethods';
 import PopconfirmBody from '../../../../../common/components/Hi-Popconfirm';
 import i18n from '../../../../../../i18n';
+import { themeColor } from '../../../../../../theme/themeStyle';
 import { getRtlPlacement } from '../../../../../../i18n/direction';
 
 const { Paragraph } = Typography;
@@ -141,7 +142,7 @@ export const columns = ({ tables, getSecurityTableData, mode, t = i18n.t.bind(i1
 					isTabColDelete = handleExpressionTabColDelete({mappedTablesColumns, record });
 					if (isTabColDelete) {
 						divStyle = {
-							backgroundColor: '#F2DEDE',
+							backgroundColor: themeColor('bg', '#F2DEDE'),
 							position: 'absolute',
 							inset: 0,
 							display: 'flex',

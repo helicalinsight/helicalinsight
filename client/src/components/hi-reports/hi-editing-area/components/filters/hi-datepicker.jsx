@@ -29,7 +29,7 @@ export const HiDatePicker = props => {
     }
 
     useEffect(() => {
-        if (triggerOnChangeOnMount && value && mode !== "filter") return props.onChange(value); // 7138 fix
+        if (triggerOnChangeOnMount && value && !["filter", "instant.dashboard.filter"].includes(mode)) return props.onChange(value); // 7138 fix
     }, [])
 
     if (timeConfig[datePart]) {

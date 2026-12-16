@@ -1,5 +1,11 @@
 import { fallsInBreakpoint, getComponentHeight, getComponentWidth } from "./common-functions";
 import { getGridItem } from "./recursive-functions";
+import {
+  DEFAULT_DASHBOARD_THEME,
+  getCurrentDashboardDensity,
+  listDashboardDensityOptions,
+  listDashboardThemeGroups,
+} from "./dashboard-template-catalog";
 import i18n from "../../../i18n";
 
 export const getPropertyPaneItemsConfig = ({
@@ -24,6 +30,7 @@ export const getPropertyPaneItemsConfig = ({
   let container;
   let columnValues;
   let breakpointValues;
+  let themeValues;
   if (id) {
     data = data ? getGridItem(data, id) : null;
     container = "grid-item";
@@ -63,6 +70,9 @@ export const getPropertyPaneItemsConfig = ({
     breakpointValues = data?.gridItemConfig?.find(
       (item) => item.key === "breakpoints"
     )?.values;
+    themeValues = data?.gridItemConfig?.find(
+      (item) => item.key === "theme"
+    )?.values;
     //  = data?.gridItemConfig?.find(
     //   (italignmentValuesem) => item.key === "alignment"
     // )?.values;
@@ -79,6 +89,7 @@ export const getPropertyPaneItemsConfig = ({
     gridValues = data.find((item) => item.key === "grid")?.values;
     columnValues = data.find((item) => item.key === "columns")?.values;
     breakpointValues = data.find((item) => item.key === "breakpoints")?.values;
+    themeValues = data.find((item) => item.key === "theme")?.values;
   }
   const containerLabel = container === "grid-item"
     ? i18n.t("dashboard:GRID_ITEM_LOWER")
@@ -545,6 +556,35 @@ export const getPropertyPaneItemsConfig = ({
             elementType: "Switch",
             groupId: "grid",
             tooltip: i18n.t("dashboard:ALLOW_OVERLAP_TOOLTIP"),
+          },
+        ];
+      case "theme":
+        // Theme listing lives with the dashboard module: the select is built
+        // from the catalog exposed by dashboard-template-catalog.
+        return [
+          {
+            key: "appliedTheme",
+            label: i18n.t("dashboard:THEME"),
+            value: themeValues?.appliedTheme || DEFAULT_DASHBOARD_THEME,
+            options: [
+              // Explicit no-theme option so a dashboard can go back to defaults.
+              { value: "", label: i18n.t("dashboard:NO_THEME") },
+              ...listDashboardThemeGroups(),
+            ],
+            isGroupType: true,
+            elementType: "Select",
+            groupId: "theme",
+            tooltip: i18n.t("dashboard:THEME_TOOLTIP"),
+          },
+          {
+            key: "density",
+            label: i18n.t("dashboard:DENSITY"),
+            value: getCurrentDashboardDensity(themeValues),
+            // "None" is a catalog option (id "none"), so it lists in order.
+            values: listDashboardDensityOptions(),
+            elementType: "Select",
+            groupId: "theme",
+            tooltip: i18n.t("dashboard:DENSITY_TOOLTIP"),
           },
         ];
       case "griditemsettings":

@@ -2,13 +2,14 @@
 from __future__ import annotations
 
 import importlib
+import json
 
 import pytest
 
 collect_items_mod = importlib.import_module("helicalbi.core.dashboardflow.collect_items")
 from helicalbi.common.ChatGraphMemory import ChatGraphMemory
 from helicalbi.core.dashboardflow.collect_items import collect_items, item_cards, normalize_item
-from helicalbi.core.dashboardflow.grid_clamp import apply_decision, clamp_rect, default_layout, resolve_overlaps
+from helicalbi.core.dashboardflow.grid_clamp import apply_decision, default_layout
 from helicalbi.model.output.dashboard.DashboardLayout import DashboardLayoutDecision
 
 
@@ -49,69 +50,144 @@ class TestDashboardLayoutModels:
         assert dumped["dashboard_config"]["theme"]["background"].startswith("#")
         assert dumped["dashboard_config"]["parameters"]["orientation"] == "right"
         assert dumped["widgets"] == []
-        assert dumped["templateId"] == ""
+        assert "templateId" not in dumped
         assert "theme" not in dumped
         assert "parameters" not in dumped
 
 
-class TestLayoutTemplates:
-    def test_catalog_loads_all_layouts(self):
-        from helicalbi.prompt.LayoutTemplates import (
-            KNOWN_TEMPLATE_IDS,
-            load_decision_table,
-            load_layout_catalog,
-            list_template_ids,
+class TestDashboardLayoutPrompt:
+    def test_layout_prompt_uses_plan_json_and_grid_rules(self):
+        from helicalbi.prompt.DashboardLayoutPrompt import (
+            SUMMARY_COORDINATES,
+            SUMMARY_EXTRA,
+            dashboard_layout_prompt_string,
+            dashboard_plan_prompt_string,
         )
 
-        table = load_decision_table()
-        catalog = load_layout_catalog()
-        ids = list_template_ids()
-        assert set(ids) == set(KNOWN_TEMPLATE_IDS)
-        for template_id in KNOWN_TEMPLATE_IDS:
-            assert template_id in table
-            assert f"id: {template_id}" in catalog
-        assert "┌" in catalog
-
-    def test_layout_prompt_asks_llm_to_pick_a_template(self):
-        from helicalbi.prompt.DashboardLayoutPrompt import dashboard_layout_prompt_string
-
-        assert "{decision_table}" in dashboard_layout_prompt_string
-        assert "{layout_catalog}" in dashboard_layout_prompt_string
-        assert "Choose exactly one templateId" in dashboard_layout_prompt_string or "Use the planned templateId" in dashboard_layout_prompt_string
+        assert "{decision_table}" not in dashboard_layout_prompt_string
+        assert "{layout_catalog}" not in dashboard_layout_prompt_string
+        assert "{decision_table}" not in dashboard_plan_prompt_string
+        assert "{layout_rules}" in dashboard_layout_prompt_string
+        assert "{layout_plan}" in dashboard_layout_prompt_string
+        assert "{layout_guidance}" in dashboard_plan_prompt_string
+        assert "{summary_step}" in dashboard_plan_prompt_string
+        assert "### COORDINATES" in dashboard_layout_prompt_string
+        assert "Never use summary h=20" in SUMMARY_COORDINATES
+        assert "templateId" not in dashboard_layout_prompt_string
         assert "component_id" in dashboard_layout_prompt_string
         assert "user_query" in dashboard_layout_prompt_string
         assert "kind=filter" in dashboard_layout_prompt_string
-        assert "instant.filter" in dashboard_layout_prompt_string
+        assert "kind=apply-reset" in dashboard_layout_prompt_string
         assert "kind=kpi" in dashboard_layout_prompt_string
         assert "kind=svg" in dashboard_layout_prompt_string
-        assert "kind=summary" in dashboard_layout_prompt_string
-        assert "HTML fragment" in dashboard_layout_prompt_string or "<p>" in dashboard_layout_prompt_string
+        assert "kind=summary" in SUMMARY_EXTRA
+        assert "HTML fragment" in SUMMARY_EXTRA and "<p>" in SUMMARY_EXTRA
         assert "REQUIRED EXTRA TILES" in dashboard_layout_prompt_string
-        assert "{layout_plan}" in dashboard_layout_prompt_string
+        assert "{summary_extra}" in dashboard_layout_prompt_string
         assert "{filter_components}" in dashboard_layout_prompt_string
+
+    def test_layout_rules_reflect_compact_density(self):
+        from helicalbi.core.dashboardflow.layout_settings import layout_rules
+
+        rules = layout_rules()
+        assert "24 columns wide" in rules
+        assert "row height 10 units" in rules
+        assert "w=24 h=16" in rules
+        assert "kind=filter" in rules
+        assert "filter row" in rules
+        assert "Place KPI cards (if any)" in rules
+        assert "no vertical gaps" in rules
+        assert "Never make" in rules
+        assert "side by side" in rules
+        assert "Coordinate rules" in rules
+        assert "previous row's y + previous row's height" in rules
+
+    def test_layout_rules_without_summary_start_with_filter_at_level_zero(self):
+        from helicalbi.core.dashboardflow.layout_settings import layout_rules
+        from helicalbi.prompt.DashboardLayoutPrompt import (
+            SUMMARY_COORDINATES_DISABLED,
+            SUMMARY_EXTRA_DISABLED,
+        )
+
+        rules = layout_rules(include_summary=False)
+        assert "summary" not in rules.lower()
+        assert "filter row (level 0): y=0, h=3" in rules
+        assert "KPI row (level 1, only if you emit KPI cards): y=3, h=9" in rules
+        assert "kind=kpi key metric card: h=9" in rules
+        assert "each KPI width = 24 / number of KPI cards" in rules
+        assert "filter x=0 y=0" in rules
+        assert "{summary_extra}" not in SUMMARY_EXTRA_DISABLED
+        assert "Do not emit kind=summary" in SUMMARY_EXTRA_DISABLED
+        assert "Never use chart h=40" in SUMMARY_COORDINATES_DISABLED
+
+    def test_layout_node_without_summary_skips_banner(self, monkeypatch):
+        import helicalbi.core.dashboardflow.DashboardLayoutNode as layout_mod
+
+        captured = {}
+
+        class FakeDecision:
+            def model_dump(self):
+                return {
+                    "dashboard_config": {"parameters": {"orientation": "right"}},
+                    "filterGroup": {"orientation": "horizontal", "position": "top"},
+                    "title": "",
+                    "widgets": [
+                        {
+                            "kind": "summary",
+                            "html": "<p>Story</p>",
+                            "x": 0,
+                            "y": 0,
+                            "w": 24,
+                            "h": 10,
+                        },
+                        {"kind": "viz", "component_id": "a", "x": 0, "y": 2, "w": 12, "h": 16},
+                    ],
+                }
+
+        def fake_invoke(prompt, llm, parser, values, state=None):
+            captured["rendered"] = prompt.format(**values)
+            captured["plan"] = values["layout_plan"]
+            return FakeDecision(), {}
+
+        monkeypatch.setattr(layout_mod, "invoke_structured", fake_invoke)
+        state = {
+            "items": [_item("a")],
+            "include_summary": False,
+            "layout_plan": "No summary banner. Level 0: flush filter row (gap 0).",
+            "dashboard_config": {"theme": "default"},
+            "summary": {"title": "Summary", "text": "<p>Story</p>"},
+        }
+        result = layout_mod.DashboardLayoutNode().process_flow(state)
+        assert all(str(row.get("kind")) != "summary" for row in result["widgets"])
+        assert "summary" not in json.loads(captured["plan"])
+        assert "Do not emit kind=summary" in captured["rendered"]
+        assert "filter row (level 0): y=0, h=3" in captured["rendered"]
+
+    def test_plan_node_without_summary_leaves_summary_empty(self, monkeypatch):
+        import helicalbi.core.dashboardflow.DashboardPlanNode as plan_mod
+
+        captured = {}
+
+        class FakePlan:
+            def model_dump(self):
+                return {
+                    "summary_title": "Summary",
+                    "summary_text": "<p>Story</p>",
+                    "layout_plan": "Level 0: filter row. Level 1: KPI row.",
+                }
+
+        def fake_invoke(prompt, llm, parser, values, state=None):
+            captured["rendered"] = prompt.format(**values)
+            return FakePlan(), {}
+
+        monkeypatch.setattr(plan_mod, "invoke_structured", fake_invoke)
+        state = {"items": [_item("a")], "include_summary": False, "user_input": {}}
+        result = plan_mod.DashboardPlanNode().process_flow(state)
+        assert result["summary"] == {}
+        assert "Do not write a story banner" in captured["rendered"]
 
 
 class TestGridClamp:
-    def test_clamp_keeps_widget_inside_12_columns(self):
-        x, y, w, h = clamp_rect(-2, -1, 20, 0)
-        assert x >= 0
-        assert y >= 0
-        assert w <= 12
-        assert h >= 1
-        assert x + w <= 12
-
-    def test_resolve_overlaps_pushes_second_widget_down(self):
-        a = {"x": 0, "y": 0, "w": 6, "h": 4, "itemId": "a"}
-        b = {"x": 0, "y": 0, "w": 6, "h": 4, "itemId": "b"}
-        result = resolve_overlaps([a, b])
-        first, second = result[0], result[1]
-        assert not (
-            first["x"] < second["x"] + second["w"]
-            and first["x"] + first["w"] > second["x"]
-            and first["y"] < second["y"] + second["h"]
-            and first["y"] + first["h"] > second["y"]
-        )
-
     def test_default_layout_covers_every_item(self):
         items = [_item("seq-1"), _item("seq-2", "kpi")]
         layout = default_layout(items)
@@ -162,7 +238,8 @@ class TestGridClamp:
         assert "chatid" not in viz_a
         assert viz_a["id"] == "a"
         assert "dashboard_model" not in viz_a
-        assert viz_a["layout"]["w"] == 6
+        # Two chart tiles share the row evenly (stretched to full width).
+        assert viz_a["layout"]["w"] == 12
         assert "header" not in viz_a
         assert "export" not in viz_a
         assert "css" not in viz_a
@@ -781,12 +858,15 @@ class TestConvertDashboardGraphStages:
         assert "html" not in button
         assert "export" not in button
         assert button["id"].startswith("item-")
-        assert button["layout"]["w"] == 2
-        assert button["layout"]["h"] == 1
+        assert button["layout"]["w"] == 3
+        assert button["layout"]["h"] == 3
         assert button["layout"]["i"] == button["id"]
         assert button["layout"]["static"] is False
-        assert button["layout"]["x"] == 3
+        # Filter tiles are normalized to the compact tile width (2), and
+        # the apply-reset button is packed flush immediately after them.
+        assert button["layout"]["x"] == 2
         assert button["layout"]["y"] == 0
+        assert button["groupId"].startswith("filter-group-")
         assert "compType" not in button
         assert "initialPosition" not in button
 
@@ -870,3 +950,702 @@ class TestDashboardItemCleanup:
         assert kind_chart["layout"]["y"] == 7
         assert "listeners" not in filt
         assert "dashboard_model" not in filt
+
+
+class TestDensitySettings:
+    def test_dashboard_layout_yaml_exists(self):
+        import os
+
+        from helicalbi.core.ConfigLoader import ConfigLoader
+
+        assert os.path.isfile(ConfigLoader.resolve_path("dashboard_layout.yaml"))
+
+    def test_density_presets_match_frontend(self):
+        from helicalbi.core.dashboardflow.layout_settings import get_layout_settings
+
+        compact = get_layout_settings("compact")
+        assert compact["grid"]["columns"] == 24
+        assert compact["grid"]["rowHeight"] == 10
+        assert compact["grid"]["horizontalMargin"] == 6
+        assert compact["grid"]["verticalMargin"] == 6
+        assert compact["grid"]["columnsByBreakpoint"] == {
+            "lg": 24, "md": 24, "sm": 12, "xs": 8, "xxs": 4
+        }
+        assert compact["tiles"]["viz"] == {"width": 12, "height": 40, "max_height": 16}
+        assert compact["tiles"]["kpi"] == {"width": 6, "height": 20, "max_height": 8}
+        assert compact["tiles"]["summary"] == {"width": 24, "height": 10, "max_height": 10}
+        assert compact["tiles"]["filter"] == {"width": 2, "height": 10, "max_height": 3}
+        assert compact["tiles"]["apply_reset"] == {"width": 3, "height": 10, "max_height": 3}
+
+        roomy = get_layout_settings("roomy")
+        assert (roomy["grid"]["columns"], roomy["grid"]["rowHeight"]) == (12, 20)
+        assert roomy["grid"]["horizontalMargin"] == 16
+
+        cozy = get_layout_settings("cozy")
+        assert (cozy["grid"]["columns"], cozy["grid"]["rowHeight"]) == (24, 50)
+
+        none = get_layout_settings("none")
+        assert (none["grid"]["columns"], none["grid"]["rowHeight"]) == (12, 100)
+        assert none["grid"]["columnsByBreakpoint"] == {
+            "lg": 12, "md": 12, "sm": 6, "xs": 4, "xxs": 2
+        }
+
+    def test_scale_rect_matches_frontend_density_math(self):
+        from helicalbi.core.dashboardflow.layout_settings import (
+            get_layout_settings,
+            scale_rect,
+        )
+
+        none = get_layout_settings("none")
+        compact = get_layout_settings("compact")
+        assert scale_rect({"x": 0, "y": 0, "w": 6, "h": 4}, none, compact) == {
+            "x": 0, "y": 0, "w": 12, "h": 40
+        }
+        assert scale_rect({"x": 0, "y": 0, "w": 12, "h": 40}, compact, none) == {
+            "x": 0, "y": 0, "w": 6, "h": 4
+        }
+
+
+class TestFilterGroup:
+    def _filters(self, count=4):
+        return [
+            {"kind": "filter", "column": f"col_{i}", "title": f"Filter {i}", "sourceItemId": "a"}
+            for i in range(count)
+        ]
+
+    def test_vertical_choice_is_forced_to_a_side_by_side_row(self):
+        clamped = apply_decision(
+            [_item("a")],
+            {
+                "filters": self._filters(4),
+                "filterGroup": {"orientation": "vertical", "position": "left"},
+                "widgets": [
+                    {"kind": "viz", "component_id": "a", "x": 0, "y": 10, "w": 12, "h": 40},
+                ],
+            },
+        )
+        group = clamped["dashboard_config"]["filterGroup"]
+        assert group["orientation"] == "horizontal"
+        assert group["position"] == "top"
+        assert (group["x"], group["y"], group["w"], group["h"]) == (0, 10, 11, 3)
+        filter_items = [row for row in clamped["items"] if row.get("kind") == "instant.filter"]
+        assert [row["layout"]["x"] for row in filter_items] == [0, 2, 4, 6]
+        assert {row["layout"]["y"] for row in filter_items} == {10}
+        button = next(row for row in clamped["items"] if row.get("kind") == "apply-reset")
+        assert (
+            button["layout"]["x"],
+            button["layout"]["y"],
+            button["layout"]["w"],
+            button["layout"]["h"],
+        ) == (8, 10, 3, 3)
+        viz = next(row for row in clamped["items"] if row.get("kind") == "instant")
+        # Coordinates are kept verbatim; no reflow is performed.
+
+    def test_horizontal_bottom_group_sits_after_charts(self):
+        clamped = apply_decision(
+            [_item("a")],
+            {
+                "filters": self._filters(2),
+                "filterGroup": {"orientation": "horizontal", "position": "bottom"},
+                "widgets": [
+                    {"kind": "viz", "component_id": "a", "x": 0, "y": 10, "w": 12, "h": 40},
+                ],
+            },
+        )
+        group = clamped["dashboard_config"]["filterGroup"]
+        chart_bottom = max(
+            row["layout"]["y"] + row["layout"]["h"]
+            for row in clamped["items"]
+            if row.get("kind") == "instant"
+        )
+        assert group["y"] >= chart_bottom
+
+    def test_max_four_filters_and_server_owned_choice(self):
+        clamped = apply_decision(
+            [_item("a")],
+            {
+                "filters": self._filters(6),
+                "filterGroup": {"orientation": "horizontal", "position": "left"},
+            },
+        )
+        group = clamped["dashboard_config"]["filterGroup"]
+        assert group["position"] == "top"
+        assert len(group["filterIds"]) == 4
+        assert len([row for row in clamped["items"] if row.get("kind") == "instant.filter"]) == 4
+
+    def test_without_summary_filter_is_level_zero_and_kpi_level_one(self):
+        clamped = apply_decision(
+            [_item("a")],
+            {
+                "include_summary": False,
+                "filters": self._filters(1),
+                "filterGroup": {"orientation": "horizontal", "position": "top"},
+                "widgets": [
+                    {"kind": "kpi", "title": "Total", "html": "Total", "x": 0, "y": 2, "w": 3, "h": 8},
+                    {"kind": "viz", "component_id": "a", "x": 0, "y": 10, "w": 12, "h": 16},
+                    {"kind": "svg", "html": "<svg></svg>", "x": 0, "y": 30, "w": 24, "h": 4},
+                ],
+            },
+        )
+        kinds = [row.get("kind") for row in clamped["items"]]
+        assert "summary" not in kinds
+        group = clamped["dashboard_config"]["filterGroup"]
+        assert (group["x"], group["y"], group["h"]) == (0, 0, 3)
+        filt = next(row for row in clamped["items"] if row.get("kind") == "instant.filter")
+        kpi = next(row for row in clamped["items"] if row.get("kind") == "kpi")
+        assert filt["layout"]["y"] == 0
+        assert kpi["layout"]["y"] == 3
+
+    def test_without_summary_fallback_puts_kpi_at_level_one(self):
+        clamped = apply_decision(
+            [_item("a")],
+            {
+                "include_summary": False,
+                "filters": self._filters(1),
+                "filterGroup": {"orientation": "horizontal", "position": "top"},
+            },
+        )
+        group = clamped["dashboard_config"]["filterGroup"]
+        kpi = next(row for row in clamped["items"] if row.get("kind") == "kpi")
+        assert (group["y"], group["h"]) == (0, 3)
+        assert kpi["layout"]["y"] == 3
+
+    def test_llm_filter_coordinates_are_packed_flush(self):
+        clamped = apply_decision(
+            [_item("a")],
+            {
+                "include_summary": False,
+                "filters": self._filters(2),
+                "filterGroup": {"orientation": "horizontal", "position": "top"},
+                "widgets": [
+                    {"kind": "filter", "column": "col_0", "title": "Filter 0", "sourceItemId": "a", "x": 0, "y": 0, "w": 5, "h": 4},
+                    {"kind": "filter", "column": "col_1", "title": "Filter 1", "sourceItemId": "a", "x": 5, "y": 0, "w": 5, "h": 4},
+                    {"kind": "apply-reset", "x": 10, "y": 0, "w": 2, "h": 4},
+                    {"kind": "kpi", "title": "Total", "html": "Total", "x": 0, "y": 4, "w": 6, "h": 8},
+                    {"kind": "svg", "html": "<svg viewBox=\"0 0 1 1\"></svg>", "x": 6, "y": 4, "w": 4, "h": 4},
+                    {"kind": "viz", "component_id": "a", "x": 0, "y": 12, "w": 12, "h": 16},
+                ],
+            },
+        )
+        filters = [row for row in clamped["items"] if row.get("kind") == "instant.filter"]
+        # Server-assigned coordinates: normalized to the compact tile size
+        # (w=2, h=3) and packed flush (gap 0), not copied from the LLM.
+        assert [
+            (row["layout"]["x"], row["layout"]["y"], row["layout"]["w"], row["layout"]["h"])
+            for row in filters
+        ] == [(0, 0, 2, 3), (2, 0, 2, 3)]
+        group = clamped["dashboard_config"]["filterGroup"]
+        assert group["gap"] == 0
+        assert (group["x"], group["y"], group["w"], group["h"]) == (0, 0, 7, 3)
+        button = next(row for row in clamped["items"] if row.get("kind") == "apply-reset")
+        assert (
+            button["layout"]["x"],
+            button["layout"]["y"],
+            button["layout"]["w"],
+            button["layout"]["h"],
+        ) == (4, 0, 3, 3)
+        # Row bands are packed end to end: the KPI/svg band that the LLM
+        # placed at y=4 (1-row gap under the old h=4 filters) now starts
+        # right below the packed filter row at the desired KPI height
+        # (h=9), and the chart follows it. A single KPI spans the row.
+        kpi = next(row for row in clamped["items"] if row.get("kind") == "kpi")
+        assert kpi["layout"]["y"] == 3
+        assert (kpi["layout"]["w"], kpi["layout"]["h"]) == (24, 9)
+        viz = next(row for row in clamped["items"] if row.get("kind") == "instant")
+        assert (viz["layout"]["x"], viz["layout"]["y"]) == (0, 12)
+        assert viz["layout"]["w"] == 24
+
+    def test_sparse_llm_coordinates_are_packed_without_gaps(self):
+        # LLM spreads the filters across the row and leaves large empty
+        # bands between widget rows; the server reassigns proper x/y.
+        clamped = apply_decision(
+            [_item("a"), _item("b"), _item("c")],
+            {
+                "include_summary": False,
+                "widgets": [
+                    {"kind": "filter", "column": "meeting_date", "title": "Meeting Date", "sourceItemId": "a", "x": 0, "y": 0, "w": 6, "h": 4},
+                    {"kind": "filter", "column": "source", "title": "Source", "sourceItemId": "a", "x": 9, "y": 0, "w": 6, "h": 4},
+                    {"kind": "apply-reset", "x": 17, "y": 0, "w": 4, "h": 4},
+                    {"kind": "viz", "component_id": "a", "x": 0, "y": 30, "w": 24, "h": 16},
+                    {"kind": "viz", "component_id": "b", "x": 0, "y": 60, "w": 12, "h": 16},
+                    {"kind": "viz", "component_id": "c", "x": 12, "y": 60, "w": 12, "h": 16},
+                ],
+            },
+        )
+        filters = sorted(
+            (row for row in clamped["items"] if row.get("kind") == "instant.filter"),
+            key=lambda row: row["layout"]["x"],
+        )
+        assert [
+            (row["layout"]["x"], row["layout"]["y"], row["layout"]["w"], row["layout"]["h"])
+            for row in filters
+        ] == [(0, 0, 2, 3), (2, 0, 2, 3)]
+        button = next(row for row in clamped["items"] if row.get("kind") == "apply-reset")
+        assert (
+            button["layout"]["x"],
+            button["layout"]["y"],
+            button["layout"]["w"],
+            button["layout"]["h"],
+        ) == (4, 0, 3, 3)
+        vizs = {
+            row["component_id"]: row
+            for row in clamped["items"]
+            if row.get("kind") == "instant"
+        }
+        # Three charts share one row stretched to the full grid width (8 each).
+        assert vizs["a"]["layout"]["y"] == 3
+        assert vizs["b"]["layout"]["y"] == 3
+        assert vizs["c"]["layout"]["y"] == 3
+        assert (vizs["a"]["layout"]["x"], vizs["b"]["layout"]["x"], vizs["c"]["layout"]["x"]) == (0, 8, 16)
+        assert vizs["c"]["layout"]["w"] == 8
+
+    def test_tables_and_grid_tables_split_full_width_evenly(self):
+        # Table / Grid Table tiles share the full width evenly within their
+        # class (same 24 / count rule as KPI and L2).
+        grid_item = _item("t2", chart="chart")
+        grid_item["viz"]["chart_name"] = ""
+        grid_item["viz"]["viz_model"]["chart"]["mark"] = "Grid table"
+        grid_item["viz"]["viz_model"]["chart"]["viz"] = "Grid table"
+        clamped = apply_decision(
+            [_item("t1", chart="table"), grid_item, _item("a")],
+            {
+                "include_summary": False,
+                "widgets": [
+                    {"kind": "filter", "column": "meeting_date", "title": "Meeting Date", "sourceItemId": "a", "x": 0, "y": 0, "w": 4, "h": 3},
+                    {"kind": "viz", "component_id": "t1", "x": 0, "y": 3, "w": 6, "h": 16},
+                    {"kind": "viz", "component_id": "t2", "x": 6, "y": 3, "w": 6, "h": 16},
+                    {"kind": "viz", "component_id": "a", "x": 12, "y": 3, "w": 6, "h": 16},
+                ],
+            },
+        )
+        by_id = {row.get("component_id"): row for row in clamped["items"]}
+        # 2 table-class tiles split 24/2 = 12 each on one row.
+        assert (by_id["t1"]["layout"]["x"], by_id["t1"]["layout"]["y"], by_id["t1"]["layout"]["w"]) == (0, 3, 12)
+        assert (by_id["t2"]["layout"]["x"], by_id["t2"]["layout"]["y"], by_id["t2"]["layout"]["w"]) == (12, 3, 12)
+        # The lone L1 chart fills its class row (24/1 = 24).
+        assert (by_id["a"]["layout"]["x"], by_id["a"]["layout"]["y"], by_id["a"]["layout"]["w"]) == (0, 19, 24)
+
+    def test_l1_charts_split_full_width_evenly(self):
+        # 5 L1 charts share 24 columns: 5,5,5,5,4 on one row.
+        ids = ["a", "b", "c", "d", "e"]
+        clamped = apply_decision(
+            [_item(cid) for cid in ids],
+            {
+                "include_summary": False,
+                "widgets": [
+                    {"kind": "filter", "column": "meeting_date", "title": "Meeting Date", "sourceItemId": "a", "x": 0, "y": 0, "w": 4, "h": 3},
+                    *[
+                        {"kind": "viz", "component_id": cid, "x": index * 4, "y": 3, "w": 6, "h": 16}
+                        for index, cid in enumerate(ids)
+                    ],
+                ],
+            },
+        )
+        by_id = {row.get("component_id"): row for row in clamped["items"]}
+        assert [
+            (by_id[cid]["layout"]["x"], by_id[cid]["layout"]["y"], by_id[cid]["layout"]["w"])
+            for cid in ids
+        ] == [(0, 3, 5), (5, 3, 5), (10, 3, 5), (15, 3, 5), (20, 3, 4)]
+
+    def test_filter_width_is_three_when_label_is_long(self):
+        clamped = apply_decision(
+            [_item("a")],
+            {
+                "include_summary": False,
+                "filters": [
+                    {"kind": "filter", "column": "col_0", "title": "Short", "sourceItemId": "a"},
+                    {"kind": "filter", "column": "col_1", "title": "Meet Cancellation Status", "sourceItemId": "a"},
+                ],
+                "filterGroup": {"orientation": "horizontal", "position": "top"},
+            },
+        )
+        filters = sorted(
+            (row for row in clamped["items"] if row.get("kind") == "instant.filter"),
+            key=lambda row: row["layout"]["x"],
+        )
+        assert [(row["layout"]["x"], row["layout"]["w"]) for row in filters] == [(0, 2), (2, 3)]
+
+    def test_l2_trend_charts_split_full_width_evenly(self):
+        # L2 trend charts share 24 / number of L2 items on their own row.
+        clamped = apply_decision(
+            [_item("a"), _item("t1", chart="line"), _item("t2", chart="line")],
+            {
+                "include_summary": False,
+                "widgets": [
+                    {"kind": "filter", "column": "meeting_date", "title": "Meeting Date", "sourceItemId": "a", "x": 0, "y": 0, "w": 4, "h": 3},
+                    {"kind": "viz", "component_id": "a", "x": 0, "y": 3, "w": 6, "h": 16},
+                    {"kind": "viz", "component_id": "t1", "x": 6, "y": 3, "w": 6, "h": 16},
+                    {"kind": "viz", "component_id": "t2", "x": 12, "y": 3, "w": 6, "h": 16},
+                ],
+            },
+        )
+        by_id = {row.get("component_id"): row for row in clamped["items"]}
+        # L1 chart row stretches across the full width on its own row.
+        assert (by_id["a"]["layout"]["x"], by_id["a"]["layout"]["y"], by_id["a"]["layout"]["w"]) == (0, 3, 24)
+        # Two L2 trends split 24/2 = 12 each on the next row.
+        assert (by_id["t1"]["layout"]["x"], by_id["t1"]["layout"]["y"], by_id["t1"]["layout"]["w"]) == (0, 19, 12)
+        assert (by_id["t2"]["layout"]["x"], by_id["t2"]["layout"]["y"], by_id["t2"]["layout"]["w"]) == (12, 19, 12)
+
+        three = apply_decision(
+            [_item("t1", chart="line"), _item("t2", chart="line"), _item("t3", chart="line")],
+            {
+                "include_summary": False,
+                "widgets": [
+                    {"kind": "filter", "column": "meeting_date", "title": "Meeting Date", "sourceItemId": "t1", "x": 0, "y": 0, "w": 4, "h": 3},
+                    {"kind": "viz", "component_id": "t1", "x": 0, "y": 3, "w": 6, "h": 16},
+                    {"kind": "viz", "component_id": "t2", "x": 6, "y": 3, "w": 6, "h": 16},
+                    {"kind": "viz", "component_id": "t3", "x": 12, "y": 3, "w": 6, "h": 16},
+                ],
+            },
+        )
+        by_id = {row.get("component_id"): row for row in three["items"]}
+        assert [
+            (by_id[cid]["layout"]["x"], by_id[cid]["layout"]["y"], by_id[cid]["layout"]["w"])
+            for cid in ("t1", "t2", "t3")
+        ] == [(0, 3, 8), (8, 3, 8), (16, 3, 8)]
+
+        one = apply_decision(
+            [_item("t1", chart="line")],
+            {
+                "include_summary": False,
+                "widgets": [
+                    {"kind": "filter", "column": "meeting_date", "title": "Meeting Date", "sourceItemId": "t1", "x": 0, "y": 0, "w": 4, "h": 3},
+                    {"kind": "viz", "component_id": "t1", "x": 0, "y": 3, "w": 6, "h": 16},
+                ],
+            },
+        )
+        only = next(row for row in one["items"] if row.get("component_id") == "t1")
+        # A single L2 trend spans the full width (24/1).
+        assert (only["layout"]["x"], only["layout"]["y"], only["layout"]["w"]) == (0, 3, 24)
+
+    def test_kpi_tiles_keep_llm_position_but_desired_size(self):
+        # The LLM decides KPI placement (no centering/repositioning), but
+        # the size is normalized to the desired KPI size (compact w=4,
+        # h=9) so KPI tiles never render at chart size. Empty-row band
+        # packing still moves a KPI band placed below the filters up to
+        # right after them while keeping its LLM x.
+        kpi_item = _item("kpi1", chart="kpi")
+        clamped = apply_decision(
+            [kpi_item, _item("a")],
+            {
+                "include_summary": False,
+                "widgets": [
+                    {"kind": "filter", "column": "meeting_date", "title": "Meeting Date", "sourceItemId": "a", "x": 0, "y": 0, "w": 9, "h": 4},
+                    {"kind": "apply-reset", "x": 17, "y": 0, "w": 4, "h": 4},
+                    {"kind": "viz", "component_id": "kpi1", "x": 2, "y": 30, "w": 15, "h": 20},
+                    {"kind": "viz", "component_id": "a", "x": 0, "y": 60, "w": 12, "h": 16},
+                ],
+            },
+        )
+        kpi = next(row for row in clamped["items"] if row.get("component_id") == "kpi1")
+        assert (kpi["layout"]["x"], kpi["layout"]["y"], kpi["layout"]["w"], kpi["layout"]["h"]) == (0, 3, 24, 9)
+        viz = next(row for row in clamped["items"] if row.get("component_id") == "a")
+        assert viz["layout"]["y"] == 12
+
+        two = apply_decision(
+            [_item("k1", chart="kpi"), _item("k2", chart="kpi"), _item("a")],
+            {
+                "include_summary": False,
+                "widgets": [
+                    {"kind": "filter", "column": "meeting_date", "title": "Meeting Date", "sourceItemId": "a", "x": 0, "y": 0, "w": 9, "h": 4},
+                    {"kind": "viz", "component_id": "k1", "x": 0, "y": 4, "w": 12, "h": 16},
+                    {"kind": "viz", "component_id": "k2", "x": 12, "y": 4, "w": 12, "h": 16},
+                    {"kind": "viz", "component_id": "a", "x": 0, "y": 20, "w": 12, "h": 16},
+                ],
+            },
+        )
+        kpis = sorted(
+            (row for row in two["items"] if row.get("component_id") in {"k1", "k2"}),
+            key=lambda row: row["layout"]["x"],
+        )
+        assert [(row["layout"]["x"], row["layout"]["y"], row["layout"]["w"], row["layout"]["h"]) for row in kpis] == [
+            (0, 3, 12, 9),
+            (12, 3, 12, 9),
+        ]
+
+    def test_widgets_beside_kpi_move_below_kpi_band(self):
+        # A chart placed beside the KPI (same row, no horizontal overlap)
+        # moves below the KPI band so no dead space remains under the KPI.
+        clamped = apply_decision(
+            [_item("kpi1", chart="kpi"), _item("a"), _item("b")],
+            {
+                "include_summary": False,
+                "widgets": [
+                    {"kind": "filter", "column": "meeting_date", "title": "Meeting Date", "sourceItemId": "a", "x": 0, "y": 0, "w": 9, "h": 4},
+                    {"kind": "viz", "component_id": "kpi1", "x": 0, "y": 3, "w": 12, "h": 16},
+                    {"kind": "viz", "component_id": "a", "x": 12, "y": 3, "w": 12, "h": 16},
+                    {"kind": "viz", "component_id": "b", "x": 0, "y": 30, "w": 12, "h": 16},
+                ],
+            },
+        )
+        kpi = next(row for row in clamped["items"] if row.get("component_id") == "kpi1")
+        assert (kpi["layout"]["x"], kpi["layout"]["y"], kpi["layout"]["w"], kpi["layout"]["h"]) == (0, 3, 24, 9)
+        beside = next(row for row in clamped["items"] if row.get("component_id") == "a")
+        # Pushed below the KPI band (y=12) instead of sitting beside it;
+        # the two charts share the row evenly (12 each).
+        assert (beside["layout"]["x"], beside["layout"]["y"], beside["layout"]["w"]) == (0, 12, 12)
+        below = next(row for row in clamped["items"] if row.get("component_id") == "b")
+        assert below["layout"]["y"] == 12
+        assert below["layout"]["x"] == 12
+
+    def test_kpi_tiles_anchor_below_filters_and_push_top_charts_down(self):
+        # KPI placed low by the LLM still belongs in the top section,
+        # immediately below the filter row; a chart occupying that top
+        # area moves below the KPI band.
+        clamped = apply_decision(
+            [_item("kpi1", chart="kpi"), _item("a"), _item("b")],
+            {
+                "include_summary": False,
+                "widgets": [
+                    {"kind": "filter", "column": "meeting_date", "title": "Meeting Date", "sourceItemId": "a", "x": 0, "y": 0, "w": 9, "h": 4},
+                    {"kind": "viz", "component_id": "a", "x": 0, "y": 3, "w": 24, "h": 16},
+                    {"kind": "viz", "component_id": "kpi1", "x": 0, "y": 30, "w": 12, "h": 16},
+                    {"kind": "viz", "component_id": "b", "x": 0, "y": 50, "w": 12, "h": 16},
+                ],
+            },
+        )
+        kpi = next(row for row in clamped["items"] if row.get("component_id") == "kpi1")
+        assert (kpi["layout"]["x"], kpi["layout"]["y"], kpi["layout"]["w"], kpi["layout"]["h"]) == (0, 3, 24, 9)
+        top_chart = next(row for row in clamped["items"] if row.get("component_id") == "a")
+        assert top_chart["layout"]["y"] == 12
+        below = next(row for row in clamped["items"] if row.get("component_id") == "b")
+        assert below["layout"]["y"] == 12
+        assert below["layout"]["x"] == 12
+
+    def test_stacked_kpi_tiles_are_laid_out_side_by_side(self):
+        # KPIs the LLM stacked top-to-bottom come out parallel (side by
+        # side in one row) below the filters, in reading order.
+        clamped = apply_decision(
+            [
+                _item("k1", chart="kpi"),
+                _item("k2", chart="kpi"),
+                _item("k3", chart="kpi"),
+                _item("a"),
+            ],
+            {
+                "include_summary": False,
+                "widgets": [
+                    {"kind": "filter", "column": "meeting_date", "title": "Meeting Date", "sourceItemId": "a", "x": 0, "y": 0, "w": 9, "h": 4},
+                    {"kind": "viz", "component_id": "k1", "x": 0, "y": 30, "w": 12, "h": 16},
+                    {"kind": "viz", "component_id": "k2", "x": 0, "y": 46, "w": 12, "h": 16},
+                    {"kind": "viz", "component_id": "k3", "x": 0, "y": 62, "w": 12, "h": 16},
+                    {"kind": "viz", "component_id": "a", "x": 0, "y": 80, "w": 24, "h": 16},
+                ],
+            },
+        )
+        kpis = sorted(
+            (row for row in clamped["items"] if row.get("component_id") in {"k1", "k2", "k3"}),
+            key=lambda row: row["layout"]["x"],
+        )
+        assert [(row["layout"]["x"], row["layout"]["y"], row["layout"]["w"], row["layout"]["h"]) for row in kpis] == [
+            (0, 3, 8, 9),
+            (8, 3, 8, 9),
+            (16, 3, 8, 9),
+        ]
+        chart = next(row for row in clamped["items"] if row.get("component_id") == "a")
+        assert chart["layout"]["y"] == 12
+        assert chart["layout"]["w"] == 24
+
+    def test_kpi_row_snaps_to_x_zero_with_consecutive_tiles_beside(self):
+        # KPIs placed by the LLM at scattered x offsets (e.g. 16, 20, 4)
+        # still render as one parallel row starting at x=0 with each
+        # consecutive KPI placed beside the previous one.
+        clamped = apply_decision(
+            [
+                _item("k1", chart="kpi"),
+                _item("k2", chart="kpi"),
+                _item("k3", chart="kpi"),
+                _item("a"),
+            ],
+            {
+                "include_summary": False,
+                "widgets": [
+                    {"kind": "filter", "column": "meeting_date", "title": "Meeting Date", "sourceItemId": "a", "x": 0, "y": 0, "w": 4, "h": 3},
+                    {"kind": "viz", "component_id": "k1", "x": 16, "y": 3, "w": 4, "h": 9},
+                    {"kind": "viz", "component_id": "k2", "x": 20, "y": 3, "w": 4, "h": 9},
+                    {"kind": "viz", "component_id": "k3", "x": 4, "y": 12, "w": 4, "h": 9},
+                    {"kind": "viz", "component_id": "a", "x": 0, "y": 21, "w": 6, "h": 16},
+                ],
+            },
+        )
+        kpis = sorted(
+            (row for row in clamped["items"] if row.get("component_id") in {"k1", "k2", "k3"}),
+            key=lambda row: row["layout"]["x"],
+        )
+        assert [(row["layout"]["x"], row["layout"]["y"], row["layout"]["w"], row["layout"]["h"]) for row in kpis] == [
+            (0, 3, 8, 9),
+            (8, 3, 8, 9),
+            (16, 3, 8, 9),
+        ]
+
+    def test_placeholder_kpi_extras_do_not_shift_real_kpi_row(self):
+        # The layout LLM also emits invented kind=kpi placeholder tiles
+        # (dropped later). They must not consume slots in the KPI row:
+        # the 2 real KPIs still split 24/2 = 12 each starting at x=0.
+        clamped = apply_decision(
+            [_item("k1", chart="kpi"), _item("k2", chart="kpi"), _item("a")],
+            {
+                "include_summary": False,
+                "widgets": [
+                    {"kind": "filter", "column": "meeting_date", "title": "Meeting Date", "sourceItemId": "a", "x": 0, "y": 0, "w": 4, "h": 3},
+                    {"kind": "kpi", "title": "Phantom 1", "html": "<p>x</p>", "x": 0, "y": 3, "w": 4, "h": 8},
+                    {"kind": "kpi", "title": "Phantom 2", "html": "<p>x</p>", "x": 4, "y": 3, "w": 4, "h": 8},
+                    {"kind": "kpi", "title": "Phantom 3", "html": "<p>x</p>", "x": 8, "y": 3, "w": 4, "h": 8},
+                    {"kind": "viz", "component_id": "k1", "x": 15, "y": 3, "w": 5, "h": 9},
+                    {"kind": "viz", "component_id": "k2", "x": 20, "y": 3, "w": 4, "h": 9},
+                    {"kind": "viz", "component_id": "a", "x": 0, "y": 21, "w": 6, "h": 16},
+                ],
+            },
+        )
+        kpis = sorted(
+            (row for row in clamped["items"] if row.get("component_id") in {"k1", "k2"}),
+            key=lambda row: row["layout"]["x"],
+        )
+        assert [(row["layout"]["x"], row["layout"]["y"], row["layout"]["w"], row["layout"]["h"]) for row in kpis] == [
+            (0, 3, 12, 9),
+            (12, 3, 12, 9),
+        ]
+        chart = next(row for row in clamped["items"] if row.get("component_id") == "a")
+        assert chart["layout"]["y"] == 12
+
+    def test_duplicate_chart_items_are_dropped_before_layout(self):
+        from helicalbi.sql_agent.nodes.dashboard import _drop_duplicate_charts
+
+        def kpi(cid, title):
+            model = {
+                "data": {"rows": ["Travel Cost"], "columns": []},
+                "chart": {"viz": "KPI", "mark": "Card"},
+                "properties": {"title": title},
+            }
+            return {
+                "component_id": cid,
+                "id": cid,
+                "chat_sequence_id": cid,
+                "user_query": title,
+                "viz_model": model,
+                "viz": {"chart_name": "", "viz_model": model},
+            }
+
+        items = [
+            kpi("k1", "Total Travel Cost"),
+            kpi("k1d", "Total Travel Cost"),
+            kpi("k2", "Travel Cost Cancelled"),
+            kpi("k2d", "Travel Cost Cancelled"),
+        ]
+        deduped = _drop_duplicate_charts(items)
+        assert [item["component_id"] for item in deduped] == ["k1", "k2"]
+
+    def test_llm_filter_coordinates_leave_unspecified_tiles_below_filter_row(self):
+        clamped = apply_decision(
+            [_item("a")],
+            {
+                "include_summary": False,
+                "filterGroup": {"orientation": "horizontal", "position": "top"},
+                "widgets": [
+                    {"kind": "filter", "column": "col_0", "title": "Filter 0", "sourceItemId": "a", "x": 0, "y": 0, "w": 4, "h": 3},
+                    {"kind": "apply-reset", "x": 4, "y": 0, "w": 3, "h": 3},
+                    {"kind": "kpi", "title": "Total", "html": "Total"},
+                    {"kind": "viz", "component_id": "a"},
+                ],
+            },
+        )
+        filters = [row for row in clamped["items"] if row.get("kind") == "instant.filter"]
+        assert [
+            (row["layout"]["x"], row["layout"]["y"], row["layout"]["w"], row["layout"]["h"])
+            for row in filters
+        ] == [(0, 0, 2, 3)]
+        kpi = next(row for row in clamped["items"] if row.get("kind") == "kpi")
+        viz = next(row for row in clamped["items"] if row.get("kind") == "instant")
+        assert kpi["layout"]["y"] == 3
+        assert viz["layout"]["y"] >= kpi["layout"]["y"] + kpi["layout"]["h"]
+
+    def test_without_summary_kpi_without_coords_is_level_one(self):
+        clamped = apply_decision(
+            [_item("a")],
+            {
+                "include_summary": False,
+                "filters": self._filters(1),
+                "filterGroup": {"orientation": "horizontal", "position": "top"},
+                "widgets": [{"kind": "kpi", "title": "Total", "html": "Total"}],
+            },
+        )
+        kpi = next(row for row in clamped["items"] if row.get("kind") == "kpi")
+        viz = next(row for row in clamped["items"] if row.get("kind") == "instant")
+        assert kpi["layout"]["y"] == 3
+        assert viz["layout"]["y"] >= kpi["layout"]["y"] + kpi["layout"]["h"]
+
+    def test_explicit_none_density_scales_the_compact_layout(self):
+        clamped = apply_decision(
+            [_item("a")],
+            {
+                "dashboard_config": {"density": "none"},
+                "filters": self._filters(1),
+                "filterGroup": {"orientation": "horizontal", "position": "top"},
+            },
+        )
+        config = clamped["dashboard_config"]
+        assert config["density"] == "none"
+        assert config["grid"]["columns"] == 12
+        viz = next(row for row in clamped["items"] if row.get("kind") == "instant")
+        assert (viz["layout"]["w"], viz["layout"]["h"]) == (12, 2)
+        filt = next(row for row in clamped["items"] if row.get("kind") == "instant.filter")
+        assert (filt["layout"]["w"], filt["layout"]["h"]) == (3, 1)
+
+
+class TestDashboardThemeDefaults:
+    def test_default_theme_is_corporate_blue(self):
+        clamped = apply_decision([_item("a")], {})
+        theme = clamped["dashboard_config"]["theme"]
+        assert theme["name"] == "Corporate Blue"
+        assert theme["id"] == "corporate-pro"
+        assert theme["componentHeader"] == "#1890ff"
+        assert theme["borderColor"] == "#1890ff"
+
+    def test_requested_theme_name_resolves(self):
+        from helicalbi.model.output.dashboard.DashboardConfig import resolve_theme
+
+        assert resolve_theme("Midnight").id == "midnight"
+        assert resolve_theme("Corporate Blue").id == "corporate-pro"
+        assert resolve_theme("corporate-blue").id == "corporate-pro"
+        assert resolve_theme("default").id == "corporate-pro"
+
+    def test_plan_node_ignores_llm_theme_and_density(self, monkeypatch):
+        import helicalbi.core.dashboardflow.DashboardPlanNode as plan_mod
+
+        class FakePlan:
+            def model_dump(self):
+                return {
+                    "dashboard_config": {
+                        "theme": {"name": "Default Blue", "id": "default"},
+                        "parameters": {"orientation": "right"},
+                    },
+                    "title": "Title",
+                    "summary_title": "Summary",
+                    "summary_text": "<p>Story</p>",
+                    "layout_plan": "plan",
+                }
+
+        monkeypatch.setattr(plan_mod, "invoke_structured", lambda *args, **kwargs: (FakePlan(), {}))
+        state = {
+            "items": [{"id": "a", "summary": "Insight", "viz": {"chart_name": "bar"}}],
+            "user_input": {},
+        }
+        result = plan_mod.DashboardPlanNode().process_flow(state)
+        assert result["dashboard_config"]["theme"]["id"] == "corporate-pro"
+        assert result["dashboard_config"]["density"] == "compact"
+
+    def test_plan_node_honours_requested_theme_and_density(self, monkeypatch):
+        import helicalbi.core.dashboardflow.DashboardPlanNode as plan_mod
+
+        class FakePlan:
+            def model_dump(self):
+                return {"summary_text": "<p>Story</p>"}
+
+        monkeypatch.setattr(plan_mod, "invoke_structured", lambda *args, **kwargs: (FakePlan(), {}))
+        state = {
+            "items": [{"id": "a", "summary": "Insight", "viz": {"chart_name": "bar"}}],
+            "user_input": {"dashboard_config": {"theme": "Midnight", "density": "cozy"}},
+        }
+        result = plan_mod.DashboardPlanNode().process_flow(state)
+        assert result["dashboard_config"]["theme"]["id"] == "midnight"
+        assert result["dashboard_config"]["density"] == "cozy"

@@ -17,14 +17,17 @@ export function JsonEditorPanel({
   onCopy = () => { },
   hasUnsavedChanges = false,
   saveTitle,
+  copyTitle,
   className = "json-editor-panel",
   toolbarClassName = "json-editor-panel-toolbar",
   editorClassName = "monaco-json-editor",
   iconClassName = "json-editor-panel-icon",
+  language = "json",
   active = true,
   // Inactive editors hide the toolbar unless the caller still wants Find and Copy.
   showToolbar = active,
   showSave = true,
+  onEditorMount,
 }) {
   const { t } = useTranslation();
   const editorRef = useRef(null);
@@ -41,7 +44,12 @@ export function JsonEditorPanel({
       },
       icon: SearchOutlined,
     },
-    { key: "copy-json", title: t("settings:COPY_JSON"), onClick: onCopy, icon: CopyOutlined },
+    {
+      key: "copy-json",
+      title: copyTitle ?? t("settings:COPY_JSON"),
+      onClick: onCopy,
+      icon: CopyOutlined,
+    },
     ...(showSave
       ? [
           {
@@ -69,7 +77,9 @@ export function JsonEditorPanel({
         value={value}
         onChange={onChange}
         isActive={active}
+        language={language}
         editorRef={editorRef}
+        onMount={onEditorMount}
         className={editorClassName}
       />
     </div>

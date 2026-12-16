@@ -40,7 +40,7 @@ const RelativeList = props => {
     const [lastInput, setLastInput] = useState(anchor.lastInput)
     const [direction, setDirection] = useState(anchor.direction)
     useEffect(() => {
-        if (['filter', 'open'].includes(props?.mode)) {
+        if (['filter', 'open', 'instant.dashboard.filter'].includes(props?.mode)) {
             setActive(anchor.active)
             setValue(anchor.value)
             setNextInput(anchor.nextInput)
@@ -52,7 +52,7 @@ const RelativeList = props => {
         }
     }, [anchor.active, anchor.value, anchor.nextInput, anchor.lastInput, anchor.direction, anchor.relativePart, anchor.isAnchor, anchor.part])
     useEffect(() => {
-        if (['filter', 'open'].includes(props?.mode)) {
+        if (['filter', 'open', 'instant.dashboard.filter'].includes(props?.mode)) {
             let momentDate = getDateFromValue(anchor.anchorDate, datePart)
             if (momentDate._isValid) {
                 setAnchorStr(moment(momentDate).format(toolTipFormat ? toolTipFormat : "YYYY-MM-DD HH:mm:ss"))

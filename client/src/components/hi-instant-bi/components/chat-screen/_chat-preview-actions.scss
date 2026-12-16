@@ -13,7 +13,7 @@ $chat-preview-action-icon-hover-color: #1890ff;
   border-radius: 50%;
   padding: 0;
   background: #fff;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  box-shadow: var(--hi-shadow-sm, 0 2px 8px rgba(0, 0, 0, 0.15));
   display: flex;
   align-items: center;
   justify-content: center;

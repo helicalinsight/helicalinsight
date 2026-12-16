@@ -122,7 +122,6 @@ class ConvertDashboardTurn:
                 or str(self.user_input.get("inputString") or self.user_input.get("query") or ""),
                 "items": result.get("items") or self.items,
                 "dashboard_config": result.get("dashboard_config") or {},
-                "templateId": result.get("templateId") or "",
                 "token_usage": result.get("token_usage") or {},
             }
         )

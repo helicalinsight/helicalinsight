@@ -626,6 +626,7 @@ def _pick_chart_type(
     data_types: Any,
     *,
     viz_hint: str = "",
+    planned_hint: str = "",
     user_query: str = "",
     viz_update: bool = False,
     dimension_count: Optional[int] = None,
@@ -683,6 +684,13 @@ def _pick_chart_type(
     # Maps heatmap is geo-only; never auto-pick it for a generic matrix.
     for map_chart in _MAP_CHARTS:
         by_name.pop(map_chart, None)
+
+    # A planned hint from the strategy slot (planner viz_hint) wins over
+    # shape preference when it is compatible with the actual data shape.
+    if planned_hint:
+        resolved_planned = resolve_chart_name(planned_hint)
+        if resolved_planned in by_name:
+            return resolved_planned
 
     # Crosstab / Grid Table only when several dimensions break down an aggregate.
     if dims >= 2:
@@ -1121,6 +1129,7 @@ def build_viz_model(
     sql: str = "",
     sample_row: Optional[dict] = None,
     viz_hint: str = "",
+    planned_viz_hint: str = "",
     user_query: str = "",
     vf_title: str = "",
     format_strings: Optional[dict[str, str]] = None,
@@ -1158,6 +1167,7 @@ def build_viz_model(
     )
     pick_kwargs = {
         "viz_hint": viz_hint,
+        "planned_hint": planned_viz_hint,
         "user_query": user_query,
         "viz_update": viz_update,
         "form_data": form_data,

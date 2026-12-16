@@ -19,6 +19,12 @@ import { removeLayoutConstants } from "../../components/hi-dashboard-designer/ut
 import { makeid } from "../../components/hi-dashboard-designer/utils/common-functions";
 import { cloneDeep } from "lodash";
 import { freeFloatFilterDefaultSettings } from "../../components/hi-dashboard-designer/utils/constants";
+// Dashboard theme application (also themes tile report models via the hreport bridge).
+import {
+  applyDashboardThemeToDesigner,
+  resetDashboardThemeInDesigner,
+} from "../../components/hi-dashboard-designer/utils/dashboard-template-apply";
+import { applyDensity } from "../../components/hi-dashboard-designer/utils/density/density-apply";
 import { getFieldDisplayName } from "../../utils/utilities";
 
 const designerReducer = (
@@ -46,10 +52,30 @@ const designerReducer = (
       }
       return { ...state, currentDrawerPosition: updatedPosition };
     case actionTypes.UPDATE_GRID_SETTINGS:
-      let gridSettingsData = [...state.gridSettings];
-      let designerSettingsData = [...state.designerSettings];
+      let gridSettingsData = [...(state.gridSettings || [])];
+      let designerSettingsData = [...(state.designerSettings || [])];
+      let nextGridItemsData = state.gridItemsData;
+      let nextLayoutData = state.layout;
+      let nextDesignerLayout = state.designerLayout;
       const itemsData = action.payload;
+      // Theme is applied only when the selection changes, not on every edit of
+      // the same theme.
+      const previousTheme = state.gridSettings?.find(
+        (item) => item.key === "theme"
+      )?.values?.appliedTheme;
+      const previousDensity = state.gridSettings?.find(
+        (item) => item.key === "theme"
+      )?.values?.density;
+      // Density is applied after every other setting in the payload, so the
+      // selected preset always owns the final grid and tile coordinates.
+      let selectedDensity;
       itemsData.forEach((propertyPaneItem) => {
+        if (
+          propertyPaneItem.groupId === "theme" &&
+          propertyPaneItem.key === "density"
+        ) {
+          selectedDensity = propertyPaneItem.value;
+        }
         if (propertyPaneItem.groupId === "parameters") {
           let updatedParameters = {
             ...designerSettingsData.find(
@@ -88,26 +114,79 @@ const designerReducer = (
             return item;
           });
         } else {
-          let updatedGroup = {
-            ...gridSettingsData.find(
-              (item) => item.key === propertyPaneItem.groupId
-            )?.values,
-          };
+          const existingGroup = gridSettingsData.find(
+            (item) => item.key === propertyPaneItem.groupId
+          );
+          // Older saved dashboards may not carry the theme (or a newer) group
+          // yet, so create it instead of silently dropping the change.
+          let updatedGroup = { ...(existingGroup?.values || {}) };
           updatedGroup[propertyPaneItem.key] = propertyPaneItem.value;
 
-          gridSettingsData = gridSettingsData.map((item) => {
-            if (item.key === propertyPaneItem.groupId) {
-              return { ...item, values: updatedGroup };
-            }
-            return item;
-          });
+          gridSettingsData = existingGroup
+            ? gridSettingsData.map((item) => {
+              if (item.key === propertyPaneItem.groupId) {
+                return { ...item, values: updatedGroup };
+              }
+              return item;
+            })
+            : [
+              ...gridSettingsData,
+              { key: propertyPaneItem.groupId, values: updatedGroup },
+            ];
         }
       });
+
+      const currentDensityValue =
+        selectedDensity === "none" ? "" : selectedDensity;
+      const previousDensityValue =
+        previousDensity === "none" ? "" : previousDensity;
+      if (
+        selectedDensity !== undefined &&
+        (currentDensityValue || previousDensityValue) &&
+        currentDensityValue !== previousDensityValue
+      ) {
+        // Density scales the grid contract and every tile rectangle.
+        const appliedDensity = applyDensity({
+          gridSettings: gridSettingsData,
+          layout: nextLayoutData,
+          gridItemsData: nextGridItemsData,
+          density: currentDensityValue,
+        });
+        gridSettingsData = appliedDensity.gridSettings;
+        nextLayoutData = appliedDensity.layout;
+        nextDesignerLayout = appliedDensity.layout;
+        nextGridItemsData = appliedDensity.gridItemsData;
+      }
+
+      const nextTheme = gridSettingsData.find(
+        (item) => item.key === "theme"
+      )?.values?.appliedTheme;
+      if (nextTheme && nextTheme !== previousTheme) {
+        // Recolor dashboard chrome and tile configs from the theme catalog.
+        const themed = applyDashboardThemeToDesigner({
+          gridSettings: gridSettingsData,
+          gridItemsData: nextGridItemsData,
+          themeRef: nextTheme,
+        });
+        gridSettingsData = themed.gridSettings;
+        nextGridItemsData = themed.gridItemsData;
+      } else if (!nextTheme && previousTheme) {
+        // "None" restores the unthemed dashboard defaults.
+        const reset = resetDashboardThemeInDesigner({
+          gridSettings: gridSettingsData,
+          gridItemsData: nextGridItemsData,
+        });
+        gridSettingsData = reset.gridSettings;
+        nextGridItemsData = reset.gridItemsData;
+      }
 
       return {
         ...state,
         gridSettings: gridSettingsData,
         designerSettings: designerSettingsData,
+        gridItemsData: nextGridItemsData,
+        layout: nextLayoutData,
+        designerLayout: nextDesignerLayout,
       };
 
     // const updateGridSettings=({groupId,key,value})=>{
@@ -1102,6 +1181,22 @@ const designerReducer = (
       return produce(state, (draft) => {
         const subject = action.payload;
         draft.instantSubject = subject
+      })
+    }
+
+    case actionTypes.UPDATE_INSTANT_DASHBOARD: {
+      return produce(state, (draft) => {
+        const next = action.payload;
+        if (
+          !next
+          || typeof next !== "object"
+          || Array.isArray(next)
+          || !Object.keys(next).length
+        ) {
+          draft.instantDashboard = null;
+          return;
+        }
+        draft.instantDashboard = next;
       })
     }
 

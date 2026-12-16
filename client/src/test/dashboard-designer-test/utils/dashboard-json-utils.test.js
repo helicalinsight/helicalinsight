@@ -2,8 +2,9 @@ import {
     DASHBOARD_STATE_PROTECTED_KEYS,
     getDashboardEditableReportState,
     getDashboardForViewer,
-    mergeJSONIntoDashboard
-
+    getDashboardModelTheme,
+    mergeJSONIntoDashboard,
+    toEditableDashboardModel,
 } from "../../../components/hi-dashboard-designer/components/json-editor/dashboard-json-utils";
 
 const buildFullDashboard = (overrides = {}) => ({
@@ -45,7 +46,7 @@ const buildFullDashboard = (overrides = {}) => ({
 
 describe("DASHBOARD_STATE_PROTECTED_KEYS", () => {
     it("is exported and contains all expected protected keys with no duplicates", () => {
-        expect(DASHBOARD_STATE_PROTECTED_KEYS).toHaveLength(30);
+        expect(DASHBOARD_STATE_PROTECTED_KEYS).toHaveLength(32);
         expect(new Set(DASHBOARD_STATE_PROTECTED_KEYS).size).toBe(
             DASHBOARD_STATE_PROTECTED_KEYS.length
         );
@@ -251,5 +252,68 @@ describe("mergeJSONIntoDashboard", () => {
         expect(mergeJSONIntoDashboard(undefined, parsedDashboardState)).toEqual({
             dashboardName: "Solo Parsed"
         });
+    });
+});
+
+describe("toEditableDashboardModel", () => {
+    it("strips chat envelope fields and adds appliedTheme to the theme", () => {
+        const cleaned = toEditableDashboardModel({
+            dashboardid: "dash-1",
+            chatid: "chat-1",
+            token_usage: { total_tokens: 9 },
+            templateId: "Dashboard",
+            title: "Travel",
+            items: [{ kind: "text", title: "Intro" }],
+            dashboard_config: {
+                theme: { id: "default", background: "#eef2f7" },
+            },
+        });
+
+        expect(cleaned).toEqual({
+            title: "Travel",
+            items: [{ kind: "text", title: "Intro" }],
+            theme: { id: "default", background: "#eef2f7", appliedTheme: "Corporate Pro" },
+            dashboard_config: {
+                theme: { id: "default", background: "#eef2f7", appliedTheme: "Corporate Pro" },
+            },
+        });
+        expect(cleaned).not.toHaveProperty("dashboardid");
+        expect(cleaned).not.toHaveProperty("chatid");
+        expect(cleaned).not.toHaveProperty("token_usage");
+        expect(cleaned).not.toHaveProperty("templateId");
+    });
+
+    it("resolves aliases and prefers the top-level theme", () => {
+        const cleaned = toEditableDashboardModel({
+            title: "Travel",
+            items: [{ kind: "instant", component_id: "tile-1" }],
+            theme: {
+                background: "#ffffff",
+                componentHeader: "#1f4e79",
+                appliedTheme: "Midnight Slate",
+            },
+            dashboard_config: { theme: { appliedTheme: "Corporate Blue" } },
+        });
+
+        expect(cleaned.theme).toEqual({
+            background: "#ffffff",
+            componentHeader: "#1f4e79",
+            appliedTheme: "Twilight Blues",
+        });
+        expect(cleaned.dashboard_config).toEqual({ theme: cleaned.theme });
+        expect(cleaned.items).toEqual([{ kind: "instant", component_id: "tile-1" }]);
+    });
+
+    it("returns an empty object for invalid models", () => {
+        expect(toEditableDashboardModel(undefined)).toEqual({});
+        expect(toEditableDashboardModel([])).toEqual({});
+    });
+});
+
+describe("getDashboardModelTheme", () => {
+    it("reads the theme from dashboard_config when the top-level theme is missing", () => {
+        expect(getDashboardModelTheme({
+            dashboard_config: { theme: { id: "blue" } },
+        })).toEqual({ id: "blue" });
     });
 });

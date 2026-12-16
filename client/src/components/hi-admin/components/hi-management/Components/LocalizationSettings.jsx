@@ -3,6 +3,7 @@ import { Button, Col, Divider, Form, Row, Select, Space, Typography, message } f
 // import { Card, Radio, Switch } from "antd";
 // import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
+import { themeColor } from "../../../../../theme/themeStyle";
 // import moment from "moment-timezone";
 import { SUPPORTED_LANGUAGES } from "../../../../../i18n/direction";
 import {
@@ -254,7 +255,7 @@ const LocalizationSettings = () => {
                   alignItems: "center",
                   gap: 12,
                   padding: "10px 12px",
-                  background: "#fafafa",
+                  background: themeColor("bg", "#fafafa"),
                   border: "1px solid #f0f0f0",
                   borderRadius: 6,
                 }}
@@ -273,7 +274,7 @@ const LocalizationSettings = () => {
                   alignItems: "center",
                   gap: 12,
                   padding: "10px 12px",
-                  background: "#fafafa",
+                  background: themeColor("bg", "#fafafa"),
                   border: "1px solid #f0f0f0",
                   borderRadius: 6,
                 }}
@@ -292,7 +293,7 @@ const LocalizationSettings = () => {
                   alignItems: "center",
                   gap: 12,
                   padding: "10px 12px",
-                  background: "#fafafa",
+                  background: themeColor("bg", "#fafafa"),
                   border: "1px solid #f0f0f0",
                   borderRadius: 6,
                 }}
@@ -311,7 +312,7 @@ const LocalizationSettings = () => {
                   alignItems: "center",
                   gap: 12,
                   padding: "10px 12px",
-                  background: "#fafafa",
+                  background: themeColor("bg", "#fafafa"),
                   border: "1px solid #f0f0f0",
                   borderRadius: 6,
                 }}

@@ -1715,7 +1715,6 @@ class TestAgentDashboard:
                 "items": [{"component_id": "ab12CD34"}],
                 "layout": [{"itemId": "ab12CD34", "x": 0, "y": 0, "w": 6, "h": 4}],
                 "dashboard_config": {"theme": "default"},
-                "templateId": "analytical-grid",
             },
             "token_usage": {"total_tokens": 9},
             "asked_questions": ["What is total travel cost?"],
@@ -1754,7 +1753,6 @@ class TestAgentDashboard:
         assert body["attempt_count"] == 4
         assert body["investigation_steps"][0]["question"] == "What is total travel cost?"
         assert body["sub_questions"][0]["report_model"]["viz_model"]["chart"]["viz"] == "KPI"
-        assert body["dashboard"]["templateId"] == "analytical-grid"
 
     def test_execute_plan_without_stored_plan_returns_error(self, flask_client, session_auth):
         from helicalbi.common.ChatGraphMemory import chat_graph_memory

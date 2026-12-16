@@ -5,8 +5,14 @@ import {
 } from "../../hi-dashboard-designer/utils/config-dashboard-gridSettings";
 import { makeid } from "../../hi-dashboard-designer/utils/common-functions";
 import { initialConfig } from "../../hi-dashboard-designer/utils/constants";
-import { DASHBOARD_CREATE_TILE, matchStepReportModel } from "../../bridges/dashboard/dashboard-bridge";
-import { parseCssColor, unwrapConvertDashboardResponse } from "./convert-sql-to-hr-save";
+import {
+  DASHBOARD_CREATE_TILE,
+  applyDashboardThemeToReportModel,
+  getDashboardModelThemeRef,
+  matchStepReportModel,
+  resolveDashboardTheme,
+} from "../../bridges/dashboard/dashboard-bridge";
+import { unwrapConvertDashboardResponse } from "./convert-sql-to-hr-save";
 import { INSTANT_EDIT_MODE } from "./save-instant-dashboard";
 import { getInstantBIAgentSubject } from "./common-utils";
 import { getFieldDisplayName } from "../../../utils/utilities";
@@ -17,67 +23,154 @@ const escapeHtml = (value) =>
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
 
-const toDashboardRgba = (value) => {
-  const parsed = parseCssColor(value);
-  if (!parsed) {
-    return null;
-  }
-  return { r: parsed.r, g: parsed.g, b: parsed.b, a: 100 };
-};
-
 const nextItemId = () => `item-${makeid({})}`;
 
-const layoutEntry = ({ id, x = 0, y = 0, w = 6, h = 4 }) => {
+/** True when the dashboard model carries a backend-authored density layout. */
+export const isBackendDashboardLayout = (dashboardModel = {}) => {
+  const config = dashboardModel?.dashboard_config || dashboardModel?.dashboardConfig || {};
+  return Boolean(config && (config.layoutMode === "backend" || config.grid));
+};
+
+const applyBreakpointValues = (values = [], source = {}) =>
+  (Array.isArray(values) ? values : []).map((entry) => {
+    const next = source?.[entry?.key];
+    return next == null ? entry : { ...entry, value: Number(next) };
+  });
+
+/**
+ * Apply the backend density/grid contract to the designer grid settings.
+ * The backend already resolved every value; the client must not recalculate.
+ */
+export const applyBackendLayoutToGridSettings = (gridSettings = [], dashboardConfig = {}) => {
+  const grid = dashboardConfig?.grid || {};
+  const theme = dashboardConfig?.theme || {};
+  const density = dashboardConfig?.density || grid?.density || "";
+  const themeName = theme?.name || theme?.id || theme?.appliedTheme || "";
+  const gridKeys = [
+    "rowHeight",
+    "horizontalMargin",
+    "verticalMargin",
+    "compactType",
+    "preventCollision",
+    "allowOverlap",
+    "autoSize",
+    "isDroppable",
+    "isDraggable",
+    "isResizable",
+    "measureBeforeMount",
+  ];
+  const gridPatch = gridKeys.reduce((patch, key) => {
+    if (grid[key] !== undefined) patch[key] = grid[key];
+    return patch;
+  }, {});
+  const resolvedTheme = resolveDashboardTheme(theme);
+  const appliedTheme = resolvedTheme?.name || themeName;
+
+  let next = (Array.isArray(gridSettings) ? gridSettings : []).map((entry) => {
+    if (entry?.key === "columns") {
+      return { ...entry, values: applyBreakpointValues(entry.values, grid.columnsByBreakpoint) };
+    }
+    if (entry?.key === "breakpoints") {
+      return { ...entry, values: applyBreakpointValues(entry.values, grid.breakpoints) };
+    }
+    if (entry?.key === "grid") {
+      return { ...entry, values: { ...(entry.values || {}), ...gridPatch } };
+    }
+    if (entry?.key === "theme") {
+      return {
+        ...entry,
+        values: {
+          ...(entry.values || {}),
+          ...(appliedTheme ? { appliedTheme } : {}),
+          ...(density ? { density } : {}),
+        },
+      };
+    }
+    const themeValues = resolvedTheme?.[entry?.key];
+    if (themeValues && typeof themeValues === "object") {
+      return { ...entry, values: { ...(entry.values || {}), ...themeValues } };
+    }
+    return entry;
+  });
+
+  if (!next.some((entry) => entry?.key === "theme")) {
+    next = [
+      ...next,
+      {
+        key: "theme",
+        values: {
+          ...(appliedTheme ? { appliedTheme } : {}),
+          ...(density ? { density } : {}),
+        },
+      },
+    ];
+  }
+  return next;
+};
+
+const layoutEntry = ({ id, x = 0, y = 0, w = 6, h = 4 }, options = {}) => {
   const width = Number(w);
   const height = Number(h);
+  const verbatim = Boolean(options.verbatim);
   return {
     i: id,
-    x: Number(x) || 0,
-    y: Number(y) || 0,
-    w: width > 0 ? width : 6,
-    h: height > 0 ? height : 4,
+    x: Number.isFinite(Number(x)) ? Number(x) : 0,
+    y: Number.isFinite(Number(y)) ? Number(y) : 0,
+    // Backend layouts are copied exactly; legacy layouts keep whole grid units.
+    w: verbatim
+      ? (Number.isFinite(width) && width > 0 ? width : 6)
+      : Math.round(width > 0 ? width : 6),
+    h: verbatim
+      ? (Number.isFinite(height) && height > 0 ? height : 4)
+      : Math.round(height > 0 ? height : 4),
     moved: false,
     static: false,
   };
 };
 
+/**
+ * Apply a catalog theme (border / background / shadow / header) to a grid item
+ * config. Accepts the new theme-name contract as well as the legacy flat theme
+ * objects, thanks to resolveDashboardTheme.
+ */
 const applyTheme = (gridItemConfig, theme = {}) => {
-  const color = toDashboardRgba(theme.color);
-  const background = toDashboardRgba(theme.background);
+  const resolved = resolveDashboardTheme(theme);
+  if (!resolved) {
+    return gridItemConfig;
+  }
   return (gridItemConfig || []).map((entry) => {
-    if (entry.key === "header" && color) {
-      return {
-        ...entry,
-        values: {
-          ...entry.values,
-          backgroundColor: color,
-        },
-      };
+    const values = resolved[entry.key];
+    if (!values || typeof values !== "object") {
+      return entry;
     }
-    if (entry.key === "background" && background) {
-      return {
-        ...entry,
-        values: {
-          ...entry.values,
-          enable: true,
-          backgroundColor: background,
-        },
-      };
-    }
-    return entry;
+    return {
+      ...entry,
+      values: {
+        ...entry.values,
+        ...values,
+      },
+    };
   });
 };
 
-const createGridItem = ({ id, layout, headerTitle = "", text = "", theme, showHeader = true, compType = "" }) => {
-  const position = layoutEntry({
-    id,
-    ...layout,
-    w: layout?.w > 0 ? layout.w : 6,
-    h: layout?.h > 0 ? layout.h : 4,
-  });
+const createGridItem = (
+  { id, layout, headerTitle = "", text = "", theme, showHeader = true, compType = "", kind = "" },
+  options = {},
+) => {
+  const position = layoutEntry(
+    {
+      id,
+      ...layout,
+      w: layout?.w ?? layout?.width,
+      h: layout?.h ?? layout?.height,
+    },
+    options,
+  );
   const gridItem = {
     id,
     compType: compType || "text",
+    // Tile role from the Instant BI model (summary/filter/etc.).
+    dashboardKind: kind || "",
     isGrouped: false,
     isSaved: false,
     initialPosition: { ...position, static: false },
@@ -120,12 +213,42 @@ const layoutFromDashboardModel = (model = {}) => {
   return {
     x: Number(box.x) || 0,
     y: Number(box.y) || 0,
-    w: Number(box.w || box.width) || 6,
-    h: Number(box.h || box.height) || 4,
+    // Raw spans; layoutEntry applies density defaults or verbatim backend values.
+    w: box.w ?? box.width,
+    h: box.h ?? box.height,
   };
 };
 
-const HEADERLESS_KINDS = new Set(["kpi", "filter", "svg", "image", "separator"]);
+const HEADERLESS_KINDS = new Set([
+  "kpi",
+  "filter",
+  "instant.filter",
+  "summary",
+  "apply-reset",
+  "svg",
+  "image",
+  "separator",
+]);
+
+const showTileHeader = (kind) =>
+  !HEADERLESS_KINDS.has(String(kind || "").toLowerCase());
+
+// The summary heading is shown in the dashboard page header, not on the tile.
+const summaryHeaderTitle = (title) =>
+  `<p>${escapeHtml(String(title || "").trim() || "Summary")}</p>`;
+
+const withSummaryHeader = ({ gridSettings = [], title = "", theme } = {}) => {
+  const header = (gridSettings || []).find((entry) => entry?.key === "header");
+  if (!header) return gridSettings;
+  const resolved = resolveDashboardTheme(theme);
+  header.values = {
+    ...(header.values || {}),
+    ...(resolved?.header || {}),
+    enable: true,
+    title: summaryHeaderTitle(title),
+  };
+  return gridSettings;
+};
 
 const tileTitle = (item = {}) => {
   const model = item.dashboard_model || {};
@@ -225,14 +348,28 @@ export const assembleInstantDashboardConfig = ({ payload = {}, items: requestIte
       headerTitle: tile.title,
       text: tileBody(tile),
       theme,
-      showHeader: !HEADERLESS_KINDS.has(String(tile.kind || "").toLowerCase()),
+      showHeader: showTileHeader(tile.kind),
+      kind: tile.kind,
     });
     gridItemsData.push(built.gridItem);
     layout.push(built.layout);
   });
 
+  const gridSettings = cloneDeep(gridSettingsConstants);
+  const summaryTile = tiles.find(
+    (tile) => String(tile?.kind || "").toLowerCase() === "summary"
+  );
+  if (summaryTile) {
+    // Show the summary heading in the dashboard header instead of the tile.
+    withSummaryHeader({
+      gridSettings,
+      title: summaryTile.title || "Summary",
+      theme,
+    });
+  }
+
   return {
-    gridSettings: cloneDeep(gridSettingsConstants),
+    gridSettings,
     gridItemsData,
     layout,
     designerLayout: layout,
@@ -251,10 +388,12 @@ export const assembleInstantDashboardConfig = ({ payload = {}, items: requestIte
 
 const DASHBOARD_GRID_COLS = 12;
 
-const clampSpan = (value, fallback) => {
+const spanForLayout = (value, fallback, options = {}) => {
   const parsed = Number(value);
   if (!Number.isFinite(parsed) || parsed <= 0) return fallback;
-  return Math.max(1, Math.min(DASHBOARD_GRID_COLS, Math.round(parsed)));
+  return options?.verbatim
+    ? parsed
+    : Math.max(1, Math.min(DASHBOARD_GRID_COLS, Math.round(parsed)));
 };
 
 const getDashboardItemId = (item) => {
@@ -430,7 +569,10 @@ const findSharedFilterForReportModel = (reportModel = {}, sharedFilters = []) =>
   return null;
 };
 
-export const createDashboardCreateItem = ({ dashboardItem = {}, reportModel = {}, theme, questionsHistory = [], subject } = {}) => {
+export const createDashboardCreateItem = (
+  { dashboardItem = {}, reportModel = {}, theme, questionsHistory = [], subject } = {},
+  options = {},
+) => {
   const id = getDashboardItemId(dashboardItem);
   const {
     report_model,
@@ -447,20 +589,27 @@ export const createDashboardCreateItem = ({ dashboardItem = {}, reportModel = {}
   const resolvedReportModel = Object.keys(reportModel || {}).length
     ? reportModel
     : storedReportModel;
+  // Give the tile its dashboard palette up front; report properties are
+  // written by the hreport bridge, not by this module.
+  const themedReportModel = applyDashboardThemeToReportModel(resolvedReportModel, theme);
   const instantItem = subject ? { ...restQHistory, subject } : restQHistory;
   const model = dashboardItem || {};
   const box = model.layout || {};
-  const position = layoutEntry({
-    id,
-    x: Number(box.x) || 0,
-    y: Number(box.y) || 0,
-    w: clampSpan(box.w ?? box.width, 6),
-    h: clampSpan(box.h ?? box.height, 4),
-  });
+  const position = layoutEntry(
+    {
+      id,
+      x: Number(box.x) || 0,
+      y: Number(box.y) || 0,
+      w: spanForLayout(box.w ?? box.width, 6, options),
+      h: spanForLayout(box.h ?? box.height, 4, options),
+    },
+    options,
+  );
   const title = tileTitle({ ...dashboardItem, report_model: reportModel });
   const gridItem = {
     id,
     compType: DASHBOARD_CREATE_TILE,
+    dashboardKind: model.kind || "instant",
     isGrouped: false,
     isSaved: false,
     initialPosition: { ...position, static: false },
@@ -484,7 +633,7 @@ export const createDashboardCreateItem = ({ dashboardItem = {}, reportModel = {}
         inline: true,
         dashboardItemId: id,
         title,
-        report_model: resolvedReportModel,
+        report_model: themedReportModel,
         instant_item: instantItem,
       },
       hreportId,
@@ -501,7 +650,7 @@ export const createDashboardCreateItem = ({ dashboardItem = {}, reportModel = {}
   return { gridItem, layout: position };
 };
 
-export const createDashboardTextItem = ({ dashboardItem = {}, theme } = {}) => {
+export const createDashboardTextItem = ({ dashboardItem = {}, theme } = {}, options = {}) => {
   const id = nextItemId();
   const model = dashboardItem || {};
   let { gridItem, layout } = createGridItem({
@@ -510,9 +659,10 @@ export const createDashboardTextItem = ({ dashboardItem = {}, theme } = {}) => {
     headerTitle: tileTitle(dashboardItem),
     text: "<p></p>",
     theme,
-    showHeader: true,
+    showHeader: showTileHeader(model.kind || "text"),
     compType: "html-component",
-  });
+    kind: model.kind || "text",
+  }, options);
 
   gridItem = {
     ...gridItem,
@@ -533,7 +683,7 @@ export const createDashboardTextItem = ({ dashboardItem = {}, theme } = {}) => {
   return { gridItem, layout };
 };
 
-export const createDashboardOtherItem = ({ dashboardItem = {}, theme } = {}) => {
+export const createDashboardOtherItem = ({ dashboardItem = {}, theme } = {}, options = {}) => {
   const id = `item-${dashboardItem?.component_id || dashboardItem?.itemId || nextItemId()}`;
   const model = dashboardItem || {};
   return createGridItem({
@@ -542,12 +692,25 @@ export const createDashboardOtherItem = ({ dashboardItem = {}, theme } = {}) => 
     headerTitle: tileTitle(dashboardItem),
     text: "<p></p>",
     theme,
-    showHeader: true,
-  });
+    showHeader: showTileHeader(model.kind || "text"),
+    kind: model.kind || "text",
+  }, options);
 };
 
 
-export const createDashboardFilterItem = ({ dashboardItem = {}, theme, instantItems = [], questionsHistory = [], index, reports = [], subject, sharedFilter = null } = {}) => {
+export const createDashboardFilterItem = (
+  {
+    dashboardItem = {},
+    theme,
+    instantItems = [],
+    questionsHistory = [],
+    index,
+    reports = [],
+    subject,
+    sharedFilter = null,
+  } = {},
+  options = {},
+) => {
   const id = `item-${dashboardItem?.component_id || dashboardItem?.itemId || nextItemId()}`;
   const model = dashboardItem || {};
   const { sourceItemId } = model || {};
@@ -570,16 +733,20 @@ export const createDashboardFilterItem = ({ dashboardItem = {}, theme, instantIt
       const hreportId = restQHistory.hreportId || restQHistory?.chat_response?.hreportId || fullChatResponse?.hreportId || "";
 
       const box = model.layout || {};
-      const position = layoutEntry({
-        id,
-        x: Number(box.x) || 0,
-        y: Number(box.y) || 0,
-        w: clampSpan(box.w ?? box.width, 6),
-        h: clampSpan(box.h ?? box.height, 4),
-      });
+      const position = layoutEntry(
+        {
+          id,
+          x: Number(box.x) || 0,
+          y: Number(box.y) || 0,
+          w: spanForLayout(box.w ?? box.width, 6, options),
+          h: spanForLayout(box.h ?? box.height, 4, options),
+        },
+        options,
+      );
       const gridItem = {
         id,
         compType: "filter-component",
+        dashboardKind: model.kind || "instant.filter",
         isGrouped: false,
         isSaved: false,
         initialPosition: { ...position, static: false },
@@ -664,11 +831,13 @@ export const createDashboardFilterItem = ({ dashboardItem = {}, theme, instantIt
     headerTitle: tileTitle(dashboardItem),
     text: "<p></p>",
     theme,
-    showHeader: true,
-  });
+    showHeader: false,
+    compType: "filter-component",
+    kind: model.kind || "instant.filter",
+  }, options);
 };
 
-export const createDashboardApplyResetItem = ({ dashboardItem = {}, theme } = {}) => {
+export const createDashboardApplyResetItem = ({ dashboardItem = {}, theme } = {}, options = {}) => {
   const id = nextItemId();
   const model = dashboardItem || {};
   return createGridItem({
@@ -678,12 +847,36 @@ export const createDashboardApplyResetItem = ({ dashboardItem = {}, theme } = {}
     text: "<p></p>",
     theme,
     showHeader: false,
-    compType: "apply-reset"
-  });
+    compType: "apply-reset",
+    kind: model.kind || "apply-reset",
+  }, options);
 };
 
 export const assembleInstantDashboardCreateConfig = ({ dashboardModel = {}, steps = [], theme, questionsHistory = [], isStatic = true, reports = [], activeReport = {} } = {}) => {
   const base = assembleInstantDashboardConfig({ payload: {}, items: [] });
+  const dashboardConfig = dashboardModel?.dashboard_config || dashboardModel?.dashboardConfig || {};
+  const backendLayout = isBackendDashboardLayout(dashboardModel);
+  const layoutOptions = {
+    verbatim: backendLayout,
+    columns: Number(dashboardConfig?.grid?.columns) || undefined,
+  };
+  if (backendLayout) {
+    // The backend already resolved the density, grid, and tile rectangles.
+    base.gridSettings = applyBackendLayoutToGridSettings(base.gridSettings, dashboardConfig);
+    const parameters = dashboardConfig?.parameters;
+    if (parameters && typeof parameters === "object") {
+      base.designerSettings = (base.designerSettings || []).map((entry) =>
+        entry?.key === "parameters"
+          ? { ...entry, values: { ...(entry.values || {}), ...parameters } }
+          : entry
+      );
+    }
+  }
+  // Use the model's appliedTheme when the caller did not pass one. The theme
+  // reference is resolved by the dashboard bridge/catalog.
+  const themeRef = theme && typeof theme === "object" && Object.keys(theme).length
+    ? theme
+    : getDashboardModelThemeRef(dashboardModel);
   const subject = getInstantBIAgentSubject(activeReport);
   const gridItemsData = [...base.gridItemsData];
   const layout = [...base.layout];
@@ -715,7 +908,10 @@ export const assembleInstantDashboardCreateConfig = ({ dashboardModel = {}, step
       const { reportModel } = matchStepReportModel({ item: dashboardItem, steps, cursor });
       cursor += 1;
       if (reportModel && Object.keys(reportModel).length) {
-        const built = createDashboardCreateItem({ dashboardItem, reportModel, theme, questionsHistory, reports, subject });
+        const built = createDashboardCreateItem(
+          { dashboardItem, reportModel, theme: themeRef, questionsHistory, reports, subject },
+          layoutOptions,
+        );
         const sharedFilter = findSharedFilterForReportModel(reportModel, sharedFilters);
         if (sharedFilter && built.gridItem) {
           built.gridItem.reportInfo = {
@@ -728,18 +924,21 @@ export const assembleInstantDashboardCreateConfig = ({ dashboardModel = {}, step
         }
         pushBuilt(built);
       } else {
-        pushBuilt(createDashboardTextItem({ dashboardItem, theme }));
+        pushBuilt(createDashboardTextItem({ dashboardItem, theme: themeRef }, layoutOptions));
       }
       return;
     }
     if (kind === "text") {
-      pushBuilt(createDashboardTextItem({ dashboardItem, theme }));
+      pushBuilt(createDashboardTextItem({ dashboardItem, theme: themeRef }, layoutOptions));
       return
     }
     if (kind === "instant.filter") {
       if (!keptFilterItems.has(dashboardItem)) return;
       const sharedFilter = sharedFilters.find((shared) => shared.model === dashboardItem);
-      const filterGridItem = createDashboardFilterItem({ dashboardItem, theme, instantItems, questionsHistory, index, reports, subject, sharedFilter });
+      const filterGridItem = createDashboardFilterItem(
+        { dashboardItem, theme: themeRef, instantItems, questionsHistory, index, reports, subject, sharedFilter },
+        layoutOptions,
+      );
       pushBuilt(filterGridItem);
       pushBuilt({
         gridItem: {
@@ -753,10 +952,10 @@ export const assembleInstantDashboardCreateConfig = ({ dashboardModel = {}, step
       return
     }
     if (kind === "apply-reset") {
-      pushBuilt(createDashboardApplyResetItem({ dashboardItem, theme }));
+      pushBuilt(createDashboardApplyResetItem({ dashboardItem, theme: themeRef }, layoutOptions));
       return
     }
-    pushBuilt(createDashboardOtherItem({ dashboardItem, theme }));
+    pushBuilt(createDashboardOtherItem({ dashboardItem, theme: themeRef }, layoutOptions));
   });
   if (gridItemsData.some((item) => ["filter-component", "filter"].includes(item.compType))) {
     base.designerSettings = base.designerSettings.map((item) => {
@@ -769,11 +968,26 @@ export const assembleInstantDashboardCreateConfig = ({ dashboardModel = {}, step
       return item
     })
   }
+  const summaryItem = items.find(
+    (item) => String(item?.kind || "").toLowerCase() === "summary"
+  );
+  if (summaryItem) {
+    // Move the summary heading to the dashboard page header.
+    const model = summaryItem.dashboard_model || {};
+    withSummaryHeader({
+      gridSettings: base.gridSettings,
+      title: model.title || summaryItem.title || "Summary",
+      theme: themeRef,
+    });
+  }
+  // Backend layout coordinates are authoritative: packing/shifting of
+  // filter rows and widget bands is done server-side, not on the client.
   return {
     ...base,
     gridItemsData,
     layout,
     designerLayout: layout,
+    ...(backendLayout ? { layoutMode: "backend" } : {}),
   };
 };
 

@@ -46,6 +46,8 @@ class ReportTools:
         work["viz_query"] = work["query"]
         if state.get("viz_hint") and not work.get("viz_hint"):
             work["viz_hint"] = state.get("viz_hint")
+        if state.get("planned_viz_hint") and not work.get("planned_viz_hint"):
+            work["planned_viz_hint"] = state.get("planned_viz_hint")
         result = build_viz_for_state(
             work,
             session,

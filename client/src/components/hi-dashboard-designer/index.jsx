@@ -34,6 +34,11 @@ import { openInDashboardCallback } from "./utils/dashboard-requests";
 import { getGridItem } from "./utils/recursive-functions";
 import { getDropDownApis } from "./components/dropdown-component";
 import { updateDashboardVariables } from "../../redux/actions";
+import {
+  applyDashboardThemeToReports,
+  clearDashboardThemeFromReports,
+  shouldClearDashboardThemeColors,
+} from "../bridges/hreport/hreport-bridge";
 import { freeFloatFilterDefaultSettings, freeFloatFilterKeyName } from "./utils/constants";
 
 const ResponsiveGridLayout = WidthProvider(Responsive);
@@ -118,7 +123,73 @@ const HIDashboardDesigner = (designerProps) => {
   const gridValues =
     gridSettingsData?.find((item) => item.key === "grid")?.values || {};
   const layout = useSelector((state) => state.designer.present.layout);
+  // React Grid Layout stores its responsive layout in internal state and
+  // rebuilds it against the previous column count when columns + layouts change
+  // in the same commit, leaving some tiles on the old geometry. Keying the grid
+  // by its contract makes RGL initialise once with the final grid.
+  const gridContractKey = [
+    colsValues?.lg,
+    gridValues.rowHeight,
+    gridValues.horizontalMargin,
+    gridValues.verticalMargin,
+  ].join("-");
+  // Each breakpoint gets its own array so a stale breakpoint entry cannot
+  // survive a grid change.
+  const gridLayouts = useMemo(() => {
+    const base = Array.isArray(layout) ? layout : [];
+    return {
+      lg: base,
+      md: [...base],
+      sm: [...base],
+      xs: [...base],
+      xxs: [...base],
+    };
+  }, [layout]);
   const dispatch = useDispatch();
+  const hreportReportCount = useSelector(
+    (state) => state.hreport?.present?.reports?.length || 0
+  );
+  const hreportDataVersion = useSelector((state) =>
+    (state.hreport?.present?.reports || [])
+      .map((report) => report?.reportData?.dataId || "")
+      .join("|")
+  );
+  const appliedDashboardTheme = gridSettingsData.find(
+    (item) => item.key === "theme"
+  )?.values?.appliedTheme;
+  // Remember the last theme so "None" only clears colors on an actual
+  // theme -> None switch. Reports keep their own palette while the dashboard
+  // stays unthemed, including when a report is added later.
+  const previousDashboardTheme = useRef(appliedDashboardTheme);
+
+  // Push the selected palette into the already-built hreport reports so charts
+  // recolor immediately instead of waiting for the tile report to be rebuilt.
+  // Both calls go through the hreport bridge; the dashboard never imports the
+  // hreport theme action directly.
+  useEffect(() => {
+    const previousTheme = previousDashboardTheme.current;
+    previousDashboardTheme.current = appliedDashboardTheme;
+    if (appliedDashboardTheme) {
+      applyDashboardThemeToReports({
+        dispatch,
+        themeRef: appliedDashboardTheme,
+      });
+      return;
+    }
+    if (
+      shouldClearDashboardThemeColors({
+        previousTheme,
+        nextTheme: appliedDashboardTheme,
+      })
+    ) {
+      clearDashboardThemeFromReports({ dispatch });
+    }
+  }, [
+    appliedDashboardTheme,
+    hreportReportCount,
+    hreportDataVersion,
+    dispatch,
+  ]);
   const maximizingStatus = useSelector(
     (state) => state.designer.present.maximizingStatus
   );
@@ -184,6 +255,10 @@ const HIDashboardDesigner = (designerProps) => {
           // tooltip: "Set javascript",
         },
       ],
+    },
+    {
+      label: <Tooltip title={t("dashboard:THEME_TOOLTIP")}>{t("dashboard:THEME")}</Tooltip>,
+      key: "theme",
     },
     {
       label: <Tooltip title={t("dashboard:SET_BACKGROUND")}>{t("dashboard:BACKGROUND")}</Tooltip>,
@@ -536,6 +611,14 @@ const HIDashboardDesigner = (designerProps) => {
         );
         let filterCompStyles = { overflow: 'visible' };
         let gridItemStyles = { ...borderStyles, ...shadowStyles };
+        // Instant filter/apply-reset tiles: no border/shadow on the tile
+        // (background still comes from the tile config inside HIGridItem).
+        const isInstantFilterOrApplyTile = (ele.compType === "apply-reset" && ele.dashboardKind === "apply-reset")
+          || (["filter-component", "filter"].includes(ele.compType)
+            && (ele.reportInfo?.filterType === "instant" || ele.reportInfo?.mode === "instant.dashboard.filter" || ele.reportInfo?.kind === "instant.filter" || ele.dashboardKind === "instant.filter"));
+        if (isInstantFilterOrApplyTile) {
+          gridItemStyles = { ...filterCompStyles };
+        }
         if (['filter-component'].includes(ele.compType)) {
           gridItemStyles = { ...gridItemStyles, ...filterCompStyles };
         }
@@ -593,7 +676,8 @@ const HIDashboardDesigner = (designerProps) => {
       highlight,
       dashboardVariables,
       applyDashboardFilters,
-      fromInstant
+      fromInstant,
+      layout
     ]
   );
 
@@ -646,6 +730,7 @@ const HIDashboardDesigner = (designerProps) => {
           {/* <div className={`dashboard-designer-content ${(pathname || '').includes(routesUrl.reportViewUrl) ? 'report-view-height' : 'dashboard-designer-height'}`}>  bug 5885 */}
           <section data-testid="hi-dd-content" style={backgroundStyles} className="hi-parameter-container">
             <ResponsiveGridLayout
+              key={gridContractKey}
               onLayoutChange={(layout) => {
                 dispatch(updateDesignerLayout(layout))
               }}
@@ -664,13 +749,17 @@ const HIDashboardDesigner = (designerProps) => {
                   dispatch(updateGridLayout(layout));
                 }
               }}
-              layouts={{
-                lg: maximizingStatus ? maxLayout : layout,
-                md: maximizingStatus ? maxLayout : layout,
-                sm: maximizingStatus ? maxLayout : layout,
-                xs: maximizingStatus ? maxLayout : layout,
-                xxs: maximizingStatus ? maxLayout : layout,
-              }}
+              layouts={
+                maximizingStatus
+                  ? {
+                    lg: maxLayout,
+                    md: maxLayout,
+                    sm: maxLayout,
+                    xs: maxLayout,
+                    xxs: maxLayout,
+                  }
+                  : gridLayouts
+              }
               onBreakpointChange={(breakpoint) => {
                 setCurrentBreakpoint(breakpoint);
               }}

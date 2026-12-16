@@ -130,7 +130,7 @@ def build_llm_activity_details(
         "selection": selection,
     }
     if isinstance(strategy, Mapping):
-        for key in ("name", "label", "template_id", "description"):
+        for key in ("name", "label", "description"):
             if strategy.get(key):
                 strategy_payload[key] = strategy.get(key)
 

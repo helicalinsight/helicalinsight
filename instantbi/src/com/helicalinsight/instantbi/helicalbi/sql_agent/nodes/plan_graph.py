@@ -18,7 +18,9 @@ from langgraph.graph import END, START, StateGraph
 from helicalbi.sql_agent.activity_details import append_trace, trace_entry
 from helicalbi.sql_agent.constants import (
     DEFAULT_OVERVIEW_CHARS,
+    MIN_KPI_QUESTIONS,
     MIN_OVERVIEW_CHARS,
+    MIN_SUPPORTING_QUESTIONS,
     PLAN_GRAPH_MAX_REPAIR,
     RELATION_PACK_MAX_CHARS,
     RELATION_PACK_MIN_CHARS,
@@ -27,6 +29,7 @@ from helicalbi.sql_agent.modes import truncate_text
 from helicalbi.sql_agent.models import InvestigationPlan
 from helicalbi.sql_agent.nodes.investigation_planner import (
     build_investigation_plan,
+    clean_question_text,
     fallback_investigation_plan,
 )
 from helicalbi.sql_agent.planning.scoring import score_topic
@@ -831,7 +834,7 @@ def _grounded_fallback_plan(state: PlanContextState) -> Dict[str, Any]:
             title = str(spec.get("title") or f"Chart {index + 1}")
         charts.append(
             {
-                "level": str(spec.get("level") or "middle"),
+                "level": str(spec.get("level") or "L1"),
                 "title": title,
                 "question": q,
                 "viz_hint": str(spec.get("viz_hint") or ("kpi" if index == 0 else "bar")),
@@ -846,7 +849,7 @@ def _grounded_fallback_plan(state: PlanContextState) -> Dict[str, Any]:
     if not charts and measure_like:
         charts = [
             {
-                "level": "top",
+                "level": "L0",
                 "title": measure_like[0],
                 "question": f"What is total {measure_like[0]}?",
                 "viz_hint": "kpi",
@@ -860,6 +863,178 @@ def _grounded_fallback_plan(state: PlanContextState) -> Dict[str, Any]:
         ]
     data["charts"] = charts
     return InvestigationPlan.model_validate(data).model_dump()
+
+
+def _ensure_kpi_mix(charts: List[dict], state: Mapping[str, Any]) -> List[dict]:
+    """Guarantee the configured KPI + supporting mix on validated charts.
+
+    Runs after grounding, so synthesized questions use only allowed names
+    (grounded by construction) and stay connected to the dashboard
+    filters. Existing charts are promoted to KPI first.
+    """
+
+    def _is_kpi(chart: Mapping[str, Any]) -> bool:
+        return str(chart.get("viz_hint") or "").strip().lower() == "kpi"
+
+    def _is_aggregate(chart: Mapping[str, Any]) -> bool:
+        """Single-value question (no dimension breakdown) -> KPI card."""
+        hints = {str(value).strip().lower() for value in (chart.get("measure_hints") or [])}
+        dims = [
+            str(component).strip()
+            for component in (chart.get("components") or [])
+            if str(component).strip() and str(component).strip().lower() not in hints
+        ]
+        return not dims and not re.search(r"\bby\s+\w", str(chart.get("question") or "").lower())
+
+    result = [dict(chart) for chart in charts]
+    for chart in result:
+        if chart.get("question"):
+            chart["question"] = clean_question_text(str(chart.get("question") or ""))
+    kpi_count = sum(1 for chart in result if _is_kpi(chart))
+    non_kpi_count = len(result) - kpi_count
+    if kpi_count >= MIN_KPI_QUESTIONS and non_kpi_count >= MIN_SUPPORTING_QUESTIONS:
+        return result
+
+    candidates = [chart for chart in result if not _is_kpi(chart)]
+
+    def _promotion_rank(chart: Mapping[str, Any]) -> int:
+        aggregate = _is_aggregate(chart)
+        has_hints = bool(chart.get("measure_hints"))
+        if aggregate and has_hints:
+            return 0
+        if aggregate:
+            return 1
+        return 2 if has_hints else 3
+
+    # Aggregate questions first: they render as KPI cards when promoted.
+    candidates.sort(key=_promotion_rank)
+    for chart in candidates:
+        if kpi_count >= MIN_KPI_QUESTIONS:
+            break
+        chart["viz_hint"] = "kpi"
+        kpi_count += 1
+        non_kpi_count -= 1
+
+    allowed = [str(name).strip() for name in (state.get("allowed_names") or []) if str(name).strip()]
+    measure_like = [
+        name
+        for name in allowed
+        if any(token in name.lower() for token in ("cost", "rate", "average", "avg", "spend", "count", "total"))
+    ] or allowed
+    dim_like = [name for name in allowed if name not in measure_like]
+    topics = list(state.get("selected_topics") or [])
+
+    def _represented(only_non_kpi: bool) -> set[tuple[str, str]]:
+        return {
+            (str(measure).strip().lower(), str(dimension).strip().lower())
+            for chart in result
+            if _is_kpi(chart) != only_non_kpi
+            for measure in (chart.get("measure_hints") or [])
+            for dimension in (list(chart.get("components") or []) + [""])
+            if str(measure).strip()
+        }
+
+    def _synthesize(measure: str, dimension: str, viz_hint: str) -> dict:
+        operation = "segment" if dimension else "trend"
+        return {
+            "level": "L0" if viz_hint == "kpi" else ("L1" if dimension else "L2"),
+            "title": f"{measure} by {dimension}" if dimension else f"{measure} KPI",
+            "question": (
+                f"What is the total {measure} by {dimension}?"
+                if viz_hint == "kpi" and dimension
+                else f"What is total {measure}?"
+                if viz_hint == "kpi"
+                else f"What is {measure} by {dimension}?"
+                if dimension
+                else f"How has {measure} changed over time?"
+            ),
+            "viz_hint": viz_hint,
+            "purpose": "KPI/supporting question connected to the dashboard filters.",
+            "context_anchor": "",
+            "include_in_dashboard": True,
+            "topic": topics[0] if topics else "",
+            "components": [measure, dimension] if dimension else [measure],
+            "measure_hints": [measure],
+            "operation": operation,
+            "analytical_strategy": operation,
+        }
+
+    if kpi_count < MIN_KPI_QUESTIONS:
+        # Synthesize aggregate KPI questions (single-value totals with
+        # period variants) so execution renders KPI cards, not grouped
+        # bar charts. Dedupe against aggregate KPI questions already there.
+        variant_phrases = ("this year", "last year", "vs prior period", "vs target")
+        represented_variants: set[tuple[str, str]] = set()
+        for chart in result:
+            if not _is_kpi(chart):
+                continue
+            question_lower = str(chart.get("question") or "").lower()
+            variant = next((v for v in variant_phrases if v in question_lower), "")
+            if not variant and re.search(r"\bby\s+\w", question_lower):
+                continue
+            for measure in chart.get("measure_hints") or []:
+                represented_variants.add((str(measure).strip().lower(), variant))
+        for measure in measure_like:
+            for variant in ("", *variant_phrases):
+                if kpi_count >= MIN_KPI_QUESTIONS:
+                    break
+                if (measure.lower(), variant) in represented_variants:
+                    continue
+                chart = _synthesize(measure, "", "kpi")
+                if variant:
+                    chart["question"] = f"What is the total {measure} {variant}?"
+                    chart["title"] = f"{measure} {variant}"
+                    chart["context_anchor"] = variant if variant.startswith("vs") else ""
+                result.append(chart)
+                represented_variants.add((measure.lower(), variant))
+                kpi_count += 1
+            if kpi_count >= MIN_KPI_QUESTIONS:
+                break
+
+    if non_kpi_count < MIN_SUPPORTING_QUESTIONS:
+        represented_support = _represented(only_non_kpi=True)
+        for measure in measure_like:
+            for dimension in ([*dim_like, ""] if dim_like else [""]):
+                if non_kpi_count >= MIN_SUPPORTING_QUESTIONS:
+                    break
+                if (measure.lower(), dimension.lower()) in represented_support:
+                    continue
+                result.append(
+                    _synthesize(measure, dimension, "bar" if dimension else "line")
+                )
+                non_kpi_count += 1
+            if non_kpi_count >= MIN_SUPPORTING_QUESTIONS:
+                break
+        if non_kpi_count < MIN_SUPPORTING_QUESTIONS:
+            # Combinations exhausted: period-variant supporting questions
+            # (trend/comparison over the same measures) fill the minimum.
+            existing_questions = {
+                str(chart.get("question") or "").strip().lower() for chart in result
+            }
+            for measure in measure_like:
+                for variant_question, viz_hint in (
+                    (f"What is {measure} this year vs last year?", "line"),
+                    (f"How has {measure} changed vs the prior period?", "line"),
+                    (f"What is {measure} by period?", "bar"),
+                ):
+                    if non_kpi_count >= MIN_SUPPORTING_QUESTIONS:
+                        break
+                    if variant_question.lower() in existing_questions:
+                        continue
+                    chart = _synthesize(measure, "", viz_hint)
+                    chart["question"] = variant_question
+                    chart["title"] = f"{measure} period comparison"
+                    result.append(chart)
+                    existing_questions.add(variant_question.lower())
+                    non_kpi_count += 1
+                if non_kpi_count >= MIN_SUPPORTING_QUESTIONS:
+                    break
+
+    if kpi_count >= MIN_KPI_QUESTIONS:
+        result = [chart for chart in result if _is_kpi(chart)] + [
+            chart for chart in result if not _is_kpi(chart)
+        ]
+    return result
 
 
 def _chart_text(chart: Mapping[str, Any]) -> str:
@@ -1139,6 +1314,7 @@ def validate_questions_node(state: PlanContextState) -> Dict[str, Any]:
     if not grounded:
         logger.info("Plan graph validation failed after repair; using grounded fallback")
         fallback = _grounded_fallback_plan(state)
+        fallback["charts"] = _ensure_kpi_mix(fallback.get("charts") or [], state)
         return {
             "plan": fallback,
             "validation_ok": True,
@@ -1196,7 +1372,7 @@ def validate_questions_node(state: PlanContextState) -> Dict[str, Any]:
         plan["domain"] = state["selected_domains"][0]
     if not plan.get("topics") and state.get("selected_topics"):
         plan["topics"] = list(state.get("selected_topics") or [])
-    plan["charts"] = grounded
+    plan["charts"] = _ensure_kpi_mix(grounded, state)
     return {
         "plan": plan,
         "validation_ok": True,

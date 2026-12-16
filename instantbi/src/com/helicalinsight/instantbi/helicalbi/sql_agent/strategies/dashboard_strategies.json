@@ -31,45 +31,53 @@
     "inverted_pyramid": {
       "id": "inverted_pyramid",
       "title": "Executive KPI",
-      "template_id": "executive-kpi-first",
-      "layout": "Top: headline KPI. Middle: trend. Bottom: short table.",
+      "layout": "No summary banner. Filter row first (flush, gap 0). L0 Critical Exceptions & Core Value (Immediate Attention): highest-stakes KPI totals and losses first. L1 Primary Levers & Root Causes (Where to Intervene): breakdowns by the main drivers. L2 Historical Context & Baseline Trends (Background): trend/baseline views last.",
       "charts": [
-        {"level": "top", "title": "Headline", "viz_hint": "kpi", "purpose": "Headline value.", "context_anchor": "vs target or prior period"},
-        {"level": "middle", "title": "Trend", "viz_hint": "line", "purpose": "Trend under the headline."},
-        {"level": "bottom", "title": "Focus list", "viz_hint": "table", "purpose": "Where to look next."}
+        {"level": "L0", "title": "Headline", "viz_hint": "kpi", "purpose": "L0: headline aggregate core value.", "context_anchor": "vs target"},
+        {"level": "L0", "title": "Critical exception KPI", "viz_hint": "kpi", "purpose": "L0: aggregate exception/loss value needing immediate attention.", "context_anchor": "vs threshold"},
+        {"level": "L0", "title": "KPI vs prior period", "viz_hint": "kpi", "purpose": "L0: aggregate value compared with the prior period.", "context_anchor": "vs prior period"},
+        {"level": "L0", "title": "KPI total", "viz_hint": "kpi", "purpose": "L0: overall aggregate total for the selected filters."},
+        {"level": "L1", "title": "Primary levers", "viz_hint": "bar", "purpose": "L1: breakdown by the main driver dimension to show where to intervene."},
+        {"level": "L2", "title": "Baseline trend", "viz_hint": "line", "purpose": "L2: historical trend/baseline movement of the headline metric by period."}
       ]
     },
     "progressive_disclosure": {
       "id": "progressive_disclosure",
       "title": "Drill-down",
-      "template_id": "drilldown-hierarchical",
-      "layout": "Overview, then one driver breakdown, then a detail table.",
+      "layout": "No summary banner. Filter row first (flush, gap 0). L0 Always-Visible Summary Cards (Default View): aggregate KPI totals shown by default. L1 First-Click Drill-Downs (Revealed on Card Click / Tab Switch): driver breakdowns. L2 Deep-Dive Granular Views (Revealed via View Trends Toggle or Filter): detail rows.",
       "charts": [
-        {"level": "primary", "title": "Overview", "viz_hint": "bar", "purpose": "High-level breakdown."},
-        {"level": "supporting", "title": "Driver", "viz_hint": "bar", "purpose": "One driver slice."},
-        {"level": "detail", "title": "Detail", "viz_hint": "table", "purpose": "Detail rows."}
+        {"level": "L0", "title": "Overview KPI", "viz_hint": "kpi", "purpose": "L0: always-visible aggregate overview value."},
+        {"level": "L0", "title": "KPI vs prior period", "viz_hint": "kpi", "purpose": "L0: aggregate value compared with the prior period.", "context_anchor": "vs prior period"},
+        {"level": "L0", "title": "KPI this period", "viz_hint": "kpi", "purpose": "L0: aggregate value for the current period."},
+        {"level": "L0", "title": "Driver KPI", "viz_hint": "kpi", "purpose": "L0: aggregate total for the main driver segment."},
+        {"level": "L1", "title": "Driver drill-down", "viz_hint": "bar", "purpose": "L1: first-click drill-down broken down by one semantic dimension."},
+        {"level": "L2", "title": "Detail", "viz_hint": "table", "purpose": "L2: deep-dive granular detail rows."}
       ]
     },
     "mece_metric_structuring": {
       "id": "mece_metric_structuring",
       "title": "Analytical grid",
-      "template_id": "analytical-grid",
-      "layout": "Outcome KPI, then one dimension breakdown, then the period trend.",
+      "layout": "No summary banner. Filter row first (flush, gap 0). L0 Executive Summary (The What): high-level aggregate metrics defining overall health. L1 Diagnostic Breakdowns (The Where & Why): mutually exclusive dimensions segmenting the L0 totals to identify concentration risks and root causes. L2 Temporal & Comparative Trends (The When & Growth): time-series and year-over-year views tracking momentum, seasonality, and trajectory across the L0 and L1 metrics.",
       "charts": [
-        {"level": "top", "title": "Outcome", "viz_hint": "kpi", "purpose": "Outcome metric.", "context_anchor": "vs compared period"},
-        {"level": "middle", "title": "Breakdown", "viz_hint": "bar", "purpose": "Breakdown by one semantic dimension."},
-        {"level": "bottom", "title": "Period", "viz_hint": "line", "purpose": "Period movement of the same metric."}
+        {"level": "L0", "title": "Outcome", "viz_hint": "kpi", "purpose": "L0: outcome aggregate metric for overall health.", "context_anchor": "vs compared period"},
+        {"level": "L0", "title": "KPI this period", "viz_hint": "kpi", "purpose": "L0: aggregate value for the current period."},
+        {"level": "L0", "title": "KPI vs prior period", "viz_hint": "kpi", "purpose": "L0: aggregate value compared with the prior period.", "context_anchor": "vs prior period"},
+        {"level": "L0", "title": "KPI vs target", "viz_hint": "kpi", "purpose": "L0: aggregate value compared with the target.", "context_anchor": "vs target"},
+        {"level": "L1", "title": "Diagnostic breakdown", "viz_hint": "bar", "purpose": "L1: breakdown by one mutually exclusive dimension segmenting the L0 totals."},
+        {"level": "L2", "title": "Period trend", "viz_hint": "line", "purpose": "L2: year-over-year period movement of the L0/L1 metrics."}
       ]
     },
     "semantic_color_coding": {
       "id": "semantic_color_coding",
       "title": "Operational exceptions",
-      "template_id": "operational-realtime",
-      "layout": "Exception KPI, then the failing breakdown, then a status table.",
+      "layout": "No summary banner. Filter row first (flush, gap 0). L0 Exception Status (Immediate Attention): aggregate exception KPIs against thresholds. L1 Where Exceptions Occur: breakdowns by dimension/status showing where exceptions concentrate. L2 Exception Trend vs Baseline (Background): time-series of the exception metric against its threshold baseline.",
       "charts": [
-        {"level": "top", "title": "Exceptions", "viz_hint": "kpi", "purpose": "What needs attention now.", "context_anchor": "vs threshold"},
-        {"level": "middle", "title": "Breakdown", "viz_hint": "bar", "purpose": "Where the exception is."},
-        {"level": "bottom", "title": "Status", "viz_hint": "table", "purpose": "Items to act on."}
+        {"level": "L0", "title": "Exceptions", "viz_hint": "kpi", "purpose": "L0: aggregate exception value needing attention now.", "context_anchor": "vs threshold"},
+        {"level": "L0", "title": "KPI this period", "viz_hint": "kpi", "purpose": "L0: aggregate value for the current period."},
+        {"level": "L0", "title": "KPI vs prior period", "viz_hint": "kpi", "purpose": "L0: aggregate value compared with the prior period.", "context_anchor": "vs prior period"},
+        {"level": "L0", "title": "KPI total", "viz_hint": "kpi", "purpose": "L0: overall aggregate total for the selected filters."},
+        {"level": "L1", "title": "Where exceptions occur", "viz_hint": "bar", "purpose": "L1: breakdown showing where exceptions occur, by one semantic dimension."},
+        {"level": "L2", "title": "Exception trend", "viz_hint": "line", "purpose": "L2: trend of the exception metric over time against its threshold baseline.", "context_anchor": "vs threshold"}
       ]
     }
   },

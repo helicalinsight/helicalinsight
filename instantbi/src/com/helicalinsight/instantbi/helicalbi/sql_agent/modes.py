@@ -94,7 +94,7 @@ AGENT_MODES: Dict[str, AgentModeProfile] = {
     ),
     MODE_BALANCED: AgentModeProfile(
         name=MODE_BALANCED,
-        max_charts=5,
+        max_charts=10,
         max_tool_loops=24,
         schema_top_k=5,
         overview_chars=3500,
@@ -107,14 +107,15 @@ AGENT_MODES: Dict[str, AgentModeProfile] = {
         skip_viz_polish=False,
         tool_names=BALANCED_TOOLS,
         mode_rules=(
-            "MODE=balanced. Build a clear multi-step picture with about 3 complementary "
-            "charts (KPI, breakdown, trend). Use semantic RAG first; metadata RAG only if "
-            "needed. Reuse semantic context when possible. Finish when the picture is enough."
+            "MODE=balanced. Build a clear multi-step picture with KPI questions plus "
+            "complementary breakdown/trend charts (up to 10). Use semantic RAG first; "
+            "metadata RAG only if needed. Reuse semantic context when possible. "
+            "Finish when the picture is enough."
         ),
     ),
     MODE_RESEARCH: AgentModeProfile(
         name=MODE_RESEARCH,
-        max_charts=8,
+        max_charts=12,
         max_tool_loops=40,
         schema_top_k=8,
         overview_chars=8000,

@@ -1,5 +1,11 @@
 import { SUPPORTED_LANGUAGES, normalizeLanguage } from "./direction";
 import { routesUrl } from "../app/constants";
+import {
+  areThemeUrlStatesEqual,
+  extractThemeFromSearch,
+  isDefaultThemeUrlState,
+  withThemeInSearch,
+} from "../theme/themeRouting";
 
 export const DEFAULT_LANGUAGE = "en";
 
@@ -145,8 +151,10 @@ export function parseLanguagePath(rawInput = "") {
 /**
  * Builds a canonical language-prefixed path (e.g. "/es/admin/overview?tab=1")
  * while stripping any existing language prefix(es) to prevent duplicates.
+ * When `themeValue` is provided, sets/updates the `theme` query parameter while
+ * preserving all other query parameters.
  */
-export function buildLocalizedPath(lang, pathOrLocation = "/") {
+export function buildLocalizedPath(lang, pathOrLocation = "/", themeValue = null) {
   const canonicalLang = normalizeLanguage(lang || DEFAULT_LANGUAGE);
   let rawPath = "/";
   let extraSearch = "";
@@ -161,15 +169,16 @@ export function buildLocalizedPath(lang, pathOrLocation = "/") {
   }
 
   const parsed = parseLanguagePath(rawPath);
-  const search = extraSearch || parsed.search || "";
+  const rawSearch = extraSearch || parsed.search || "";
+  const search = themeValue ? withThemeInSearch(rawSearch, themeValue) : rawSearch;
   const hash = extraHash || parsed.hash || "";
   const cleanPathname = parsed.pathname || "/";
 
   return `/${canonicalLang}${cleanPathname}${search}${hash}`;
 }
 
-export function buildLocalizedHashPath(lang, pathOrLocation = "/") {
-  return `#${buildLocalizedPath(lang, pathOrLocation)}`;
+export function buildLocalizedHashPath(lang, pathOrLocation = "/", themeValue = null) {
+  return `#${buildLocalizedPath(lang, pathOrLocation, themeValue)}`;
 }
 
 /**
@@ -233,10 +242,11 @@ function resolveTargetLocation(pathOrLocation, state, currentLocation) {
 
 /**
  * Creates a React Router v5 (history v4) compatible hash history that transparently
- * manages the `/#/<lang>/...` URL prefix while exposing clean, unprefixed paths
+ * manages the `/#/<lang>/...` URL prefix (and optional `?theme=<theme>` query
+ * parameter when `themeSync` is provided) while exposing clean, unprefixed paths
  * to all existing routes, guards, links, and navigation helpers.
  */
-export function createLanguageHashHistory(i18nInstance) {
+export function createLanguageHashHistory(i18nInstance, themeSync = null) {
   const listeners = new Set();
   let blocker = null;
   let isSyncingFromUrl = false;
@@ -246,6 +256,120 @@ export function createLanguageHashHistory(i18nInstance) {
       (i18nInstance && (i18nInstance.resolvedLanguage || i18nInstance.language)) ||
         DEFAULT_LANGUAGE
     );
+
+  const getActiveTheme = () =>
+    themeSync && typeof themeSync.getActiveTheme === "function"
+      ? themeSync.getActiveTheme()
+      : null;
+
+  const buildCanonicalPath = (lang, location, themeValue = getActiveTheme()) =>
+    buildLocalizedPath(lang, location, themeSync ? themeValue : null);
+
+  const resolveThemeFromSearch = (
+    rawSearch,
+    { apply = false, missingMeansDefault = false } = {}
+  ) => {
+    if (!themeSync) {
+      return {
+        cleanSearch: rawSearch || "",
+        resolvedTheme: null,
+        validParsed: null,
+        needsCanonicalize: false,
+      };
+    }
+
+    const { rawTheme, hasThemeParam, rawMode, hasModeParam, cleanSearch } =
+      extractThemeFromSearch(rawSearch);
+    const active = getActiveTheme();
+    const parseFn =
+      typeof themeSync.parseThemeParams === "function"
+        ? themeSync.parseThemeParams
+        : typeof themeSync.parseThemeParam === "function"
+        ? (t) => themeSync.parseThemeParam(t)
+        : null;
+
+    if (hasThemeParam || hasModeParam) {
+      // If only `_theme_mode_` was provided (no `_theme_` param), resolve against the active theme slug
+      const themeInput = hasThemeParam ? rawTheme : active?.theme || "";
+      const parsed = parseFn
+        ? parseFn(themeInput, hasModeParam ? rawMode : null)
+        : { valid: false, canonical: null, themeId: null, mode: null };
+
+      if (parsed && parsed.valid && parsed.canonical) {
+        if (apply && typeof themeSync.applyThemeFromUrl === "function") {
+          isSyncingFromUrl = true;
+          try {
+            themeSync.applyThemeFromUrl(parsed);
+          } finally {
+            isSyncingFromUrl = false;
+          }
+        }
+        const isDefault = isDefaultThemeUrlState(parsed.canonical);
+        const matchesRaw = isDefault
+          ? !hasThemeParam && !hasModeParam
+          : hasThemeParam &&
+            hasModeParam &&
+            rawTheme === parsed.canonical.theme &&
+            rawMode === parsed.canonical.mode;
+        return {
+          cleanSearch,
+          resolvedTheme: parsed.canonical,
+          validParsed: parsed,
+          needsCanonicalize: !matchesRaw,
+        };
+      }
+
+      // Invalid `_theme_` with a valid `_theme_mode_`: keep active theme and apply the valid mode
+      if (parsed && !parsed.valid && parsed.mode && active?.theme && parseFn) {
+        const modeOnActive = parseFn(active.theme, parsed.mode);
+        if (modeOnActive && modeOnActive.valid && modeOnActive.canonical) {
+          if (apply && typeof themeSync.applyThemeFromUrl === "function") {
+            isSyncingFromUrl = true;
+            try {
+              themeSync.applyThemeFromUrl(modeOnActive);
+            } finally {
+              isSyncingFromUrl = false;
+            }
+          }
+          return {
+            cleanSearch,
+            resolvedTheme: modeOnActive.canonical,
+            validParsed: modeOnActive,
+            needsCanonicalize: true,
+          };
+        }
+      }
+
+      // Invalid or unsupported theme/mode values: fall back safely to active theme state
+      return {
+        cleanSearch,
+        resolvedTheme: active,
+        validParsed: null,
+        needsCanonicalize: true,
+      };
+    }
+
+    // On external navigation (e.g. Browser Back) to a URL without theme params,
+    // absence of `_theme_` / `_theme_mode_` represents the default Light theme.
+    if (missingMeansDefault && parseFn) {
+      const defaultParsed = parseFn("light", "light");
+      if (defaultParsed && defaultParsed.valid && defaultParsed.canonical) {
+        return {
+          cleanSearch,
+          resolvedTheme: defaultParsed.canonical,
+          validParsed: defaultParsed,
+          needsCanonicalize: false,
+        };
+      }
+    }
+
+    return {
+      cleanSearch,
+      resolvedTheme: active,
+      validParsed: null,
+      needsCanonicalize: Boolean(active) && !isDefaultThemeUrlState(active),
+    };
+  };
 
   const readWindowHash = () =>
     typeof window !== "undefined" && window.location ? window.location.hash || "" : "";
@@ -292,16 +416,22 @@ export function createLanguageHashHistory(i18nInstance) {
     }
   }
 
+  const initialThemeInfo = resolveThemeFromSearch(initialParsed.search, { apply: true });
+
   let currentLocation = {
     pathname: initialParsed.pathname,
-    search: initialParsed.search,
+    search: initialThemeInfo.cleanSearch,
     hash: initialParsed.hash,
     state: undefined,
     key: createKey(),
   };
   let currentAction = "POP";
 
-  const canonicalInitialPath = buildLocalizedPath(initialLang, currentLocation);
+  const canonicalInitialPath = buildCanonicalPath(
+    initialLang,
+    currentLocation,
+    initialThemeInfo.resolvedTheme
+  );
   let lastObservedHash = writeHashReplace(canonicalInitialPath);
 
   const notifyListeners = (location, action) => {
@@ -330,9 +460,28 @@ export function createLanguageHashHistory(i18nInstance) {
 
   const push = (path, state) => {
     const nextLocation = resolveTargetLocation(path, state, currentLocation);
+    const targetThemeInfo = resolveThemeFromSearch(nextLocation.search, { apply: false });
+    nextLocation.search = targetThemeInfo.cleanSearch;
     if (!confirmTransition(nextLocation, "PUSH")) return;
 
-    const prefixedPath = buildLocalizedPath(getActiveLanguage(), nextLocation);
+    if (
+      targetThemeInfo.validParsed &&
+      !areThemeUrlStatesEqual(targetThemeInfo.resolvedTheme, getActiveTheme()) &&
+      typeof themeSync?.applyThemeFromUrl === "function"
+    ) {
+      isSyncingFromUrl = true;
+      try {
+        themeSync.applyThemeFromUrl(targetThemeInfo.validParsed);
+      } finally {
+        isSyncingFromUrl = false;
+      }
+    }
+
+    const prefixedPath = buildCanonicalPath(
+      getActiveLanguage(),
+      nextLocation,
+      targetThemeInfo.resolvedTheme
+    );
     currentAction = "PUSH";
     currentLocation = nextLocation;
     lastObservedHash = writeHashPush(prefixedPath, nextLocation.state || null);
@@ -341,9 +490,28 @@ export function createLanguageHashHistory(i18nInstance) {
 
   const replace = (path, state) => {
     const nextLocation = resolveTargetLocation(path, state, currentLocation);
+    const targetThemeInfo = resolveThemeFromSearch(nextLocation.search, { apply: false });
+    nextLocation.search = targetThemeInfo.cleanSearch;
     if (!confirmTransition(nextLocation, "REPLACE")) return;
 
-    const prefixedPath = buildLocalizedPath(getActiveLanguage(), nextLocation);
+    if (
+      targetThemeInfo.validParsed &&
+      !areThemeUrlStatesEqual(targetThemeInfo.resolvedTheme, getActiveTheme()) &&
+      typeof themeSync?.applyThemeFromUrl === "function"
+    ) {
+      isSyncingFromUrl = true;
+      try {
+        themeSync.applyThemeFromUrl(targetThemeInfo.validParsed);
+      } finally {
+        isSyncingFromUrl = false;
+      }
+    }
+
+    const prefixedPath = buildCanonicalPath(
+      getActiveLanguage(),
+      nextLocation,
+      targetThemeInfo.resolvedTheme
+    );
     currentAction = "REPLACE";
     currentLocation = nextLocation;
     lastObservedHash = writeHashReplace(prefixedPath, nextLocation.state || null);
@@ -363,17 +531,30 @@ export function createLanguageHashHistory(i18nInstance) {
       ? DEFAULT_LANGUAGE
       : getActiveLanguage();
 
+    const resolvedThemeInfo = resolveThemeFromSearch(parsed.search, {
+      apply: false,
+      missingMeansDefault: true,
+    });
+
     const nextLocation = {
       pathname: parsed.pathname,
-      search: parsed.search,
+      search: resolvedThemeInfo.cleanSearch,
       hash: parsed.hash,
       state:
         typeof window !== "undefined" && window.history ? window.history.state : undefined,
       key: createKey(),
     };
 
-    const canonicalPath = buildLocalizedPath(resolvedLang, nextLocation);
-    if (parsed.needsCanonicalize || rawHash !== `#${canonicalPath}`) {
+    const canonicalPath = buildCanonicalPath(
+      resolvedLang,
+      nextLocation,
+      resolvedThemeInfo.resolvedTheme
+    );
+    if (
+      parsed.needsCanonicalize ||
+      resolvedThemeInfo.needsCanonicalize ||
+      rawHash !== `#${canonicalPath}`
+    ) {
       lastObservedHash = writeHashReplace(canonicalPath, nextLocation.state || null);
     } else {
       lastObservedHash = rawHash;
@@ -383,6 +564,19 @@ export function createLanguageHashHistory(i18nInstance) {
       isSyncingFromUrl = true;
       try {
         i18nInstance.changeLanguage(resolvedLang);
+      } finally {
+        isSyncingFromUrl = false;
+      }
+    }
+
+    if (
+      resolvedThemeInfo.validParsed &&
+      !areThemeUrlStatesEqual(resolvedThemeInfo.resolvedTheme, getActiveTheme()) &&
+      typeof themeSync?.applyThemeFromUrl === "function"
+    ) {
+      isSyncingFromUrl = true;
+      try {
+        themeSync.applyThemeFromUrl(resolvedThemeInfo.validParsed);
       } finally {
         isSyncingFromUrl = false;
       }
@@ -404,7 +598,24 @@ export function createLanguageHashHistory(i18nInstance) {
   const handleI18nLanguageChanged = (lng) => {
     if (isSyncingFromUrl) return;
     const normalized = normalizeLanguage(lng);
-    const nextPrefixedPath = buildLocalizedPath(normalized, currentLocation);
+    const nextPrefixedPath = buildCanonicalPath(normalized, currentLocation, getActiveTheme());
+    const targetHash = `#${nextPrefixedPath}`;
+    if (readWindowHash() !== targetHash) {
+      lastObservedHash = writeHashPush(nextPrefixedPath, currentLocation.state || null);
+    }
+  };
+
+  const handleThemeChanged = (nextThemeState) => {
+    if (isSyncingFromUrl) return;
+    const resolvedTheme =
+      nextThemeState && (typeof nextThemeState === "object" || typeof nextThemeState === "string")
+        ? nextThemeState
+        : getActiveTheme();
+    const nextPrefixedPath = buildCanonicalPath(
+      getActiveLanguage(),
+      currentLocation,
+      resolvedTheme
+    );
     const targetHash = `#${nextPrefixedPath}`;
     if (readWindowHash() !== targetHash) {
       lastObservedHash = writeHashPush(nextPrefixedPath, currentLocation.state || null);
@@ -419,6 +630,11 @@ export function createLanguageHashHistory(i18nInstance) {
   if (i18nInstance && typeof i18nInstance.on === "function") {
     i18nInstance.on("languageChanged", handleI18nLanguageChanged);
   }
+
+  const unsubscribeTheme =
+    themeSync && typeof themeSync.subscribe === "function"
+      ? themeSync.subscribe(handleThemeChanged)
+      : null;
 
   const history = {
     get length() {
@@ -462,7 +678,7 @@ export function createLanguageHashHistory(i18nInstance) {
       };
     },
     createHref(location) {
-      return `#${buildLocalizedPath(getActiveLanguage(), location)}`;
+      return `#${buildCanonicalPath(getActiveLanguage(), location, getActiveTheme())}`;
     },
     destroy() {
       if (typeof window !== "undefined" && typeof window.removeEventListener === "function") {
@@ -471,6 +687,9 @@ export function createLanguageHashHistory(i18nInstance) {
       }
       if (i18nInstance && typeof i18nInstance.off === "function") {
         i18nInstance.off("languageChanged", handleI18nLanguageChanged);
+      }
+      if (typeof unsubscribeTheme === "function") {
+        unsubscribeTheme();
       }
       listeners.clear();
       blocker = null;

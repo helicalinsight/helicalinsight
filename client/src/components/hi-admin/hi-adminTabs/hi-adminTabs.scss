@@ -32,7 +32,9 @@
 		border-radius: 5px;
 		border: 1px solid $hi-light-gray;
 		// width: 63%;
-		max-width: 1040px !important;
+		// Was 1040px; room for Appearance (after Instant BI) and Configurations,
+		// which otherwise moved into the "..." overflow menu on wide screens.
+		max-width: 1240px !important;
 		min-width: 220px;
 		.active {
 			background-color: $hi-blue !important;

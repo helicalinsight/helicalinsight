@@ -37,6 +37,7 @@ import { dateTypes } from "../../../utils/constants";
 import { allConditions } from "../../utils/constants";
 import { checkForDisplayDBMonthFunction } from "../../utils/filter-utils";
 import { getHTMLColorFormat } from "../../utils/property-utils";
+import { themeColor } from "../../../../../theme/themeStyle";
 import Advanced from "./advanced";
 import BooleanFilter from "./boolean-filter";
 import DateFilter from "./date-filter";
@@ -54,6 +55,7 @@ const Filter = (props) => {
   const [editing, setEditing] = useState(false);
   const [searchClickType, setSearchClickType] = useState("");
   const [isMouseHover, setIsMouseHover] = useState(false);
+  const [showInstantTools, setShowInstantTools] = useState(false);
   const [advanceOpen, setAdvanceOpen] = useState(false);
   const renameInput = useRef(null);
   let { filter,
@@ -78,8 +80,7 @@ const Filter = (props) => {
     onFilterRequestAbort = () => { },
     filterProperties = {}
   } = props;
-  let {
-    uid,
+  let { uid,
     active,
     showSearch,
     search,
@@ -102,14 +103,6 @@ const Filter = (props) => {
       }
     }
     // end [7142]
-
-    // let dataType = getFilterDataType(filter) //[7130 , 7132]
-    // if (!["text", "boolean", "numeric"].includes(dataType)) {
-    //   filter = { ...filter, values: getRelativeDateFromValue(tempValues, filter) }
-    //   // filter = { ...filter, values: tempValues }
-    // }
-
-    // values = props.allFilters[dashboardFilter.columnName] || [];
   }
   const isHCRFilter = parentComp === "hcr";
   const debouncedSearchTerm = useDebounce(search, 1000);
@@ -151,7 +144,7 @@ const Filter = (props) => {
         hideAlias();
         break;
     }
-  };
+  }
   const handleSetAlias = () => {
     let { value } = renameInput.current.input;
     if (value === filterName) {
@@ -166,9 +159,9 @@ const Filter = (props) => {
     if (isHCRFilter) {
 
     } else {
-      dispatch(updateFilterAlias({ uid: filter.uid, alias: value, reportId }));
+      dispatch(updateFilterAlias({ uid: filter.uid, alias: value, reportId }))
     }
-  };
+  }
   const handleSelect = (condition) => {
     checkForDisplayDBMonthFunction(condition, filter, notify, dispatch)
     if (isHCRFilter) {
@@ -180,28 +173,36 @@ const Filter = (props) => {
       }
       handleParaFilterType({ canvasValues: filter.orgPara?.canvasValues, dispatch, id: filter.uid, value: hcrFilterType[condition] })
     } else {
-      dispatch(changeFilterCondition({ uid, condition }));
+      dispatch(changeFilterCondition({ uid, condition }))
     }
-  };
+  }
 
   // filter styles, bug id : 8231
-  let filterHeaderBGColor = "#337ab7";
-  let filterHeaderTitleColor = "#ffffff";
-  let filterBGColor = "#ffffff";
-  let filterListItemColor = "rgba(55, 55, 55, 1)";
+  const isStockRgb = (c, r, g, b) =>
+    c &&
+    typeof c === "object" &&
+    Number(c.r) === r &&
+    Number(c.g) === g &&
+    Number(c.b) === b &&
+    (c.a == null || Number(c.a) === 1 || Number(c.a) === 100);
+
+  let filterHeaderBGColor = "var(--hi-primary-color, #337ab7)";
+  let filterHeaderTitleColor = "var(--hi-primary-text, #ffffff)";
+  let filterBGColor = themeColor("bg", "#ffffff");
+  let filterListItemColor = themeColor("fg", "rgba(55, 55, 55, 1)");
   let filterListItemFontSize = 14
   let filterHeaderFontSize = 12
   if (!isEmpty(filterProperties)) {
-    if (filterProperties.filterHeaderBGColor) {
+    if (filterProperties.filterHeaderBGColor && !isStockRgb(filterProperties.filterHeaderBGColor, 51, 122, 183)) {
       filterHeaderBGColor = getHTMLColorFormat(filterProperties.filterHeaderBGColor)
     }
-    if (filterProperties.filterHeaderTitleColor) {
+    if (filterProperties.filterHeaderTitleColor && !isStockRgb(filterProperties.filterHeaderTitleColor, 255, 255, 255)) {
       filterHeaderTitleColor = getHTMLColorFormat(filterProperties.filterHeaderTitleColor)
     }
-    if (filterProperties.filterBGColor) {
+    if (filterProperties.filterBGColor && !isStockRgb(filterProperties.filterBGColor, 255, 255, 255)) {
       filterBGColor = getHTMLColorFormat(filterProperties.filterBGColor)
     }
-    if (filterProperties.filterListItemColor) {
+    if (filterProperties.filterListItemColor && !isStockRgb(filterProperties.filterListItemColor, 55, 55, 55)) {
       filterListItemColor = getHTMLColorFormat(filterProperties.filterListItemColor)
     }
     if (filterProperties.filterListItemFontSize) {
@@ -212,8 +213,11 @@ const Filter = (props) => {
     }
   }
 
-
-  let isReadOnly = dashboardFilter || mode === "open"
+  // instant.dashboard.filter: collapsed shows the label text only
+  // (transparent Tag, colored text, no caret, no card border); hovering or
+  // expanding reveals the header tools (search, ALL, ...).
+  const isInstantDashboardFilterMode = mode === "instant.dashboard.filter";
+  let isReadOnly = dashboardFilter || mode === "open" || isInstantDashboardFilterMode
   const isEditMode = ["edit", "create"].includes(mode);
   // let title = <div onClick={handleToggle} >{filterName}</div>
   let title = editing ? (
@@ -228,10 +232,11 @@ const Filter = (props) => {
     />
   ) : (
     <Tag
-      color={filterHeaderBGColor}
-      className={isEditMode ? "filter-label-edit-mode" : isReadOnly ? "filter-label-open-mode" : "filter-label"}
+      color={isInstantDashboardFilterMode ? undefined : filterHeaderBGColor}
+      style={isInstantDashboardFilterMode ? { color: filterHeaderBGColor } : undefined}
+      className={isInstantDashboardFilterMode ? "filter-label-instant-dashboard" : isEditMode ? "filter-label-edit-mode" : isReadOnly ? "filter-label-open-mode" : "filter-label"}
       icon={
-        editing ? null : (
+        editing || isInstantDashboardFilterMode ? null : (
           <span
             onClick={
               (e) => {
@@ -252,11 +257,11 @@ const Filter = (props) => {
     >
       <Text
         className="filter-title"
-        ellipsis={true}
+        ellipsis={isInstantDashboardFilterMode ? false : true}
         data-testid={`hr-filter-label-${filterName}`}
         onDoubleClick={handleRename}
         style={{
-          color: filterHeaderTitleColor,
+          color: isInstantDashboardFilterMode ? filterHeaderBGColor : filterHeaderTitleColor,
           fontSize: filterHeaderFontSize
         }}
       >
@@ -271,7 +276,8 @@ const Filter = (props) => {
       </Text>
     </Tag>
   );
-  let conditionList = allConditions?.[getFilterDataType(filter)] || [];
+
+  let conditionList = allConditions?.[getFilterDataType(filter)] || []
   let sortedConditionsList = Object.keys(conditionList)
     .map((key) => {
       return {
@@ -291,10 +297,10 @@ const Filter = (props) => {
           >
             {item.display}
           </Menu.Item>
-        );
+        )
       })}
     </Menu>
-  );
+  )
 
   let header = (
     <div
@@ -302,7 +308,6 @@ const Filter = (props) => {
       style={{ width: isMouseHover ? "auto" : isReadOnly ? "auto" : "30px" }}
       onMouseLeave={() => setIsMouseHover(false)}
     >
-      {/* {!isHCRFilter && searchConditions.includes(condition) && ( */}
       {!isHCRFilter && searchConditions.includes(condition) && !isDateFilter(filter) && (
         <Button
           data-testid={`filters-search-icon-${reportId}-${uid}`}
@@ -314,10 +319,10 @@ const Filter = (props) => {
             setSearchClickType(debouncedSearchTerm ? "valid" : "inValid")
             handleSearch({ data: { search: "", showSearch: !showSearch }, filter })
             !active && handleToggle({ filter })
-          }
-          }
+          }}
         >
-          <HITooltip title={t("reportTranslation:SEARCH_VALUE")}   >
+          <HITooltip title={t("reportTranslation:SEARCH_VALUE")}
+           >
             <SearchOutlined />
           </HITooltip>
         </Button>
@@ -339,7 +344,7 @@ const Filter = (props) => {
             className="filters-extra-btn"
             data-testid={`filters-conditions-btn-${reportId}-${filterName}`}
           >
-            <HITooltip title={t("reportTranslation:SELECT_CONDITION")}   >
+            <HITooltip title={t("reportTranslation:SELECT_CONDITION")}>
               <FunnelPlotOutlined />
             </HITooltip>
           </Button>
@@ -356,7 +361,6 @@ const Filter = (props) => {
               setAdvanceOpen(true);
             }
           }}
-          overlayClassName="filters-advance-dropdown"
         >
           <Button
             type="link"
@@ -366,16 +370,10 @@ const Filter = (props) => {
             onClick={() => setAdvanceOpen((open) => !open)}
           >
             {
-              !advanceOpen &&
-              <HITooltip title={t("reportTranslation:ADVANCE_MODE")}>
-                <BarsOutlined />
-              </HITooltip>
+              !advanceOpen && <HITooltip title={t("reportTranslation:ADVANCE_MODE")}> <BarsOutlined /> </HITooltip>
             }
             {
-              advanceOpen &&
-              <HITooltip title={t("reportTranslation:CLOSE_ADVANCE_MODE")}>
-                <CloseCircleOutlined />
-              </HITooltip>
+              advanceOpen && <HITooltip title={t("reportTranslation:CLOSE_ADVANCE_MODE")}> <CloseCircleOutlined /> </HITooltip>
             }
           </Button>
         </Dropdown>
@@ -391,18 +389,22 @@ const Filter = (props) => {
   );
 
   let className = active ? "filter-container filter-open" : "filter-container";
+  if (isInstantDashboardFilterMode) className += " filter-instant-dashboard-filter";
   let dataType = getFilterDataType(filter);
   let showRange = rangeConditions.includes(condition) && !dateTypes.includes(dataType);
   const listProps = {
     reportId, filter, values, loadValues, abortFilterValues, onChange, mode, isFilterComponent, filterBGColor, filterListItemColor, filterListItemFontSize, isHCRFilter, triggerOnChangeOnMount: props.triggerOnChangeOnMount ?? true
   }
+  // instant.dashboard.filter: bordered={false} removes the card border
+  // only; the card background (filterBGColor) is kept as-is.
   return (
     <ErrorFallback {...props}>
       <OutsideClickHandler onOutsideClick={handleOutsideClick}>
-        <Card size="small" title={title} extra={editing ? null : header} className={className} style={{ background: filterBGColor }}>
+        <Card size="small" title={title} extra={editing || (isInstantDashboardFilterMode && !showInstantTools && !active) ? null : header} className={className} style={{ background: filterBGColor }} bordered={!isInstantDashboardFilterMode}
+          onMouseOver={isInstantDashboardFilterMode ? () => setShowInstantTools(true) : undefined}
+          onMouseOut={isInstantDashboardFilterMode ? (e) => { if (!e.currentTarget.contains(e.relatedTarget)) setShowInstantTools(false) } : undefined}>
           {active && (
             <div>
-              {/* {showSearch && searchConditions.includes(condition) && ( */}
               {showSearch && searchConditions.includes(condition) && !isDateFilter(filter) && (
                 <Input
                   data-testid={`filters-search-input-${reportId}-${uid}`}
@@ -410,8 +412,7 @@ const Filter = (props) => {
                   onChange={(e) => {
                     setSearchClickType("valid")
                     handleSearch({ data: { search: e.target.value, showSearch: true }, filter })
-                  }
-                  }
+                  }}
                   placeholder={t("common:SEARCH")}
                   className="search-value"
                 />
@@ -466,7 +467,7 @@ const Filter = (props) => {
         </Card>
       </OutsideClickHandler>
     </ErrorFallback>
-  );
+  )
 };
 
 export default Filter;

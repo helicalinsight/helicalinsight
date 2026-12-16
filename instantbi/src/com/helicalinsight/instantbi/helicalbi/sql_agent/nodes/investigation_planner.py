@@ -7,6 +7,7 @@ lives in ``helicalbi.sql_agent.strategy``.
 from __future__ import annotations
 
 import logging
+import re
 import time
 from typing import Any, Dict, List, Mapping, Optional
 
@@ -18,7 +19,14 @@ from helicalbi.sql_agent.config import (
     SQL_SHAPE_DERIVED_TABLES,
     THINK_FLAT_SQL_PLAN_RULES,
 )
-from helicalbi.sql_agent.constants import DEFAULT_OVERVIEW_CHARS
+from helicalbi.sql_agent.constants import (
+    CAP_KEY_APPLICABLE_TO,
+    CAP_KEY_APPLICABLE_TO_SNAKE,
+    DEFAULT_DASHBOARD_SUB_QUESTIONS,
+    DEFAULT_OVERVIEW_CHARS,
+    MIN_KPI_QUESTIONS,
+    MIN_SUPPORTING_QUESTIONS,
+)
 from helicalbi.sql_agent.prompt import _THINK_QUESTION_SYSTEM
 from helicalbi.sql_agent.llm import invoke_agent_model
 from helicalbi.sql_agent.models import DashboardChartSpec, InvestigationPlan
@@ -34,6 +42,7 @@ from helicalbi.sql_agent.strategy_tree import (
     diagnostic_field_scope,
     diagnostic_scope_lock,
     get_strategy,
+    iter_applicable_measures,
     list_strategies,
     load_analytical_operations,
     select_analytical_operations,
@@ -87,14 +96,14 @@ def fallback_investigation_plan(
     question: str,
     *,
     persona: Mapping[str, Any],
-    max_charts: int = 5,
+    max_charts: int = DEFAULT_DASHBOARD_SUB_QUESTIONS,
     strategy: Optional[Mapping[str, Any]] = None,
     selected_domains: Optional[List[str]] = None,
     selected_topics: Optional[List[str]] = None,
 ) -> InvestigationPlan:
     """Deterministic plan from the selected strategy's JSON chart skeleton."""
     chosen = _resolve_strategy(question, persona, strategy)
-    if not chosen.get("template_id") and chosen.get("id"):
+    if chosen.get("id") and not chosen.get("charts"):
         chosen = {**get_strategy(str(chosen.get("id"))), **chosen}
     name = str(persona.get("name") or DEFAULT_PERSONA)
     strategy_id = str(chosen.get("id") or "")
@@ -109,7 +118,6 @@ def fallback_investigation_plan(
         tier=str(persona.get("tier") or PERSONA_TIERS.get(name) or "tactical"),
         strategies=[strategy_id] if strategy_id else [],
         strategy_id=strategy_id,
-        template_id=str(chosen.get("template_id") or ""),
         domain=domains[0] if domains else "",
         topics=topics,
         original_question=question,
@@ -139,7 +147,7 @@ def _charts_for_configured_scope(scope: Mapping[str, Any]) -> list[DashboardChar
             question = f"What is {measure_text} using {strategy_name}?"
         charts.append(
             DashboardChartSpec(
-                level="middle",
+                level="L1",
                 title=strategy_name.replace("_", " ").title(),
                 question=question,
                 viz_hint="bar" if dimensions else "line",
@@ -247,6 +255,273 @@ def _cap_charts(plan: InvestigationPlan, max_charts: int) -> InvestigationPlan:
     return plan.model_copy(update={"charts": capped_charts, "query_analytical_strategies": queries})
 
 
+def _is_kpi_chart(chart: DashboardChartSpec) -> bool:
+    return str(chart.viz_hint or "").strip().lower() == "kpi"
+
+
+# Dashboard/filter meta-clauses the LLM sometimes echoes into question
+# prose (e.g. ", filtered by the dashboard's sales_date window ...").
+# Filter connection belongs in components/measure_hints, not wording.
+_META_FILTER_CLAUSE = re.compile(
+    r",?\s*(?:filtered|scoped) by (?:the\s+)?(?:dashboard|this dashboard|these filters|the selected filters)\b.*$",
+    re.IGNORECASE,
+)
+
+
+def clean_question_text(question: str) -> str:
+    """Remove dashboard/filter meta-clauses from a framed question."""
+    cleaned = _META_FILTER_CLAUSE.sub("", str(question or "").strip()).strip().rstrip(",").strip()
+    if cleaned and not cleaned.endswith("?"):
+        cleaned += "?"
+    return cleaned
+
+
+def _is_aggregate_chart(chart: DashboardChartSpec) -> bool:
+    """Single-value question (no dimension breakdown) -> renders as a KPI card."""
+    hints = {str(value).strip().lower() for value in (chart.measure_hints or [])}
+    dims = [
+        str(component).strip()
+        for component in (chart.components or [])
+        if str(component).strip() and str(component).strip().lower() not in hints
+    ]
+    return not dims and not re.search(r"\bby\s+\w", str(chart.question or "").lower())
+
+
+def _ensure_min_kpi_questions(
+    plan: InvestigationPlan,
+    diagnostic_capabilities: Optional[List[Dict[str, Any]]],
+    scope: Optional[Mapping[str, Any]] = None,
+) -> InvestigationPlan:
+    """Guarantee the configured KPI + supporting question mix.
+
+    With or without diagnostic capabilities, the plan keeps at least
+    MIN_KPI_QUESTIONS KPI questions and at least MIN_SUPPORTING_QUESTIONS
+    non-KPI supporting questions, all connected to the dashboard filters.
+    Existing aggregate (single-value) questions are promoted to KPI
+    first, then breakdown questions referencing an applicable measure;
+    shortfalls are filled with new aggregate KPI questions over the
+    applicable measures (total / period variants), which execution
+    renders as KPI cards. KPI charts are ordered first so chart caps
+    keep them.
+    """
+    caps = list(diagnostic_capabilities or [])
+
+    charts = list(plan.charts or [])
+    kpi_count = sum(1 for chart in charts if _is_kpi_chart(chart))
+    if (
+        kpi_count >= MIN_KPI_QUESTIONS
+        and len(charts) - kpi_count >= MIN_SUPPORTING_QUESTIONS
+    ):
+        return plan
+
+    applicable: list[str] = []
+    for cap in caps:
+        if isinstance(cap, Mapping):
+            applicable.extend(
+                iter_applicable_measures(
+                    cap.get(CAP_KEY_APPLICABLE_TO) or cap.get(CAP_KEY_APPLICABLE_TO_SNAKE)
+                )
+            )
+    scope_measures = [
+        str(name).strip() for name in ((scope or {}).get("measures") or []) if str(name).strip()
+    ]
+    scope_dimensions = [
+        str(name).strip() for name in ((scope or {}).get("dimensions") or []) if str(name).strip()
+    ]
+    scope_strategies = [
+        str(name).strip() for name in ((scope or {}).get("strategies") or []) if str(name).strip()
+    ]
+    preferred = scope_measures or applicable
+
+    def _references_preferred(chart: DashboardChartSpec) -> bool:
+        names = {
+            str(value).strip().lower()
+            for value in list(chart.measure_hints or []) + list(chart.components or [])
+        }
+        return any(measure.lower() in names for measure in preferred)
+
+    candidates = [chart for chart in charts if not _is_kpi_chart(chart)]
+
+    def _promotion_rank(chart: DashboardChartSpec) -> int:
+        aggregate = _is_aggregate_chart(chart)
+        preferred_ref = _references_preferred(chart)
+        if aggregate and preferred_ref:
+            return 0
+        if aggregate:
+            return 1
+        return 2 if preferred_ref else 3
+
+    # Stable partition: aggregate questions about an applicable measure
+    # first (they render as KPI cards), then other aggregates, then
+    # breakdowns referencing an applicable measure.
+    candidates.sort(key=_promotion_rank)
+    for chart in candidates:
+        if kpi_count >= MIN_KPI_QUESTIONS:
+            break
+        chart.viz_hint = "kpi"
+        kpi_count += 1
+
+    measures = list(preferred)
+    if not measures:
+        for chart in charts:
+            for measure in chart.measure_hints or []:
+                if str(measure).strip() and str(measure).strip() not in measures:
+                    measures.append(str(measure).strip())
+    topic = (
+        next((chart.topic for chart in charts if chart.topic), "")
+        or (plan.topics[0] if plan.topics else "")
+    )
+    operation = scope_strategies[0] if scope_strategies else ""
+    # Without a diagnostic scope, reuse the dimensions the planned
+    # charts already use (components that are not measures) so synthesized
+    # questions stay connected to the same dashboard filters.
+    derived_dimensions: list[str] = []
+    for chart in charts:
+        hints = {str(value).strip().lower() for value in (chart.measure_hints or [])}
+        for component in chart.components or []:
+            name = str(component).strip()
+            if name and name.lower() not in hints and name not in derived_dimensions:
+                derived_dimensions.append(name)
+    dimension_options = scope_dimensions or derived_dimensions
+
+    if kpi_count < MIN_KPI_QUESTIONS:
+        # Synthesize aggregate KPI questions (single-value totals, with
+        # period variants) so execution renders KPI cards, not grouped
+        # bar charts. Dedupe against KPI questions already in the plan.
+        variant_phrases = ("this year", "last year", "vs prior period", "vs target")
+        represented_variants: set[tuple[str, str]] = set()
+        for chart in charts:
+            if not _is_kpi_chart(chart):
+                continue
+            question_lower = str(chart.question or "").lower()
+            variant = next((v for v in variant_phrases if v in question_lower), "")
+            for measure in chart.measure_hints or []:
+                represented_variants.add((str(measure).strip().lower(), variant))
+        synthesized: list[DashboardChartSpec] = []
+        for measure in measures:
+            for variant in ("", *variant_phrases):
+                if kpi_count >= MIN_KPI_QUESTIONS:
+                    break
+                if (measure.lower(), variant) in represented_variants:
+                    continue
+                question = (
+                    f"What is the total {measure} {variant}?"
+                    if variant
+                    else f"What is the total {measure}?"
+                )
+                synthesized.append(
+                    DashboardChartSpec(
+                        level="L0",
+                        title=f"{measure} {variant}".strip() if variant else f"{measure} KPI",
+                        question=question,
+                        viz_hint="kpi",
+                        purpose="KPI question connected to the dashboard filters.",
+                        context_anchor=variant if variant.startswith("vs") else "",
+                        topic=topic,
+                        components=[measure],
+                        measure_hints=[measure],
+                        operation=operation,
+                        analytical_strategy=operation,
+                    )
+                )
+                represented_variants.add((measure.lower(), variant))
+                kpi_count += 1
+            if kpi_count >= MIN_KPI_QUESTIONS:
+                break
+        charts = synthesized + charts
+
+
+    # Supporting (non-KPI) questions: a plan must not be KPI-only.
+    non_kpi_count = sum(1 for chart in charts if not _is_kpi_chart(chart))
+    if non_kpi_count < MIN_SUPPORTING_QUESTIONS:
+        represented_support = {
+            (
+                str(measure).strip().lower(),
+                str(dimension).strip().lower(),
+            )
+            for chart in charts
+            if not _is_kpi_chart(chart)
+            for measure in (chart.measure_hints or [])
+            for dimension in (list(chart.components or []) + [""])
+            if str(measure).strip()
+        }
+        synthesized_support: list[DashboardChartSpec] = []
+        for measure in measures:
+            for dimension in ([*dimension_options, ""] if dimension_options else [""]):
+                if non_kpi_count >= MIN_SUPPORTING_QUESTIONS:
+                    break
+                if (measure.lower(), dimension.lower()) in represented_support:
+                    continue
+                synthesized_support.append(
+                    DashboardChartSpec(
+                        level="L1" if dimension else "L2",
+                        title=f"{measure} by {dimension}" if dimension else f"{measure} trend",
+                        question=(
+                            f"What is {measure} by {dimension}?"
+                            if dimension
+                            else f"How has {measure} changed over time?"
+                        ),
+                        viz_hint="bar" if dimension else "line",
+                        purpose=(
+                            "Supporting breakdown question connected to the "
+                            "dashboard filters."
+                        ),
+                        topic=topic,
+                        components=[measure, dimension] if dimension else [measure],
+                        measure_hints=[measure],
+                        operation=operation,
+                        analytical_strategy=operation,
+                    )
+                )
+                non_kpi_count += 1
+            if non_kpi_count >= MIN_SUPPORTING_QUESTIONS:
+                break
+        if non_kpi_count < MIN_SUPPORTING_QUESTIONS:
+            # Measure x dimension combinations exhausted: period-variant
+            # supporting questions (trend/comparison) fill the minimum.
+            existing_questions = {
+                str(chart.question or "").strip().lower() for chart in charts
+            }
+            for measure in measures:
+                for variant_question, viz_hint in (
+                    (f"What is {measure} this year vs last year?", "line"),
+                    (f"How has {measure} changed vs the prior period?", "line"),
+                    (f"What is {measure} by period?", "bar"),
+                ):
+                    if non_kpi_count >= MIN_SUPPORTING_QUESTIONS:
+                        break
+                    if variant_question.lower() in existing_questions:
+                        continue
+                    synthesized_support.append(
+                        DashboardChartSpec(
+                            level="L2",
+                            title=f"{measure} period comparison",
+                            question=variant_question,
+                            viz_hint=viz_hint,
+                            purpose=(
+                                "Supporting breakdown question connected to the "
+                                "dashboard filters."
+                            ),
+                            topic=topic,
+                            components=[measure],
+                            measure_hints=[measure],
+                            operation=operation,
+                            analytical_strategy=operation,
+                        )
+                    )
+                    existing_questions.add(variant_question.lower())
+                    non_kpi_count += 1
+                if non_kpi_count >= MIN_SUPPORTING_QUESTIONS:
+                    break
+        charts = charts + synthesized_support
+
+    if kpi_count >= MIN_KPI_QUESTIONS:
+        charts = [chart for chart in charts if _is_kpi_chart(chart)] + [
+            chart for chart in charts if not _is_kpi_chart(chart)
+        ]
+    return plan.model_copy(update={"charts": charts})
+
+
 def build_investigation_plan(
     question: str,
     *,
@@ -254,7 +529,7 @@ def build_investigation_plan(
     semantic_overview: str = "",
     grounding_pack: str = "",
     validation_feedback: str = "",
-    max_charts: int = 5,
+    max_charts: int = DEFAULT_DASHBOARD_SUB_QUESTIONS,
     overview_chars: int = DEFAULT_OVERVIEW_CHARS,
     state: Optional[Dict[str, Any]] = None,
     strategy: Optional[Mapping[str, Any]] = None,
@@ -268,7 +543,7 @@ def build_investigation_plan(
     """LLM plan guided by strategy + topic grounding pack."""
     diag_caps = list(diagnostic_capabilities or [])
     chosen = _resolve_strategy(question, persona, strategy)
-    if not chosen.get("template_id") and chosen.get("id"):
+    if chosen.get("id") and not chosen.get("charts"):
         chosen = {**get_strategy(str(chosen.get("id"))), **chosen}
     if not diag_caps and isinstance(chosen, Mapping) and chosen.get("diagnostic_capability"):
         diag_caps = [dict(chosen["diagnostic_capability"])]
@@ -382,13 +657,13 @@ def build_investigation_plan(
             )
     except Exception:
         logger.exception("Investigation planner LLM failed; using fallback plan")
-        return fallback
+        return _ensure_min_kpi_questions(fallback, diag_caps, scope)
 
     charts: List[DashboardChartSpec] = list(parsed.charts or [])
     if not charts and scope["strategies"]:
         charts = _charts_for_configured_scope(scope)
     if not charts:
-        return fallback
+        return _ensure_min_kpi_questions(fallback, diag_caps, scope)
     applied = _applied_strategy(parsed, chosen)
     data = parsed.model_dump()
     strategy_id = str(applied.get("id") or chosen.get("id") or parsed.strategy_id or "")
@@ -396,9 +671,6 @@ def build_investigation_plan(
     data["tier"] = work_persona.get("tier") or parsed.tier or fallback.tier
     data["strategies"] = [strategy_id] if strategy_id else list(parsed.strategies or fallback.strategies)
     data["strategy_id"] = strategy_id
-    data["template_id"] = str(
-        parsed.template_id or applied.get("template_id") or chosen.get("template_id") or ""
-    )
     data["original_question"] = question
     data["charts"] = charts
     if domains and (flat_sql or not str(data.get("domain") or "").strip()):
@@ -418,9 +690,17 @@ def build_investigation_plan(
             "activity_reason": diagnostic_activity_reason(diag_caps, scope),
         }
         plan = _constrain_think_plan(plan, scope)
-    if diag_caps and flat_sql and len(plan.charts) > 5:
-        plan = _cap_charts(plan, 5)
+    plan = _ensure_min_kpi_questions(plan, diag_caps, scope)
+    for chart in plan.charts or []:
+        chart.question = clean_question_text(chart.question)
+    if flat_sql and len(plan.charts) > DEFAULT_DASHBOARD_SUB_QUESTIONS:
+        plan = _cap_charts(plan, DEFAULT_DASHBOARD_SUB_QUESTIONS)
     elif chart_limit is not None and not flat_sql:
-        return _cap_charts(plan, chart_limit)
+        # The configured minimum question mix (KPI + supporting) wins over
+        # a smaller caller chart limit.
+        effective_limit = max(
+            chart_limit, MIN_KPI_QUESTIONS + MIN_SUPPORTING_QUESTIONS
+        )
+        return _cap_charts(plan, effective_limit)
     return plan
 

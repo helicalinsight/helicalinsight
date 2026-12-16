@@ -25,7 +25,8 @@ import {
   getHTMLColorFormat
 } from "../../hi-editing-area/utils/property-utils";
 import { referenceLineAll } from "../../utils/constants";
-import { getAntChartTheme } from "../ant-charts/ant-utils";
+import { getChartTextColor } from "../../../../theme/chartTheme";
+import { getAntChartTheme, getFallbackChartColors } from "../ant-charts/ant-utils";
 import { defaultColorPaletteSchemes } from "../ant-charts/constants";
 import CellCard from "../cell-card";
 import Toolbar from "../toolbar";
@@ -106,6 +107,8 @@ const GridChart = (props) => {
   const { title, subTitle, format, formatColor, bar, radial, axisRange, labels, line, chartTheme: { colorPalette } } = report?.properties || {};
   const { barType } = bar || {};
   let themeColors = getAntChartTheme(colorPalette, { ...chartColorPalette, ...defaultColorPaletteSchemes });
+  // No report palette: use the global chart palette when one is selected.
+  if (!themeColors?.length) themeColors = getFallbackChartColors(themeColors);
   const { legendPosition } = report.properties.legend || "";
   let { show, value, padding } = title || {};
   let {
@@ -605,7 +608,7 @@ const GridChart = (props) => {
               }
             },
             color: {
-              value: () => labelsColor ? labelsColor : "#000"
+              value: () => labelsColor ? labelsColor : getChartTextColor("#000")
             }
           }
         };

@@ -7,6 +7,7 @@ import { isEmpty } from "lodash-es";
 import React from "react";
 import { connect, useDispatch } from "react-redux";
 import { setMenuData } from "../../../../../redux/actions/hreport.actions";
+import { getChartTextColor } from "../../../../../theme/chartTheme";
 import "../../../../../utils/polyfill/url";
 import {
     getFieldName,
@@ -97,7 +98,7 @@ const ArcChart = (props) => {
                 content: ({ percent }) => `${(percent * 100).toFixed(0)}%`,
                 labelLine: false,
                 style: {
-                    fill: labelsColor ? labelsColor : "#000"
+                    fill: labelsColor ? labelsColor : getChartTextColor("#000")
                 }
             };
         } else {
@@ -228,7 +229,7 @@ const ArcChart = (props) => {
             },
             rotate: labels?.rotateLabels ? 55 : 0,
             style: {
-                fill: labelsColor ? labelsColor : "#000",
+                fill: labelsColor ? labelsColor : getChartTextColor("#000"),
             }
         };
     }

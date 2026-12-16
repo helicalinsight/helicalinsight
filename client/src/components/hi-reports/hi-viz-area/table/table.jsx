@@ -28,6 +28,7 @@ import {
 import VizTooltip from "../viz-tooltip";
 import { addContainerHeightForPrint, calculateScrollWidth, checkIsItemPresent, checkIsItemPresentByName, checkIsNumeric, checkMeasureFieldsExistInRowsColumns, getTableHiddenAndTotalFields, getTableOperations, getTableTotalFragment, getTotals, handleMeasureFieldsFormatting, isTableHasAnyFieldWithThisProperty, measureTextWidth, prepareTempField } from "./table-utils";
 import "./table.scss";
+import { tableTextColor } from "../../../../theme/themeStyle";
 
 const initialHiddenFieldsData = {
   fields: [],
@@ -209,7 +210,9 @@ const TableContainer = (props) => {
       "hr-report-cell": true,
     });
     const { backgroundColor } = formatColor || false
-    let color = "#000000";
+    // Theme table text (black in the Light theme); conditional formatting
+    // below sets its own colors.
+    let color = tableTextColor("#000000");
     let cellBackgroundColor = "transparent";
     let fontSize = 13;
 
@@ -227,7 +230,7 @@ const TableContainer = (props) => {
       if (themeColors?.length) {
         let markField = colorMarks[0];
         let colorsList = getColorsByThemeColors(markField, themeColors, data) || {}
-        color = colorsList[record[markField]] || "#000000";
+        color = colorsList[record[markField]] || tableTextColor("#000000");
       } else {
         if (isValue) {
           maxValueRef = maxValueRef || createMaxValue(colorMarks[0], data);

@@ -245,6 +245,15 @@ def test_leftover_hint_ignored_unless_viz_update():
     )
 
 
+def test_planned_hint_honored_when_shape_compatible():
+    # A planned hint from the strategy slot (planner viz_hint) wins over
+    # shape preference when compatible; incompatible hints are ignored.
+    md = _md(("region", "text"), ("sales", "numeric"))
+    assert _pick_chart_type(md, planned_hint="pie", viz_update=False) == "pie"
+    assert _pick_chart_type(md, planned_hint="kpi", viz_update=False) == "bar"
+    assert _pick_chart_type(_md(("amount", "numeric")), planned_hint="kpi") == "kpi"
+
+
 def test_arrange_shelves_swaps_when_forced():
     rows, columns, swapped = arrange_shelves(
         "waterfall",

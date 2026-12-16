@@ -1,5 +1,6 @@
 import React, { useState, useRef, useMemo } from "react";
 import { useTranslation } from "react-i18next";
+import { themeColor } from "../../../theme/themeStyle";
 import {
   Table,
   Typography,
@@ -78,6 +79,7 @@ const HIPropertyPane = (props) => {
     shortCutConfig,
     menuWidth,
     menuToolbarWidth,
+    syncToken = 0,
   } = props;
   const { apply, reset, search } = shortCutConfig || "";
   newKey = newKey ? newKey : 1;
@@ -132,7 +134,7 @@ const HIPropertyPane = (props) => {
   useEffect(() => {
     setItemsData(items);
     itemsRef.current = items;
-  }, [newKey]);
+  }, [newKey, syncToken]);
 
   useEffect(() => {
     altTriggered &&
@@ -592,7 +594,7 @@ const HIPropertyPane = (props) => {
                 <div
                   className="hi-color-dot"
                   style={{
-                    backgroundColor: '#fff',
+                    backgroundColor: themeColor("bg", "#fff"),
                   }}
                 />
               </Col>
@@ -912,6 +914,18 @@ const HIPropertyPane = (props) => {
           ) : null}
         </Col>
       </Row>
+      {typeof props.renderGroupExtra === "function" && (
+        // Group-specific content (e.g. the dashboard theme preview) lives
+        // outside the property table so it can use the full drawer width.
+        <Row className="hi-property-pane-group-extra">
+          <Col span={24}>
+            {props.renderGroupExtra({
+              groupId: currentGroupId,
+              items: itemsData,
+            })}
+          </Col>
+        </Row>
+      )}
       <Row justify="end" gutter={[16, 16]} className="hi-property-pane-footer">
         <Col>
           {props.showApply ? (

@@ -7,3 +7,4 @@ export * from "./components/hi-scheduling/hi-scheduling";
 export * from "./components/hi-adfs";
 export * from "./components/hi-recycle-bin/hi-recycle-bin";
 export * from "./components/hi-configurations";
+export * from "./components/hi-theme-management/hi-appearance";

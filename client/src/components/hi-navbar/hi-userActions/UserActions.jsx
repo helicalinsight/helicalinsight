@@ -16,6 +16,7 @@ import { logoutHandler, executeTutorial } from "./userAction.helperMethods";
 import { appActions } from "../../../redux/actions/app.actions";
 import TutorialInfo from "../../common/hi-tutorial";
 import LanguageSwitcher from "../../common/LanguageSwitcher";
+import ThemeModeToggle from "../../common/ThemeModeToggle";
 import { getRtlPlacement } from "../../../i18n/direction";
 
 const { Text } = Typography;
@@ -57,6 +58,11 @@ const UserActions = ({ width, screenSizeBreakPoint }) => {
     },
   ];
   let normalList = [
+    {
+      id: "theme-mode-toggle",
+      name: "Toggle Light / Dark Mode",
+      customElement: <ThemeModeToggle />,
+    },
     {
       id: "language-switcher",
       name: t("LanguageSwitcher:SWITCH_LANGUAGE"),

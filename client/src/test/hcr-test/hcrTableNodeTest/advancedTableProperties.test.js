@@ -126,7 +126,7 @@ const buildStore = ({
 
 const makeNodeConfig = (overrides = {}) => ({
   id: "table-1",
-  selectedQueryID: "q-main",
+  selectedQueryID: "q-other",
   selectedFields: ["alpha", "beta"],
   selectedColumnFields: ["alpha"],
   selectedGroupFields: [],
@@ -261,7 +261,7 @@ describe("AdvancedTableProperties rendering", () => {
   it("displays the selected query and marks the selected fields", async () => {
     renderComponent();
 
-    expect(getSelectByLabel("Query")).toHaveTextContent("Main Query");
+    expect(getSelectByLabel("Query")).toHaveTextContent("Other Query");
 
     await openSelect(getSelectByLabel("Select Fields"));
     expect(getVisibleOptionByText("alpha")).toHaveClass(
@@ -277,27 +277,12 @@ describe("AdvancedTableProperties rendering", () => {
     );
   });
 
-  it("lists queries that have data or fields, including the main dataset query", async () => {
+  it("lists queries that have data or fields without the main dataset query", async () => {
     renderComponent();
 
     await openSelect(getSelectByLabel("Query"));
 
-    expect(getVisibleOptionTexts()).toEqual(["Main Query", "Other Query"]);
-  });
-
-  it("warns when the main dataset query is selected for a table", async () => {
-    renderComponent({
-      nodeConfig: makeNodeConfig({ selectedQueryID: "q-other" })
-    });
-
-    await openSelect(getSelectByLabel("Query"));
-    await clickVisibleOption("Main Query");
-
-    expect(
-      await screen.findByText(
-        "This Dataset is currently used as main dataset. Please assign a separate dataset for Table."
-      )
-    ).toBeInTheDocument();
+    expect(getVisibleOptionTexts()).toEqual(["Other Query"]);
   });
 
   it("lists all fields of the selected query in the field selector", async () => {
@@ -493,7 +478,9 @@ describe("AdvancedTableProperties field cleanup effects", () => {
 
 describe("AdvancedTableProperties query selection", () => {
   it("updates the selected query", async () => {
-    const { onNodeConfigChange } = renderComponent();
+    const { onNodeConfigChange } = renderComponent({
+      nodeConfig: makeNodeConfig({ selectedQueryID: undefined })
+    });
 
     await openSelect(getSelectByLabel("Query"));
     await clickVisibleOption("Other Query");
@@ -509,6 +496,7 @@ describe("AdvancedTableProperties query selection", () => {
 
   it("copies fields and group fields from an existing sub dataset", async () => {
     const { onNodeConfigChange } = renderComponent({
+      nodeConfig: makeNodeConfig({ selectedQueryID: undefined }),
       pane: makePane({
         subDataSets: [
           {
@@ -553,7 +541,7 @@ describe("AdvancedTableProperties query selection", () => {
   it("disables field and group selectors when a sub dataset already exists", () => {
     renderComponent({
       pane: makePane({
-        subDataSets: [{ id: "q-main" }]
+        subDataSets: [{ id: "q-other" }]
       })
     });
 
@@ -1509,8 +1497,8 @@ describe("AdvancedTableProperties apply", () => {
       expect.objectContaining({
         actionType: "add",
         reportKey: "report-1",
-        id: "q-main",
-        name: "Main Query",
+        id: "q-other",
+        name: "Other Query",
         fields,
         selectedFields: ["alpha", "beta", "gamma"],
         selectedGroupFields: ["alpha", "beta"]
@@ -1535,7 +1523,7 @@ describe("AdvancedTableProperties apply", () => {
   it("does not add a sub dataset when one already exists for the query", () => {
     const { store } = renderComponent({
       pane: makePane({
-        subDataSets: [{ id: "q-main" }]
+        subDataSets: [{ id: "q-other" }]
       })
     });
 

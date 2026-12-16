@@ -29,10 +29,10 @@ _THEME_CATALOG_PATH = (
 class DashboardTheme(BaseModel):
     """One named theme: surfaces, text, border, and card spacing."""
 
-    name: str = Field(default="Default Blue", description="Human-readable theme label.")
-    id: str = Field(default="default", description="Theme key from theme.json.")
+    name: str = Field(default="Corporate Blue", description="Human-readable theme label.")
+    id: str = Field(default="corporate-pro", description="Theme key from theme.json.")
     background: str = Field(
-        default="#eef2f7",
+        default="#ffffff",
         description="Dashboard page / canvas background.",
     )
     dashboardComponent: str = Field(
@@ -40,15 +40,15 @@ class DashboardTheme(BaseModel):
         description="Card / tile body background color.",
     )
     componentHeader: str = Field(
-        default="#1f4e79",
+        default="#1890ff",
         description="Card / tile header bar background color.",
     )
     textPrimary: str = Field(
-        default="#1b2b3a",
+        default="#ffffff",
         description="Primary text color (maps to designer header.customColor).",
     )
     borderColor: str = Field(
-        default="#dbe3ec",
+        default="#1890ff",
         description="Card border color (maps to designer border.color).",
     )
     horizontalMargin: int = Field(
@@ -127,12 +127,29 @@ def clear_theme_catalog_cache() -> None:
 
 
 def resolve_theme(theme_id: Optional[str] = None, *, path: str = "") -> DashboardTheme:
-    """Load a theme by id from theme.json (falls back to default_theme)."""
+    """Load a theme by id, name, or alias from theme.json (falls back to default)."""
     catalog = load_theme_catalog(path)
     themes = catalog.get("themes") or {}
-    default_id = str(catalog.get("default_theme") or "default")
+    default_id = str(catalog.get("default_theme") or "corporate-pro")
+    aliases = catalog.get("aliases") if isinstance(catalog.get("aliases"), dict) else {}
+    alias_map = {str(key).strip().lower(): str(value).strip() for key, value in aliases.items()}
+    theme_keys = {str(key).strip().lower(): str(key) for key in themes}
+    theme_names = {
+        str(value.get("name") or "").strip().lower(): str(key)
+        for key, value in themes.items()
+        if isinstance(value, dict) and value.get("name")
+    }
+
     key = str(theme_id or default_id).strip() or default_id
-    raw = themes.get(key) or themes.get(default_id) or {}
+    lowered = key.lower()
+    resolved_key = (
+        alias_map.get(lowered)
+        or (key if key in themes else None)
+        or theme_keys.get(lowered)
+        or theme_names.get(lowered)
+        or default_id
+    )
+    raw = themes.get(resolved_key) or themes.get(default_id) or {}
     if not isinstance(raw, dict):
         raw = {}
     return DashboardTheme.model_validate(raw)

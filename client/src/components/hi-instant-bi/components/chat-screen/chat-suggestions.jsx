@@ -3,6 +3,7 @@ import { Skeleton } from 'antd';
 import { useTranslation } from 'react-i18next';
 import LoadingBar from '../../../common/components/hi-loading-bar';
 import './chat-suggestions.scss';
+import { themeColor } from "../../../../theme/themeStyle";
 
 const ChatSuggestions = ({
     loadingRecommendation = false,
@@ -17,7 +18,7 @@ const ChatSuggestions = ({
     return (
         <div className="chat-suggestions">
             <div className="chat-suggestions__header">
-                <span className="chat-suggestions__icon"><ThunderboltOutlined style={{color:"#6b7280"}}/></span>
+                <span className="chat-suggestions__icon"><ThunderboltOutlined style={{color:themeColor("fg", "#6b7280")}}/></span>
                 <span className="chat-suggestions__label">{t("instantBi:SUGGESTED")}</span>
             </div>
 

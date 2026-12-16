@@ -8,7 +8,7 @@
     display: inline-flex;
     align-items: center;
     font-size: 16px;
-    color: #333;
+    color: var(--hi-header-text, #333);
   }
 
   .hi-language-switcher-select {

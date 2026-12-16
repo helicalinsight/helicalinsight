@@ -15,6 +15,7 @@ describe('shouldUpdateHreportDocumentTitle', () => {
         'instant-bi-open',
         'dashboard-create',
         'dashboard-instant-filter',
+        'instant.dashboard.filter',
     ])('should not update the document title in %s mode', (mode) => {
         expect(shouldUpdateHreportDocumentTitle(mode)).toBe(false);
     });

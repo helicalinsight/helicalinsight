@@ -98,7 +98,7 @@ const DateFilter = props => {
         dateValuesType = "select"
     }
     if (!datePart) return null
-    const isDateValuesTypeSelect = dateValuesType === "select" && ["open", "dashboard", "filter"].includes(props?.mode)
+    const isDateValuesTypeSelect = dateValuesType === "select" && ["open", "dashboard", "filter", "instant.dashboard.filter"].includes(props?.mode)
 
     const changeDateFunc = part => {
         let formatMap = {
@@ -126,7 +126,7 @@ const DateFilter = props => {
         props.onChange({ value, filter })
     }
     const checkForAnchorDate = (data) => {
-        return ['dashobard', 'filter'].includes(props.mode) && data?.anchorDateData?.isAnchor;
+        return ['dashobard', 'filter', 'instant.dashboard.filter'].includes(props.mode) && data?.anchorDateData?.isAnchor;
     }
 
     const prepareAnchorRealtiveDate = (anchorDateData, values) => {

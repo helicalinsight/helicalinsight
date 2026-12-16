@@ -10,7 +10,7 @@ import { generateColorRange, generateColorsFromRange, getEachFieldColor, getFiel
 import CellCard from '../../cell-card';
 import Toolbar from '../../toolbar';
 import { checkIsContinousField, getPropertyElement, getPropertyFieldInfo, getPropertyText } from '../../utils/utillities';
-import { antdChartCategoryColors, antdChartContinuousColors, divStyles, getAntChartLegendLabelConfig, getChartTooltipTemplate, prepareHierarchicalData, setStyles } from '../ant-utils';
+import { antdChartCategoryColors, antdChartContinuousColors, getFallbackChartColors, divStyles, getAntChartLegendLabelConfig, getChartTooltipTemplate, prepareHierarchicalData, setStyles } from '../ant-utils';
 import ErrorArea from './ant-error-area';
 import { getCanvasFieldDataType } from '../../../../../utils/filter-utils';
 
@@ -215,7 +215,7 @@ const AntRelationCharts = (props = {}) => {
         }
         let actualColorField = fields.find(field => getFieldDisplayName(field) === colorField);
         if (checkIsContinousField(actualColorField)) {
-            config.color = themeColors?.length ? themeColors : antdChartContinuousColors
+            config.color = themeColors?.length ? themeColors : getFallbackChartColors(antdChartContinuousColors)
         } else {
             config.color = themeColors?.length ? themeColors : antdChartCategoryColors
         }
