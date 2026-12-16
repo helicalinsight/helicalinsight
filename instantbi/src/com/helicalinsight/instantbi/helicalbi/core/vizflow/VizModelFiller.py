@@ -61,6 +61,7 @@ class VizModelFiller:
                 sql=sql,
                 sample_row=sample_row if isinstance(sample_row, dict) else None,
                 viz_hint=existing_hint,
+                planned_viz_hint=str(state.get("planned_viz_hint") or ""),
                 user_query=user_query,
                 vf_title=str(state.get("vf_title") or ""),
                 format_strings=state.get("format_strings") or {},

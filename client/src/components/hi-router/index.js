@@ -32,6 +32,12 @@ import { HIResults } from "..";
 import { defaultRoutes, roleTypes, routesUrl } from "../../app/constants";
 import { readInstantBiSlashCheck, Slash } from "../hi-instant-bi/slash";
 import { appActions } from "../../redux/actions";
+import { ReportModelSchemaPage } from "../common/report-modal/ReportModelSchemaPage";
+import { HcrModelSchemaPage } from "../common/report-modal/HcrModelSchemaPage";
+import {
+  HCR_MODEL_SCHEMA_URL,
+  REPORT_MODEL_SCHEMA_URL,
+} from "../common/report-modal/schema/unified-report-schema";
 
 const { Content } = Layout;
 
@@ -195,6 +201,12 @@ export const HIRoutes = () => {
                 </Route>
               );
             })}
+            <Route path={REPORT_MODEL_SCHEMA_URL}>
+              <ReportModelSchemaPage />
+            </Route>
+            <Route path={HCR_MODEL_SCHEMA_URL}>
+              <HcrModelSchemaPage />
+            </Route>
             <Route path="/access-denied">
               <HIResults
                 status="404"

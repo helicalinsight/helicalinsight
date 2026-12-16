@@ -731,7 +731,17 @@ export const generateReport = (activeReport, dispatch, getApi, callback) => {
 							}
 						}
 					} else if (generateQuery) {
-						dispatch(updateSqlQuery({ query: res.query }))
+						dispatch(
+							updateSqlQuery({
+								query: res.query,
+								...(Array.isArray(res.metadata) && res.metadata.length
+									? { metadata: res.metadata }
+									: {}),
+							}),
+						)
+						if (callback && typeof callback === "function") {
+							callback(res)
+						}
 					} else {
 						dispatch(loadReportData({ reportData, selectedType, id }))
 						dispatch(setHReportLoading({ reportId: id, loading: false }))
@@ -746,12 +756,20 @@ export const generateReport = (activeReport, dispatch, getApi, callback) => {
 					resolve(true)
 				},
 				errorBack: (res) => {
-					res.invalid = true
+					if (res && typeof res === "object") {
+						res.invalid = true
+					}
 					if (loadState) {
 						dispatch(loadReportData({ ...activeReport, reportData: { loading: false, data: [], ...res } })
 						)
 						dispatch(setHReportLoading({ reportId: id, loading: false }))
 					} else if (generateQuery) {
+						if (callback && typeof callback === "function") {
+							const errPayload = res && typeof res === "object"
+								? { ...res, error: true, invalid: true }
+								: { error: true, invalid: true, message: String(res || i18n.t("reportTranslation:FAILED_GENERATE_SQL_QUERY")) }
+							callback(errPayload)
+						}
 					} else {
 						dispatch(loadReportData({ reportData: { loading: false, data: [], ...res }, selectedType, id }))
 						dispatch(setHReportLoading({ reportId: id, loading: false }))
@@ -764,6 +782,56 @@ export const generateReport = (activeReport, dispatch, getApi, callback) => {
 		// Never leave the canvas spinning when query building fails.
 		dispatch(setHReportLoading({ reportId: activeReport?.id, loading: false }))
 		dispatch(setHReportEditLoading(false))
+		if (activeReport?.generateQuery && typeof callback === "function") {
+			callback({ error: true, message: e?.message || i18n.t("reportTranslation:FAILED_GENERATE_SQL_QUERY") })
+		}
+		return Promise.resolve(false)
+	}
+}
+
+/**
+ * Invokes the existing SQL Viewer backend API (`adhoc/report/generateQuery` via
+ * `generateReport` with `generateQuery: true`) to obtain backend-generated SQL
+ * for an HReport without any frontend MQL-to-SQL conversion.
+ */
+export const fetchReportSqlQuery = async (activeReport = {}, dispatch, getApi) => {
+	let apiRes = null
+	try {
+		const ok = await generateReport(
+			{ ...activeReport, generateQuery: true, loadState: false },
+			dispatch,
+			getApi,
+			(res) => {
+				apiRes = res
+			},
+		)
+		if (!apiRes) {
+			return { error: false, skipped: true, query: "" }
+		}
+		if (apiRes.error || apiRes.invalid || ok === false) {
+			const message =
+				apiRes.message
+				|| apiRes.response?.data?.message
+				|| apiRes.data?.message
+				|| i18n.t("reportTranslation:FAILED_GENERATE_SQL_QUERY")
+			return { error: true, message, query: "" }
+		}
+		if (typeof apiRes.query === "string" && apiRes.query.trim()) {
+			return {
+				error: false,
+				query: apiRes.query,
+				...(Array.isArray(apiRes.metadata) && apiRes.metadata.length
+					? { metadata: apiRes.metadata }
+					: {}),
+			}
+		}
+		return { error: true, message: i18n.t("reportTranslation:SQL_QUERY_NOT_RETURNED"), query: "" }
+	} catch (error) {
+		return {
+			error: true,
+			message: error?.message || i18n.t("reportTranslation:FAILED_GENERATE_SQL_QUERY"),
+			query: "",
+		}
 	}
 }
 
@@ -899,7 +967,7 @@ export const getSaveData = (activeReport) => {
 		tempReport = { ...tempReport, drillThroughList: activeReport.drillThroughList.slice(0, 2) }
 	}
 	const {
-		id, mode, active, defaultValueDisplayMap, editingField, sqlString, cellMenuData, reportInfo, saveAs, reportData,
+		id, mode, active, defaultValueDisplayMap, editingField, sqlString, sqlMetadata, cellMenuData, reportInfo, saveAs, reportData,
 		metadata, databaseFunctions, dateFunctions, functions, cube, isDrillthroughActive, tableFilters, ...rest
 	} = tempReport
 

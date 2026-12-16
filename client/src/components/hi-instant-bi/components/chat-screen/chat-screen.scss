@@ -247,7 +247,8 @@
           box-shadow: none;
           font-size: 10px;
           line-height: 15px;
-          background-color: #e2f2fb;
+          // The user's own message: a highlight, not the app's panel color.
+          background-color: var(--hi-bg-selected, #e2f2fb);
           width: auto;
           max-width: min(85%, 100%);
 
@@ -1518,7 +1519,7 @@
 
 .ib-think-step.is-citation-focus {
   border-radius: 8px;
-  box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.35);
+  box-shadow: 0 0 0 2px var(--hi-focus-ring, rgba(24, 144, 255, 0.35));
   transition: box-shadow 0.2s ease;
 }
 

@@ -18,6 +18,7 @@ import { createColorsList, createMaxValue, createsizesList, getAxisConfig, getCo
 import VizTooltip from "../viz-tooltip";
 import generateColor from "../utils/gradient";
 import { checkIsNumeric } from "../table/table-utils";
+import { tableTextColor } from "../../../../theme/themeStyle";
 const { Operators, Utils } = Muze;
 const utils = Utils;
 const { SpawnableSideEffect } = SideEffects;
@@ -66,7 +67,7 @@ export const getTooltip = (type, reportData, dataSourceSettings, tableColumnName
     const getTableTooltip = ({ text, record, report, onClick }) => {
         let columnList = metadata[0];
         let { colorMarks, sizeMarks } = getMarks(marksList, fields);
-        let color = "#000000",
+        let color = tableTextColor("#000000"),
             fontSize = '13px'
         if (colorMarks.length) {
             let isValue = false;

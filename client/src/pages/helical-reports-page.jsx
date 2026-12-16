@@ -209,7 +209,7 @@ const HelicalReports = (props) => {
     return () => {
       if (!isInstantBICreateMode && !isInstantBIOpenMode && !isDashboardCreateMode) {
         dispatch(clearUndoRedoHistory())
-        if (!["dashboard", "filter", "dashboard-instant-filter"].includes(props?.mode)) {
+        if (!["dashboard", "filter", "dashboard-instant-filter", "instant.dashboard.filter"].includes(props?.mode)) {
           dispatch(removeAllReports())
         }
       }
@@ -249,7 +249,7 @@ const HelicalReports = (props) => {
       }
       editModeInfoRef.current = editModeInfo;
     }
-    if (["open", "dashboard", "filter", "instant-bi", "dashboard-instant-filter"].includes(props.mode)) {
+    if (["open", "dashboard", "filter", "instant-bi", "dashboard-instant-filter", "instant.dashboard.filter"].includes(props.mode)) {
       parameters = props.mode === "filter" ? props.allFilters : parameters;
       if (props.mode === 'filter') {
         parameters = checkForAnchorRelativeParameters(parameters);
@@ -263,11 +263,13 @@ const HelicalReports = (props) => {
         loadedState.dashboardFilter = dashboardFilter;
         loadedState = modifyFilters(loadedState, parameters);
         generateReport(loadedState, dispatch);
-      } else if (props.mode === "dashboard-instant-filter" || (props.mode === "filter" && !isEmpty(file.instant_item))) {
+      } else if (props.mode === "dashboard-instant-filter" || props.mode === "instant.dashboard.filter" || (props.mode === "filter" && !isEmpty(file.instant_item))) {
         let loadedState = checkWhetherStateIsLoadedById(file.reportId || file.instant_item.hreportId, reports);
         if (loadedState) {
           loadedState.loadState = true;
           loadedState.id = reportId;
+          // Internal report mode stays "filter"; instant.dashboard.filter
+          // is only a display mode passed to the editing area below.
           loadedState.mode = "filter";
           loadedState.dashboardFilter = dashboardFilter;
           loadedState = modifyFilters(loadedState, parameters);
@@ -276,8 +278,9 @@ const HelicalReports = (props) => {
       } else {
         setInValidFile(null)
         // dispatch(setHReportEditLoading( true))
+        // Fetch internally as "filter" for instant.dashboard.filter (display mode only).
         fetchReport(
-          { file: { ...file, ...props }, mode: props.mode, parameters },
+          { file: { ...file, ...props }, mode: props.mode === "instant.dashboard.filter" ? "filter" : props.mode, parameters },
           dispatch,
           getApi
         ).then((res) => {
@@ -292,7 +295,7 @@ const HelicalReports = (props) => {
               return item;
             });
           }
-          if (props.mode === "filter") {
+          if (props.mode === "filter" || props.mode === "instant.dashboard.filter") {
             res.dashboardFilter = dashboardFilter;
           }
           if (typeof props.renderTaskbar === "function") {
@@ -474,7 +477,7 @@ const HelicalReports = (props) => {
   }
 
   useEffect(() => {
-    !['open', 'dashboard', 'filter', 'instant-bi-create', 'instant-bi-open', 'dashboard-create', 'dashboard-instant-filter'].includes(props.mode) && setMapGeoJsonData()
+    !['open', 'dashboard', 'filter', 'instant-bi-create', 'instant-bi-open', 'dashboard-create', 'dashboard-instant-filter', 'instant.dashboard.filter'].includes(props.mode) && setMapGeoJsonData()
   }, [])
 
   useEffect(() => {
@@ -602,7 +605,7 @@ const HelicalReports = (props) => {
   const isInstantBICreateMode = ["instant-bi-create"].includes(props.mode);
   const isInstantBIOpenMode = ["instant-bi-open"].includes(props.mode);
   const isDashboardCreateMode = ["dashboard-create"].includes(props.mode);
-  let isFilterMode = ["filter", "dashboard-instant-filter"].includes(props.mode);
+  let isFilterMode = ["filter", "dashboard-instant-filter", "instant.dashboard.filter"].includes(props.mode);
   const { metadataShelf, toolsAreaShelf, fieldsAreaShelf, gridItemsLayout: gridItems } = layout;
   const { handleToggle = () => { } } = useHreportGridLayout({ preview, fullscreen, metadataShelf, toolsAreaShelf })
 
@@ -796,7 +799,7 @@ const HelicalReports = (props) => {
   const Notify = notify(dispatch);
   const saveAs = useRef(null);
   const onSave = () => {
-    if (["instant-bi-create", "instant-bi-open", "dashboard-instant-filter"].includes(props.mode)) return;
+    if (["instant-bi-create", "instant-bi-open", "dashboard-instant-filter", "instant.dashboard.filter"].includes(props.mode)) return;
     if (!reportData?.dataId) {
       return Notify.warning({ message: i18n.t("reportTranslation:PLEASE_GENERATE_REPORT") });
     }
@@ -813,7 +816,7 @@ const HelicalReports = (props) => {
     }
   };
   const onSaveAs = () => {
-    if (["instant-bi-create", "instant-bi-open", "dashboard-instant-filter"].includes(props.mode)) return;
+    if (["instant-bi-create", "instant-bi-open", "dashboard-instant-filter", "instant.dashboard.filter"].includes(props.mode)) return;
     if (!reportData?.dataId) {
       return Notify.warning({ message: i18n.t("reportTranslation:PLEASE_GENERATE_REPORT") });
     }
@@ -1708,6 +1711,7 @@ const HelicalReports = (props) => {
       <EditingArea
         getApi={getApi}
         vizRef={vizRef}
+        mode={props.mode}
         reportId={reportId}
         abortFetchData={abortFetchData}
         changeDashboardFilter={updateParameters}

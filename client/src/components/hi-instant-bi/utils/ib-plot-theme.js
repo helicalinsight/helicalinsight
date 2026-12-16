@@ -1,3 +1,5 @@
+import { withChartTheme } from "../../../theme/chartTheme";
+
 const IB_CHART_FONT_SIZE = 10;
 const IB_MAX_LABEL_POINTS = 10;
 export const IB_CIRCULAR_CHART_TYPES = new Set([
@@ -221,13 +223,16 @@ export const applyIbCompactPlotTheme = (config = {}, options = {}) => {
   const compact = Boolean(options.compact);
   let next = { ...config };
 
-  next.theme = {
-    ...(next.theme || {}),
+  // An object theme is built by G2 from its light style sheet; withChartTheme
+  // keeps the app's Chart Theme (dark-mode text, Data Theme palette) under it.
+  const ownTheme = next.theme || {};
+  next.theme = withChartTheme({
+    ...ownTheme,
     styleSheet: {
-      ...((next.theme || {}).styleSheet || {}),
+      ...(ownTheme.styleSheet || {}),
       ...IB_COMPACT_STYLE_SHEET,
     },
-  };
+  });
 
   if (preserveAxesOff) {
     if (next.xAxis && typeof next.xAxis === "object") {

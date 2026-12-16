@@ -32,7 +32,7 @@ const styles = {
     font-weight: 300;
     font-size: 12px;
     border:none;
-    caret-color: black;
+    caret-color: var(--hi-input-text, black);
     background-color: transparent;
     color: transparent;
   }
@@ -55,8 +55,9 @@ const styles = {
     position: absolute;
     top: 31px;
     width: 380px;
-    border: 1px solid #aaa;
-    background-color: #fff;
+    border: 1px solid var(--hi-border-color, #aaa);
+    background-color: var(--hi-dropdown-bg, #fff);
+    color: var(--hi-text-primary, inherit);
     font-size: 12px !important;
     border-bottom-left-radius: 4px;
     border-bottom-right-radius: 4px; 

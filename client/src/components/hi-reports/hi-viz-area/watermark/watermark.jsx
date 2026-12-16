@@ -1,5 +1,6 @@
 
 import { Tooltip } from "antd"
+import { themeStyle } from "../../../../theme/themeStyle";
 
 const Watermark = (props) => {
     const {
@@ -23,7 +24,7 @@ const Watermark = (props) => {
         pointerEvents: "none",
     };
 
-    const badgeStyle = {
+    const badgeStyle = themeStyle({
         background: "#fff",
         margin: 0,
         padding: "0 5px",
@@ -35,7 +36,7 @@ const Watermark = (props) => {
         borderTopRightRadius: isBottom && !isRight ? 4 : 0,
         borderBottomLeftRadius: !isBottom && isRight ? 4 : 0,
         borderBottomRightRadius: !isBottom && !isRight ? 4 : 0,
-    };
+    });
 
     const linkStyle = {
         color: "#0078A8",

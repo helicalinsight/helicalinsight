@@ -5,6 +5,7 @@ import { getFieldDisplayName } from "../../../../utils/utilities";
 import { getPropertyFieldInfo, getPropertyText } from "../utils/utillities";
 import { SearchOutlined } from "@ant-design/icons";
 import { MEASURE_NAME, MEASURE_VALUE } from "../../../../redux/reducers/initialStates";
+import { tableTextColor, themeColor } from "../../../../theme/themeStyle";
 
 export const checkIsNumeric = (columnList, fieldName) => {
   let isNumeric = false
@@ -53,7 +54,7 @@ export const getTotals = ({ columns = [], data = [], hiddenFields = {}, fields =
       isHidden,
       total: formattedTotal,
       style: {
-        color: '#000',
+        color: tableTextColor('#000'),
         visibility: isVisibleField ? 'hidden' : 'visible'
       }
     }
@@ -64,7 +65,7 @@ export const getTotals = ({ columns = [], data = [], hiddenFields = {}, fields =
 export const getTableTotalFragment = ({ data = [] }) => {
   return (
     <React.Fragment >
-      <Table.Summary.Row style={{ padding: "8px 16px", backgroundColor: '#fafafa' }} className="ant-table-row">
+      <Table.Summary.Row style={{ padding: "8px 16px", backgroundColor: themeColor('bg', '#fafafa') }} className="ant-table-row">
         {data?.map(({ name, type, total = null, style = {}, isHidden }) => {
           if (isHidden) return null;
           return (

@@ -1,5 +1,5 @@
 import { CopyOutlined, DownloadOutlined, EyeOutlined, FileTextOutlined, LoadingOutlined, SyncOutlined } from '@ant-design/icons';
-import Editor from '@monaco-editor/react';
+import Editor from '../../theme/ThemedEditor';
 import { Button, Drawer, Empty, Radio, Row, Spin, Tabs, Tooltip } from 'antd';
 import Parser from 'html-react-parser';
 import { isEqual } from 'lodash-es';

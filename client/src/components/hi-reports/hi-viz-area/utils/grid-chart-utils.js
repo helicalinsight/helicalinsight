@@ -6,6 +6,7 @@ import { getFieldDisplayName } from '../../../../utils/utilities';
 import { calculateAxesValues, calculateRadialPercentage, checkIsContinousField, checkIsDateType, detectOverlapping, getFormattedLabel, getPropertyFieldInfo, getPropertyText, hrNumberFormat, removeOverlapping, tooltipTemplateLiquidJS } from './utillities';
 import { isEmpty } from "lodash";
 import notify from "../../../hi-notifications/notify";
+import { getChartTextColor } from "../../../../theme/chartTheme";
 
 const { Operators } = Muze;
 const { html } = Operators;
@@ -662,7 +663,8 @@ export const getGridChartTextLayerConfig = (props = {}) => {
                 },
             },
             color: {
-                value: () => labelsColor ? labelsColor : labels?.position === 'top' ? "#000" : subVizType === "bar" ? "#fff" : "#000"
+                // Labels outside the bars sit on the chart background: theme chart text (black in Light).
+                value: () => labelsColor ? labelsColor : labels?.position === 'top' ? getChartTextColor("#000") : subVizType === "bar" ? "#fff" : getChartTextColor("#000")
             },
             x: {
                 value: (...args) => {

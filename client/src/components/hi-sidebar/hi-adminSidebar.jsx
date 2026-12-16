@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { BulbOutlined, DownOutlined } from "@ant-design/icons";
 import { Collapse, List, Typography } from "antd";
 import "./index.scss";
+import { themeColor } from "../../theme/themeStyle";
 const { Panel } = Collapse;
 
 const gettingStartedData = [
@@ -160,13 +161,13 @@ const HIAdminSidebarContent = () => {
             <div style ={{marginTop:"4px" ,display:"flex",flexDirection:"column",gap:"8px"}}>
             <div className="hi-medium-text hi-custom-list">
               <a href={"https://www.helicalinsight.com/dashboard-designer-overview/"} target="_blank" rel="noreferrer">
-                <BulbOutlined style={{ color: "#222425", fontSize: "12px", marginInlineStart: "5px", marginInlineEnd: "12px"}} />
+                <BulbOutlined style={{ color: themeColor("fg", "#222425"), fontSize: "12px", marginInlineStart: "5px", marginInlineEnd: "12px"}} />
                 <Typography.Text>{t("sidebar:CREATING_DASHBOARD")}</Typography.Text>
               </a>
             </div>
             <div className="hi-medium-text hi-custom-list">
               <a href={"https://www.helicalinsight.com/learn/"} target="_blank" rel="noreferrer">
-                <BulbOutlined style={{ color: "#222425", fontSize: "12px", marginInlineStart: "5px", marginInlineEnd: "13px"}} />
+                <BulbOutlined style={{ color: themeColor("fg", "#222425"), fontSize: "12px", marginInlineStart: "5px", marginInlineEnd: "13px"}} />
                 <Typography.Text>{t("sidebar:LEARN_MORE")}</Typography.Text>
               </a>
             </div>

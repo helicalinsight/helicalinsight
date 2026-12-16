@@ -26,6 +26,7 @@ import {
 import "../ant-chart.scss";
 import { divStyles, getAntChartLegendLabelConfig, getChartTooltipTemplate, setStyles } from "../ant-utils";
 import AntStakedRoseChart from "./ant-stake-rose";
+import { getChartTextColor } from "../../../../../theme/chartTheme";
 
 
 const DonutChart = (props) => {
@@ -111,7 +112,7 @@ const DonutChart = (props) => {
                 content: ({ percent }) => `${(percent * 100).toFixed(0)}%`,
                 type: "outer",
                 style: {
-                    fill: labelsColor ? labelsColor : "#000"
+                    fill: labelsColor ? labelsColor : getChartTextColor("#000")
                 }
             };
         } else {
@@ -230,7 +231,7 @@ const DonutChart = (props) => {
         statistic: {
             title: {
                 style: {
-                    color: '#000',
+                    color: getChartTextColor('#000'),
                     fontSize: `${doughnutChartContentFontSize}px`
                 },
                 formatter: () => {
@@ -302,7 +303,7 @@ const DonutChart = (props) => {
                 return formattedText;
             },
             style: {
-                fill: labelsColor ? labelsColor : "#000"
+                fill: labelsColor ? labelsColor : getChartTextColor("#000")
             }
         };
     }

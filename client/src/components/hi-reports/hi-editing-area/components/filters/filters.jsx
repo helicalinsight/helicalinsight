@@ -74,7 +74,8 @@ const Filters = props => {
 
     const onChange = ({ value, filter }) => {
         dispatch(changeFilterValue({ value, uid: filter.uid, reportId, mode }));
-        if ((dashboardFilter || mode === "open") && typeof props.changeDashboardFilter === "function") {
+        // instant.dashboard.filter also pushes changes up to the dashboard.
+        if ((dashboardFilter || mode === "open" || mode === "instant.dashboard.filter") && typeof props.changeDashboardFilter === "function") {
             let values = addFilterValue(filter, value).values;
             props.changeDashboardFilter(getFieldDisplayName(filter), values);
         }
@@ -109,8 +110,9 @@ const Filters = props => {
     };
 
     return (
-        <div ref={drop} className="filter-area" data-testid={`${reportId}-filters-pane`} >
-            {!dashboardFilter && <PageHeader
+        <div ref={drop} className={`filter-area${mode === "instant.dashboard.filter" ? " filter-area-instant-dashboard-filter" : ""}`} data-testid={`${reportId}-filters-pane`} >
+            {/* instant.dashboard.filter tiles have no FILTERS heading/Apply bar. */}
+            {!dashboardFilter && mode !== "instant.dashboard.filter" && <PageHeader
                 ghost={false}
                 title={t("reportTranslation:FILTERS")}
                 className="filters-heading"

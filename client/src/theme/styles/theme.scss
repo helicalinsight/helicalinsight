@@ -1,0 +1,1447 @@
+// Theme overrides for antd 4 and third-party widgets.
+//
+// Active only when <html> carries `hi-themed` (Dark and custom themes). The
+// Light theme never sets that class, so none of these rules apply to it.
+//
+// Selectors start with `:where(html.hi-themed)`, which adds no specificity:
+// each rule has exactly the specificity of the antd selector it mirrors and
+// wins only because this sheet loads after antd. App stylesheets load later
+// still, so their own (tokenized) customizations keep precedence.
+//
+// Only color/typography properties are set here (no physical left/right
+// properties), so the generated RTL mirrors are not involved.
+
+$t: ":where(html.hi-themed)";
+$dark: ":where(html.hi-themed.hi-theme-dark)";
+// Chart chrome only (axes, ticks, grids, chart tooltips). Set by any Chart
+// Theme with chart colors, independently of the System Theme, and never by
+// the Light System Theme + Default Chart Theme.
+$c: ":where(html.hi-chart-themed)";
+
+/* ---------------------------------------------------------------- base -- */
+
+html.hi-themed {
+  scrollbar-color: var(--hi-scrollbar-thumb) var(--hi-scrollbar-track);
+}
+
+html.hi-themed body {
+  color: var(--hi-text-primary);
+  background-color: var(--hi-bg-app);
+  font-family: var(--hi-font-family);
+}
+
+#{$t} body,
+#{$t} .ant-typography,
+#{$t} .ant-form,
+#{$t} .ant-form-item,
+#{$t} .ant-list,
+#{$t} .ant-tabs,
+#{$t} .ant-collapse,
+#{$t} .ant-tree,
+#{$t} .ant-steps,
+#{$t} .ant-descriptions,
+#{$t} .ant-timeline,
+#{$t} .ant-pagination,
+#{$t} .ant-radio-wrapper,
+#{$t} .ant-checkbox-wrapper,
+#{$t} .ant-select,
+#{$t} .ant-cascader,
+#{$t} .ant-tag,
+#{$t} .ant-breadcrumb,
+#{$t} .ant-anchor,
+#{$t} .ant-upload,
+#{$t} .ant-transfer {
+  font-size: var(--hi-font-size);
+}
+
+#{$t} h1,
+#{$t} h2,
+#{$t} h3,
+#{$t} h4,
+#{$t} h5,
+#{$t} h6,
+#{$t} .ant-typography,
+#{$t} h1.ant-typography,
+#{$t} h2.ant-typography,
+#{$t} h3.ant-typography,
+#{$t} h4.ant-typography,
+#{$t} h5.ant-typography {
+  color: var(--hi-text-primary);
+}
+
+#{$t} .ant-typography.ant-typography-secondary {
+  color: var(--hi-text-secondary);
+}
+
+#{$t} .ant-typography.ant-typography-disabled {
+  color: var(--hi-text-disabled);
+}
+
+#{$t} hr,
+#{$t} .ant-divider {
+  border-color: var(--hi-divider-color);
+}
+
+#{$t} .ant-divider-horizontal.ant-divider-with-text::before,
+#{$t} .ant-divider-horizontal.ant-divider-with-text::after {
+  border-top-color: var(--hi-divider-color);
+}
+
+#{$t} .ant-divider-inner-text,
+#{$t} .ant-divider-with-text {
+  color: var(--hi-text-primary);
+}
+
+#{$t} .ant-layout {
+  background: var(--hi-bg-app);
+}
+
+#{$t} .anticon-close,
+#{$t} .ant-modal-close,
+#{$t} .ant-drawer-close,
+#{$t} .ant-notification-notice-close {
+  color: var(--hi-text-secondary);
+}
+
+/* ------------------------------------------------------------- buttons -- */
+
+#{$t} .ant-btn:where(:not(.ant-btn-primary, .ant-btn-link, .ant-btn-text, .ant-btn-dangerous, .ant-btn-background-ghost)) {
+  color: var(--hi-btn-text);
+  background: var(--hi-btn-bg);
+  border-color: var(--hi-btn-border);
+}
+
+#{$t} .ant-btn:where(:not(.ant-btn-primary, .ant-btn-link, .ant-btn-text, .ant-btn-dangerous, .ant-btn-background-ghost)):hover,
+#{$t} .ant-btn:where(:not(.ant-btn-primary, .ant-btn-link, .ant-btn-text, .ant-btn-dangerous, .ant-btn-background-ghost)):focus {
+  color: var(--ant-primary-color-hover);
+  background: var(--hi-btn-bg);
+  border-color: var(--ant-primary-color-hover);
+}
+
+#{$t} .ant-btn:where(:not(.ant-btn-link, .ant-btn-text, .ant-btn-circle, .ant-btn-circle-outline, .ant-btn-round)) {
+  border-radius: var(--hi-border-radius);
+}
+
+#{$t} .ant-btn-primary,
+#{$t} .ant-btn-primary:hover,
+#{$t} .ant-btn-primary:focus,
+#{$t} .ant-btn-primary:active {
+  color: var(--hi-primary-text);
+}
+
+#{$t} .ant-btn-text {
+  color: var(--hi-text-primary);
+}
+
+#{$t} .ant-btn-text:hover,
+#{$t} .ant-btn-text:focus {
+  color: var(--hi-text-primary);
+  background: var(--hi-bg-hover);
+}
+
+#{$t} .ant-btn[disabled],
+#{$t} .ant-btn[disabled]:hover,
+#{$t} .ant-btn[disabled]:focus,
+#{$t} .ant-btn[disabled]:active {
+  color: var(--hi-text-disabled);
+  background: var(--hi-input-disabled-bg);
+  border-color: var(--hi-border-color);
+}
+
+#{$t} .ant-btn-text[disabled],
+#{$t} .ant-btn-text[disabled]:hover,
+#{$t} .ant-btn-link[disabled],
+#{$t} .ant-btn-link[disabled]:hover {
+  background: transparent;
+  border-color: transparent;
+}
+
+/* -------------------------------------------------------------- inputs -- */
+
+#{$t} .ant-input,
+#{$t} .ant-input-affix-wrapper,
+#{$t} .ant-input-number,
+#{$t} .ant-input-number-affix-wrapper,
+#{$t} .ant-picker,
+#{$t} .ant-mentions,
+#{$t} .ant-select:not(.ant-select-customize-input) .ant-select-selector {
+  color: var(--hi-input-text);
+  background-color: var(--hi-input-bg);
+  border-color: var(--hi-input-border);
+  border-radius: var(--hi-border-radius);
+}
+
+#{$t} .ant-input-affix-wrapper > input.ant-input,
+#{$t} .ant-input-number-input,
+#{$t} .ant-picker-input > input {
+  color: var(--hi-input-text);
+  background-color: transparent;
+}
+
+#{$t} .ant-input::placeholder,
+#{$t} .ant-input-number-input::placeholder,
+#{$t} .ant-picker-input > input::placeholder,
+#{$t} .ant-mentions textarea::placeholder,
+#{$t} .ant-select-selection-placeholder {
+  color: var(--hi-input-placeholder);
+}
+
+#{$t} .ant-input[disabled],
+#{$t} .ant-input-disabled,
+#{$t} .ant-input-affix-wrapper-disabled,
+#{$t} .ant-input-number-disabled,
+#{$t} .ant-picker.ant-picker-disabled,
+#{$t} .ant-select-disabled.ant-select:not(.ant-select-customize-input) .ant-select-selector {
+  color: var(--hi-text-disabled);
+  background-color: var(--hi-input-disabled-bg);
+  border-color: var(--hi-border-color);
+}
+
+#{$t} .ant-input-group-addon {
+  color: var(--hi-text-primary);
+  background-color: var(--hi-bg-subtle);
+  border-color: var(--hi-input-border);
+}
+
+#{$t} .ant-input-number-handler-wrap {
+  background: var(--hi-input-bg);
+}
+
+#{$t} .ant-input-number-handler {
+  color: var(--hi-text-secondary);
+  border-color: var(--hi-input-border);
+}
+
+#{$t} .ant-input-number-handler-up-inner,
+#{$t} .ant-input-number-handler-down-inner,
+#{$t} .ant-select-arrow,
+#{$t} .ant-picker-suffix,
+#{$t} .ant-picker-separator,
+#{$t} .ant-input-suffix,
+#{$t} .ant-input-password-icon.anticon {
+  color: var(--hi-text-secondary);
+}
+
+#{$t} .ant-select-clear,
+#{$t} .ant-picker-clear {
+  color: var(--hi-text-disabled);
+  background: var(--hi-input-bg);
+}
+
+#{$t} .ant-select-multiple .ant-select-selection-item {
+  color: var(--hi-text-primary);
+  background: var(--hi-bg-muted);
+  border-color: var(--hi-divider-color);
+}
+
+#{$t} .ant-select-multiple .ant-select-selection-item-remove {
+  color: var(--hi-text-secondary);
+}
+
+#{$t} .ant-input-textarea-show-count::after,
+#{$t} .ant-input-show-count-suffix {
+  color: var(--hi-text-secondary);
+}
+
+/* ------------------------------------------------- dropdowns and menus -- */
+
+#{$t} .ant-select-dropdown,
+#{$t} .ant-dropdown-menu,
+#{$t} .ant-cascader-menus,
+#{$t} .ant-cascader-dropdown,
+#{$t} .ant-dropdown-menu-submenu-popup ul,
+#{$t} .ant-menu-submenu-popup > .ant-menu,
+#{$t} .ant-tabs-dropdown-menu,
+#{$t} .ant-mentions-dropdown {
+  background-color: var(--hi-dropdown-bg);
+  box-shadow: var(--hi-shadow);
+}
+
+#{$t} .ant-select-item,
+#{$t} .ant-select-item-option-content,
+#{$t} .ant-dropdown-menu-item,
+#{$t} .ant-dropdown-menu-submenu-title,
+#{$t} .ant-cascader-menu-item,
+#{$t} .ant-tabs-dropdown-menu-item,
+#{$t} .ant-mentions-dropdown-menu-item {
+  color: var(--hi-text-primary);
+}
+
+#{$t} .ant-select-item-option-active:not(.ant-select-item-option-disabled),
+#{$t} .ant-dropdown-menu-item:hover,
+#{$t} .ant-dropdown-menu-submenu-title:hover,
+#{$t} .ant-dropdown-menu-item.ant-dropdown-menu-item-active,
+#{$t} .ant-dropdown-menu-submenu-title.ant-dropdown-menu-item-active,
+#{$t} .ant-cascader-menu-item:hover,
+#{$t} .ant-tabs-dropdown-menu-item:hover,
+#{$t} .ant-mentions-dropdown-menu-item:hover {
+  background-color: var(--hi-bg-hover);
+}
+
+#{$t} .ant-select-item-option-selected:not(.ant-select-item-option-disabled),
+#{$t} .ant-dropdown-menu-item-selected,
+#{$t} .ant-dropdown-menu-submenu-title-selected,
+#{$t} .ant-cascader-menu-item-active:not(.ant-cascader-menu-item-disabled),
+#{$t} .ant-cascader-menu-item-active:not(.ant-cascader-menu-item-disabled):hover {
+  color: var(--hi-text-primary);
+  background-color: var(--hi-bg-selected);
+}
+
+#{$t} .ant-select-item-option-disabled,
+#{$t} .ant-dropdown-menu-item-disabled,
+#{$t} .ant-dropdown-menu-submenu-title-disabled,
+#{$t} .ant-cascader-menu-item-disabled {
+  color: var(--hi-text-disabled);
+}
+
+#{$t} .ant-select-item-group,
+#{$t} .ant-dropdown-menu-item-group-title,
+#{$t} .ant-menu-item-group-title,
+#{$t} .ant-dropdown-menu-submenu-expand-icon .ant-dropdown-menu-submenu-arrow-icon {
+  color: var(--hi-text-secondary);
+}
+
+#{$t} .ant-dropdown-menu-item-divider,
+#{$t} .ant-dropdown-menu-submenu-title-divider {
+  background-color: var(--hi-divider-color);
+}
+
+#{$t} .ant-cascader-menu {
+  border-color: var(--hi-divider-color);
+}
+
+#{$t} .ant-menu {
+  color: var(--hi-text-primary);
+  background: var(--hi-bg-surface);
+}
+
+#{$t} .ant-menu-horizontal,
+#{$t} .ant-menu-inline,
+#{$t} .ant-menu-vertical,
+#{$t} .ant-menu-vertical-left {
+  border-color: var(--hi-divider-color);
+}
+
+#{$t} .ant-menu-sub.ant-menu-inline {
+  background: var(--hi-bg-subtle);
+}
+
+#{$t} .ant-menu:not(.ant-menu-horizontal) .ant-menu-item-selected {
+  background-color: var(--hi-bg-selected);
+}
+
+#{$t} .ant-menu-item-disabled,
+#{$t} .ant-menu-submenu-disabled {
+  color: var(--hi-text-disabled) !important;
+}
+
+/* ---------------------------------------------------------------- tabs -- */
+
+#{$t} .ant-tabs {
+  color: var(--hi-text-primary);
+}
+
+#{$t} .ant-tabs-top > .ant-tabs-nav::before,
+#{$t} .ant-tabs-bottom > .ant-tabs-nav::before,
+#{$t} .ant-tabs-top > div > .ant-tabs-nav::before,
+#{$t} .ant-tabs-bottom > div > .ant-tabs-nav::before {
+  border-color: var(--hi-divider-color);
+}
+
+#{$t} .ant-tabs-card > .ant-tabs-nav .ant-tabs-tab,
+#{$t} .ant-tabs-card > div > .ant-tabs-nav .ant-tabs-tab {
+  background: var(--hi-bg-subtle);
+  border-color: var(--hi-divider-color);
+}
+
+#{$t} .ant-tabs-card > .ant-tabs-nav .ant-tabs-tab-active,
+#{$t} .ant-tabs-card > div > .ant-tabs-nav .ant-tabs-tab-active {
+  background: var(--hi-bg-surface);
+}
+
+#{$t} .ant-tabs-tab.ant-tabs-tab-disabled {
+  color: var(--hi-text-disabled);
+}
+
+#{$t} .ant-tabs-tab-remove,
+#{$t} .ant-tabs-nav-more {
+  color: var(--hi-text-secondary);
+}
+
+/* ------------------------------------------------- cards and collapses -- */
+
+#{$t} .ant-card {
+  color: var(--hi-text-primary);
+  background: var(--hi-card-bg);
+  border-radius: var(--hi-border-radius);
+}
+
+#{$t} .ant-card-bordered {
+  border-color: var(--hi-divider-color);
+}
+
+#{$t} .ant-card-head {
+  color: var(--hi-text-primary);
+  border-color: var(--hi-divider-color);
+}
+
+#{$t} .ant-card-type-inner .ant-card-head {
+  background: var(--hi-card-header-bg);
+}
+
+#{$t} .ant-card-meta-title {
+  color: var(--hi-text-primary);
+}
+
+#{$t} .ant-card-meta-description,
+#{$t} .ant-card-actions > li {
+  color: var(--hi-text-secondary);
+}
+
+#{$t} .ant-card-actions {
+  background: var(--hi-card-bg);
+  border-color: var(--hi-divider-color);
+}
+
+#{$t} .ant-card-hoverable:hover {
+  box-shadow: var(--hi-shadow);
+}
+
+#{$t} .ant-collapse {
+  color: var(--hi-text-primary);
+  background-color: var(--hi-bg-subtle);
+  border-color: var(--hi-border-color);
+}
+
+#{$t} .ant-collapse > .ant-collapse-item {
+  border-color: var(--hi-border-color);
+}
+
+#{$t} .ant-collapse > .ant-collapse-item > .ant-collapse-header {
+  color: var(--hi-text-primary);
+}
+
+#{$t} .ant-collapse-content {
+  color: var(--hi-text-primary);
+  background-color: var(--hi-bg-surface);
+  border-color: var(--hi-border-color);
+}
+
+#{$t} .ant-collapse-borderless {
+  background-color: var(--hi-bg-subtle);
+}
+
+#{$t} .ant-collapse-borderless > .ant-collapse-item > .ant-collapse-content,
+#{$t} .ant-collapse-ghost,
+#{$t} .ant-collapse-ghost > .ant-collapse-item > .ant-collapse-content {
+  background-color: transparent;
+}
+
+#{$t} .ant-collapse > .ant-collapse-item.ant-collapse-item-disabled > .ant-collapse-header {
+  color: var(--hi-text-disabled);
+}
+
+/* ---------------------------------------------------- modals / drawers -- */
+
+#{$t} .ant-modal {
+  color: var(--hi-text-primary);
+}
+
+#{$t} .ant-modal-content,
+#{$t} .ant-modal-header {
+  background-color: var(--hi-modal-bg);
+}
+
+#{$t} .ant-modal-content {
+  box-shadow: var(--hi-shadow);
+}
+
+#{$t} .ant-modal-header,
+#{$t} .ant-modal-footer {
+  border-color: var(--hi-divider-color);
+}
+
+#{$t} .ant-modal-title,
+#{$t} .ant-modal-confirm-body .ant-modal-confirm-title,
+#{$t} .ant-modal-confirm-body .ant-modal-confirm-content {
+  color: var(--hi-text-primary);
+}
+
+#{$t} .ant-modal-mask,
+#{$t} .ant-drawer-mask {
+  background-color: var(--hi-mask-bg);
+}
+
+#{$t} .ant-drawer-content-wrapper {
+  box-shadow: var(--hi-shadow);
+}
+
+#{$t} .ant-drawer-content,
+#{$t} .ant-drawer-header {
+  color: var(--hi-text-primary);
+  background-color: var(--hi-drawer-bg);
+}
+
+#{$t} .ant-drawer-header,
+#{$t} .ant-drawer-footer {
+  border-color: var(--hi-divider-color);
+}
+
+#{$t} .ant-drawer-title {
+  color: var(--hi-text-primary);
+}
+
+/* ---------------------------------------------- popovers and tooltips -- */
+
+#{$t} .ant-popover-inner {
+  background-color: var(--hi-popover-bg);
+  box-shadow: var(--hi-shadow);
+}
+
+#{$t} .ant-popover-arrow-content {
+  --antd-arrow-background-color: var(--hi-popover-bg);
+  background-color: var(--hi-popover-bg);
+}
+
+#{$t} .ant-popover-title {
+  color: var(--hi-text-primary);
+  border-color: var(--hi-divider-color);
+}
+
+#{$t} .ant-popover-inner-content,
+#{$t} .ant-popover-message {
+  color: var(--hi-text-primary);
+}
+
+#{$t} .ant-tooltip-inner {
+  color: var(--hi-tooltip-text);
+  background-color: var(--hi-tooltip-bg);
+  box-shadow: var(--hi-shadow);
+}
+
+#{$t} .ant-tooltip-arrow-content {
+  --antd-arrow-background-color: var(--hi-tooltip-bg);
+}
+
+/* --------------------------------------------------------------- table -- */
+
+#{$t} .ant-table {
+  color: var(--hi-table-text, var(--hi-text-primary));
+  background: var(--hi-table-bg);
+}
+
+#{$t} .ant-table-thead > tr > th {
+  color: var(--hi-table-header-text);
+  background: var(--hi-table-header-bg);
+  border-color: var(--hi-table-border);
+}
+
+#{$t} .ant-table-tbody > tr > td,
+#{$t} .ant-table-summary > tr > td {
+  color: var(--hi-table-text, var(--hi-text-primary));
+  border-color: var(--hi-table-border);
+}
+
+#{$t} .ant-table-thead > tr > th:not(:last-child):not(.ant-table-selection-column):not(.ant-table-row-expand-icon-cell):not([colspan])::before {
+  background-color: var(--hi-table-border);
+}
+
+#{$t} .ant-table-tbody > tr.ant-table-row:hover > td,
+#{$t} .ant-table-tbody > tr > td.ant-table-cell-row-hover {
+  background: var(--hi-table-row-hover);
+}
+
+#{$t} .ant-table-tbody > tr.ant-table-row-selected > td,
+#{$t} .ant-table-tbody > tr.ant-table-row-selected:hover > td {
+  background: var(--hi-bg-selected);
+}
+
+#{$t} .ant-table-cell-fix-left,
+#{$t} .ant-table-cell-fix-right,
+#{$t} .ant-table-tbody > tr.ant-table-placeholder:hover > td,
+#{$t} .ant-table-sticky-holder {
+  background: var(--hi-table-bg);
+}
+
+#{$t} .ant-table-thead > tr > th.ant-table-cell-fix-left,
+#{$t} .ant-table-thead > tr > th.ant-table-cell-fix-right {
+  background: var(--hi-table-header-bg);
+}
+
+#{$t} .ant-table-tbody > tr > td.ant-table-column-sort,
+#{$t} .ant-table-thead th.ant-table-column-sort,
+#{$t} .ant-table-thead th.ant-table-column-has-sorters:hover,
+#{$t} .ant-table-footer,
+#{$t} .ant-table-summary,
+#{$t} tr.ant-table-expanded-row > td,
+#{$t} tr.ant-table-expanded-row:hover > td {
+  background: var(--hi-bg-subtle);
+}
+
+#{$t} .ant-table.ant-table-bordered > .ant-table-container,
+#{$t} .ant-table.ant-table-bordered > .ant-table-container > .ant-table-content > table,
+#{$t} .ant-table.ant-table-bordered > .ant-table-container > .ant-table-header > table,
+#{$t} .ant-table.ant-table-bordered > .ant-table-container > .ant-table-body > table,
+#{$t} .ant-table.ant-table-bordered > .ant-table-container > .ant-table-content > table > thead > tr > th,
+#{$t} .ant-table.ant-table-bordered > .ant-table-container > .ant-table-content > table > tbody > tr > td,
+#{$t} .ant-table.ant-table-bordered > .ant-table-container > .ant-table-header > table > thead > tr > th,
+#{$t} .ant-table.ant-table-bordered > .ant-table-container > .ant-table-body > table > tbody > tr > td {
+  border-color: var(--hi-table-border);
+}
+
+#{$t} .ant-table-filter-dropdown,
+#{$t} .ant-table-filter-dropdown .ant-dropdown-menu {
+  background-color: var(--hi-dropdown-bg);
+}
+
+#{$t} .ant-table-filter-dropdown-btns {
+  border-color: var(--hi-divider-color);
+}
+
+#{$t} .ant-table-filter-trigger,
+#{$t} .ant-table-column-sorter {
+  color: var(--hi-text-disabled);
+}
+
+#{$t} .ant-table-row-expand-icon {
+  color: var(--hi-text-primary);
+  background: var(--hi-table-bg);
+  border-color: var(--hi-table-border);
+}
+
+/* ---------------------------------------------------------- pagination -- */
+
+#{$t} .ant-pagination {
+  color: var(--hi-text-primary);
+}
+
+#{$t} .ant-pagination-item,
+#{$t} .ant-pagination-prev .ant-pagination-item-link,
+#{$t} .ant-pagination-next .ant-pagination-item-link {
+  background-color: var(--hi-btn-bg);
+  border-color: var(--hi-btn-border);
+}
+
+#{$t} .ant-pagination-item a,
+#{$t} .ant-pagination-prev .ant-pagination-item-link,
+#{$t} .ant-pagination-next .ant-pagination-item-link {
+  color: var(--hi-text-primary);
+}
+
+#{$t} .ant-pagination-item-active {
+  background: var(--hi-btn-bg);
+}
+
+#{$t} .ant-pagination-disabled .ant-pagination-item-link,
+#{$t} .ant-pagination-disabled:hover .ant-pagination-item-link,
+#{$t} .ant-pagination-jump-prev .ant-pagination-item-container .ant-pagination-item-ellipsis,
+#{$t} .ant-pagination-jump-next .ant-pagination-item-container .ant-pagination-item-ellipsis {
+  color: var(--hi-text-disabled);
+}
+
+/* --------------------------------------------------------- lists, tree -- */
+
+#{$t} .ant-list,
+#{$t} .ant-list-item,
+#{$t} .ant-list-item-meta-title,
+#{$t} .ant-list-item-meta-title > a {
+  color: var(--hi-text-primary);
+}
+
+#{$t} .ant-list-item-meta-description,
+#{$t} .ant-list-item-action > li {
+  color: var(--hi-text-secondary);
+}
+
+#{$t} .ant-list-split .ant-list-item,
+#{$t} .ant-list-split .ant-list-header,
+#{$t} .ant-list-bordered {
+  border-color: var(--hi-divider-color);
+}
+
+#{$t} .ant-tree {
+  color: var(--hi-text-primary);
+  background: var(--hi-bg-surface);
+}
+
+#{$t} .ant-tree .ant-tree-node-content-wrapper:hover,
+#{$t} .ant-select-tree .ant-select-tree-node-content-wrapper:hover {
+  background-color: var(--hi-bg-hover);
+}
+
+#{$t} .ant-tree .ant-tree-node-content-wrapper.ant-tree-node-selected,
+#{$t} .ant-select-tree .ant-select-tree-node-content-wrapper.ant-select-tree-node-selected {
+  background-color: var(--hi-bg-selected);
+}
+
+#{$t} .ant-select-tree {
+  color: var(--hi-text-primary);
+  background: var(--hi-dropdown-bg);
+}
+
+#{$t} .ant-tree-treenode-disabled .ant-tree-node-content-wrapper {
+  color: var(--hi-text-disabled);
+}
+
+/* ------------------------------------------------ checkbox, radio, etc -- */
+
+#{$t} .ant-checkbox-wrapper,
+#{$t} .ant-checkbox,
+#{$t} .ant-radio-wrapper,
+#{$t} .ant-radio {
+  color: var(--hi-text-primary);
+}
+
+#{$t} .ant-checkbox-inner,
+#{$t} .ant-radio-inner {
+  background-color: var(--hi-input-bg);
+  border-color: var(--hi-input-border);
+}
+
+#{$t} .ant-checkbox-checked .ant-checkbox-inner {
+  background-color: var(--ant-primary-color);
+  border-color: var(--ant-primary-color);
+}
+
+#{$t} .ant-checkbox-checked .ant-checkbox-inner::after {
+  border-color: var(--hi-primary-text);
+}
+
+#{$t} .ant-radio-checked .ant-radio-inner {
+  border-color: var(--ant-primary-color);
+}
+
+#{$t} .ant-checkbox-disabled .ant-checkbox-inner,
+#{$t} .ant-radio-disabled .ant-radio-inner {
+  background-color: var(--hi-input-disabled-bg);
+  border-color: var(--hi-border-color) !important;
+}
+
+#{$t} .ant-checkbox-disabled + span,
+#{$t} .ant-radio-disabled + span {
+  color: var(--hi-text-disabled);
+}
+
+#{$t} .ant-radio-button-wrapper {
+  color: var(--hi-btn-text);
+  background: var(--hi-btn-bg);
+  border-color: var(--hi-btn-border);
+}
+
+#{$t} .ant-radio-button-wrapper:not(:first-child)::before {
+  background-color: var(--hi-btn-border);
+}
+
+#{$t} .ant-radio-button-wrapper-checked:not(.ant-radio-button-wrapper-disabled) {
+  background: var(--hi-btn-bg);
+}
+
+#{$t} .ant-radio-group-solid .ant-radio-button-wrapper-checked:not(.ant-radio-button-wrapper-disabled) {
+  color: var(--hi-primary-text);
+  background: var(--ant-primary-color);
+}
+
+#{$t} .ant-radio-button-wrapper-disabled,
+#{$t} .ant-radio-button-wrapper-disabled:hover {
+  color: var(--hi-text-disabled);
+  background-color: var(--hi-input-disabled-bg);
+  border-color: var(--hi-border-color);
+}
+
+#{$t} .ant-switch {
+  background-color: var(--hi-border-strong);
+}
+
+#{$t} .ant-switch-checked {
+  background-color: var(--ant-primary-color);
+}
+
+#{$t} .ant-slider-rail {
+  background-color: var(--hi-bg-muted);
+}
+
+#{$t} .ant-slider-handle,
+#{$t} .ant-slider-dot {
+  background-color: var(--hi-bg-surface);
+}
+
+#{$t} .ant-slider-mark-text {
+  color: var(--hi-text-secondary);
+}
+
+#{$t} .ant-slider-mark-text-active {
+  color: var(--hi-text-primary);
+}
+
+#{$t} .ant-progress-inner {
+  background-color: var(--hi-bg-muted);
+}
+
+#{$t} .ant-progress-circle-trail {
+  stroke: var(--hi-bg-muted) !important;
+}
+
+#{$t} .ant-progress-text,
+#{$t} .ant-progress-circle .ant-progress-text {
+  color: var(--hi-text-primary);
+}
+
+#{$t} .ant-tag {
+  color: var(--hi-text-primary);
+  background: var(--hi-bg-subtle);
+  border-color: var(--hi-border-color);
+}
+
+#{$t} .ant-tag-checkable:not(.ant-tag-checkable-checked) {
+  background-color: transparent;
+}
+
+#{$t} .ant-tag .ant-tag-close-icon {
+  color: var(--hi-text-secondary);
+}
+
+#{$t} .ant-badge {
+  color: var(--hi-text-primary);
+}
+
+#{$t} .ant-badge-count {
+  box-shadow: 0 0 0 1px var(--hi-bg-surface);
+}
+
+// Secondary brand color: badge counts and progress bars.
+#{$t} .ant-badge-count:not([style*="background"]) {
+  background: var(--hi-secondary-color);
+}
+
+#{$t} .ant-progress-bg:not([style*="background"]) {
+  background-color: var(--hi-secondary-color);
+}
+
+#{$t} .ant-badge-status-text {
+  color: var(--hi-text-primary);
+}
+
+// Tertiary brand color: accents that mark the current item or progress.
+#{$t} .ant-tabs-ink-bar,
+#{$t} .ant-spin-dot-item,
+#{$t} .ant-tag-checkable-checked {
+  background-color: var(--hi-tertiary-color);
+}
+
+#{$t} .ant-tag-checkable-checked {
+  color: #fff;
+}
+
+#{$t} .ant-menu-inline .ant-menu-item::after,
+#{$t} .ant-timeline-item-head-blue {
+  border-color: var(--hi-tertiary-color);
+}
+
+/* -------------------------------------------------- empty, skeleton, spin */
+
+#{$t} .ant-empty,
+#{$t} .ant-empty-normal,
+#{$t} .ant-empty-small {
+  color: var(--hi-text-disabled);
+}
+
+#{$t} .ant-empty-img-simple-ellipse {
+  fill: var(--hi-bg-muted);
+}
+
+#{$t} .ant-empty-img-simple-g {
+  stroke: var(--hi-border-color);
+}
+
+#{$t} .ant-empty-img-simple-path {
+  fill: var(--hi-bg-subtle);
+}
+
+#{$t} .ant-skeleton-content .ant-skeleton-title,
+#{$t} .ant-skeleton-content .ant-skeleton-paragraph > li {
+  background: var(--hi-bg-muted);
+}
+
+#{$t} .ant-spin-container::after {
+  background: var(--hi-bg-surface);
+}
+
+#{$t} .ant-spin-nested-loading > div > .ant-spin .ant-spin-text {
+  text-shadow: none;
+}
+
+/* ------------------------------------------ alerts, messages, notices -- */
+
+#{$t} .ant-alert-info {
+  background-color: var(--hi-bg-tint-blue);
+  border-color: var(--hi-border-color);
+}
+
+#{$t} .ant-alert-success {
+  background-color: var(--hi-bg-tint-green);
+  border-color: var(--hi-border-color);
+}
+
+#{$t} .ant-alert-warning {
+  background-color: var(--hi-bg-tint-yellow);
+  border-color: var(--hi-border-color);
+}
+
+#{$t} .ant-alert-error {
+  background-color: var(--hi-bg-tint-red);
+  border-color: var(--hi-border-color);
+}
+
+#{$t} .ant-alert-message,
+#{$t} .ant-alert-description,
+#{$t} .ant-alert-with-description .ant-alert-message {
+  color: var(--hi-text-primary);
+}
+
+#{$t} .ant-alert-close-icon .anticon-close {
+  color: var(--hi-text-secondary);
+}
+
+#{$t} .ant-message,
+#{$t} .ant-notification {
+  color: var(--hi-text-primary);
+}
+
+#{$t} .ant-message-notice-content,
+#{$t} .ant-notification-notice {
+  color: var(--hi-text-primary);
+  background: var(--hi-popover-bg);
+  box-shadow: var(--hi-shadow);
+}
+
+#{$t} .ant-notification-notice-message,
+#{$t} .ant-notification-notice-description {
+  color: var(--hi-text-primary);
+}
+
+/* ---------------------------------------------------------------- forms -- */
+
+#{$t} .ant-form-item-label > label,
+#{$t} .ant-form-item {
+  color: var(--hi-text-primary);
+}
+
+#{$t} .ant-form-item-explain,
+#{$t} .ant-form-item-extra {
+  color: var(--hi-text-secondary);
+}
+
+#{$t} .ant-form legend {
+  color: var(--hi-text-secondary);
+  border-color: var(--hi-border-color);
+}
+
+/* ------------------------------------------------------- date pickers -- */
+
+#{$t} .ant-picker-panel-container,
+#{$t} .ant-picker-panel,
+#{$t} .ant-picker-calendar,
+#{$t} .ant-picker-calendar .ant-picker-panel {
+  color: var(--hi-text-primary);
+  background: var(--hi-dropdown-bg);
+  border-color: var(--hi-divider-color);
+}
+
+#{$t} .ant-picker-panel-container {
+  box-shadow: var(--hi-shadow);
+}
+
+#{$t} .ant-picker-header,
+#{$t} .ant-picker-footer,
+#{$t} .ant-picker-panel .ant-picker-footer,
+#{$t} .ant-picker-time-panel-column,
+#{$t} .ant-picker-datetime-panel .ant-picker-time-panel,
+#{$t} .ant-picker-ranges {
+  color: var(--hi-text-primary);
+  border-color: var(--hi-divider-color);
+}
+
+#{$t} .ant-picker-header button,
+#{$t} .ant-picker-cell {
+  color: var(--hi-text-disabled);
+}
+
+#{$t} .ant-picker-header-view button,
+#{$t} .ant-picker-content th,
+#{$t} .ant-picker-cell-in-view,
+#{$t} .ant-picker-time-panel-column > li.ant-picker-time-panel-cell .ant-picker-time-panel-cell-inner {
+  color: var(--hi-text-primary);
+}
+
+#{$t} .ant-picker-cell:hover:not(.ant-picker-cell-in-view) .ant-picker-cell-inner,
+#{$t} .ant-picker-cell:hover:not(.ant-picker-cell-selected):not(.ant-picker-cell-range-start):not(.ant-picker-cell-range-end):not(.ant-picker-cell-range-hover-start):not(.ant-picker-cell-range-hover-end) .ant-picker-cell-inner,
+#{$t} .ant-picker-time-panel-column > li.ant-picker-time-panel-cell .ant-picker-time-panel-cell-inner:hover,
+#{$t} .ant-picker-week-panel-row:hover td {
+  background: var(--hi-bg-hover);
+}
+
+#{$t} .ant-picker-cell-in-view.ant-picker-cell-in-range::before,
+#{$t} .ant-picker-time-panel-column > li.ant-picker-time-panel-cell-selected .ant-picker-time-panel-cell-inner {
+  background: var(--hi-bg-selected);
+}
+
+#{$t} .ant-picker-cell-disabled::before {
+  background: var(--hi-input-disabled-bg);
+}
+
+/* ----------------------------------------------------- misc components -- */
+
+#{$t} .ant-steps-item-wait .ant-steps-item-icon {
+  background-color: var(--hi-bg-surface);
+  border-color: var(--hi-border-strong);
+}
+
+#{$t} .ant-steps-item-process > .ant-steps-item-container > .ant-steps-item-content > .ant-steps-item-title,
+#{$t} .ant-steps-item-finish > .ant-steps-item-container > .ant-steps-item-content > .ant-steps-item-title {
+  color: var(--hi-text-primary);
+}
+
+#{$t} .ant-steps-item-wait > .ant-steps-item-container > .ant-steps-item-content > .ant-steps-item-title,
+#{$t} .ant-steps-item-wait > .ant-steps-item-container > .ant-steps-item-content > .ant-steps-item-description,
+#{$t} .ant-steps-item-process > .ant-steps-item-container > .ant-steps-item-content > .ant-steps-item-description,
+#{$t} .ant-steps-item-finish > .ant-steps-item-container > .ant-steps-item-content > .ant-steps-item-description {
+  color: var(--hi-text-secondary);
+}
+
+#{$t} .ant-result-title,
+#{$t} .ant-statistic,
+#{$t} .ant-statistic-content,
+#{$t} .ant-page-header-heading-title,
+#{$t} .ant-page-header-back-button,
+#{$t} .ant-card-extra,
+#{$t} .ant-descriptions-title,
+#{$t} .ant-descriptions-extra,
+#{$t} .ant-descriptions-item-label,
+#{$t} .ant-descriptions-item-content,
+#{$t} .ant-timeline,
+#{$t} .ant-anchor-link-title,
+#{$t} .ant-upload-list,
+#{$t} .ant-upload-list-item-name,
+#{$t} .ant-alert,
+#{$t} .ant-dropdown,
+#{$t} .ant-popover,
+#{$t} .ant-picker-dropdown,
+#{$t} .ant-tabs-dropdown,
+#{$t} .ant-input-group,
+#{$t} .ant-input-number-group,
+#{$t} .ant-input-number-group-addon,
+#{$t} .ant-checkbox-group,
+#{$t} .ant-radio-group,
+#{$t} .ant-tree-checkbox-wrapper,
+#{$t} .ant-select-tree-checkbox-wrapper,
+#{$t} .ant-cascader-checkbox-wrapper,
+#{$t} .ant-layout-header,
+#{$t} .ant-layout-footer,
+#{$t} .ant-list-item-meta-content,
+#{$t} .ant-comment-content-author-name,
+#{$t} .ant-progress,
+#{$t} .ant-slider,
+#{$t} .ant-carousel,
+#{$t} .ant-segmented,
+#{$t} .ant-segmented-item-selected,
+#{$t} .ant-menu-submenu-arrow,
+#{$t} .ant-breadcrumb > span:last-child,
+#{$t} .ant-breadcrumb > span:last-child a {
+  color: var(--hi-text-primary);
+}
+
+#{$t} .ant-result-subtitle,
+#{$t} .ant-statistic-title,
+#{$t} .ant-page-header-heading-sub-title,
+#{$t} .ant-breadcrumb,
+#{$t} .ant-breadcrumb a,
+#{$t} .ant-breadcrumb-separator,
+#{$t} .ant-input-clear-icon,
+#{$t} .ant-alert-close-text,
+#{$t} .ant-tabs-dropdown-menu-item-remove,
+#{$t} .ant-steps-item-subtitle,
+#{$t} .ant-list-empty-text,
+#{$t} .ant-select-dropdown-empty,
+#{$t} .ant-select-item-empty,
+#{$t} .ant-transfer-list-body-not-found,
+#{$t} .ant-spin-tip,
+#{$t} .ant-upload-list-item-info .anticon-loading .anticon,
+#{$t} .ant-upload-list-item-info .ant-upload-text-icon .anticon {
+  color: var(--hi-text-secondary);
+}
+
+#{$t} .ant-input-clear-icon:hover,
+#{$t} .ant-alert-close-text:hover,
+#{$t} .ant-tabs-dropdown-menu-item-remove:hover {
+  color: var(--hi-text-primary);
+}
+
+#{$t} .ant-picker-cell-disabled,
+#{$t} .ant-transfer-list-content-item-disabled,
+#{$t} .ant-input-number-affix-wrapper-disabled,
+#{$t} .ant-mentions-disabled,
+#{$t} .ant-mentions-dropdown-menu-item-disabled {
+  color: var(--hi-text-disabled);
+}
+
+#{$t} .ant-input-number-group-addon {
+  background-color: var(--hi-bg-subtle);
+  border-color: var(--hi-input-border);
+}
+
+#{$t} .ant-result-content,
+#{$t} .ant-descriptions-bordered .ant-descriptions-item-label,
+#{$t} .ant-upload.ant-upload-drag {
+  background: var(--hi-bg-subtle);
+}
+
+#{$t} .ant-page-header,
+#{$t} .ant-anchor-wrapper,
+#{$t} .ant-timeline-item-head {
+  background-color: var(--hi-bg-surface);
+}
+
+#{$t} .ant-descriptions-bordered .ant-descriptions-view,
+#{$t} .ant-descriptions-bordered .ant-descriptions-row,
+#{$t} .ant-descriptions-bordered .ant-descriptions-item-label,
+#{$t} .ant-descriptions-bordered .ant-descriptions-item-content,
+#{$t} .ant-timeline-item-tail,
+#{$t} .ant-upload.ant-upload-drag,
+#{$t} .ant-transfer-list,
+#{$t} .ant-transfer-list-header {
+  border-color: var(--hi-border-color);
+}
+
+#{$t} .ant-transfer-list-header {
+  color: var(--hi-text-primary);
+  background: var(--hi-bg-surface);
+}
+
+#{$t} .ant-transfer-list-content-item:not(.ant-transfer-list-content-item-disabled):hover,
+#{$t} .ant-upload-list-item:hover .ant-upload-list-item-info {
+  background-color: var(--hi-bg-hover);
+}
+
+#{$t} .ant-anchor-ink::before {
+  background-color: var(--hi-divider-color);
+}
+
+#{$t} .ant-image-placeholder {
+  background: var(--hi-bg-subtle);
+}
+
+/* -------------------------------------------------------------- icons -- */
+// Icon glyphs drawn with a fixed near-black fill (custom SVG icons and some
+// database logos) vanish on dark surfaces. In dark themes they take the
+// surrounding text color instead; colored parts of logos are untouched.
+// CSS beats SVG presentation attributes, so no !important is needed.
+
+#{$dark} :where(.anticon, svg[class*="-icon"]) :where([fill="#000"], [fill="#000000"], [fill="black"], [fill="#333"], [fill="#333333"], [fill="#444"], [fill="#444444"], [fill="#525A65"], [fill="#565D64"]) {
+  fill: currentColor;
+}
+
+#{$dark} :where(.anticon, svg[class*="-icon"]) :where([stroke="#000"], [stroke="#000000"], [stroke="black"], [stroke="#333"], [stroke="#333333"]) {
+  stroke: currentColor;
+}
+
+/* ---------------------------------------------------------- scrollbars -- */
+
+#{$dark} ::-webkit-scrollbar-track {
+  background-color: var(--hi-scrollbar-track);
+}
+
+#{$dark} ::-webkit-scrollbar-thumb {
+  background-color: var(--hi-scrollbar-thumb);
+}
+
+/* ----------------------------------------------------- leaflet (maps) -- */
+// Map tiles stay as configured per report (map.mapStyle); only the map
+// chrome follows the theme.
+
+#{$t} .leaflet-bar a,
+#{$t} .leaflet-bar a:hover,
+#{$t} .leaflet-control-layers {
+  color: var(--hi-btn-text);
+  background-color: var(--hi-btn-bg);
+  border-color: var(--hi-btn-border);
+}
+
+#{$t} .leaflet-control-attribution {
+  color: var(--hi-text-secondary);
+  background: var(--hi-bg-surface);
+  opacity: 0.85;
+}
+
+#{$t} .leaflet-popup-content-wrapper,
+#{$t} .leaflet-popup-tip,
+#{$t} .leaflet-tooltip {
+  color: var(--hi-text-primary);
+  background: var(--hi-popover-bg);
+  border-color: var(--hi-popover-bg);
+}
+
+#{$t} .leaflet-tooltip-top::before {
+  border-top-color: var(--hi-popover-bg);
+}
+
+#{$t} .leaflet-tooltip-bottom::before {
+  border-bottom-color: var(--hi-popover-bg);
+}
+
+/* ----------------------------------------------------------- muze ----- */
+
+#{$c} .muze-ticks,
+#{$c} .muze-axis-ticks-unhighlight {
+  fill: var(--hi-chart-text);
+}
+
+#{$c} .muze-axis-name,
+#{$c} .muze-legend-title,
+#{$c} .muze-axis-ticks-highlight {
+  fill: var(--hi-chart-legend-text, var(--hi-chart-text));
+}
+
+#{$c} .muze-tick-lines {
+  stroke: var(--hi-chart-grid);
+}
+
+#{$c} .muze-tooltip-box {
+  color: var(--hi-chart-tooltip-text, var(--hi-text-primary));
+  background: var(--hi-chart-tooltip-bg, var(--hi-popover-bg));
+}
+
+#{$t} .muze-tooltip-value,
+#{$t} .muze-tooltip-stacked-row,
+#{$t} .muze-tooltip-stacked-percentage {
+  color: var(--hi-text-secondary);
+}
+
+#{$t} .muze-text-cell,
+#{$t} .muze-group-container,
+#{$t} .muze-title-cell {
+  color: var(--hi-text-primary);
+}
+
+#{$t} .muze-header-cell,
+#{$t} .muze-subheader-cell,
+#{$t} .muze-subtitle-cell {
+  color: var(--hi-text-secondary);
+}
+
+#{$t} .muze-scroll-bar {
+  background: var(--hi-scrollbar-track);
+}
+
+#{$c} .muze-grid-normal {
+  border-color: var(--hi-chart-grid) !important;
+}
+
+#{$c} .muze-grid-dark {
+  border-color: var(--hi-chart-axis) !important;
+}
+
+/* ---------------------------------------------------- flowchart / x6 -- */
+// Only the designer chrome (panels, menus, forms); the graph itself is the
+// canned-report page and keeps its authored colors.
+
+#{$t} .xflow-collapse-panel,
+#{$t} .xflow-collapse-panel-header,
+#{$t} .xflow-collapse-panel-body,
+#{$t} .xflow-collapse-panel-footer,
+#{$t} .xflow-json-schema-form,
+#{$t} .xflow-json-schema-form-header,
+#{$t} .xflow-json-schema-form-footer,
+#{$t} .xflow-node-dnd-panel,
+#{$t} .x6-menu,
+#{$t} .x6-menu-submenu-menu {
+  color: var(--hi-text-primary);
+  background-color: var(--hi-bg-surface);
+  border-color: var(--hi-border-color);
+}
+
+#{$t} .x6-menu-item-button {
+  color: var(--hi-text-primary);
+}
+
+#{$t} .xflow-collapse-panel .xflow-collapse-header:hover,
+#{$t} .xflow-collapse-panel .xflow-collapse-content-item:hover,
+#{$t} .x6-menu-item-active > .x6-menu-item-button,
+#{$t} .x6-menu-item:hover > .x6-menu-item-button {
+  background-color: var(--hi-bg-hover);
+}
+
+/* ----------------------------------------------------------- codemirror -- */
+// Editors already configured with a dark CodeMirror theme (material,
+// dracula) keep it; the default light theme follows the editor tokens.
+
+#{$t} .CodeMirror.cm-s-default {
+  color: var(--hi-editor-text);
+  background: var(--hi-editor-bg);
+}
+
+#{$t} .cm-s-default .CodeMirror-gutters {
+  background-color: var(--hi-bg-subtle);
+  border-color: var(--hi-border-color);
+}
+
+#{$t} .cm-s-default .CodeMirror-linenumber {
+  color: var(--hi-text-disabled);
+}
+
+#{$t} .cm-s-default .CodeMirror-cursor {
+  border-color: var(--hi-editor-text);
+}
+
+#{$dark} .cm-s-default .cm-keyword { color: #c586c0; }
+#{$dark} .cm-s-default .cm-string { color: #ce9178; }
+#{$dark} .cm-s-default .cm-number { color: #b5cea8; }
+#{$dark} .cm-s-default .cm-comment { color: #6a9955; }
+#{$dark} .cm-s-default .cm-def,
+#{$dark} .cm-s-default .cm-variable-2 { color: #9cdcfe; }
+#{$dark} .cm-s-default .cm-atom,
+#{$dark} .cm-s-default .cm-builtin { color: #4fc1ff; }
+
+/* ----------------------------------------------------------- rich text -- */
+
+#{$t} .ql-toolbar.ql-snow,
+#{$t} .ql-container.ql-snow {
+  border-color: var(--hi-border-color);
+}
+
+#{$t} .ql-snow .ql-stroke {
+  stroke: var(--hi-text-secondary);
+}
+
+#{$t} .ql-snow .ql-fill {
+  fill: var(--hi-text-secondary);
+}
+
+#{$t} .ql-snow .ql-picker {
+  color: var(--hi-text-secondary);
+}
+
+#{$t} .ql-snow .ql-picker-options {
+  background-color: var(--hi-dropdown-bg);
+}
+
+#{$t} .ql-editor.ql-blank::before {
+  color: var(--hi-input-placeholder);
+}
+
+/* -------------------------------------------------------- color pickers -- */
+// react-color renders inline styles, so these need !important.
+
+#{$t} .sketch-picker,
+#{$t} .chrome-picker {
+  background: var(--hi-popover-bg) !important;
+  box-shadow: var(--hi-shadow) !important;
+}
+
+#{$t} .sketch-picker input,
+#{$t} .chrome-picker input {
+  color: var(--hi-input-text) !important;
+  background: var(--hi-input-bg) !important;
+  box-shadow: inset 0 0 0 1px var(--hi-input-border) !important;
+}
+
+#{$t} .sketch-picker label,
+#{$t} .sketch-picker span,
+#{$t} .chrome-picker label,
+#{$t} .chrome-picker span {
+  color: var(--hi-text-secondary) !important;
+}
+
+/* --------------------------------------------------- S2 (pivot) chrome -- */
+// Canvas colors come from getS2ThemeCfg(); these are the DOM parts.
+
+#{$t} .antv-s2-tooltip-container {
+  color: var(--hi-text-primary);
+  background: var(--hi-popover-bg);
+}
+
+/* ------------------------------------------------------ density (spacing) */
+// Only when a System Theme selects Compact or Comfortable density; the
+// default density writes no --hi-space-* variables and no class.
+
+:where(html.hi-themed.hi-density-compact, html.hi-themed.hi-density-comfortable) {
+  .ant-table-thead > tr > th,
+  .ant-table-tbody > tr > td {
+    padding-block: var(--hi-space-3);
+    padding-inline: var(--hi-space-3);
+  }
+
+  .ant-card-body {
+    padding: var(--hi-space-4);
+  }
+
+  .ant-form-item {
+    margin-block-end: var(--hi-space-5);
+  }
+
+  .ant-modal-body,
+  .ant-drawer-body {
+    padding: var(--hi-space-5);
+  }
+
+  .ant-list-item {
+    padding-block: var(--hi-space-3);
+  }
+}
+
+/* ------------------------------------------- dark: colored info text -- */
+// Bootstrap-style info / error text sits on boxes whose light tint becomes a
+// dark tint; keep the hue but use the theme's readable link / error colors.
+// Real specificity (not :where) because these app rules load after this sheet.
+
+html.hi-themed.hi-theme-dark .security-info,
+html.hi-themed.hi-theme-dark .hi-view-processed-query,
+html.hi-themed.hi-theme-dark .hi-management-card .hi-management-container .alert-info {
+  color: var(--hi-link-color);
+}
+
+html.hi-themed.hi-theme-dark .hi-view-query-error,
+html.hi-themed.hi-theme-dark .diagnostic-business-hierarchy .diagnostic-operations-error {
+  color: var(--hi-error-color);
+}
+
+// Syntax colors of the schema viewer: lighter shades of the same hues.
+html.hi-themed.hi-theme-dark .hi-schema-doc-body {
+  .hljs-attr { color: #9cdcfe; }
+  .hljs-string { color: #ce9178; }
+  .hljs-number { color: #b5cea8; }
+  .hljs-literal { color: #569cd6; }
+  .hljs-meta { color: #c586c0; }
+  .hljs-comment { color: #6a9955; }
+}
+
+html.hi-themed.hi-theme-dark .login-form-admin-action .login-form-img-responsive,
+html.hi-themed.hi-theme-dark .login-form-user-action .login-form-img-responsive,
+html.hi-themed.hi-theme-dark .hcr-tab-icon {
+  filter: invert(1) brightness(1.1);
+}
+
+html.hi-themed.hi-theme-dark .hi-overview-image,
+html.hi-themed.hi-theme-dark img[src*="report-ce.png"] {
+  filter: invert(0.88) hue-rotate(180deg);
+  border-color: var(--hi-border-color) !important;
+}
+
+html.hi-themed.hi-theme-dark ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+html.hi-themed.hi-theme-dark ::-webkit-scrollbar-track,
+html.hi-themed.hi-theme-dark .flex-grow-1::-webkit-scrollbar-track {
+  background: var(--hi-scrollbar-track);
+}
+
+html.hi-themed.hi-theme-dark ::-webkit-scrollbar-thumb,
+html.hi-themed.hi-theme-dark .flex-grow-1::-webkit-scrollbar-thumb {
+  background: var(--hi-scrollbar-thumb);
+  border-radius: 4px;
+}
+
+html.hi-themed.hi-theme-dark ::-webkit-scrollbar-corner {
+  background: var(--hi-scrollbar-track);
+}

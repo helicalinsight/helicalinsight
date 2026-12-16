@@ -111,9 +111,14 @@ const EditingArea = (props) => {
     state.hreport.present.reports.find((report) => report.id === reportId) || {}
   ));
   let { activeTool, filters = [], mode, reportData, activeDrillthroughId = '', showAllVisualizations } = selectedReport;
+  // instant.dashboard.filter is a display mode over the internal "filter"
+  // report mode; the page passes it explicitly so Filters renders minimalist.
+  if (props.mode === "instant.dashboard.filter") {
+    mode = props.mode;
+  }
   const isDrillThroughReport = checkIfDrillThrough(dispatch, reportId, activeDrillthroughId)
 
-  const filterMode = mode === "open" || mode === "filter";
+  const filterMode = mode === "open" || mode === "filter" || mode === "instant.dashboard.filter";
   if (filterMode) {
     activeTool = "2";
   }
@@ -129,9 +134,9 @@ const EditingArea = (props) => {
   return (
     <ErrorFallback {...props}>
       <div
-        className={mode === "filter" ? "height100percent" : "hr-editing-area"}
+        className={mode === "filter" || mode === "instant.dashboard.filter" ? "height100percent" : "hr-editing-area"}
       >
-        {!["open", "filter", "dashboard"].includes(mode) && (
+        {!["open", "filter", "dashboard", "instant.dashboard.filter"].includes(mode) && (
           <Menu
             selectedKeys={[activeTool]}
             onClick={(e) => handleChangePane(dispatch, e.key, e)}
@@ -186,6 +191,7 @@ const EditingArea = (props) => {
             {activeTool === "1" && (showAllVisualizations ? <VizListNew getApi={props.getApi} vizRef={props.vizRef} reportId={reportId} /> : <VizList getApi={props.getApi} vizRef={props.vizRef} />)}
             {activeTool === "2" && (
               <Filters
+                mode={mode}
                 reportId={reportId}
                 getApi={props.getApi}
                 dashboardFilter={dashboardFilter}

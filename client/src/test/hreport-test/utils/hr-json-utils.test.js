@@ -196,4 +196,20 @@ describe("getReportJsonFetchDecision", () => {
       reportName: "Current",
     });
   });
+
+  it("protects instantSemantic from being serialized into or overwritten by Report Spec JSON", () => {
+    const report = {
+      id: "report-1",
+      instantSemantic: { chatId: "chat-1", reportModel: { viz_model: { chart: { mark: "Bar" } } } },
+      fields: [],
+    };
+    const serialized = JSON.parse(serializeReportJson(report));
+    expect(serialized.instantSemantic).toBeUndefined();
+
+    const merged = mergeReportJsonIntoReport(report, {
+      instantSemantic: { chatId: "tampered" },
+      fields: [],
+    });
+    expect(merged.instantSemantic).toEqual(report.instantSemantic);
+  });
 });

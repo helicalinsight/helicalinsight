@@ -1,3 +1,5 @@
+import { themeColor } from "../../../../../theme/themeStyle";
+
 const OVERVIEW_CHART_COLORS = {
   primary: "#1ec469",
   secondary: "#4c84ee",
@@ -27,11 +29,11 @@ const getRingProgressConfig = ({ percent, title, value, height = 140 }) => ({
   radius: 1,
   statistic: {
     title: {
-      style: { fontSize: "12px", color: "#555" },
+      style: { fontSize: "12px", color: themeColor("fg", "#555") },
       content: title,
     },
     content: {
-      style: { fontSize: "18px", fontWeight: 600, color: "#333" },
+      style: { fontSize: "18px", fontWeight: 600, color: themeColor("fg", "#333") },
       content: value,
     },
   },

@@ -13,6 +13,7 @@ import { INSTANT_EDIT_MODE } from "../../../utils/save-instant-dashboard";
 import "./ib-dashboard-view.scss";
 import { useSelector } from "react-redux";
 import {
+  applyDashboardThemeMode,
   applyInstantDashboardGridSpacing,
   DASHBOARD_CREATE_TILE,
   withInstantDashboardGridSpacing,
@@ -57,7 +58,8 @@ const IBDashboardView = ({
       }),
     );
     dispatch(storeDashboardConfig({ ...config, designerMode: INSTANT_EDIT_MODE }));
-    applyInstantDashboardGridSpacing(dispatch);
+    applyInstantDashboardGridSpacing(dispatch, config);
+    applyDashboardThemeMode(dispatch, config);
     dispatch(setPreviewMode(true));
     const { gridItemsData = [] } = config || {}
     gridItemsData.forEach((gridItem) => {

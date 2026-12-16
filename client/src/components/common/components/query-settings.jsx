@@ -1,6 +1,7 @@
 import { SettingOutlined } from "@ant-design/icons";
 import { Checkbox, Dropdown, Tooltip } from "antd";
 import { useTranslation } from "react-i18next";
+import { themeColor } from "../../../theme/themeStyle";
 
 const QuerySettings = ({
   enableLimit = true,
@@ -16,7 +17,7 @@ const QuerySettings = ({
       overlay={
         <div
           style={{
-            background: "#fff",
+            background: themeColor("bg", "#fff"),
             padding: "8px 12px",
             boxShadow: "0 2px 8px rgba(0,0,0,0.15)",
             borderRadius: 4,

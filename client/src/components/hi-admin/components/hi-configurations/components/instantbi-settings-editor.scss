@@ -235,8 +235,9 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  box-shadow: 1px 0 0 0 #f0f0f0, 0 1px 0 0 #f0f0f0, 1px 1px 0 0 #f0f0f0,
-    1px 0 0 0 #f0f0f0 inset, 0 1px 0 0 #f0f0f0 inset !important;
+  box-shadow: 1px 0 0 0 var(--hi-divider-color, #f0f0f0), 0 1px 0 0 var(--hi-divider-color, #f0f0f0),
+    1px 1px 0 0 var(--hi-divider-color, #f0f0f0), 1px 0 0 0 var(--hi-divider-color, #f0f0f0) inset,
+    0 1px 0 0 var(--hi-divider-color, #f0f0f0) inset !important;
 
   &--default {
     background: rgba(82, 196, 26, 0.04);

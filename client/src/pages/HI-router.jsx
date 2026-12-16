@@ -8,6 +8,7 @@ import { applicationSettingsHandler } from "../customHooks/applicationSettingsCh
 import useCookieManager from "../customHooks/cookieManager";
 import i18n from "../i18n";
 import { createLanguageHashHistory } from "../i18n/languageRouting";
+import { useThemeContext } from "../theme/ThemeProvider";
 import { appActions } from "../redux/actions";
 import { ReportViewer } from "./report-viewer";
 
@@ -53,7 +54,12 @@ const HIRouter = ({ report, auth }) => {
   //   });
   // };
   // getUserConfirmation={getConfirm}
-  const languageHistory = useMemo(() => createLanguageHashHistory(i18n), []);
+  const themeCtx = useThemeContext();
+  const themeUrlSync = themeCtx?.themeUrlSync || null;
+  const languageHistory = useMemo(
+    () => createLanguageHashHistory(i18n, themeUrlSync),
+    [themeUrlSync]
+  );
 
   useEffect(() => {
     return () => {

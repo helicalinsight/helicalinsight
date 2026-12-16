@@ -14,6 +14,7 @@ import notify from '../../../../hi-notifications/notify';
 import { entityNameHandler, handleGetSecurityData, mapColumnsWithIds, mapTablesColumnsWithUniqueKey, tablesToTableDataConverter } from './securityHelperMethods';
 import { securityValidations } from './securityValidations';
 import ValidatedTable from './validatedTable/validatedTable';
+import { themeColor } from '../../../../../theme/themeStyle';
 require('codemirror/mode/clike/clike');
 
 const antIcon = <LoadingOutlined style={{ fontSize: 24 }} spin />;
@@ -478,7 +479,7 @@ export default function Security() {
 
     return (
         showContent ? (isInfoShow ? (
-            <Tag className='security-info' icon={<InfoCircleFilled className='security-info-icon' />} color="#D9EDF7">{t('metadata:SELECT_ENTITY_TO_APPLY_SECURITY')}</Tag>
+            <Tag className='security-info' icon={<InfoCircleFilled className='security-info-icon' />} color={themeColor("bg", "#D9EDF7")}>{t('metadata:SELECT_ENTITY_TO_APPLY_SECURITY')}</Tag>
         ) : (Object.keys(securityConstants).length) ? ((edit || addOneMoreSecurity || !isValidatedTableShow) ? (
             <>
                 <Form data-testid="hi-metadata-security" className="edit-security-form" labelCol={{ span: 5 }} wrapperCol={{ span: 15 }} form={form} autoComplete="off" onFinish={(formValues) => {

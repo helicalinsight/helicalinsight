@@ -582,10 +582,10 @@ export const getHcrParameterFilters = ({ parameters, hcrDiagramNodesData }) => {
       const displayFormat = canvasValues.displayFormat || rangeFormats.displayFormat;
       const valueFormat = canvasValues.valueFormat || rangeFormats.valueFormat;
       values = [
-        startParam?.canvasValues?.defaultValue ||
-        moment().format(displayFormat),
-        endParam?.canvasValues?.defaultValue ||
-        moment().format(displayFormat),
+        startParam?.canvasValues?.defaultValue?.trim() ||
+        moment().format(rangeFormats.displayFormat),
+        endParam?.canvasValues?.defaultValue?.trim() ||
+        moment().format(rangeFormats.displayFormat),
       ];
       dateProps = {
         anchor: defaultAnchor(),
@@ -628,8 +628,9 @@ export const getHcrParameterFilters = ({ parameters, hcrDiagramNodesData }) => {
       const defaultFormats = getHCRParaTypeFormat(hcrParaDate) || {};
       const displayFormat = canvasValues.displayFormat || defaultFormats.displayFormat;
       const valueFormat = canvasValues.valueFormat || defaultFormats.valueFormat;
-      values =
-        canvasValues.defaultValue?.split(",")?.map((ele) => ele.trim()) || [];
+      values = canvasValues.defaultValue?.trim()
+        ? canvasValues.defaultValue.split(",").map((ele) => ele.trim())
+        : [moment().format(defaultFormats.displayFormat)];
       dateProps = {
         anchor: defaultAnchor(),
         currentDate: new Date().toString(),
@@ -646,9 +647,9 @@ export const getHcrParameterFilters = ({ parameters, hcrDiagramNodesData }) => {
       const defaultFormats = getHCRParaTypeFormat(hcrParaDateAndTime) || {};
       const displayFormat = canvasValues.displayFormat || defaultFormats.displayFormat;
       const valueFormat = canvasValues.valueFormat || defaultFormats.valueFormat;
-      values = canvasValues.defaultValue
-        ?.split(",")
-        ?.map((ele) => ele.trim()) || [moment().format(displayFormat)];
+      values = canvasValues.defaultValue?.trim()
+        ? canvasValues.defaultValue.split(",").map((ele) => ele.trim())
+        : [moment().format(defaultFormats.displayFormat)];
       dateProps = {
         anchor: defaultAnchor(),
         currentDate: new Date().toString(),
@@ -810,8 +811,12 @@ export const handleRunQuery = ({
   Notify,
   paraList = [],
   getApiInstance = () => { },
-  resetQueryuuids = () => { }
-}) => {
+  resetQueryuuids = () => { },
+  silent = false,
+  manageHcrQueryRunning = true,
+  onSuccess = () => { },
+  onError = () => { },
+}) => new Promise((resolve) => {
   const connectionDetails = reqQuery?.connectionDetails;
   const hasStoredProcedure = !(reqQuery?.enableLimit !== false);
 
@@ -826,7 +831,16 @@ export const handleRunQuery = ({
     delete obj.parameter.value
   })
 
-  dispatch(hcrActions.setHcrQueryRunning(true));
+  if (manageHcrQueryRunning) {
+    dispatch(hcrActions.setHcrQueryRunning(true));
+  }
+
+  const finish = (result) => {
+    if (manageHcrQueryRunning) {
+      dispatch(hcrActions.setHcrQueryRunning(false));
+    }
+    resolve(result);
+  };
 
   const saveInstance = saveQueryReportState(
     formData,
@@ -869,23 +883,30 @@ export const handleRunQuery = ({
           if (selectedDS.dataSourcePane === hcrDSQuery) {
             updateDataSets(dispatch, reqQuery.id, exeQryRes);
           }
-          dispatch(hcrActions.setHcrQueryRunning(false));
-          Notify.success({ message: i18n.t("cannedReports:QUERY_EXECUTION_SUCCESS") });
+          if (!silent) {
+            Notify?.success?.({
+              message: i18n.t("cannedReports:QUERY_EXECUTION_SUCCESS"),
+            });
+          }
+          onSuccess(exeQryRes);
+          finish({ success: true, data: exeQryRes });
         },
         (exeQryErr) => {
-          dispatch(hcrActions.setHcrQueryRunning(false));
           console.log(exeQryErr);
+          onError(exeQryErr);
+          finish({ success: false, error: exeQryErr });
         },
       );
       getApiInstance(runInstance);
     },
     (err) => {
-      dispatch(hcrActions.setHcrQueryRunning(false));
       console.log(err);
+      onError(err);
+      finish({ success: false, error: err });
     },
   );
   getApiInstance(saveInstance);
-};
+});
 
 // export const getReqNodeData = (data) => {
 //     let {...rest} = data;
@@ -900,7 +921,7 @@ export const handleRunQuery = ({
 //     return rest;
 // }
 
-function updateDataSets(dispatch, queryId, queryResponse) {
+export function updateDataSets(dispatch, queryId, queryResponse) {
   let activeTab = {}
   dispatch((_, getState) => {
     const state = getState()
@@ -3514,7 +3535,7 @@ export const getPreviewFormData = ({
         } else if (filter.condition === "EQUALS") {
           if (["date", "dateTime"].includes(filter.dataType)) {
             let val = filter?.anchor?.relativePart ? filter.values[0] :
-              moment(filter.values[0], filter.displayFormat).format(
+              moment(filter.values[0] ).format(
                 filter.valueFormat,
               ) || "";
             if (isAnchor) {
@@ -3546,7 +3567,7 @@ export const getPreviewFormData = ({
         } else if (filter.condition === "EQUALS") {
           if (["date", "dateTime"].includes(filter.dataType)) {
             let val = filter?.anchor?.relativePart ? filter.values[0] :
-              moment(filter.values[0], filter.displayFormat).format(
+              moment(filter.values[0]).format(
                 filter.valueFormat,
               );
             if (isAnchor) {
@@ -3573,7 +3594,7 @@ export const getPreviewFormData = ({
         } else if (filter.condition === "EQUALS") {
           if (["date", "dateTime"].includes(filter.dataType)) {
             const val = filter?.anchor?.relativePart ? filter.values[0] :
-              moment(filter.values[0], filter.displayFormat).format(
+              moment(filter.values[0] ).format(
                 filter.valueFormat,
               );
             if (isAnchor) {
@@ -3595,7 +3616,7 @@ export const getPreviewFormData = ({
     } else {
       if (filter.range[0] === filter.label) {
         let val = filter?.anchor?.relativePart ? filter.values[0] :
-          moment(filter.values[0], filter.displayFormat).format(
+          moment(filter.values[0] ).format(
             filter.valueFormat,
           );
         if (isAnchor) {
@@ -3616,7 +3637,7 @@ export const getPreviewFormData = ({
         }
       } else if (filter.range[1] === filter.label) {
         let val = filter?.anchor?.relativePart ? filter.values[1] :
-          moment(filter.values[1], filter.displayFormat).format(
+          moment(filter.values[1] ).format(
             filter.valueFormat,
           );
         if (isAnchor) {
@@ -5702,6 +5723,13 @@ export const updateSubDataSets = (activeReport, actionType, payload = {}) => {
       activeReport.subDataSets = activeReport.subDataSets.filter(
         (subDataSet) => subDataSet.id !== id && subDataSet.id !== `EMPTY_${id}`
       );
+      break;
+    }
+    case "removeUnused": {
+      // a subdataset (and its parameters/calculations) lives only while a component uses it
+      const components = (activeReport.hcrDiagramNodesData || []).filter(({ category }) => ["advancedTable", "crosstabv2", "chart"].includes(category));
+      const usedIds = new Set(components.flatMap(({ id, selectedQueryID }) => [selectedQueryID, `EMPTY_${id}`]));
+      activeReport.subDataSets = activeReport.subDataSets.filter((subDataSet) => usedIds.has(subDataSet.id));
       break;
     }
     case "updateFields": {

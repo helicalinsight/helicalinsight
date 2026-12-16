@@ -1,5 +1,5 @@
 import { CloseOutlined } from "@ant-design/icons";
-import { Drawer } from "antd";
+import { Drawer, Radio, Switch } from "antd";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useDispatch } from "react-redux";
@@ -9,6 +9,8 @@ import { parseReportJsonText } from "../hi-reports/utils/hr-json-utils";
 import { getReportForViewer, mergeJSONIntoHCRReport } from "./hcr-json-utils";
 import { hcrActions } from "../../redux/actions";
 import { getRtlPlacement } from "../../i18n/direction";
+import HCRModel from "./hcr-model.jsx";
+import i18n from "../../i18n/index.js";
 
 const EMPTY_JSON = "{\n}\n";
 
@@ -29,6 +31,8 @@ const HCRJsonEditor = (props = {}) => {
   const [hasUnsavedJsonChanges, setHasUnsavedJsonChanges] = useState(false);
   const skipJsonSyncRef = useRef(false);
   const lastSerializedJsonRef = useRef("");
+  const [showHCRModel, setShowHCRModel] = useState(false);
+  const [hcrModelFormat, setHcrModelFormat] = useState("yaml");
 
   const handleJsonChange = (text) => {
     setJsonText(text ?? "");
@@ -89,8 +93,34 @@ const HCRJsonEditor = (props = {}) => {
 
   return (
     <Drawer
-      title={t("cannedReports:CANNED_REPORT_SPEC")}
       placement={getRtlPlacement("right", i18n.language)}
+      title={
+        <div className="hi-HCR-json-editor-title">
+          <span>{t("cannedReports:CANNED_REPORT_SPEC")}</span>
+          <Switch
+            checked={showHCRModel}
+            onChange={(checked) => setShowHCRModel(checked)}
+            data-testid="hi-json-HCR-model-toggle"
+          />
+          <span>HCR Model</span>
+          {showHCRModel ? (
+            <Radio.Group
+              size="small"
+              optionType="button"
+              buttonStyle="solid"
+              value={hcrModelFormat}
+              onChange={(event) =>
+                setHcrModelFormat(event.target.value)
+              }
+              data-testid="hcr-model-format-toggle"
+              className="hcr-model-format-toggle"
+            >
+              <Radio.Button value="yaml">YAML</Radio.Button>
+              <Radio.Button value="json">JSON</Radio.Button>
+            </Radio.Group>
+          ) : null}
+        </div>
+      }
       width="45%"
       visible={visible}
       onClose={onCloseDrawer}
@@ -98,7 +128,7 @@ const HCRJsonEditor = (props = {}) => {
       closeIcon={<CloseOutlined data-testid="hcr-json-editor-close-icon" />}
       destroyOnClose
     >
-      <div
+      {!showHCRModel ? <div
         className="hcr-json-editor-drawer-body"
         data-testid="hcr-json-editor-drawer-body"
       >
@@ -110,7 +140,15 @@ const HCRJsonEditor = (props = {}) => {
           hasUnsavedChanges={hasUnsavedJsonChanges}
           saveTitle={t("cannedReports:APPLY_SPEC_CHANGES_WARNING")}
         />
-      </div>
+      </div> : null}
+      {showHCRModel ?
+        <HCRModel
+          activeReport={activeReport}
+          format={hcrModelFormat}
+          onFormatChange={setHcrModelFormat}
+          notifyFrontend={notifyFrontend}
+        />
+        : null}
     </Drawer>
   )
 }

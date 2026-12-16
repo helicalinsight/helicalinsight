@@ -2,7 +2,11 @@ import "./utils/polyfill/url";
 import "./i18n";
 import ReactDOM from 'react-dom';
 import React from 'react';
-import 'antd/dist/antd.css';
+// antd 4 "variable" build: same default look as antd.css, but its primary and
+// status colors are CSS variables that ConfigProvider.config can change at
+// runtime (used by src/theme).
+import 'antd/dist/antd.variable.css';
+import "./theme";
 import 'leaflet/dist/leaflet.css';
 import App from './app/app';
 

@@ -11,10 +11,10 @@ body,
   height: 100vh;
   margin: 0;
   padding: 0;
-  background-color: #ffffff;
+  background-color: var(--hi-bg-app, #ffffff);
 }
 * {
-  font-family: questrialregular;
+  font-family: var(--hi-font-family, questrialregular);
 }
 h1 {
   font-size: 2em;
@@ -58,7 +58,7 @@ h6 {
   color: #fff;
 }
 .ant-layout {
-  background: #fff;
+  background: var(--hi-bg-app, #fff);
   height: 100vh;
 }
 .hi-sidebar {
@@ -70,7 +70,8 @@ h6 {
   // max-height: 100vh;
   height: 100%;
   // float: left;
-  background-color: #e2f2fb;
+  background-color: var(--hi-sidebar-bg, #e2f2fb);
+  color: var(--hi-sidebar-text, inherit);
   border-inline-end: 1px solid #eee;
   // margin-inline-end: 5px;
   text-align: center;
@@ -127,7 +128,7 @@ h6 {
   background: #fff;
   border: 1px solid #ddd;
   border-radius: 8px;
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
+  box-shadow: var(--hi-shadow, 0 8px 28px rgba(0, 0, 0, 0.18));
   overflow: hidden;
   box-sizing: border-box;
 

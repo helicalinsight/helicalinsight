@@ -5,6 +5,7 @@ import { getSaveData } from "../../hi-reports/utils/base";
 import { add_column, add_filter, add_mark, add_row } from "../../hi-reports/utils/utilities";
 import { getIntialReportState } from "../../../redux/reducers/initialStates";
 import { resolveHreportSelectedType } from "../../bridges/hreport/viz-type-map";
+import { mergeReportThemeProperties } from "../../bridges/hreport/hreport-theme";
 
 export const CONVERT_HREPORT_STORAGE_KEY = "convertHreportInfo";
 
@@ -222,6 +223,12 @@ export const vizModelToVizParts = (viz = {}) => {
     background: String(props.background || ""),
     title: String(props.title || viz.vf_title || ""),
     colorField,
+    // Keep the dashboard theme palette with the viz parts so a later report
+    // build (through the hreport side) can render with it.
+    chartTheme:
+      props.chartTheme && typeof props.chartTheme === "object"
+        ? props.chartTheme
+        : {},
   };
 };
 
@@ -790,6 +797,18 @@ const applyViz = (report, viz = {}) => {
     applyFormatColor(report, viz.color);
   } else if (viz.background) {
     applyFormatColor(report, viz.background);
+  }
+  // Carry the dashboard theme's chart palette (palette names, e.g. "Swiss
+  // Style") into the hreport properties so the chart renders with it. Merging
+  // stays in the hreport bridge.
+  if (
+    viz.chartTheme &&
+    typeof viz.chartTheme === "object" &&
+    Object.keys(viz.chartTheme).length
+  ) {
+    report.properties = mergeReportThemeProperties(report.properties, {
+      chartTheme: viz.chartTheme,
+    });
   }
 };
 

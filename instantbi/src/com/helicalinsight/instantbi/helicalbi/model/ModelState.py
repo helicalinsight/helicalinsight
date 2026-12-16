@@ -30,6 +30,7 @@ class ModelState(MessagesState):
     vf_string: str
     vf_title: str
     viz_hint: str
+    planned_viz_hint: str
     sqlModel: dict
     flow: list
     citation: list

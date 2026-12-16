@@ -385,6 +385,11 @@ $advanced-card-width: 250;
   height: 100%;
   padding: 0px 3px;
   overflow: auto;
+  // instant.dashboard.filter: never clip the full label or the expanded dropdown.
+  &.filter-area-instant-dashboard-filter {
+    height: auto;
+    overflow: visible;
+  }
   // .header{
   //     padding: 0px 5px;
   //     text-align:center;
@@ -488,6 +493,20 @@ $advanced-card-width: 250;
         padding: 0px 2px;
         width: 152px;
       }
+      .filter-label-instant-dashboard {
+        cursor: pointer !important;
+        // No background color on the label: transparent Tag, text/caret
+        // color come inline from filter.jsx (themed header color). The card
+        // keeps its own border and background (filterBGColor) untouched.
+        background: transparent !important;
+        border: none !important;
+        padding: 0px;
+        margin: 0px;
+        width: auto;
+        max-width: none;
+        overflow: visible;
+        white-space: nowrap;
+      }
       .cursor-pointer {
         cursor: pointer !important;
       }
@@ -531,6 +550,43 @@ $advanced-card-width: 250;
   }
   .filter-open {
     height: auto;
+  }
+  // instant.dashboard.filter: no border on the filter card (background
+  // stays filterBGColor); only the label shows when collapsed and spacing
+  // is tightened around it.
+  .filter-instant-dashboard-filter {
+    height: auto;
+    margin: 2px 0px;
+    border: none !important;
+    box-shadow: none !important;
+    overflow: visible;
+    .ant-card-head {
+      padding: 0px;
+      overflow: visible;
+      .ant-card-head-wrapper {
+        padding: 1px 0px;
+        overflow: visible;
+      }
+    }
+    .ant-card-body {
+      padding: 2px 0px 0px;
+      overflow: visible;
+      .ant-menu-item {
+        line-height: 18px;
+      }
+    }
+    // Label is always shown in full: sizes to its text, never ellipsizes.
+    .filter-title {
+      width: auto;
+      max-width: none;
+      white-space: nowrap;
+      overflow: visible !important;
+      text-overflow: clip !important;
+    }
+    .ant-card-head-title {
+      flex: none;
+      overflow: visible;
+    }
   }
 }
 .sub-viz-list {
@@ -785,35 +841,5 @@ $advanced-card-width: 250;
 .hi-tooltip-template-editor{
   .ql-editor{
     min-height: 150px !important;
-  }
-}
-
-.hi-hr-json-editor-drawer {
-  // Same type as the drawer title. The switch sits between the two labels.
-  .hi-hr-json-editor-title {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font-size: 16px;
-    font-weight: 500;
-    line-height: 22px;
-    color: rgba(0, 0, 0, 0.85);
-  }
-
-  .ant-drawer-body {
-    padding: 0;
-    height: calc(100% - 55px);
-    overflow: hidden;
-  }
-
-  .hi-hr-json-editor-drawer-body {
-    height: 100%;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .json-editor-panel {
-    height: 100%;
   }
 }

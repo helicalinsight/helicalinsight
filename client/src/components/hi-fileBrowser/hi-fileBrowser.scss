@@ -59,7 +59,7 @@
 }
 
 .fb-context-menu {
-	box-shadow: 0 3px 6px -4px rgb(0 0 0 / 12%), 0 6px 16px 0 rgb(0 0 0 / 8%), 0 9px 28px 8px rgb(0 0 0 / 5%) !important;
+	box-shadow: var(--hi-shadow, 0 3px 6px -4px rgb(0 0 0 / 12%), 0 6px 16px 0 rgb(0 0 0 / 8%), 0 9px 28px 8px rgb(0 0 0 / 5%)) !important;
 	min-width: 150px;
 	.cube-icon {
 		width: 12px !important;
@@ -225,7 +225,7 @@
 	background-clip: padding-box;
 	background-color: #fff;
 	border-radius: 4px;
-	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+	box-shadow: var(--hi-shadow-sm, 0 2px 8px rgba(0, 0, 0, 0.15));
 	inset-inline-start: 0px;
 	list-style-type: none;
 	margin: 0;
@@ -235,7 +235,7 @@
 	text-align: start;
 	top: 0px;
 	overflow: hidden;
-	-webkit-box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+	-webkit-box-shadow: var(--hi-shadow-sm, 0 2px 8px rgba(0, 0, 0, 0.15));
 }
 
 .global-filters-space.compact {

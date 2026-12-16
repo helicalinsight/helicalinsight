@@ -28,6 +28,7 @@ import { getElementError } from "@testing-library/react";
 import { checkParentElementBoundingRect } from "./utils/chart";
 import { changeExapandSettings, getLastNode, isAggregatedTitle } from "./utils/pivot-table-utils";
 import { getCrossTabBooleanConfig } from "./crosstab-boolean-config";
+import { tableTextColor } from "../table/table-utils";
 import { cloneDeep, isArray, isEmpty } from "lodash";
 import { getGridChartColorSchemeFromPalette } from "../utils/grid-chart-utils";
 import { checkMeasureFieldsExistInRowsColumns, handleMeasureFieldFormattingForCrosstab, handleMeasureFieldsFormatting } from "../table/table-utils";
@@ -332,7 +333,7 @@ const CrossTab = (props) => {
       let columns = dataSourceSettings.columns.map((clmn) => clmn.name);
       let rows = dataSourceSettings.rows.map((row) => row.name);
       let record = { [actualText]: actualValue };
-      let color = "#000";
+      let color = tableTextColor("#000");
       if (colorMarks.length) {
         try {
           colorsListRef = colorsListRef || createColorsList(colorMarks[0]);
@@ -360,7 +361,7 @@ const CrossTab = (props) => {
           console.log(e);
         }
       }
-      color = color ? color : "#000";
+      color = color ? color : tableTextColor("#000");
 
       let fontSize = 13;
       if (sizeMarks.length) {
@@ -481,7 +482,7 @@ const CrossTab = (props) => {
           (cellInfo?.formattedText && isDimensionColorApplicable(axis, fieldName, formatColor?.formatColorField))
         ) {
           cellBackgroundColor = color
-          color = "#000000"
+          color = tableTextColor("#000000")
         }
         targetCell.setAttribute('style', `color: ${color} !important; background-color: ${cellBackgroundColor} !important`);
       }
@@ -512,7 +513,7 @@ const CrossTab = (props) => {
     if (axis === "row") {
       let valueIndex = 0
       targetCell.querySelector(".e-cellvalue").style.display = "none";
-      let color = "#000";
+      let color = tableTextColor("#000");
       let cellBackgroundColor = "transparent";
       const { isApplyClicked, fieldType, formatField } = getPropertyFieldInfo(report, cellInfo?.valueSort.axis)
 
@@ -661,7 +662,7 @@ const CrossTab = (props) => {
                 const headerCell = headerArgs?.cell?.column?.customAttributes || ""
                 let valueIndex = 0
                 let cellBackgroundColor = "transparent"
-                let color = "#000"
+                let color = tableTextColor("#000")
                 if (headerCell) {
                   const lastNode = getLastNode(headerArgs.node)
                   if (lastNode) {
@@ -669,7 +670,7 @@ const CrossTab = (props) => {
                       const fieldName = getFieldName(formatColor?.formatColorField, report)
                       if (fieldName === headerCell.cell.valueSort.axis) {
                         // cellBackgroundColor = color
-                        color = "#000000"
+                        color = tableTextColor("#000000")
                       }
                       headerArgs.node.setAttribute('style', `background-color: ${cellBackgroundColor} !important`, `color: ${color} !important`);
                     }

@@ -20,10 +20,10 @@ describe("InstantFilterLayoutCompactor", () => {
       ],
     });
 
-    expect(InstantFilterLayoutCompactor.HEIGHT).toBe(0.5);
-    expect(config.layout.find((entry) => entry.i === "filter-1")).toMatchObject({ h: 0.5, y: 2 });
-    expect(config.layout.find((entry) => entry.i === "apply-1")).toMatchObject({ h: 0.5, y: 2 });
-    expect(config.layout.find((entry) => entry.i === "chart-1")).toMatchObject({ y: 2.5 });
+    expect(InstantFilterLayoutCompactor.HEIGHT).toBe(1);
+    expect(config.layout.find((entry) => entry.i === "filter-1")).toMatchObject({ h: 1, y: 2 });
+    expect(config.layout.find((entry) => entry.i === "apply-1")).toMatchObject({ h: 1, y: 2 });
+    expect(config.layout.find((entry) => entry.i === "chart-1")).toMatchObject({ y: 3 });
   });
 });
 
@@ -66,7 +66,29 @@ describe("InstantDashboardGridSpacing", () => {
       InstantDashboardGridSpacing.DEFAULTS,
     );
     expect(config.gridSettings.find((entry) => entry.key === "border").values.enable).toBe(false);
-    expect(config.layout.find((entry) => entry.i === "filter-1").h).toBe(0.5);
-    expect(config.layout.find((entry) => entry.i === "chart-1").y).toBe(2.5);
+    expect(config.layout.find((entry) => entry.i === "filter-1").h).toBe(1);
+    expect(config.layout.find((entry) => entry.i === "chart-1").y).toBe(3);
+  });
+
+  it("leaves backend density dashboards untouched", () => {
+    const dashboardConfig = {
+      layoutMode: "backend",
+      layout: [{ i: "filter-1", x: 0, y: 10, w: 4, h: 4 }],
+      gridItemsData: [
+        { id: "filter-1", compType: "filter-component", initialPosition: { i: "filter-1", x: 0, y: 10, w: 4, h: 4 } },
+      ],
+      gridSettings: [
+        { key: "theme", values: { density: "compact" } },
+        { key: "grid", values: { rowHeight: 10, horizontalMargin: 6, verticalMargin: 6 } },
+      ],
+    };
+
+    expect(InstantDashboardGridSpacing.isBackendConfig(dashboardConfig)).toBe(true);
+    expect(InstantDashboardGridSpacing.withConfig(dashboardConfig)).toBe(dashboardConfig);
+    expect(dashboardConfig.layout[0]).toMatchObject({ y: 10, h: 4 });
+
+    const dispatch = jest.fn();
+    InstantDashboardGridSpacing.apply(dispatch, dashboardConfig);
+    expect(dispatch).not.toHaveBeenCalled();
   });
 });

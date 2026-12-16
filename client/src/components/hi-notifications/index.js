@@ -19,6 +19,7 @@ import "./index.scss";
 import HINoticationItem from "./notification-item";
 import { List, AutoSizer } from "react-virtualized";
 import { getRtlPlacement } from "../../i18n/direction";
+import { themeStyle } from "../../theme/themeStyle";
 
 const successIcon = <CheckOutlined className="hi-success-icon" />;
 const errorIcon = <CloseOutlined className="hi-error-icon" />;
@@ -184,7 +185,7 @@ const HINotifications = () => {
         <Tooltip placement="left" title={t("notifications:CLEAR_ALL")}>
           <Button
             disabled={dataWithNumberOfOccurances.length > 0 ? false : true}
-            style={{ backgroundColor: "white", borderColor: "white" }}
+            style={themeStyle({ backgroundColor: "white", borderColor: "white" })}
           >
             <DeleteOutlined
               className="hi-icon"

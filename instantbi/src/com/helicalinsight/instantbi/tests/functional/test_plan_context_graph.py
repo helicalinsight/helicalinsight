@@ -279,7 +279,6 @@ def test_run_plan_context_graph_grounds_asked_questions(monkeypatch):
         tier="tactical",
         strategies=[strategy["id"]],
         strategy_id=strategy["id"],
-        template_id=str(strategy.get("template_id") or ""),
         domain="Client Acquisition Cost",
         topics=["Wasted Acquisition Spend", "Client Cost"],
         original_question="Analyze client acquisition cost and wasted spend",
@@ -1359,6 +1358,71 @@ def test_think_mode_keeps_shortlist_when_capability_pick_fails(monkeypatch):
     assert result["activity_trace"][-1]["result"]["capability_pick_source"] == "shortlist"
     assert "segment" in result["selected_operations"]
     assert "trend" in result["selected_operations"]
+
+
+def test_validate_questions_node_guarantees_kpi_mix():
+    from helicalbi.sql_agent.nodes.plan_graph import validate_questions_node
+
+    charts = [
+        {
+            "title": f"Chart {index}",
+            "question": f"What is travel cost by {dimension}?",
+            "viz_hint": "bar",
+            "measure_hints": ["Travel Cost"],
+            "components": ["Travel Cost"],
+            "topic": "Travel",
+        }
+        for index, dimension in enumerate(["region", "client", "route", "month", "source"])
+    ]
+    result = validate_questions_node(
+        {
+            "plan": {"charts": charts},
+            "allowed_names": ["Travel Cost", "Region", "Client Name"],
+            "selected_topics": ["Travel"],
+            "selected_domains": ["Travel"],
+            "max_charts": 10,
+            "repair_count": 0,
+            "activity_trace": [],
+        }
+    )
+    assert result["validation_ok"] is True
+    viz_hints = [chart["viz_hint"] for chart in result["plan"]["charts"]]
+    assert viz_hints.count("kpi") >= 4
+    assert len(viz_hints) - viz_hints.count("kpi") >= 4
+    assert viz_hints[:4] == ["kpi"] * 4
+
+
+def test_validate_questions_node_fallback_guarantees_kpi_mix():
+    from helicalbi.sql_agent.constants import PLAN_GRAPH_MAX_REPAIR
+    from helicalbi.sql_agent.nodes.plan_graph import validate_questions_node
+
+    result = validate_questions_node(
+        {
+            "question": "Why did travel spend change?",
+            "persona": {},
+            "strategy": {},
+            "plan": {
+                "charts": [
+                    {
+                        "title": "Bad",
+                        "question": "What is inventedmetric by nowhere?",
+                        "viz_hint": "bar",
+                        "measure_hints": ["Invented Metric"],
+                        "components": ["Invented Metric"],
+                    }
+                ]
+            },
+            "allowed_names": ["Travel Cost", "Region", "Client Name"],
+            "selected_topics": ["Travel"],
+            "selected_domains": ["Travel"],
+            "max_charts": 10,
+            "repair_count": PLAN_GRAPH_MAX_REPAIR,
+            "activity_trace": [],
+        }
+    )
+    assert result["validation_ok"] is True
+    viz_hints = [chart["viz_hint"] for chart in result["plan"]["charts"]]
+    assert viz_hints.count("kpi") >= 4
 
 
 

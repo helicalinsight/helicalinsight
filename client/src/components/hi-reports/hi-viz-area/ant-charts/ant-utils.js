@@ -7,7 +7,12 @@ import { Tooltip } from 'antd';
 import { getPropertyFieldInfo, getPropertyText, tooltipTemplateLiquidJS } from '../utils/utillities';
 import _, { cloneDeep, isEmpty } from 'lodash';
 import { getFieldDisplayName } from '../../../../utils/utilities';
+import { getChartStyleSheet, getGlobalChartPalette, getReportPaletteOverride, subscribeChartTheme, syncG2DefaultTheme } from '../../../../theme/chartTheme';
 
+// Global chart theme (src/theme/chartTheme.js): keep G2's 'default' theme, used
+// only by charts without a report palette, in step with the active app theme.
+syncG2DefaultTheme(G2);
+subscribeChartTheme(() => syncG2DefaultTheme(G2));
 
 export const subVizTypes = ["bar", "line", "area", "point", "tick", "arc", "doughnut", "heatmap", "text", "map", "waterfall", "radar", "gauge", "progress", "relation", "calendar", "table", "kpi", "trend"];
 
@@ -118,18 +123,8 @@ export const getTickValues = (data, returnPercentValues = false) => {
 }
 
 
-export const antdChartCategoryColors = [
-  "#5B8FF9",
-  "#5AD8A6",
-  "#5D7092",
-  "#F6BD16",
-  "#6F5EF9",
-  "#6DC8EC",
-  "#945FB9",
-  "#FF9845",
-  "#1E9493",
-  "#FF99C3"
-]
+// Defined in ./constants so that the theme modules can use it without G2.
+export { antdChartCategoryColors } from "./constants";
 
 export const antdChartContinuousColors = [
   "#B8E1FF",
@@ -149,7 +144,15 @@ export const getAntChartTheme = (colorPalette, colors = {}) => {
     acc = { ...acc, ...colors[next] };
     return acc;
   }, {});
-  if (!colorPalette?.length) return themeColors;
+  // No report palette: the Data Theme palette (Admin > Appearance > Data), so
+  // these charts take the same 'custom-theme' path as a report palette. G2Plot
+  // plots with a default theme object (pie, doughnut, ...) ignore G2's
+  // 'default' theme colors. With the Default Data Theme this stays [] (unchanged).
+  if (!colorPalette?.length) return getGlobalChartPalette() || themeColors;
+  // Opt-in (Admin > Appearance > Data): the Data Theme palette replaces the
+  // report's own palette. Off by default, so report palettes win as before.
+  const override = getReportPaletteOverride();
+  if (override) return override;
   colorPalette?.forEach((color) => {
     let tempColor = allColors?.[color] || []
     themeColors = [...themeColors, ...tempColor];
@@ -157,9 +160,20 @@ export const getAntChartTheme = (colorPalette, colors = {}) => {
   return themeColors;
 }
 
+/**
+ * Colors for charts that pass an explicit `color` list when the report has no
+ * palette (radar, relation, rose, waterfall): the global chart palette when
+ * one is selected, otherwise the existing library defaults.
+ */
+export const getFallbackChartColors = (defaultColors = []) => getGlobalChartPalette() || defaultColors;
+
 export const registerAntdTheme = ({ colors = [] }) => {
   const { registerTheme } = G2;
+  // Light theme: no style sheet (unchanged). Dark/custom: readable axis,
+  // legend and label colors; the report palette below is never replaced.
+  const styleSheet = getChartStyleSheet();
   registerTheme('custom-theme', {
+    ...(styleSheet ? { styleSheet } : {}),
     colors10: colors,
     colors20: [
       ...colors,

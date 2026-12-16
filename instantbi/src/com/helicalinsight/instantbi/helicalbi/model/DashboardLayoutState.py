@@ -16,15 +16,16 @@ class DashboardLayoutState(TypedDict, total=False):
     chat_context: list[dict[str, Any]]
     layout_plan: str
     filter_components: list[dict[str, Any]]
+    include_summary: bool
     dashboard_config: dict[str, Any]
     title: str
     summary: dict[str, Any]
     sections: list[dict[str, Any]]
     filters: list[dict[str, Any]]
+    filter_group: dict[str, Any]
     layout: list[dict[str, Any]]
     decorations: list[dict[str, Any]]
     widgets: list[dict[str, Any]]
-    templateId: str
     token_usage: dict
     time_consumed: dict
     error: str

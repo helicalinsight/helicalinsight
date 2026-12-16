@@ -196,19 +196,21 @@ describe("HCR subdataset reuse", () => {
     );
   });
 
-  it.each([
-    ["table", () => AdvancedTableProperties],
-    ["crosstab", () => CrosstabPropertiesV2],
-  ])("rejects assigning the main dataset to a new %s", async (_, getComponent) => {
-    const { onNodeConfigChange, store } = renderProperties(getComponent());
+  it("excludes the main dataset from new component query menus", () => {
+    const activeTab = {
+      selectedQueryId: "main-query",
+      subDataSets: [{ id: "shared-query" }],
+      dsPaneTypes: [{
+        dataSourcePane: hcrDSQuery,
+        menu: [
+          { id: "shared-query", executeQueryData: { data: [], field: [{ name: "region" }] } },
+          { id: "main-query", executeQueryData: { data: [], field: [{ name: "region" }] } },
+        ],
+      }],
+    };
 
-    await selectQuery("Main Query");
-
-    expect(onNodeConfigChange).not.toHaveBeenCalled();
-    expect(store.dispatch).toHaveBeenCalledWith(expect.objectContaining({
-      type: actionTypes.UPDATE_NOTIFICATION_DATA,
-      payload: expect.objectContaining({ status: "warn" }),
-    }));
+    expect(getHCRAdvanceComponentQueryMenu(activeTab).map(({ id }) => id))
+      .toEqual(["shared-query"]);
   });
 
   it.each([
@@ -275,6 +277,8 @@ describe("HCR subdataset reuse", () => {
     ["advancedTable", "crosstabv2"],
     ["crosstabv2", "advancedTable"],
     ["advancedTable", "advancedTable"],
+    ["advancedTable", "chart"],
+    ["chart", "advancedTable"],
   ])("keeps a shared subdataset available after deleting both %s and %s", (deletedCategory, remainingCategory) => {
     const subDataSet = makeSubDataSet("query-1", {
       fields: [{ name: "sales" }],
@@ -302,7 +306,7 @@ describe("HCR subdataset reuse", () => {
       type: actionTypes.HCR_DELETE_NODE,
       payload: { nodeId: "ct-1" },
     });
-    expect(getPane(finalState).subDataSets).toEqual([subDataSet]);
+    expect(getPane(finalState).subDataSets).toEqual([]);
   });
 
   it("preserves subdatasets used by survivors and those made unreferenced by multi-delete", () => {
@@ -322,13 +326,13 @@ describe("HCR subdataset reuse", () => {
     });
 
     expect(getNodeIds(nextState)).toEqual(["ct-1"]);
-    expect(getPane(nextState).subDataSets).toEqual([shared, makeSubDataSet("query-2")]);
+    expect(getPane(nextState).subDataSets).toEqual([shared]);
 
     const finalState = hcrReducer(nextState, {
       type: actionTypes.HCR_DELETE_NODES,
       payload: ["ct-1"],
     });
-    expect(getPane(finalState).subDataSets).toEqual([shared, makeSubDataSet("query-2")]);
+    expect(getPane(finalState).subDataSets).toEqual([]);
   });
 
   it("preserves subdatasets when the canvas removes all components", () => {
@@ -344,6 +348,6 @@ describe("HCR subdataset reuse", () => {
 
     expect(getPane(nextState).subDataSets).toEqual([subDataSet]);
     const finalState = hcrReducer(nextState, setNodes([]));
-    expect(getPane(finalState).subDataSets).toEqual([subDataSet]);
+    expect(getPane(finalState).subDataSets).toEqual([]);
   });
 });

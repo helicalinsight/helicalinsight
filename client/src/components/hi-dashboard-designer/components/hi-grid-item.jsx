@@ -168,9 +168,20 @@ let HIGridItem = (props) => {
     return acc;
   }, {});
 
+  const isStockHeaderBlue =
+    headerValues?.backgroundColor &&
+    Number(headerValues.backgroundColor.r) === 24 &&
+    Number(headerValues.backgroundColor.g) === 144 &&
+    Number(headerValues.backgroundColor.b) === 255 &&
+    (headerValues.backgroundColor.a == null ||
+      Number(headerValues.backgroundColor.a) === 1 ||
+      Number(headerValues.backgroundColor.a) === 100);
+
   const headerStyles = headerValues?.enable
     ? {
-      backgroundColor: `rgba(${headerValues?.backgroundColor?.r},${headerValues?.backgroundColor?.g},${headerValues?.backgroundColor?.b},${headerValues?.backgroundColor?.a})`,
+      backgroundColor: isStockHeaderBlue
+        ? "var(--hi-primary-color, rgba(24, 144, 255, 1))"
+        : `rgba(${headerValues?.backgroundColor?.r},${headerValues?.backgroundColor?.g},${headerValues?.backgroundColor?.b},${headerValues?.backgroundColor?.a})`,
       textAlign: headerValues?.position,
     }
     : null;
@@ -700,7 +711,8 @@ let HIGridItem = (props) => {
         ...(reportInfo &&
           reportInfo?.mode !== "filter" &&
           reportInfo?.extension === "hr" &&
-          reportInfo?.mode !== "dashboard-instant-filter" ? [
+          reportInfo?.mode !== "dashboard-instant-filter" &&
+          reportInfo?.mode !== "instant.dashboard.filter" ? [
           {
             key: "filters",
             // tooltip: "Filters",
@@ -1012,14 +1024,20 @@ let HIGridItem = (props) => {
     </div>
   );
 
+  // Instant apply/reset tiles sit in the short filter row: buttons stay on
+  // one line instead of stacking, and are borderless text buttons (Apply in
+  // primary blue, Reset in default text color) like the filter label.
+  // Manual designer tiles keep the old layout and button styles.
+  const isInstantApplyReset = compType === "apply-reset"
+    && (element?.dashboardKind === "apply-reset" || reportInfo?.mode === "instant.dashboard.filter" || reportInfo?.kind === "apply-reset");
   const applyReset = (
-    <div style={{ height: "100%" }} className="hi-text-grid-item">
-      <div>
+    <div style={isInstantApplyReset ? { height: "100%", display: "flex", alignItems: "center", overflow: "visible" } : { height: "100%" }} className="hi-text-grid-item">
+      <div style={isInstantApplyReset ? { display: "flex", alignItems: "center", gap: 8, overflow: "visible" } : undefined}>
         {parameterSettings?.enableApplyButton && (
           <Button
             size="small"
-            style={{ marginInlineStart: 25 }}
-            type="primary"
+            style={isInstantApplyReset ? { whiteSpace: "nowrap", background: "transparent", border: "none", boxShadow: "none", color: "#1890ff" } : { marginInlineStart: 25 }}
+            type={isInstantApplyReset ? "text" : "primary"}
             onClick={() => {
               dispatch(
                 applyDashboardFiltersAction(new Date().getTime().toString())
@@ -1034,7 +1052,8 @@ let HIGridItem = (props) => {
         )}
         <Button
           size="small"
-          style={{ marginInlineStart: 25, marginTop: 10 }}
+          type={isInstantApplyReset ? "text" : undefined}
+          style={isInstantApplyReset ? { whiteSpace: "nowrap", background: "transparent", border: "none", boxShadow: "none" } : { marginInlineStart: 25, marginTop: 10 }}
           onClick={() => {
             // Reset logic
             dispatch((dispatch, getState) => {

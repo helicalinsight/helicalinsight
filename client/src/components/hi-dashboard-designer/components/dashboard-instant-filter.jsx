@@ -57,7 +57,8 @@ const DashboardInstantFilter = (props = {}) => {
             ...(gridItem.reportInfo?.file || {}),
             reportId: gridItem?.reportInfo?.hreportId
         },
-        mode: "dashboard-instant-filter"
+        // instant.dashboard.filter: minimalist label-only filter rendering.
+        mode: "instant.dashboard.filter"
     }
 
     return (

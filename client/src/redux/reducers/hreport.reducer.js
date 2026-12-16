@@ -1462,11 +1462,17 @@ const hreportReducer = (state = intialState, action) => {
 
 
 		case actionTypes.UPDATE_SQL_QUERY: {
-			let { query } = action.payload;
+			let { query, metadata } = action.payload || {};
 			return produce(state, (draft) => {
 				draft.reports = draft.reports.map((report) => {
 					if (report.active) {
-						report = { ...report, sqlString: query };
+						report = {
+							...report,
+							sqlString: query,
+							...(Array.isArray(metadata) && metadata.length
+								? { sqlMetadata: metadata }
+								: {}),
+						};
 					}
 					return report;
 				});
@@ -1614,6 +1620,82 @@ const hreportReducer = (state = intialState, action) => {
 						report.reportData.dataId = uuidv4();
 						report.properties = { ...report.properties, ...properties }
 						report.reportData.properties = report.properties;
+					}
+					return report;
+				});
+			});
+		}
+		// Dashboard theme palette: merge chart/filter colors into every report so
+		// charts recolor as soon as the theme changes. Called only through the
+		// hreport bridge, not by dashboard code directly. `clear` removes the
+		// theme-owned colors again when the dashboard theme is "None".
+		case actionTypes.UPDATE_DASHBOARD_THEME_COLORS: {
+			const { properties = {}, clear = false } = action.payload || {};
+			const themedChartTheme = properties.chartTheme || {};
+			const themedFilter = properties.filter || {};
+			const themeFilterKeys = [
+				"filterHeaderBGColor",
+				"filterHeaderTitleColor",
+				"filterBGColor",
+				"filterListItemColor",
+			];
+			return produce(state, (draft) => {
+				draft.reports = draft.reports.map((report) => {
+					const existing = report.properties || {};
+					const existingChartTheme = existing.chartTheme || {};
+					const existingFilter = existing.filter || {};
+					let nextChartTheme = {
+						...existingChartTheme,
+						...themedChartTheme,
+					};
+					let nextFilter = {
+						...existingFilter,
+						...themedFilter,
+					};
+					if (clear) {
+						nextChartTheme = { ...existingChartTheme };
+						delete nextChartTheme.colorPalette;
+						nextFilter = { ...existingFilter };
+						themeFilterKeys.forEach((key) => delete nextFilter[key]);
+					}
+					const nextProperties = {
+						...existing,
+						...(clear ? {} : properties),
+						chartTheme: nextChartTheme,
+						filter: nextFilter,
+					};
+					report.properties = nextProperties;
+					if (report.reportData) {
+						// The chart components are memoized and re-render on `dataId`
+						// (UPDATE_REPORT_PROPERTY uses the same trigger). Bump it only
+						// when the palette actually changes, so the designer effect
+						// that also watches dataId settles instead of looping.
+						const current = report.reportData.properties || {};
+						const hasThemeColors = Boolean(
+							(Array.isArray(current.chartTheme?.colorPalette)
+								&& current.chartTheme.colorPalette.length)
+							|| themeFilterKeys.some((key) => current.filter?.[key] !== undefined)
+						);
+						const samePalette =
+							JSON.stringify(current.chartTheme?.colorPalette || null) ===
+							JSON.stringify(nextChartTheme.colorPalette || null);
+						const sameFilter = Object.keys(themedFilter).every((key) =>
+							JSON.stringify(current.filter?.[key] ?? null) ===
+							JSON.stringify(themedFilter[key] ?? null)
+						);
+						const shouldRefresh = clear
+							? hasThemeColors
+							: (!samePalette || !sameFilter);
+						report.reportData.properties = nextProperties;
+						if (shouldRefresh) {
+							report.reportData.dataId = uuidv4();
+						}
+						// DateFilter is memoized on the filter object. Refresh the
+						// filter references when the chrome colors change so the new
+						// colors reach the filter without editing its component.
+						if (shouldRefresh && Array.isArray(report.filters)) {
+							report.filters = report.filters.map((item) => ({ ...item }));
+						}
 					}
 					return report;
 				});

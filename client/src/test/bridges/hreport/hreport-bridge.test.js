@@ -881,6 +881,18 @@ describe('createHReportBridge - filters', () => {
     });
 
     test('skips an unresolved filter on a visible table instead of blocking the report', async () => {
+        // The table is visible in metadata, only the column is missing from the
+        // model, so this must not be treated as an access restriction.
+        store.reset([
+            {
+                id: 't1',
+                name: 'travel_details',
+                alias: 'travel_details',
+                children: [
+                    { alias: 'region', column: { id: 'col-region', name: 'region' } },
+                ],
+            },
+        ]);
         const reportModel = makeReportModel({
             detailedColumns: [makeDetailed('region', 'col-region')],
             filters: [{

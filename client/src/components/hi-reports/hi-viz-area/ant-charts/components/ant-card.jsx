@@ -11,6 +11,7 @@ import { getPropertyFieldInfo, getPropertyText } from "../../utils/utillities";
 import "../ant-chart.scss";
 import { calculateTrendPercentage, getAntCardRowContainerStyles, getCardTableData, getMonthNameSortedData } from "../ant-utils";
 import i18n from "../../../../../i18n";
+import { themeColor } from "../../../../../theme/themeStyle";
 
 const HiCard = (props) => {
   let {
@@ -61,7 +62,8 @@ const HiCard = (props) => {
   let cardPrefix = getCardValue(prefixType, prefix, prefixColor, showMoreCardIcons)
   let cardSuffix = getCardValue(suffixType, suffix, suffixColor, showMoreCardIcons)
 
-  let color = "#000";
+  // KPI value: theme text color (black in the Light theme) unless formatted.
+  let color = themeColor("fg", "#000");
   let measure = markLayers?.length ? markLayers[0] : "";
   let value = data?.reduce(
     (a, item) => typeof item[measure] === "number" ? item[measure] + a : item[measure],

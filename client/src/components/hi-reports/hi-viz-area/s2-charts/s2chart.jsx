@@ -1,5 +1,6 @@
 import React, { useRef, useState } from "react";
 import { SheetComponent } from "@antv/s2-react";
+import { getS2ThemeCfg, getTableTextColor } from "../../../../theme/chartTheme";
 import "@antv/s2-react/dist/style.min.css";
 import { getFieldDisplayName } from "../../../../utils/utilities";
 import { calcFunc, getColorsByThemeColors, getCustomFormatColor, isColorFieldDimension } from "../utils/utillities";
@@ -291,7 +292,10 @@ const S2Chart = (props) => {
     getTextStyle() {
       const defaultTextStyle = super.getTextStyle();
       let fontSize = 13;
-      let color = "#000000";
+      // Default cell text: the theme's table text (black in the Light theme).
+      // Conditional formatting below still sets its own colors.
+      const defaultColor = getTableTextColor("#000000");
+      let color = defaultColor;
       const { data: record, rowId, isTotals, colQuery = {} } = this.meta;
 
       let recordInfo = null;
@@ -334,9 +338,9 @@ const S2Chart = (props) => {
           const { $$value$$ = '' } = record || {}
           const tempColors = getColorsByThemeColors(colorMarks[0], themeColors, tempData);
           if (colorField?.value) {
-            color = tempColors[colorField?.value] || tempColors[$$value$$] || "#000000";
+            color = tempColors[colorField?.value] || tempColors[$$value$$] || defaultColor;
           } else {
-            color = "#000000"
+            color = defaultColor
           }
         } else {
           if (isValue) {
@@ -351,7 +355,7 @@ const S2Chart = (props) => {
               colorsListRef || createColorsList(colorMarks[0], data);
             let colorsList = colorsListRef;
             let { colors } = colorsList;
-            color = colors[colorField?.value] || "#000000";
+            color = colors[colorField?.value] || defaultColor;
           }
         }
       }
@@ -684,7 +688,7 @@ const S2Chart = (props) => {
         dataCfg={s2DataConfig}
         options={s2Options}
         onDataCellClick={cellClick}
-        themeCfg={{ name: "gray" }}
+        themeCfg={getS2ThemeCfg({ name: "gray" })}
         onRowCellCollapseTreeRows={({ isCollapsed, id }) => {
           setRowCollapsedInfo((prev) => ({ ...prev, [id]: isCollapsed }))
         }}

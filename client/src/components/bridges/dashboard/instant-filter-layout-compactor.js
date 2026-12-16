@@ -3,7 +3,8 @@
  * Uses fractional grid units so Year/Apply sit closer without CSS class edits.
  */
 export class InstantFilterLayoutCompactor {
-  static HEIGHT = 0.5;
+  // Whole number so dashboard specs/models keep integer heights and y values.
+  static HEIGHT = 1;
 
   static TYPES = new Set(["filter-component", "apply-reset"]);
 

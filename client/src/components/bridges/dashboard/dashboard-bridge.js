@@ -5,26 +5,61 @@ import {
   storeDashboardConfig,
   storeFiltersList,
   updateDashboardInstantSubject,
+  updateGridSettings,
 } from "../../../redux/actions/dashboard-designer.actions";
 import { getReportModelInteractions } from "../../hi-instant-bi/utils/report-model-interactions";
 import createHReportBridge from "../hreport/hreport-bridge";
 import { getReportById } from "../hreport/utils";
 import InstantDashboardGridSpacing from "./instant-dashboard-grid-spacing";
 import InstantFilterLayoutCompactor from "./instant-filter-layout-compactor";
+import InstantDashboardTheme from "./dashboard-theme";
 
 export const DASHBOARD_CREATE_TILE = "dashboard-create-component";
 
-export { InstantDashboardGridSpacing, InstantFilterLayoutCompactor };
+export { InstantDashboardGridSpacing, InstantFilterLayoutCompactor, InstantDashboardTheme };
+
+// Dashboard themes are applied through this bridge so Instant BI and other
+// modules never reach into the designer theme helpers directly.
+export const listDashboardThemeOptions = () => InstantDashboardTheme.list();
+export const listDashboardThemeOptionGroups = () => InstantDashboardTheme.groups();
+export const getDashboardModelThemeRef = (dashboardModel) =>
+  InstantDashboardTheme.getModelThemeRef(dashboardModel);
+export const resolveDashboardTheme = (themeRef) =>
+  InstantDashboardTheme.resolve(themeRef);
+// Report-model theming goes through the hreport bridge underneath.
+export const applyDashboardThemeToReportModel = (reportModel, themeRef) =>
+  InstantDashboardTheme.withReportModel(reportModel, themeRef);
 
 export const INSTANT_DASHBOARD_GRID_SPACING = InstantDashboardGridSpacing.DEFAULTS;
 export const INSTANT_DASHBOARD_GRID_SPACING_UPDATES = InstantDashboardGridSpacing.settingUpdates();
 export const INSTANT_FILTER_LAYOUT_HEIGHT = InstantFilterLayoutCompactor.HEIGHT;
 export const compactInstantFilterHeights = (dashboardConfig) =>
-  InstantFilterLayoutCompactor.compact(dashboardConfig);
-export const applyInstantDashboardGridSpacing = (dispatch) =>
-  InstantDashboardGridSpacing.apply(dispatch);
+  InstantDashboardGridSpacing.isBackendConfig(dashboardConfig)
+    ? dashboardConfig
+    : InstantFilterLayoutCompactor.compact(dashboardConfig);
+export const applyInstantDashboardGridSpacing = (dispatch, dashboardConfig) =>
+  InstantDashboardGridSpacing.apply(dispatch, dashboardConfig);
 export const withInstantDashboardGridSpacing = (dashboardConfig) =>
   InstantDashboardGridSpacing.withConfig(dashboardConfig);
+
+/** Push the resolved theme and density modes into the designer property pane. */
+export const applyDashboardThemeMode = (dispatch, dashboardConfig = {}) => {
+  if (typeof dispatch !== "function") return;
+  const themeValues = (Array.isArray(dashboardConfig?.gridSettings)
+    ? dashboardConfig.gridSettings
+    : []
+  ).find((entry) => entry?.key === "theme")?.values || {};
+  const updates = [];
+  if (themeValues.appliedTheme !== undefined) {
+    updates.push({ groupId: "theme", key: "appliedTheme", value: themeValues.appliedTheme });
+  }
+  if (themeValues.density !== undefined) {
+    updates.push({ groupId: "theme", key: "density", value: themeValues.density });
+  }
+  if (updates.length) {
+    dispatch(updateGridSettings(updates));
+  }
+};
 
 const hasReportModel = (reportModel = {}) =>
   Boolean(reportModel && typeof reportModel === "object" && Object.keys(reportModel).length);
@@ -78,6 +113,7 @@ function createIBDashboardBridge({
   gridItemsData = [],
   reportMetadata = null,
   interactionsById = {},
+  rebuildReports = false,
   onItemUpdate = () => { },
   onComplete = () => { },
   onError = () => { },
@@ -93,7 +129,9 @@ function createIBDashboardBridge({
     const item = pending[index];
     const hreportId = itemHreportId(item);
     const isReportPresent = getReportById(dispatch, hreportId);
-    if (!isEmpty(isReportPresent)) {
+    // First Instant BI paint and Dashboard Model Apply both skip tiles that
+    // already have a report so HI is not re-hit for every chart.
+    if (!rebuildReports && !isEmpty(isReportPresent)) {
       resolve(processNext(index + 1));
       return;
     }
@@ -102,6 +140,7 @@ function createIBDashboardBridge({
       dispatch,
       reportModel,
       reportId: hreportId,
+      reuseActiveReport: Boolean(rebuildReports && !isEmpty(isReportPresent)),
       reportMetadata,
       interactions: getReportModelInteractions(
         reportModel,
@@ -145,6 +184,7 @@ export const applyDashboardOnDesigner = ({
   reports = [],
   subject = {},
   preview = false,
+  rebuildReports = false,
 } = {}) => {
   if (typeof dispatch !== "function") return null;
   const gridItemsData = Array.isArray(dashboardConfig.gridItemsData) ? dashboardConfig.gridItemsData : [];
@@ -152,9 +192,18 @@ export const applyDashboardOnDesigner = ({
   if (!gridItemsData.length) return null;
 
   // Replace the open designer canvas with this dashboard.
-  dispatch(storeDashboardConfig(withInstantDashboardGridSpacing(dashboardConfig)));
+  const backendLayout = InstantDashboardGridSpacing.isBackendConfig(dashboardConfig);
+  dispatch(storeDashboardConfig(
+    backendLayout ? dashboardConfig : withInstantDashboardGridSpacing(dashboardConfig)
+  ));
   // Apply card spacing via designer settings (not CSS classes) so text/filter gaps match.
-  applyInstantDashboardGridSpacing(dispatch);
+  // Backend density dashboards already carry their grid; never override it.
+  if (!backendLayout) {
+    applyInstantDashboardGridSpacing(dispatch, dashboardConfig);
+  }
+  // Make the resolved theme/density visible in the property pane even when the
+  // dashboard was assembled from a model instead of a designer edit.
+  applyDashboardThemeMode(dispatch, dashboardConfig);
   // The designer page stays editable. Preview is only for an embedded viewer.
   dispatch(setPreviewMode(Boolean(preview)));
   gridItemsData.forEach((gridItem) => {
@@ -180,8 +229,8 @@ export const applyDashboardOnDesigner = ({
     dispatch(updateDashboardInstantSubject(subject));
   }
 
-  // Build tile reports that are not already in state. Reports that exist are left alone.
-  const bridge = createIBDashboardBridge({ dispatch, gridItemsData });
+  // Build tile reports that are not already in state (same as first Instant BI paint).
+  const bridge = createIBDashboardBridge({ dispatch, gridItemsData, rebuildReports });
   bridge.init();
   return bridge;
 };

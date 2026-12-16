@@ -24,6 +24,9 @@ import { generateReport } from "../utils/base.js";
 import AntChart from "./ant-charts/ant-chart.jsx";
 import { getAntChartTheme } from "./ant-charts/ant-utils.js";
 import { defaultColorPaletteSchemes } from "./ant-charts/constants.js";
+import { getGlobalChartPalette } from "../../../theme/chartTheme";
+import { useChartThemeKey } from "../../../theme/ThemeProvider";
+import { themeColor } from "../../../theme/themeStyle";
 import CustomChart from "./custom-charts/custom-chart.jsx";
 import GridChart from "./grid-chart/grid-chart.jsx";
 import "./hi-viz-area.scss";
@@ -247,7 +250,9 @@ const VizArea = (props) => {
     customChart,
     measures,
     chartColorPalette,
-    themeColors,
+    // Report palette first; the global chart palette only fills in when the
+    // report has none (S2, table and map color marks use this prop).
+    themeColors: themeColors?.length ? themeColors : (getGlobalChartPalette() || themeColors),
     canvasProperties,
     showTooltip,
     tooltipTemplate,
@@ -390,7 +395,7 @@ const VizArea = (props) => {
       <div
         className="hi-report-container"
         id={getStylesId()}
-        style={{ background: fullscreen ? "#fff" : "" }}
+        style={{ background: fullscreen ? themeColor("bg", "#fff") : "" }}
       >
         {!resizing && <VizContainer {...vizProps} {...tableProps} />}
         {mode !== "dashboard" && (
@@ -545,19 +550,23 @@ const areEqual = (prevProps, nextProps) => {
 };
 const VizContainer = React.memo(props => {
   const dispatch = useDispatch()
+  // Charts are memoized on dataId and cache their G2/S2/Muze instances; this
+  // key (constant in the Light theme) remounts them when the app theme's chart
+  // styling or global palette changes.
+  const chartThemeKey = useChartThemeKey()
   let { selectedType, customChart } = props
   const vizProps = { ...props }
   if (customChart?.selected && customChart?.applied) {
     return (
-      <>
+      <React.Fragment key={chartThemeKey}>
         <CustomChart {...vizProps} />
         <div className="hr-loaded-container" />
-      </>
+      </React.Fragment>
     )
   }
 
   return (
-    <>
+    <React.Fragment key={chartThemeKey}>
       {selectedType === "Table" && <TableContainer {...vizProps} />}
       {selectedType === "SyncChart" && <PivtChart {...vizProps} />}
       {selectedType === "GridChart" && <GridChart {...vizProps} />}
@@ -566,7 +575,7 @@ const VizContainer = React.memo(props => {
       {selectedType === "S2Chart" && <S2chart {...vizProps} />}
       {selectedType === "Card" && <KPICard {...vizProps} />}
       <div className="hr-loaded-container"></div>
-    </>
+    </React.Fragment>
   )
 
 }, areEqual)

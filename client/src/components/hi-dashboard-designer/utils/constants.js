@@ -506,6 +506,11 @@ export const getGroup = ({ type, compType, dispatch }) => {
             },
           ],
         },
+        {
+          // Theme is a dashboard-level setting that restyles every tile.
+          label: i18n.t("dashboard:THEME"),
+          key: "theme",
+        },
       ];
       return sortingFunctionForContextMenu(gridGroup);
     default:

@@ -10,6 +10,7 @@ from helicalbi.core.dashboardflow.collect_items import (
     is_column_ref_label,
 )
 from helicalbi.core.dashboardflow.grid_clamp import _item_key, _viz_rows
+from helicalbi.core.dashboardflow.layout_settings import get_layout_settings
 from helicalbi.model.DashboardLayoutState import DashboardLayoutState
 
 _MAX_FILTERS = 4
@@ -130,6 +131,10 @@ def select_important_filters(items: list[dict[str, Any]], *, limit: int = _MAX_F
     from_dims = [row for row in scores.values() if int(row.get("score") or 0) >= 8]
     pool = from_filters or from_dims or list(scores.values())
     ranked = sorted(pool, key=lambda row: (-int(row.get("score") or 0), str(row.get("column") or "")))
+    settings = get_layout_settings()
+    filter_tile = (settings.get("tiles") or {}).get("filter") or {}
+    filter_w = max(1, int(filter_tile.get("width") or 3))
+    filter_h = max(1, int(filter_tile.get("max_height") or filter_tile.get("height") or 1))
     selected: list[dict[str, Any]] = []
     for row in ranked[:limit]:
         filt_item: dict[str, Any] = {
@@ -141,9 +146,9 @@ def select_important_filters(items: list[dict[str, Any]], *, limit: int = _MAX_F
             "title": filter_title({"column": row["column"], "label": row.get("label") or ""}),
             "sourceItemId": row.get("sourceItemId") or (item_ids[0] if item_ids else ""),
             "x": 0,
-            "y": 1,
-            "w": 3,
-            "h": 1,
+            "y": 0,
+            "w": filter_w,
+            "h": filter_h,
         }
         if row.get("column_ref"):
             filt_item["column_ref"] = row["column_ref"]

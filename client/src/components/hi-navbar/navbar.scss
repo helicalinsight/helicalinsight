@@ -96,7 +96,7 @@
 	.action-icon {
 		font-size: 18px;
 		margin-inline-end: 1px;
-		color: #333;
+		color: var(--hi-header-text, #333);
 	}
 }
 
@@ -108,12 +108,12 @@
 	}
 
 	.hi-navbar {
-		background: #e2f2fb;
+		background: var(--hi-header-bg, #e2f2fb);
 		justify-content: space-between;
 		.hi-navbar-left {
 			position: absolute;
 			top: 50px;
-			box-shadow: 0px 0 10px 1px #858385;
+			box-shadow: var(--hi-shadow-sm, 0px 0 10px 1px #858385);
 			background: white;
 			inset-inline-start: 15px;
 			height: auto;
@@ -152,7 +152,7 @@
 				}
 			}
 			.ant-menu-item-selected {
-				background: #e2f2fb;
+				background: var(--hi-header-bg, #e2f2fb);
 				.hi-navbar-icon {
 					color: #87d3f1;
 					font-size: 16px;
@@ -173,7 +173,7 @@
 			border-inline-end: 1px solid #c4c4c4;
 			border-bottom: 1px solid #c4c4c4;
 			height: 40px;
-			background: #e2f2fb;
+			background: var(--hi-header-bg, #e2f2fb);
 		}
 	}
 	.hi-navbar-left {
@@ -195,7 +195,7 @@
 		// }
 		.navbar-left-item {
 			border-radius: 0 25px 25px 0;
-			box-shadow: 4px -0.5px 6px -2px rgb(133 131 133);
+			box-shadow: var(--hi-navbar-pill-shadow, 4px -0.5px 6px -2px rgb(133 131 133));
 			margin-inline-end: 7px;
 			display: flex;
 			// align-items: center;
@@ -293,7 +293,7 @@
 		}
 		.arrows {
 			z-index: 3;
-			background: #e2f2fb;
+			background: var(--hi-header-bg, #e2f2fb);
 			// margin-inline-start: 1.5px;
 			.ant-menu-title-content {
 				margin-inline-start: 1px;
@@ -308,7 +308,7 @@
 			animation-duration: 1s;
 			animation-fill-mode: both;
 			animation-name: fadeInLeft;
-			background: #e2f2fb;
+			background: var(--hi-header-bg, #e2f2fb);
 		}
 	}
 	.hi-navbar-body {
@@ -321,7 +321,7 @@
 		border-bottom: 1px solid #c4c4c4;
 		/* margin-inline-start: 50px; */
 		border-inline-start: 1px solid #c4c4c4;
-		background: #e2f2fb;
+		background: var(--hi-header-bg, #e2f2fb);
 		// border-inline-start: 6px solid white;
 		// padding-inline-start: 10px;
 		.hi-navbar-middle {
@@ -452,7 +452,7 @@
 					font-size: 10px;
 				}
 				.ant-tabs-nav-add {
-					background: #e2f2fb;
+					background: var(--hi-header-bg, #e2f2fb);
 					margin-block: 0;
 					margin-inline: 5px 0;
 					padding: 2px 0;

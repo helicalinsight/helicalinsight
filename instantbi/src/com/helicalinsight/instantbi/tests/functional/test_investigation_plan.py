@@ -108,7 +108,6 @@ def test_decision_tree_picks_one_strategy():
 
     retired = select_strategy("any question", persona=ceo, hint="so_what_contextual_anchoring")
     assert retired["id"] == STRATEGY_INVERTED_PYRAMID
-    assert retired["template_id"] == "executive-kpi-first"
 
 
 def test_fallback_plan_uses_inverted_pyramid_for_executives():
@@ -119,7 +118,8 @@ def test_fallback_plan_uses_inverted_pyramid_for_executives():
         max_charts=5,
     )
     assert plan.persona == PERSONA_EXECUTIVE
-    assert [chart.viz_hint for chart in plan.charts] == ["kpi", "line", "table"]
+    # Strategy slots now carry the configured mix: KPI slots first.
+    assert [chart.viz_hint for chart in plan.charts] == ["kpi", "kpi", "kpi", "kpi", "bar"]
     assert plan.charts[0].context_anchor
     assert "headline KPI for:" not in plan.charts[0].question.lower()
     assert "{question}" not in plan.charts[0].question
@@ -147,9 +147,199 @@ def test_build_investigation_plan_uses_llm_then_caps_charts(monkeypatch):
         semantic_overview="Domain: SaaS Finance",
         max_charts=3,
     )
-    assert len(plan.charts) == 3
+    # The configured minimum question mix (MIN_KPI_QUESTIONS +
+    # MIN_SUPPORTING_QUESTIONS = 8) wins over a smaller caller chart limit.
+    assert len(plan.charts) == 8
     assert plan.persona == PERSONA_TACTICAL
     assert plan.strategy_id == STRATEGY_MECE
+
+
+def test_build_investigation_plan_promotes_to_four_kpi_questions_without_diagnostic_capabilities(monkeypatch):
+    # No diagnostic capabilities configured: KPI questions are still
+    # guaranteed (promotion over the plan's own measures), honoring the
+    # MIN_KPI_QUESTIONS configuration knob.
+    parsed = InvestigationPlan(
+        persona=PERSONA_TACTICAL,
+        tier="tactical",
+        strategies=[STRATEGY_MECE],
+        original_question="Why did travel spend change?",
+        charts=[
+            DashboardChartSpec(title="Total", question="What is total travel cost?", viz_hint="kpi", measure_hints=["Travel Cost"]),
+            DashboardChartSpec(title="By route", question="Travel cost by route?", viz_hint="bar", measure_hints=["Travel Cost"]),
+            DashboardChartSpec(title="By month", question="Travel cost by month?", viz_hint="line", measure_hints=["Travel Cost"]),
+            DashboardChartSpec(title="By client", question="Travel cost by client?", viz_hint="bar", measure_hints=["Travel Cost"]),
+            DashboardChartSpec(title="Table", question="Travel cost rows?", viz_hint="table"),
+        ],
+    )
+    monkeypatch.setattr(
+        "helicalbi.sql_agent.nodes.investigation_planner.invoke_agent_model",
+        lambda *args, **kwargs: parsed,
+    )
+    persona = resolve_persona(["Marketing Manager"])
+    plan = build_investigation_plan(
+        "Why did travel spend change?",
+        persona=persona,
+        max_charts=5,
+    )
+    assert sum(1 for chart in plan.charts if chart.viz_hint == "kpi") >= 4
+    assert [chart.viz_hint for chart in plan.charts[:4]] == ["kpi"] * 4
+
+
+def test_build_investigation_plan_keeps_supporting_questions_beyond_kpis(monkeypatch):
+    # Promotion alone would turn every chart into a KPI; the plan must
+    # still keep supporting (non-KPI) questions beyond the KPI minimum.
+    parsed = InvestigationPlan(
+        persona=PERSONA_TACTICAL,
+        tier="tactical",
+        strategies=[STRATEGY_MECE],
+        original_question="Why did travel spend change?",
+        charts=[
+            DashboardChartSpec(title="Total", question="What is total travel cost by region?", viz_hint="kpi", measure_hints=["Travel Cost"], components=["Travel Cost", "Region"]),
+            DashboardChartSpec(title="By route", question="Travel cost by route?", viz_hint="bar", measure_hints=["Travel Cost"], components=["Travel Cost", "Region"]),
+            DashboardChartSpec(title="By month", question="Travel cost by month?", viz_hint="line", measure_hints=["Travel Cost"], components=["Travel Cost", "Region"]),
+            DashboardChartSpec(title="By client", question="Travel cost by client?", viz_hint="bar", measure_hints=["Travel Cost"], components=["Travel Cost", "Region"]),
+        ],
+    )
+    monkeypatch.setattr(
+        "helicalbi.sql_agent.nodes.investigation_planner.invoke_agent_model",
+        lambda *args, **kwargs: parsed,
+    )
+    persona = resolve_persona(["Marketing Manager"])
+    plan = build_investigation_plan(
+        "Why did travel spend change?",
+        persona=persona,
+        max_charts=10,
+    )
+    kpis = [chart for chart in plan.charts if chart.viz_hint == "kpi"]
+    supporting = [chart for chart in plan.charts if chart.viz_hint != "kpi"]
+    assert len(kpis) >= 4
+    assert len(supporting) >= 4
+    assert [chart.viz_hint for chart in plan.charts[:4]] == ["kpi"] * 4
+
+
+def test_min_kpi_questions_is_configurable(monkeypatch):
+    import helicalbi.sql_agent.nodes.investigation_planner as planner_mod
+
+    monkeypatch.setattr(planner_mod, "MIN_KPI_QUESTIONS", 2)
+    monkeypatch.setattr(planner_mod, "MIN_SUPPORTING_QUESTIONS", 1)
+    parsed = InvestigationPlan(
+        persona=PERSONA_TACTICAL,
+        tier="tactical",
+        strategies=[STRATEGY_MECE],
+        charts=[
+            DashboardChartSpec(title="Total", question="What is total travel cost?", viz_hint="kpi", measure_hints=["Travel Cost"]),
+            DashboardChartSpec(title="By route", question="Travel cost by route?", viz_hint="bar", measure_hints=["Travel Cost"]),
+            DashboardChartSpec(title="By month", question="Travel cost by month?", viz_hint="line", measure_hints=["Travel Cost"]),
+        ],
+    )
+    monkeypatch.setattr(
+        "helicalbi.sql_agent.nodes.investigation_planner.invoke_agent_model",
+        lambda *args, **kwargs: parsed,
+    )
+    persona = resolve_persona(["Marketing Manager"])
+    plan = build_investigation_plan(
+        "Why did travel spend change?",
+        persona=persona,
+        max_charts=5,
+    )
+    assert [chart.viz_hint for chart in plan.charts] == ["kpi", "kpi", "line"]
+
+
+def test_build_investigation_plan_promotes_to_four_kpi_questions_with_diagnostic_capabilities(monkeypatch):
+    parsed = InvestigationPlan(
+        persona=PERSONA_TACTICAL,
+        tier="tactical",
+        strategies=[STRATEGY_MECE],
+        original_question="Why did travel spend change?",
+        charts=[
+            DashboardChartSpec(title="Total", question="What is total travel cost?", viz_hint="kpi", measure_hints=["Travel Cost"]),
+            DashboardChartSpec(title="By route", question="Travel cost by route?", viz_hint="bar", measure_hints=["Travel Cost"]),
+            DashboardChartSpec(title="By month", question="Travel cost by month?", viz_hint="line", measure_hints=["Travel Cost"]),
+            DashboardChartSpec(title="By client", question="Travel cost by client?", viz_hint="bar", measure_hints=["Travel Cost"]),
+            DashboardChartSpec(title="Table", question="Travel cost rows?", viz_hint="table"),
+        ],
+    )
+    monkeypatch.setattr(
+        "helicalbi.sql_agent.nodes.investigation_planner.invoke_agent_model",
+        lambda *args, **kwargs: parsed,
+    )
+    persona = resolve_persona(["Marketing Manager"])
+    plan = build_investigation_plan(
+        "Why did travel spend change?",
+        persona=persona,
+        max_charts=5,
+        diagnostic_capabilities=[{"capability": "Spend diagnosis", "applicableTo": ["Travel Cost"]}],
+    )
+    # At least 4 KPI questions, ordered first so the chart cap keeps them.
+    assert [chart.viz_hint for chart in plan.charts[:4]] == ["kpi"] * 4
+    assert sum(1 for chart in plan.charts if chart.viz_hint == "kpi") >= 4
+
+
+def test_build_investigation_plan_synthesizes_kpi_questions_from_diagnostic_capabilities(monkeypatch):
+    parsed = InvestigationPlan(
+        persona=PERSONA_TACTICAL,
+        tier="tactical",
+        strategies=[STRATEGY_MECE],
+        original_question="Why did travel spend change?",
+        charts=[
+            DashboardChartSpec(title="Total", question="What is total travel cost?", viz_hint="kpi", measure_hints=["Travel Cost"], components=["Travel Cost"]),
+        ],
+    )
+    monkeypatch.setattr(
+        "helicalbi.sql_agent.nodes.investigation_planner.invoke_agent_model",
+        lambda *args, **kwargs: parsed,
+    )
+    persona = resolve_persona(["Marketing Manager"])
+    plan = build_investigation_plan(
+        "Why did travel spend change?",
+        persona=persona,
+        max_charts=5,
+        diagnostic_capabilities=[
+            {
+                "capability": "Spend diagnosis",
+                "applicableTo": ["Travel Cost", "Meeting Count", "Average Distance", "Trip Count"],
+            }
+        ],
+    )
+    kpis = [chart for chart in plan.charts if chart.viz_hint == "kpi"]
+    assert len(kpis) >= 4
+    # Synthesized KPI questions are single-value aggregates over the
+    # applicable measures (no dimension breakdown), so execution renders
+    # them as KPI cards rather than grouped bar charts.
+    for chart in kpis:
+        assert " by " not in chart.question.lower()
+        assert chart.measure_hints
+        assert set(chart.measure_hints) <= {
+            "Travel Cost", "Meeting Count", "Average Distance", "Trip Count"
+        }
+
+
+def test_diagnostic_prompt_requires_four_filter_connected_kpi_questions():
+    from helicalbi.sql_agent.strategy_tree import diagnostic_capabilities_prompt_block
+
+    block = diagnostic_capabilities_prompt_block(
+        [{"capability": "Spend diagnosis", "applicableTo": ["Travel Cost"], "uses": ["trend"]}]
+    )
+    assert "at least 4 KPI questions" in block
+    assert "connected" in block
+    assert "dashboard filters" in block
+
+
+def test_clean_question_text_strips_dashboard_filter_meta_clause():
+    from helicalbi.sql_agent.nodes.investigation_planner import clean_question_text
+
+    cleaned = clean_question_text(
+        "For each sales_date YEAR in the last 3 years, what is the total sales_amount, "
+        "so the current year can be compared with the prior year, "
+        "filtered by the dashboard's sales_date window and Client Name?"
+    )
+    assert "filtered by" not in cleaned.lower()
+    assert "dashboard" not in cleaned.lower()
+    assert cleaned.startswith("For each sales_date YEAR")
+    assert cleaned.endswith("prior year?")
+    assert cleaned.endswith("?")
+    # Ordinary breakdown questions are untouched.
+    assert clean_question_text("What is travel cost by region?") == "What is travel cost by region?"
 
 
 def test_build_investigation_plan_adapts_to_similar_strategy(monkeypatch):
@@ -187,7 +377,6 @@ def test_build_investigation_plan_adapts_to_similar_strategy(monkeypatch):
     )
     assert plan.strategy_id == STRATEGY_PROGRESSIVE_DISCLOSURE
     assert plan.charts[1].question == "What is travel cost by origin and destination?"
-    assert plan.template_id == "drilldown-hierarchical"
 
 
 def test_build_investigation_plan_keeps_hinted_strategy(monkeypatch):
@@ -240,6 +429,21 @@ def test_plan_prompt_allows_similar_line_adaptation():
     assert "subquery" in THINK_FLAT_SQL_PLAN_RULES
 
 
+def test_resolve_plan_runtime_prefers_catalog_layout():
+    from helicalbi.sql_agent.strategy.runtime import resolve_plan_runtime
+
+    resolved = resolve_plan_runtime(
+        {
+            "strategy_id": "mece_metric_structuring",
+            "layout_guidance": "custom plan text",
+        }
+    )
+    assert resolved["layout_guidance"].startswith("No summary banner")
+    assert "Filter row first (flush, gap 0)" in resolved["layout_guidance"]
+    assert "L0 Executive Summary (The What)" in resolved["layout_guidance"]
+    assert "Plan-specific: custom plan text" in resolved["layout_guidance"]
+
+
 def test_strategy_prompt_omits_question_templates():
     from helicalbi.sql_agent.strategy_tree import (
         clear_strategy_catalog_cache,
@@ -249,12 +453,16 @@ def test_strategy_prompt_omits_question_templates():
 
     clear_strategy_catalog_cache()
     block = strategy_prompt_block(get_strategy(STRATEGY_MECE))
-    assert "Layout template name: analytical-grid" in block
+    assert "Purpose:" in block
     assert "question_template" not in block
     assert "What is the primary outcome KPI for:" not in block
     assert "{question}" not in block
     assert "Independent drivers" not in block
     assert "band=" in block
+    # KPI slots carry their context anchors and the configured mix line.
+    assert "context_anchor: vs compared period" in block
+    assert "at least 4 KPI questions" in block
+    assert block.count("viz=kpi") >= 4
     assert "viz=" in block
 
 
@@ -383,11 +591,9 @@ def test_create_and_store_plan(monkeypatch):
     assert "template_id" not in result["persona"]
     assert "question_template" not in str(result)
     assert result["plan"]["strategy_id"] == STRATEGY_INVERTED_PYRAMID
-    assert result["plan"]["template_id"] == "executive-kpi-first"
     assert "strategies" not in result["plan"]
     assert "layout_guidance" not in result["plan"]
     stored = stored_plan_or_raise("dash-plan", "1")
-    assert stored["plan"]["template_id"] == "executive-kpi-first"
     assert stored["plan"]["strategy_id"] == STRATEGY_INVERTED_PYRAMID
     assert "question_template" not in str(stored)
     assert stored["original_question"] == "Are we meeting our monthly revenue targets?"

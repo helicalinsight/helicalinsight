@@ -1953,13 +1953,14 @@ export const getHCRCrosstabLayoutOptions = (layoutOptions = {}, allowed = "cell"
 }
 
 export const getHCRAdvanceComponentQueryMenu = (activeTab = {}) => {
-  const { dsPaneTypes = [] } = activeTab || {};
+  const { dsPaneTypes = [], selectedQueryId } = activeTab || {};
   return dsPaneTypes
     ?.find((ele) => ele.dataSourcePane === hcrDSQuery)
     ?.menu?.filter(
       (ele) =>
-        ele.executeQueryData?.data.length ||
-        ele.executeQueryData?.field.length,
+        String(ele.id) !== String(selectedQueryId) &&
+        (ele.executeQueryData?.data.length ||
+          ele.executeQueryData?.field.length),
     ) || [];
 }
 

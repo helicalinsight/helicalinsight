@@ -17,6 +17,7 @@ export const REPORT_JSON_PROTECTED_KEYS = [
   "defaultValueDisplayMap",
   "editingField",
   "sqlString",
+  "sqlMetadata",
   "cellMenuData",
   "reportInfo",
   "saveAs",
@@ -36,6 +37,7 @@ export const REPORT_JSON_PROTECTED_KEYS = [
   "isPrintMode",
   "loadState",
   "undoRedoAction",
+  "instantSemantic",
 ];
 
 export const METADATA_MISMATCH_MESSAGE =
@@ -148,7 +150,7 @@ const getConnectedDatabaseNames = (metadata = {}) => {
   return names;
 };
 
-const findMetadataColumn = (metadata, field = {}) => {
+export const findMetadataColumn = (metadata, field = {}) => {
   const tables = metadata?.tables;
   if (!tables || typeof tables !== "object") {
     return null;
@@ -212,7 +214,7 @@ const isTableInMetadata = (metadata, tableName) => {
   );
 };
 
-const fieldDatabaseMatchesMetadata = (field, metadata, matched) => {
+export const fieldDatabaseMatchesMetadata = (field, metadata, matched) => {
   const fieldDatabase = String(
     field.databaseName || field.columnDatabase || "",
   ).trim();

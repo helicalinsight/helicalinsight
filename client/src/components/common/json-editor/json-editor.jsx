@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Button } from "antd";
 import { useTranslation } from "react-i18next";
-import Editor from "@monaco-editor/react";
+import Editor from "../../../theme/ThemedEditor";
 import { EditorLoadingView } from "../editor-loading-view";
 import "./json-editor.scss";
 
@@ -55,6 +55,7 @@ export function MonacoJsonEditor({
   handleAbort,
   isActive = true,
   className = "monaco-json-editor",
+  language = "json",
   editorRef,
   onMount,
 }) {
@@ -94,7 +95,7 @@ export function MonacoJsonEditor({
       <Editor
         height="100%"
         width="100%"
-        language="json"
+        language={language}
         value={localValue}
         onChange={handleEditorChange}
         onMount={handleEditorMount}
@@ -108,6 +109,17 @@ export function MonacoJsonEditor({
           tabSize: 2,
           formatOnPaste: true,
           formatOnType: true,
+          quickSuggestions: {
+            other: true,
+            comments: false,
+            strings: true,
+          },
+          suggestOnTriggerCharacters: true,
+          hover: {
+            enabled: true,
+            delay: 200,
+          },
+          links: true,
           readOnly: !isActive,
           find: {
             addExtraSpaceOnTop: false,

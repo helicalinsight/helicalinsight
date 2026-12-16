@@ -3,6 +3,7 @@
 
 import React from 'react';
 import { useSelector } from 'react-redux';
+import { themeColor } from '../../../../theme/themeStyle';
 
 
 
@@ -41,7 +42,7 @@ const FunctionsText = props => {
                                     } else if (fields.indexOf(w3.replace(/ /g, '')) > -1) {
                                         color = "green"
                                     } else {
-                                        color = "black"
+                                        color = themeColor("fg", "black")
                                     }
                                     return (
                                         <span key={i3} >

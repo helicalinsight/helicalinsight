@@ -15,13 +15,14 @@ import {
 } from "../../../../redux/actions/dashboard-designer.actions";
 import { toggleDashboardDrawer } from "../../../../redux/actions/dashboard-designer.actions";
 import { getPropertyPaneItemsConfig } from "../../utils/get-property-pane-items-config";
+import ThemePreview from "../theme-preview";
 import {
   getGroup,
   getInfoItems,
   getInfoPanelItems,
 } from "../../utils/constants";
 import "./index.scss";
-import { appActions } from "../../../../redux/actions";
+import { appActions, refreshDashboard } from "../../../../redux/actions";
 import { fallsInBreakpoint, getComponentHeight, getComponentWidth, handleDashboardDesignerKeyPress } from "../../utils/common-functions";
 import notify from "../../../hi-notifications/notify";
 import { getRtlPlacement } from "../../../../i18n/direction";
@@ -33,6 +34,7 @@ const HIDashboardDrawer = (designerProps = {}) => {
   const applyRef = useRef(null)
   const resetRef = useRef(null)
   const searchRef = useRef(null)
+  const [applySyncToken, setApplySyncToken] = useState(0)
   const dispatch = useDispatch();
   const dashboardDrawerStatus = useSelector(
     (state) => state.designer.present.dashboardDrawerStatus
@@ -77,6 +79,11 @@ const HIDashboardDrawer = (designerProps = {}) => {
     cssItems,
     jsItems,
     gridItems,
+    // The util returns one array per entry in `type`, in the same order.
+    // Columns/breakpoints are rendered manually above, so skip their slots.
+    , // columns
+    , // breakpoints
+    themeItems,
   ] = getPropertyPaneItemsConfig({
     array: gridSettingsData,
     type: [
@@ -88,8 +95,11 @@ const HIDashboardDrawer = (designerProps = {}) => {
       "css",
       "javascript",
       "grid",
+      // Keep the responsive columns/breakpoints groups: the theme port must not
+      // drop them from the dashboard settings panel.
       "columns",
-      "breakpoints"
+      "breakpoints",
+      "theme",
     ],
   });
   const [parameterItems] = getPropertyPaneItemsConfig({
@@ -131,6 +141,7 @@ const HIDashboardDrawer = (designerProps = {}) => {
     ...jsItems,
     ...parameterItems,
     ...gridItems,
+    ...themeItems,
   ];
   const drawerPositions = useSelector(
     (state) => state.designer.present.drawerPositions
@@ -181,7 +192,31 @@ const HIDashboardDrawer = (designerProps = {}) => {
   }, [keysPressed]);
 
   const getDataOnApply = (itemsData) => {
+    const currentThemeValues =
+      gridSettingsData.find((item) => item.key === "theme")?.values || {};
+    const normaliseDensity = (value) => (value === "none" ? "" : value || "");
+    const nextTheme = itemsData.find(
+      (item) => item.groupId === "theme" && item.key === "appliedTheme"
+    )?.value;
+    const nextDensity = itemsData.find(
+      (item) => item.groupId === "theme" && item.key === "density"
+    )?.value;
+    const themeChanged =
+      nextTheme !== undefined
+      && nextTheme !== (currentThemeValues.appliedTheme || "");
+    const densityChanged =
+      nextDensity !== undefined
+      && normaliseDensity(nextDensity) !== normaliseDensity(currentThemeValues.density);
+
     dispatch(updateGridSettings(itemsData));
+    // Theme and density re-style/re-lay out the tiles; let the dashboard refresh
+    // its content once the new settings are stored.
+    if (themeChanged || densityChanged) {
+      dispatch(refreshDashboard());
+    }
+    // Density applies extra grid values in the reducer; refresh the open form
+    // from the updated settings instead of waiting for the drawer to reopen.
+    setApplySyncToken((token) => token + 1);
   };
 
   const handleCodeEditorsReset = ({ groupId, itemsRef, itemsData }) => {
@@ -253,10 +288,18 @@ const HIDashboardDrawer = (designerProps = {}) => {
           groupId={groupId}
           group={group}
           items={items}
+          syncToken={applySyncToken}
           onReset={handleCodeEditorsReset}
           getData={() => { }}
           showApply={true}
           getDataOnApply={getDataOnApply}
+          renderGroupExtra={({ groupId: currentGroup, items: paneItems }) => {
+            if (currentGroup !== "theme") return null;
+            const appliedTheme = paneItems.find(
+              (item) => item?.groupId === "theme" && item?.key === "appliedTheme"
+            )?.value;
+            return <ThemePreview themeRef={appliedTheme || ""} />;
+          }}
           config={{ dashboardDrawerStatus }}
           keysPressed={keysPressed}
           altTriggered={altTriggered}

@@ -2,7 +2,9 @@ import "regenerator-runtime/runtime";
 import {
   assembleInstantDashboardConfig,
   assembleInstantDashboardCreateConfig,
+  applyBackendLayoutToGridSettings,
   createDashboardCreateItem,
+  isBackendDashboardLayout,
   sanitizeDashboardSvg,
 } from "../../components/hi-instant-bi/utils/assemble-instant-dashboard";
 
@@ -31,8 +33,14 @@ describe("assembleInstantDashboardConfig", () => {
     const titles = config.gridItemsData.map(
       (item) => item.gridItemConfig.find((entry) => entry.key === "header")?.values?.title
     );
-    expect(titles).toContain("Summary");
+    expect(titles).not.toContain("Summary");
     expect(titles).toContain("Cost by platform");
+    // The summary heading moves to the dashboard page header.
+    const dashboardHeader = config.gridSettings.find(
+      (entry) => entry.key === "header"
+    ).values;
+    expect(dashboardHeader.enable).toBe(true);
+    expect(dashboardHeader.title).toContain("Summary");
     const chart = config.gridItemsData.find(
       (item) => item.gridItemConfig.find((entry) => entry.key === "header")?.values?.title === "Cost by platform"
     );
@@ -100,8 +108,14 @@ describe("assembleInstantDashboardConfig", () => {
     const titles = config.gridItemsData.map(
       (item) => item.gridItemConfig.find((entry) => entry.key === "header")?.values?.title
     );
-    expect(titles).toEqual(expect.arrayContaining(["Bookings", "Summary"]));
+    expect(titles).toEqual(expect.arrayContaining(["Bookings"]));
+    expect(titles).not.toContain("Summary");
     expect(titles).not.toEqual(expect.arrayContaining(["Travel Cost", "Travel Type", "Image", "divider"]));
+    const dashboardHeader = config.gridSettings.find(
+      (entry) => entry.key === "header"
+    ).values;
+    expect(dashboardHeader.enable).toBe(true);
+    expect(dashboardHeader.title).toContain("Summary");
     const kpi = config.gridItemsData.find((item) =>
       item.gridItemConfig.find((entry) => entry.key === "edit")?.values?.text?.includes("Travel Cost")
     );
@@ -117,8 +131,11 @@ describe("assembleInstantDashboardConfig", () => {
     expect(divider.gridItemConfig.find((entry) => entry.key === "header")?.values?.enable).toBe(false);
     expect(divider.gridItemConfig.find((entry) => entry.key === "header")?.values?.title).toBe("");
     const summary = config.gridItemsData.find(
-      (item) => item.gridItemConfig.find((entry) => entry.key === "header")?.values?.title === "Summary"
+      (item) => item.dashboardKind === "summary"
     );
+    expect(
+      summary.gridItemConfig.find((entry) => entry.key === "header")?.values?.enable
+    ).toBe(false);
     expect(summary.gridItemConfig.find((entry) => entry.key === "edit")?.values?.text).toContain("Spend is rising");
     const bookings = config.gridItemsData.find(
       (item) => item.gridItemConfig.find((entry) => entry.key === "header")?.values?.title === "Bookings"
@@ -328,6 +345,192 @@ describe("assembleInstantDashboardConfig", () => {
       });
       // A YoY tile keeps its own pair of clauses; it must not be overwritten.
       expect(tile("tile-yoy").reportInfo.sharedFilter).toBeUndefined();
+    });
+  });
+
+  describe("backend density layout", () => {
+    const grid = {
+      columns: 24,
+      rowHeight: 10,
+      horizontalMargin: 6,
+      verticalMargin: 6,
+      breakpoints: { lg: 1200, md: 996, sm: 768, xs: 480, xxs: 240 },
+      columnsByBreakpoint: { lg: 24, md: 24, sm: 12, xs: 8, xxs: 4 },
+      compactType: null,
+      preventCollision: true,
+      allowOverlap: false,
+    };
+    const dashboardConfig = {
+      layoutMode: "backend",
+      density: "compact",
+      theme: { name: "Corporate Blue", id: "corporate-pro" },
+      parameters: { orientation: "right", floatingFilter: true, enableApplyButton: true },
+      grid,
+    };
+    const dashboardModel = {
+      dashboard_config: dashboardConfig,
+      items: [
+        {
+          kind: "instant",
+          chat_sequence_id: 1,
+          component_id: "tile-1",
+          title: "Bookings",
+          layout: { x: 0, y: 10, w: 12, h: 40 },
+        },
+        {
+          kind: "instant.filter",
+          chat_sequence_id: 1,
+          component_id: "filter-1",
+          sourceItemId: "tile-1",
+          title: "Year",
+          layout: { x: 0, y: 10, w: 4, h: 4 },
+        },
+        {
+          kind: "apply-reset",
+          component_id: "apply-1",
+          layout: { x: 16, y: 10, w: 3, h: 4 },
+        },
+      ],
+    };
+    const steps = [
+      {
+        index: 1,
+        chat_seq_id: "1",
+        report_model: { viz_model: { properties: { title: "Bookings" } } },
+      },
+    ];
+
+    test("detects a backend-authored layout", () => {
+      expect(isBackendDashboardLayout(dashboardModel)).toBe(true);
+      expect(isBackendDashboardLayout({ items: [] })).toBe(false);
+    });
+
+    test("applies the density grid and theme without recalculation", () => {
+      const config = assembleInstantDashboardCreateConfig({ dashboardModel, steps });
+      expect(config.layoutMode).toBe("backend");
+
+      const group = (key) => config.gridSettings.find((entry) => entry.key === key);
+      expect(group("theme").values).toMatchObject({
+        appliedTheme: "Corporate Pro",
+        density: "compact",
+      });
+      expect(group("grid").values).toMatchObject({
+        rowHeight: 10,
+        horizontalMargin: 6,
+        verticalMargin: 6,
+        compactType: null,
+      });
+      expect(group("breakpoints").values.find((entry) => entry.key === "lg").value).toBe(1200);
+      expect(group("columns").values.find((entry) => entry.key === "lg").value).toBe(24);
+      expect(
+        config.designerSettings.find((entry) => entry.key === "parameters").values
+      ).toMatchObject({
+        orientation: "right",
+        floatingFilter: true,
+        enableApplyButton: true,
+      });
+    });
+
+    test("copies backend widget rectangles verbatim", () => {
+      const config = assembleInstantDashboardCreateConfig({ dashboardModel, steps });
+      const positions = config.gridItemsData.map((item) => ({
+        compType: item.compType,
+        position: item.initialPosition,
+      }));
+
+      const chart = positions.find((item) => item.compType === "dashboard-create-component");
+      expect(chart.position).toMatchObject({ x: 0, y: 10, w: 12, h: 40 });
+
+      const filter = positions.find((item) => item.compType === "filter-component");
+      expect(filter.position).toMatchObject({ x: 0, y: 10, w: 4, h: 4 });
+
+      const applyReset = positions.find((item) => item.compType === "apply-reset");
+      expect(applyReset.position).toMatchObject({ x: 16, y: 10, w: 3, h: 4 });
+    });
+
+    test("does not shift backend coordinates on the client (packing is backend-owned)", () => {
+      const model = {
+        dashboard_config: dashboardConfig,
+        items: [
+          {
+            kind: "instant",
+            chat_sequence_id: 1,
+            component_id: "tile-1",
+            title: "Bookings",
+            layout: { x: 0, y: 4, w: 12, h: 40 },
+          },
+          {
+            kind: "instant.filter",
+            chat_sequence_id: 1,
+            component_id: "filter-1",
+            sourceItemId: "tile-1",
+            title: "Year",
+            layout: { x: 0, y: 0, w: 4, h: 4 },
+          },
+          {
+            kind: "apply-reset",
+            component_id: "apply-1",
+            layout: { x: 16, y: 0, w: 3, h: 4 },
+          },
+          {
+            kind: "instant",
+            chat_sequence_id: 2,
+            component_id: "tile-2",
+            title: "Revenue",
+            layout: { x: 0, y: 44, w: 12, h: 20 },
+          },
+        ],
+      };
+      const modelSteps = [
+        { index: 1, chat_seq_id: "1", report_model: { viz_model: { properties: { title: "Bookings" } } } },
+        { index: 2, chat_seq_id: "2", report_model: { viz_model: { properties: { title: "Revenue" } } } },
+      ];
+      const config = assembleInstantDashboardCreateConfig({ dashboardModel: model, steps: modelSteps });
+      const byTitle = (title) => config.gridItemsData.find(
+        (item) => item.reportInfo?.component_id === title || item.reportInfo?.title === title
+      );
+      const positionOf = (item) => config.layout.find((entry) => entry.i === item.id);
+
+      // The client must not reflow: backend coordinates pass through
+      // unchanged (the backend packs/shifts widgets server-side).
+      const filter = config.gridItemsData.find((item) => item.compType === "filter-component");
+      expect(filter.initialPosition).toMatchObject({ x: 0, y: 0, w: 4, h: 4 });
+      expect(positionOf(filter)).toMatchObject({ x: 0, y: 0, w: 4, h: 4 });
+      const applyReset = config.gridItemsData.find((item) => item.compType === "apply-reset");
+      expect(applyReset.initialPosition).toMatchObject({ x: 16, y: 0, w: 3, h: 4 });
+
+      const bookings = byTitle("tile-1");
+      expect(bookings.initialPosition).toMatchObject({ x: 0, y: 4, w: 12, h: 40 });
+      expect(positionOf(bookings)).toMatchObject({ x: 0, y: 4, w: 12, h: 40 });
+      const revenue = byTitle("tile-2");
+      expect(revenue.initialPosition).toMatchObject({ x: 0, y: 44, w: 12, h: 20 });
+      expect(positionOf(revenue)).toMatchObject({ x: 0, y: 44, w: 12, h: 20 });
+    });
+
+    test("maps the backend contract onto base grid settings", () => {
+      const settings = applyBackendLayoutToGridSettings(
+        [
+          { key: "columns", values: [{ key: "lg", value: 12 }] },
+          {
+            key: "breakpoints",
+            values: [{ key: "lg", value: 1200 }, { key: "sm", value: 768 }],
+          },
+          { key: "grid", values: { rowHeight: 100, horizontalMargin: 10 } },
+          { key: "theme", values: { appliedTheme: "" } },
+        ],
+        dashboardConfig,
+      );
+      expect(settings.find((entry) => entry.key === "columns").values[0].value).toBe(24);
+      expect(settings.find((entry) => entry.key === "breakpoints").values[1].value).toBe(768);
+      expect(settings.find((entry) => entry.key === "grid").values).toMatchObject({
+        rowHeight: 10,
+        horizontalMargin: 6,
+        verticalMargin: 6,
+      });
+      expect(settings.find((entry) => entry.key === "theme").values).toMatchObject({
+        appliedTheme: "Corporate Pro",
+        density: "compact",
+      });
     });
   });
 });

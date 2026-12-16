@@ -67,7 +67,7 @@
   }
 
   .react-grid-item.react-grid-placeholder {
-    background: $hi-light-blue;
+    background: var(--hi-primary-color, $hi-light-blue);
     opacity: 0.2;
     transition-duration: 100ms;
     z-index: 2;
@@ -260,7 +260,7 @@
     border-radius: 7px;
     outline: none;
     border-color: $hi-blue;
-    box-shadow: 0 0 10px $hi-blue;
+    box-shadow: 0 0 10px var(--hi-primary-color, $hi-blue);
   }
   .hi-grid-item-open-mode-options {
     position: absolute;
@@ -319,6 +319,17 @@
 }
 
 .dashboard-json-editor-drawer {
+	// Same type as the drawer title. The switch sits between the two labels.
+	.dashboard-json-editor-title {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		font-size: 16px;
+		font-weight: 500;
+		line-height: 22px;
+		color: rgba(0, 0, 0, 0.85);
+	}
+
 	.ant-drawer-body {
 		padding: 0;
 		height: calc(100% - 55px);

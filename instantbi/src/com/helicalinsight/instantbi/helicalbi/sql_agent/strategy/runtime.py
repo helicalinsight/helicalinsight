@@ -40,29 +40,26 @@ class PublicPersonaProjector:
 
 
 class PlanRuntimeResolver:
-    """Hydrate layout/color from the catalog using the stored template name."""
+    """Hydrate layout/color from the catalog using the stored strategy id."""
 
     def resolve(self, plan: Mapping[str, Any] | None) -> dict[str, Any]:
         plan = plan if isinstance(plan, Mapping) else {}
         strategy_id = str(plan.get("strategy_id") or "").strip()
-        template_id = str(plan.get("template_id") or "").strip()
-        if not strategy_id and not template_id:
+        if not strategy_id:
             return {
-                "template_id": "",
                 "layout_guidance": str(plan.get("layout_guidance") or plan.get("layout") or ""),
                 "color_guidance": str(plan.get("color_guidance") or ""),
                 "design_application": str(plan.get("design_application") or ""),
             }
-        catalog = get_strategy(strategy_id) if strategy_id else {}
-        layout = str(
-            plan.get("layout_guidance")
-            or plan.get("layout")
-            or catalog.get("layout")
-            or catalog.get("layout_guidance")
-            or ""
-        )
+        catalog = get_strategy(strategy_id)
+        # The catalog strategy layout is authoritative; plan-specific
+        # guidance is appended, never allowed to replace it.
+        catalog_layout = str(catalog.get("layout") or catalog.get("layout_guidance") or "")
+        plan_layout = str(plan.get("layout_guidance") or plan.get("layout") or "")
+        layout = catalog_layout or plan_layout
+        if catalog_layout and plan_layout and plan_layout not in catalog_layout:
+            layout = f"{catalog_layout} Plan-specific: {plan_layout}"
         return {
-            "template_id": template_id or str(catalog.get("template_id") or ""),
             "layout_guidance": layout,
             "color_guidance": str(plan.get("color_guidance") or catalog.get("color_guidance") or ""),
             "design_application": str(
@@ -130,7 +127,7 @@ def public_persona(persona: Mapping[str, Any] | None) -> dict[str, Any]:
 
 
 def resolve_plan_runtime(plan: Mapping[str, Any] | None) -> dict[str, Any]:
-    """Hydrate layout/color from the catalog using the stored template name."""
+    """Hydrate layout/color from the catalog using the stored strategy id."""
     return _RUNTIME.resolve(plan)
 
 

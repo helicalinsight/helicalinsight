@@ -15,6 +15,26 @@ export class InstantDashboardGridSpacing {
 
   static BORDER_ENABLE = false;
 
+  /**
+   * Backend-authored density dashboards carry their own grid values. Applying
+   * the legacy spacing or the filter compactor on top would change coordinates
+   * the backend already resolved.
+   */
+  static isBackendConfig(dashboardConfig = {}) {
+    if (dashboardConfig?.layoutMode === "backend") return true;
+    const gridSettings = Array.isArray(dashboardConfig?.gridSettings)
+      ? dashboardConfig.gridSettings
+      : [];
+    const theme = gridSettings.find((entry) => entry?.key === "theme")?.values || {};
+    if (theme.density) return true;
+    const grid = gridSettings.find((entry) => entry?.key === "grid")?.values || {};
+    const columns = gridSettings.find((entry) => entry?.key === "columns")?.values || [];
+    const lg = columns.find((entry) => entry?.key === "lg")?.value;
+    if (grid.rowHeight != null && Number(grid.rowHeight) !== 100) return true;
+    if (lg != null && Number(lg) !== 12) return true;
+    return false;
+  }
+
   static settingUpdates() {
     const spacing = InstantDashboardGridSpacing.DEFAULTS;
     return [
@@ -26,12 +46,16 @@ export class InstantDashboardGridSpacing {
     ];
   }
 
-  static apply(dispatch) {
+  static apply(dispatch, dashboardConfig = {}) {
     if (typeof dispatch !== "function") return;
+    if (InstantDashboardGridSpacing.isBackendConfig(dashboardConfig)) return;
     dispatch(updateGridSettings(InstantDashboardGridSpacing.settingUpdates()));
   }
 
   static withConfig(dashboardConfig = {}) {
+    if (InstantDashboardGridSpacing.isBackendConfig(dashboardConfig)) {
+      return dashboardConfig;
+    }
     const compacted = InstantFilterLayoutCompactor.compact(dashboardConfig);
     const gridSettings = Array.isArray(compacted.gridSettings)
       ? compacted.gridSettings.map((entry) => {

@@ -20,7 +20,8 @@ import {
   HIScheduling,
   HIAdfs,
   HIRecycleBin,
-  HIConfigurations
+  HIConfigurations,
+  HIAppearance
 } from "..";
 import InstantBISettingsEditor from "../components/hi-configurations/components/InstantBISettingsEditor";
 import TokenUsageDashboard from "../components/hi-management/Components/TokenUsage/TokenUsageDashboard";
@@ -104,6 +105,14 @@ const HIAdminTabs = () => {
     tutorialElementKey: "hi-instant-bi-admin",
   };
 
+  // Appearance (System / Chart Themes) sits right after Instant BI.
+  const appearanceTab = {
+    tab: "Appearance",
+    labelKey: "settings:APPEARANCE",
+    tabPath: "/appearance",
+    tutorialElementKey: "hi-appearance",
+  };
+
   const tabsData = [
     {
       tab: "User Management",
@@ -136,6 +145,7 @@ const HIAdminTabs = () => {
       tutorialElementKey: "hi-audit",
     },
     ...(showInstantBITab ? [instantBITab] : []),
+    appearanceTab,
     ...(showConfigurationsTab ? [configurationsTab] : []),
   ];
 
@@ -195,7 +205,7 @@ const HIAdminTabs = () => {
                     "menu-last-item":
                       eachData.tab === "Adfs" ||
                       (eachData.tab === "Configurations" && !saml?.enabled) ||
-                      (eachData.tab === "Instant BI" &&
+                      (eachData.tab === "Appearance" &&
                         !showConfigurationsTab &&
                         !saml?.enabled),
                   })}
@@ -258,6 +268,9 @@ const HIAdminTabs = () => {
           </Route>
           <Route path={`${path}/audit`}>
             <TokenUsageDashboard apiRef={apiRef} handleAbort={handleAbort} />
+          </Route>
+          <Route path={`${path}/appearance`}>
+            <HIAppearance />
           </Route>
           {showInstantBITab && (
             <Route path={`${path}/instantbi`}>

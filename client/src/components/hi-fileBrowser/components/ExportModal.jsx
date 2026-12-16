@@ -6,6 +6,7 @@ import { fileBrowserActions } from "../../../redux/actions";
 import requests from "../../../base/requests";
 import notify from "../../hi-notifications/notify";
 import DownloadProgressModal from "../../common/download-progress-modal";
+import { themeColor } from "../../../theme/themeStyle";
 
 const BASE_OPTIONS = ["File and Folder", "Datasources", "Recycle Bin", "Share Details", "Schedules"];
 const EXPORT_EVERYTHING_OPTION = "Export everything";
@@ -120,7 +121,7 @@ const ExportModal = (props) => {
       <Row data-testid="hi-file-browser-export" gutter={[16, 16]}>
         {recordData.path && (
           <Col span={24}>
-            <span style={{ color: "#000000", opacity: "45%" }}> {recordData.path}</span>
+            <span style={{ color: themeColor("fg", "#000000"), opacity: "45%" }}> {recordData.path}</span>
           </Col>
         )}
         <Col span={9}>

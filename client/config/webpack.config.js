@@ -122,6 +122,10 @@ module.exports = function (webpackEnv) {
           // https://github.com/facebook/create-react-app/issues/2677
           ident: 'postcss',
           plugins: () => [
+            // Wraps hard-coded colors in app styles with --hi-* theme variables
+            // (original color kept as fallback, node_modules excluded). The
+            // Light theme defines no variables, so its output is unchanged.
+            require('./postcss-theme-tokens')(),
             // Auto-generates [dir="rtl"] mirror overrides for app styles
             // (node_modules excluded). LTR output is left untouched.
             require('./postcss-rtl-override')(),

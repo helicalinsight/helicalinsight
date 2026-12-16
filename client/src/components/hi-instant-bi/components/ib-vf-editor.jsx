@@ -1,5 +1,5 @@
 import { InfoCircleOutlined, CloseOutlined } from "@ant-design/icons";
-import Editor from "@monaco-editor/react";
+import Editor from "../../../theme/ThemedEditor";
 import { Button, Carousel, Row, Space, Tooltip, Typography } from "antd";
 import { useTranslation } from "react-i18next";
 import { monacoReactCodeEditorOptions } from "../../hi-reports/utils/constants";

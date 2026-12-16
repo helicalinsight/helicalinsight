@@ -441,6 +441,14 @@ export const updateReportProperty = (data) => {
 		payload: data
 	};
 };
+// Dispatching this directly is only for hreport internals. Dashboard theme
+// changes must go through the hreport bridge (`applyDashboardThemeToReports`).
+export const updateDashboardThemeColors = (data) => {
+	return {
+		type: actionTypes.UPDATE_DASHBOARD_THEME_COLORS,
+		payload: data
+	};
+};
 export const updateReportLayout = (data) => {
 	return {
 		type: actionTypes.UPDATE_REPORT_LAYOUT,

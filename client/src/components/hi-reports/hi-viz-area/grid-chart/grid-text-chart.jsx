@@ -10,6 +10,7 @@ import {
 } from "../../hi-editing-area/utils/property-utils";
 import randomColor from "randomcolor";
 import { getGridChartColorSchemeFromPalette } from "../utils/grid-chart-utils";
+import { getTableTextColor } from "../../../../theme/chartTheme";
 
 const GridTextChart = (props) => {
   const {
@@ -106,7 +107,8 @@ const GridTextChart = (props) => {
     shapeLegend,
     sizeLegend,
   };
-  let textColor = "#000";
+  // Muze draws the text itself: resolved theme color (black in Light).
+  let textColor = getTableTextColor("#000");
 
   return (
     <Canvas ref={canvasRef} {...textCanvasProps}>

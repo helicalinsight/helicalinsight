@@ -507,8 +507,60 @@ describe("getDashboardConfig function", () => {
   test("get group", () => {
     const dispatch = jest.fn();
     let options = getGroup({ type: "grid", dispatch })
-    expect(options.length).toBe(8);
+    expect(options.length).toBe(9);
     let addOption = options.find((option) => option.key === "add");
     expect(addOption.children.length).toBe(5);
+    // Theme is added as a dashboard-level settings group.
+    expect(options.map((option) => option.key).slice(-2)).toEqual([
+      "advanced",
+      "theme",
+    ]);
+  })
+
+  test("keeps the drawer theme slot after columns and breakpoints", () => {
+    // The dashboard drawer destructures the result in `type` order and skips
+    // the manually rendered columns/breakpoints slots.
+    const config = getPropertyPaneItemsConfig({
+      array: [{ key: "theme", values: { appliedTheme: "Corporate Pro" } }],
+      type: [
+        "header",
+        "shadow",
+        "background",
+        "border",
+        "html",
+        "css",
+        "javascript",
+        "grid",
+        "columns",
+        "breakpoints",
+        "theme",
+      ],
+    });
+
+    expect(config).toHaveLength(11);
+    const themeItems = config[10];
+    expect(themeItems).toEqual([
+      expect.objectContaining({
+        key: "appliedTheme",
+        groupId: "theme",
+        elementType: "Select",
+      }),
+      expect.objectContaining({
+        key: "density",
+        groupId: "theme",
+        elementType: "Select",
+      }),
+    ]);
+    // "None" is always the first option so a dashboard can clear its theme.
+    expect(themeItems[0].options[0]).toMatchObject({ value: "" });
+    // Density "None" comes from the theme catalog and is the default selection.
+    expect(themeItems[1].values.map((option) => option.key)).toEqual([
+      "none",
+      "roomy",
+      "cozy",
+      "compact",
+    ]);
+    expect(themeItems[1].values[0]).toMatchObject({ label: "None" });
+    expect(themeItems[1].value).toBe("none");
   })
 });

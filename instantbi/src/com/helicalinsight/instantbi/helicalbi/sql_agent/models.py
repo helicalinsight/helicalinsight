@@ -21,8 +21,8 @@ class DashboardChartSpec(BaseModel):
     """One planned chart or lookup the execute phase should build."""
 
     level: str = Field(
-        default="middle",
-        description="Layout band: top, middle, bottom, primary, supporting, or detail.",
+        default="L1",
+        description="Hierarchy level: L0 (aggregate KPIs), L1 (breakdowns/drill-downs), or L2 (trends/deep-dive).",
     )
     title: str = Field(description="Short tile title for the dashboard.")
     question: str = Field(description="Focused sub-question for generate_sql / build_report.")
@@ -129,10 +129,6 @@ class InvestigationPlan(BaseModel):
         description="How the layout should look (KPI band, drill-down, MECE cards, alerts, ...).",
     )
     charts: List[DashboardChartSpec] = Field(default_factory=list)
-    template_id: str = Field(
-        default="",
-        description="Layout template name from the strategy catalog (e.g. analytical-grid).",
-    )
     layout_guidance: str = Field(default="", description="Grid placement guidance for the layout step.")
     color_guidance: str = Field(
         default="",

@@ -50,6 +50,7 @@ import {
   replaceReportId,
   storeFiltersList,
   updateDashboardInstantSubject,
+  updateDashboardInstantDashboard,
 } from "../redux/actions/dashboard-designer.actions";
 import { updateReportsRefresh } from "../redux/actions/dashboard.actions";
 import Draggable from "react-draggable";
@@ -72,7 +73,10 @@ import TutorialInfo from "../components/common/hi-tutorial";
 import { validateDesignerName } from "./utils/helperMethods";
 import { routesUrl } from "../app/constants";
 import createIBDashboardBridge from "../components/bridges/dashboard/dashboard-bridge";
-import { applyInstantDashboardGridSpacing } from "../components/bridges/dashboard/dashboard-bridge";
+import {
+  applyDashboardThemeMode,
+  applyInstantDashboardGridSpacing,
+} from "../components/bridges/dashboard/dashboard-bridge";
 import { consumeConvertDashboardSeed } from "../components/hi-instant-bi/utils/convert-sql-to-hr-save";
 import {
   INSTANT_EDIT_MODE,
@@ -409,7 +413,8 @@ const DashboardDesigner = (props) => {
     (async () => {
       dispatch(loadReportsFromLocalStorage({ reports: seed.hreportConfig }))
       dispatch(storeDashboardConfig({ ...seed.dashboardConfig, designerMode: INSTANT_EDIT_MODE }));
-      applyInstantDashboardGridSpacing(dispatch);
+      applyInstantDashboardGridSpacing(dispatch, seed.dashboardConfig);
+      applyDashboardThemeMode(dispatch, seed.dashboardConfig);
       dispatch(setPreviewMode(false));
       const gridItemsFiltersInfo = seed?.gridItemsFiltersInfo || []
       gridItemsFiltersInfo.forEach((item) => {
@@ -417,6 +422,13 @@ const DashboardDesigner = (props) => {
       })
       const subject = seed.subject || {};
       dispatch(updateDashboardInstantSubject(subject));
+      if (seed.dashboardModel && typeof seed.dashboardModel === "object") {
+        dispatch(updateDashboardInstantDashboard({
+          dashboardModel: seed.dashboardModel,
+          steps: Array.isArray(seed.steps) ? seed.steps : [],
+          questionsHistory: Array.isArray(seed.questionsHistory) ? seed.questionsHistory : [],
+        }));
+      }
 
       // let reportMetadata = null;
       // if (subject.metadataFileName && subject.location) {
@@ -735,7 +747,7 @@ const DashboardDesigner = (props) => {
     dispatch(fileBrowserActions.setShowFileBrowser(true));
   };
 
-  const saveDashboardWithInteractions = ({ dirPath, dashName, uuid }) => {
+  const saveDashboardWithInteractions = ({ dirPath, dashName, uuid, isSaveAs = false }) => {
     let itemsToSave = gridItemsData;
     if (isInstantEditMode(designerMode)) {
       itemsToSave = syncInstantDashboardChartInteractions(gridItemsData);
@@ -778,7 +790,10 @@ const DashboardDesigner = (props) => {
       toggleIframes,
       dispatch,
       Notify,
-      uuid: uuid || dashboardUUID,
+      // Save As must not send the existing dashboard uuid: the server
+      // treats a present uuid as a regular save (update existing file)
+      // instead of creating the new file from dir/fileName.
+      uuid: isSaveAs ? undefined : (uuid || dashboardUUID),
       instantSubject: dashboardInstantSubject,
     });
   };
@@ -824,6 +839,7 @@ const DashboardDesigner = (props) => {
     saveDashboardWithInteractions({
       dirPath: dir.path,
       dashName: fileName,
+      isSaveAs: true,
     });
   };
   const onDragFb = (_, d) => {

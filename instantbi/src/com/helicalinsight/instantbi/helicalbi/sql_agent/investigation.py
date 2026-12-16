@@ -66,7 +66,6 @@ _PUBLIC_PLAN_KEYS = (
     "persona",
     "tier",
     "strategy_id",
-    "template_id",
     "domain",
     "topics",
     "original_question",
@@ -81,7 +80,6 @@ def plan_to_public_dict(plan: Any) -> dict[str, Any]:
     """Project an InvestigationPlan (model or dict) to the API-safe subset."""
     raw = plan.model_dump() if hasattr(plan, "model_dump") else dict(plan or {})
     public = {key: raw.get(key) for key in _PUBLIC_PLAN_KEYS if key in raw}
-    public.setdefault("template_id", "")
     public.setdefault("strategy_id", "")
     public.setdefault("charts", [])
     public.setdefault("analytical_operations", [])
@@ -178,13 +176,10 @@ def create_and_store_plan(
             "strategy_id": applied_id,
         }
         persona = attach_strategy(persona, strategy)
-    if not plan_dict.get("template_id") and applied_id:
-        plan_dict["template_id"] = str(get_strategy(applied_id).get("template_id") or "")
     strategy_selection = dict(strategy.get("selection") or {})
     strategy_detail = {
         "id": str(strategy.get("id") or applied_id or ""),
         "name": strategy.get("name") or strategy.get("label") or "",
-        "template_id": strategy.get("template_id") or plan_dict.get("template_id") or "",
         "selection": strategy_selection,
         "reason": strategy_selection_reason(strategy),
     }
@@ -210,12 +205,11 @@ def create_and_store_plan(
     }
     save_plan(thread_id, chat_seq_id, record)
     logger.info(
-        "Stored dashboard plan thread=%s seq=%s persona=%s strategy=%s template=%s charts=%s topics=%s",
+        "Stored dashboard plan thread=%s seq=%s persona=%s strategy=%s charts=%s topics=%s",
         thread_id,
         chat_seq_id,
         public_persona_view.get("name"),
         strategy_id,
-        plan_dict.get("template_id"),
         len(plan_dict.get("charts") or []),
         plan_dict.get("topics"),
     )

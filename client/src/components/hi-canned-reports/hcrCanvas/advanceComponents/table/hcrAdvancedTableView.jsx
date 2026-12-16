@@ -24,12 +24,13 @@ const CategoryNode = ({ node }) => {
 
 const HCRAdvancedTable = (props = {}) => {
     const { data = {} } = props || {}
-    const { bands = {}, columnOrder = [], cells = {}, nodes = {}, tableConfig: hcrTableConfig = {}, isAppliedClicked, id } = data || {}
+    const { bands = {}, columnOrder = [], cells = {}, nodes = {}, tableConfig: hcrTableConfig = {}, isAppliedClicked, id, applyDefaultBorders = true } = data || {}
     const availableBands = getActiveBands(bands, cells);
 
     const { borderStyle = "all", bordersColor = "#000000" } = hcrTableConfig || {}
+    const appliedBorderStyle = applyDefaultBorders ? borderStyle : "none";
     const outsideBorderStyle = {
-        borderColor: borderStyle === "outside" ? bordersColor : "transparent"
+        borderColor: appliedBorderStyle === "outside" ? bordersColor : "transparent"
     }
     const activeTab = useSelector((state) => state.cannedReports.present.hcrTabData.panes.find(
         (pane) => pane.key === state.cannedReports.present.hcrTabData.activeKey
@@ -79,7 +80,7 @@ const HCRAdvancedTable = (props = {}) => {
 
     return (
         <table
-            className={`hcr-table hcr-table-view-mode ${borderStyle}`}
+            className={`hcr-table hcr-table-view-mode ${appliedBorderStyle}`}
             style={isAppliedClicked ? outsideBorderStyle : {}}
         >
             <tbody>

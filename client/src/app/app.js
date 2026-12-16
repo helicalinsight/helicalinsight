@@ -1,41 +1,40 @@
-import React, { useEffect, useRef, useState } from "react";
-import { Provider } from "react-redux";
-import reducers from "../redux/index";
-import { message } from "antd";
-import { configureStore } from "@reduxjs/toolkit";
-import axios from "axios";
-import { DndProvider } from "react-dnd";
-import { HTML5Backend } from "react-dnd-html5-backend";
-import { handleAuthDetails, handleAxiosObject } from "./helperMethods";
-import { HIRouter } from "../pages";
-import "./app.scss";
-import "./app-print.scss";
-import qs from "qs";
-import ErrorBoundry from "../errorBoundry/ErrorBoundry";
-import HIAxios from "./HiAxios";
-import I18nProvider from "../i18n/I18nProvider";
-import i18n from "../i18n";
-import { normalizeLanguage } from "../i18n/direction";
+import React, { useEffect, useRef, useState } from 'react';
+import { Provider } from 'react-redux';
+import reducers from '../redux/index';
+import { message } from 'antd';
+import { configureStore } from '@reduxjs/toolkit';
+import axios from 'axios';
+import { DndProvider } from 'react-dnd';
+import { HTML5Backend } from 'react-dnd-html5-backend';
+import { handleAuthDetails, handleAxiosObject } from './helperMethods';
+import { HIRouter } from '../pages';
+import './app.scss';
+import './app-print.scss';
+import qs from 'qs';
+import ErrorBoundry from '../errorBoundry/ErrorBoundry';
+import HIAxios from './HiAxios';
+import I18nProvider from '../i18n/I18nProvider';
+import ThemeProvider from '../theme/ThemeProvider';
+import ThemeIdentitySync from '../theme/ThemeIdentitySync';
+import i18n from '../i18n';
+import { normalizeLanguage } from '../i18n/direction';
+import {
+  ReportModelSchemaPage,
+  isReportModelSchemaRoute,
+} from '../components/common/report-modal/ReportModelSchemaPage';
+import {
+  HcrModelSchemaPage,
+  isHcrModelSchemaRoute,
+} from '../components/common/report-modal/HcrModelSchemaPage';
 
-var r = document.querySelector(":root");
-function LightenDarkenColor(col, amt) {
-  var num = parseInt(col, 16);
-  var r = (num >> 16) + amt;
-  var b = ((num >> 8) & 0x00ff) + amt;
-  var g = (num & 0x0000ff) + amt;
-  var newColor = g | (b << 8) | (r << 16);
-  return "#" + newColor.toString(16);
-}
-let mainColor = "337ab7";
-r.style.setProperty("--ant-primary-color", LightenDarkenColor(mainColor, 0));
-r.style.setProperty(
-  "--ant-primary-color-hover",
-  LightenDarkenColor(mainColor, 40)
-);
+// The --ant-primary-color / --ant-primary-color-hover overrides that used to be
+// set here (from "337ab7") had no visible effect with the static antd.css.
+// antd.variable.css now reads those variables, so setting them would recolor
+// the Light theme; primary colors are owned by src/theme (ConfigProvider.config).
 
 const App = ({ auth, report, baseURL, intial_hreport_state, locale }) => {
   const [isAuthDetailsCheck, setIsAuthDetailsCheck] = useState(false);
-  const queryString = window.location.hash?.split("?")[1] || "";
+  const queryString = window.location.hash?.split('?')[1] || '';
   let parameters = qs.parse(queryString);
   let { authToken, ...rest } = parameters;
 
@@ -72,13 +71,15 @@ const App = ({ auth, report, baseURL, intial_hreport_state, locale }) => {
       serialize: {
         options: {
           undefined: true,
-          function: function (fn) { return fn.toString() }
-        }
-      }
-    }
+          function: function (fn) {
+            return fn.toString();
+          },
+        },
+      },
+    },
   });
 
-  if (process.env.NODE_ENV === "development") {
+  if (process.env.NODE_ENV === 'development') {
     window.store = store;
   }
 
@@ -87,24 +88,42 @@ const App = ({ auth, report, baseURL, intial_hreport_state, locale }) => {
     // top: 500,
   });
 
+  const isReportSchemaViewerRoute = isReportModelSchemaRoute();
+  const isHcrSchemaViewerRoute = isHcrModelSchemaRoute();
+  const isSchemaViewerRoute =
+    isReportSchemaViewerRoute || isHcrSchemaViewerRoute;
+
   useEffect(() => {
+    if (isSchemaViewerRoute) return;
     if (auth && auth.embedMode === false) {
       setIsAuthDetailsCheck(true);
     } else {
       setIsAuthDetailsCheck(handleAuthDetails({ auth, report }));
     }
-  }, []);
+  }, [isSchemaViewerRoute]);
+
+  if (isSchemaViewerRoute) {
+    // Same theme state as the rest of the app (live theme changes included).
+    return (
+      <ThemeProvider>
+        <ReportModelSchemaPage />
+      </ThemeProvider>
+    );
+  }
 
   return isAuthDetailsCheck ? (
-    <I18nProvider>
-      <DndProvider backend={HTML5Backend}>
-        <Provider store={store}>
-          <ErrorBoundry>
-            <HIRouter report={report} auth={auth} />
-          </ErrorBoundry>
-        </Provider>
-      </DndProvider>
-    </I18nProvider>
+    <ThemeProvider>
+      <I18nProvider>
+        <DndProvider backend={HTML5Backend}>
+          <Provider store={store}>
+            <ThemeIdentitySync />
+            <ErrorBoundry>
+              <HIRouter report={report} auth={auth} />
+            </ErrorBoundry>
+          </Provider>
+        </DndProvider>
+      </I18nProvider>
+    </ThemeProvider>
   ) : (
     <></>
   );

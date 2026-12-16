@@ -1,4 +1,5 @@
 import { cloneDeep } from "lodash-es";
+import { DEFAULT_DASHBOARD_THEME } from "./dashboard-template-catalog";
 
 //-------------------------------------------------     components initialPosition  ----------
 
@@ -221,6 +222,14 @@ export const gridSettingsConstants =  [
         tooltip: "Extra Extra Small Screens(xxs)",
       },
     ],
+  },
+  {
+    key: "theme",
+    values: {
+      // Name from dashboard-themes.json; the designer reducer applies it to
+      // the dashboard settings and every tile.
+      appliedTheme: DEFAULT_DASHBOARD_THEME,
+    },
   },
   {
     key: "grid",

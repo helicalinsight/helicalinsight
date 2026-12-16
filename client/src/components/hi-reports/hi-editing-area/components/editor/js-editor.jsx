@@ -11,6 +11,7 @@ import { generateReport } from '../../../utils/base';
 import { postExecutionVars, postFetchVars, preExecutionVars, preFetchVars } from '../../../utils/constants';
 import ShortCutText from "../../../../common/hi-shortcuts/hi-shortcuts";
 import { getRtlPlacement } from "../../../../../i18n/direction";
+import { themeColor } from "../../../../../theme/themeStyle";
 require('codemirror/mode/javascript/javascript');
 
 
@@ -79,8 +80,8 @@ const JsEditor = ({ getApi ,applyRef}) => {
                         return(
                             <div key={key} >
                                 <div><code>{key} </code> </div>
-                                <div style={{paddingInlineStart:"10px",color:"#777"}}  >{desc}</div>
-                                {example && <div style={{paddingInlineStart:"10px",color:"#555"}}>
+                                <div style={{paddingInlineStart:"10px",color:themeColor("fg", "#777")}}  >{desc}</div>
+                                {example && <div style={{paddingInlineStart:"10px",color:themeColor("fg", "#555")}}>
                                     {example.split("\n").map((line,i)=>{
                                         return(
                                             <div key={i}>

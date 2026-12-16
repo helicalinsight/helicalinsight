@@ -81,6 +81,9 @@ def _apply_viz_hint(work: dict[str, Any], chart: dict[str, Any]) -> dict[str, An
     if not hint:
         return work
     work["viz_hint"] = hint
+    # Planned hint survives the viz-selection LLM, which overwrites
+    # viz_hint with its own pick; the filler honors it when compatible.
+    work["planned_viz_hint"] = hint
     session = work.get("session_context")
     if not isinstance(session, dict):
         return work
@@ -88,6 +91,7 @@ def _apply_viz_hint(work: dict[str, Any], chart: dict[str, Any]) -> dict[str, An
     if isinstance(last, dict):
         last = dict(last)
         last["viz_hint"] = hint
+        last["planned_viz_hint"] = hint
         last["visualization"] = hint
         session["_last_sql_state"] = last
         work["session_context"] = session

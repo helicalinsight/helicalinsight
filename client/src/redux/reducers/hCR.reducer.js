@@ -1785,6 +1785,7 @@ export const hcrReducer = (state = initialStates.hcrInitialState, action) => {
                 } else {
                     if (!Array.isArray(action.payload) && typeof action.payload === "object" && action.payload !== null) {
                         reqPane.hcrDiagramNodesData = [...(action.payload.nodes || [])];
+                        if (action.payload.deleteAction) updateSubDataSets(reqPane, "removeUnused");
                     }
                 }
 
@@ -1797,6 +1798,7 @@ export const hcrReducer = (state = initialStates.hcrInitialState, action) => {
                     (node) => (node.id !== action.payload.nodeId)
                 );
                 reqPane.hcrDiagramNodesData = reqPane?.hcrDiagramNodesData?.filter((node) => node.parent !== action.payload.nodeId);
+                updateSubDataSets(reqPane, "removeUnused");
 
                 if (reqPane.canvasTabViews.views.find((view) => view.id === action.payload.nodeId)) {
                     reqPane.canvasTabViews.views = reqPane.canvasTabViews.views.filter((view) => view.id !== action.payload.nodeId)
@@ -1829,6 +1831,7 @@ export const hcrReducer = (state = initialStates.hcrInitialState, action) => {
                 reqPane.hcrDiagramNodesData = reqPane?.hcrDiagramNodesData?.filter(
                     (node) => !action.payload.includes(node.parent)
                 )
+                updateSubDataSets(reqPane, "removeUnused");
 
                 if (reqPane.canvasTabViews.views.find((view) => action.payload.includes(view.id))) {
                     reqPane.canvasTabViews.views = reqPane.canvasTabViews.views.filter((view) => !action.payload.includes(view.id))
@@ -2166,6 +2169,9 @@ export const hcrReducer = (state = initialStates.hcrInitialState, action) => {
                             return node
                         }
                     )
+                    if (actionType === "tableProperties") {
+                        updateSubDataSets(reqPane, "removeUnused");
+                    }
                 }
             });
         }
@@ -2275,6 +2281,9 @@ export const hcrReducer = (state = initialStates.hcrInitialState, action) => {
                             return node
                         }
                     )
+                    if (actionType === "crosstabProperties") {
+                        updateSubDataSets(reqPane, "removeUnused");
+                    }
                 }
             });
         }
@@ -2288,7 +2297,9 @@ export const hcrReducer = (state = initialStates.hcrInitialState, action) => {
                 }
                 if (reqPane) {
                     for (let key in reqPane) {
-                        reqPane[key] = action.payload[key] ?? reqPane[key]
+                        if (action.payload[key] !== undefined) {
+                            reqPane[key] = action.payload[key]
+                        }
                     }
                 }
             });

@@ -22,6 +22,7 @@ jest.mock("../../components/hi-instant-bi/utils/save-instant-dashboard", () => (
 }));
 
 const { exploreInstantDashboard } = require("../../components/hi-instant-bi/utils/explore-instant-dashboard");
+const { toEditableDashboardModel } = require("../../components/hi-dashboard-designer/components/json-editor/dashboard-json-utils");
 const {
   assembleInstantDashboardCreateConfig,
   getGridItemsFiltersSettings,
@@ -73,10 +74,12 @@ describe("exploreInstantDashboard", () => {
     });
 
     expect(result).toBe(true);
+    const editableModel = toEditableDashboardModel(dashboardModel);
     expect(assembleInstantDashboardCreateConfig).toHaveBeenCalledWith({
-      dashboardModel,
+      dashboardModel: editableModel,
       steps,
-      theme: dashboardModel.theme,
+      // No appliedTheme means no theme; the legacy theme object is passed through.
+      theme: editableModel.theme,
       questionsHistory,
       isStatic: false,
       reports,
@@ -89,9 +92,18 @@ describe("exploreInstantDashboard", () => {
     expect(persistConvertDashboardSeed).toHaveBeenCalledWith(
       {
         gridItemsData: [{ id: "tile-1" }],
+        // withInstantDashboardGridSpacing keeps the layout arrays on the seed.
+        layout: [],
+        designerLayout: [],
         designerMode: "instant-edit",
       },
-      { subject: { model: {} } },
+      {
+        subject: { model: {} },
+        // The model is persisted so the Spec drawer can switch to it.
+        dashboardModel: editableModel,
+        steps,
+        questionsHistory,
+      },
       reports,
       [{ reportId: "report-1" }],
     );

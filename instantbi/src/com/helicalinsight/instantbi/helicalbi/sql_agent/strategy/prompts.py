@@ -26,6 +26,8 @@ from helicalbi.sql_agent.constants import (
     KIND_DIMENSION,
     KIND_MEASURE,
     KIND_STRATEGY,
+    MIN_KPI_QUESTIONS,
+    MIN_SUPPORTING_QUESTIONS,
     OPERATION_DESCRIPTION_KEY,
     OPERATION_KEY,
     OPERATION_TYPE_KEY,
@@ -35,7 +37,6 @@ from helicalbi.sql_agent.constants import (
     STRATEGY_PROMPT_CHART_LINE,
     STRATEGY_PROMPT_PURPOSE,
     STRATEGY_PROMPT_SELECTED,
-    STRATEGY_PROMPT_TEMPLATE,
     STRATEGY_PROMPT_TITLE,
     THINK_PROMPT_ALLOWED_DIMENSIONS,
     THINK_PROMPT_ALLOWED_MEASURES,
@@ -86,26 +87,42 @@ class StrategyPromptBuilder:
         for index, chart in enumerate(charts, start=1):
             if not isinstance(chart, Mapping):
                 continue
-            chart_lines.append(
-                STRATEGY_PROMPT_CHART_LINE.format(
-                    index=index,
-                    level=chart.get("level") or DEFAULT_CHART_LEVEL,
-                    viz=chart.get("viz_hint") or DEFAULT_VIZ_HINT,
-                    purpose=chart.get("purpose") or DEFAULT_CHART_PURPOSE,
-                )
+            line = STRATEGY_PROMPT_CHART_LINE.format(
+                index=index,
+                level=chart.get("level") or DEFAULT_CHART_LEVEL,
+                viz=chart.get("viz_hint") or DEFAULT_VIZ_HINT,
+                purpose=chart.get("purpose") or DEFAULT_CHART_PURPOSE,
             )
+            anchor = str(chart.get("context_anchor") or "").strip()
+            if anchor:
+                line += f" (context_anchor: {anchor})"
+            chart_lines.append(line)
         return "\n".join(
             [
                 STRATEGY_PROMPT_SELECTED.format(strategy_id=strategy.get("id") or ""),
                 STRATEGY_PROMPT_TITLE.format(title=strategy.get("title") or ""),
-                STRATEGY_PROMPT_TEMPLATE.format(
-                    template_id=strategy.get("template_id") or ""
-                ),
                 STRATEGY_PROMPT_PURPOSE.format(
                     purpose=strategy.get("layout") or strategy.get("consulting_purpose") or ""
                 ),
                 STRATEGY_PROMPT_CHART_INTRO,
-                *(chart_lines or [PROMPT_NONE]),
+                *(
+                    [
+                        "Hierarchy: frame L0 slots as aggregate totals (single values, "
+                        "no dimension breakdown), L1 slots as breakdowns by one mutually "
+                        "exclusive dimension of the same measures, and L2 slots as "
+                        "time-series trends or deep-dive detail of those measures. "
+                        "Keep the same measures across levels so L1/L2 explain the L0 totals."
+                    ]
+                    + chart_lines
+                    if chart_lines
+                    else [PROMPT_NONE]
+                ),
+                (
+                    f"Question mix: frame at least {MIN_KPI_QUESTIONS} KPI questions "
+                    f"(aggregate totals over the filter dimensions in components, so one "
+                    f"filter set drives every KPI — never mention filters in question text) "
+                    f"plus at least {MIN_SUPPORTING_QUESTIONS} supporting breakdown/trend questions."
+                ),
             ]
         )
 

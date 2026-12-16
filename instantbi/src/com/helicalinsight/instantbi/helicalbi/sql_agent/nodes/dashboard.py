@@ -86,19 +86,37 @@ def _layout_box(item: dict[str, Any]) -> dict[str, Any] | None:
 
 
 def _viz_fingerprint(item: dict[str, Any]) -> tuple[Any, ...] | None:
-    """Same displayed chart: title, mark, and shelves. Empty when this is not a chart tile."""
+    """Same displayed chart: title, mark, and shelves. Empty when this is not a chart tile.
+
+    Works both on emitted dashboard items (report_model.viz_model + dashboard_model)
+    and on normalized chat items passed into the layout graph (top-level viz_model).
+    """
     model = item.get("dashboard_model") if isinstance(item.get("dashboard_model"), dict) else item
-    if Kind.wire(str(model.get("kind") or "")) != Kind.INSTANT:
+    raw_kind = model.get("kind")
+    if raw_kind is not None and Kind.wire(str(raw_kind)) != Kind.INSTANT:
         return None
     report = item.get("report_model") if isinstance(item.get("report_model"), dict) else {}
     viz = report.get("viz_model") if isinstance(report.get("viz_model"), dict) else {}
+    if not viz:
+        viz = item.get("viz_model") if isinstance(item.get("viz_model"), dict) else {}
+    if not viz:
+        nested = item.get("viz") if isinstance(item.get("viz"), dict) else {}
+        viz = nested.get("viz_model") if isinstance(nested.get("viz_model"), dict) else {}
+    if not isinstance(viz, dict) or not viz:
+        return None
     data = viz.get("data") if isinstance(viz.get("data"), dict) else {}
     chart = viz.get("chart") if isinstance(viz.get("chart"), dict) else {}
+    props = viz.get("properties") if isinstance(viz.get("properties"), dict) else {}
 
     def names(values: Any) -> tuple[str, ...]:
         return tuple(sorted(str(value).strip().lower() for value in (values or []) if str(value).strip()))
 
-    title = str(model.get("title") or "").strip().lower()
+    title = str(
+        model.get("title")
+        or props.get("title")
+        or item.get("user_query")
+        or ""
+    ).strip().lower()
     rows = names(data.get("rows"))
     columns = names(data.get("columns"))
     mark = str(chart.get("viz") or chart.get("mark") or "").strip().lower()
@@ -158,7 +176,29 @@ def _filter_invented_tiles(dashboard: dict[str, Any]) -> dict[str, Any]:
         item for item in (dashboard.get("items") or []) if isinstance(item, dict) and _keep_laid_out_item(item)
     ]
     kept = _drop_duplicate_charts(kept)
+    config = dashboard.get("dashboard_config")
+    group = config.get("filterGroup") if isinstance(config, dict) else None
+    # Always remove empty rows (between the filter row and every other
+    # widget row, too); the filter-group block moves as one reserved
+    # widget, so refresh its metadata from the shifted tiles afterwards.
     _compact_empty_rows(kept)
+    if isinstance(group, dict):
+        member_boxes = [
+            box
+            for item in kept
+            if isinstance((box := _layout_box(item)), dict)
+            and str((item.get("dashboard_model") or {}).get("kind") or item.get("kind") or "")
+            in {"instant.filter", "filter", "apply-reset"}
+        ]
+        if member_boxes:
+            group["x"] = min(int(box.get("x") or 0) for box in member_boxes)
+            group["y"] = min(int(box.get("y") or 0) for box in member_boxes)
+            group["w"] = max(
+                int(box.get("x") or 0) + int(box.get("w") or 0) for box in member_boxes
+            ) - group["x"]
+            group["h"] = max(
+                int(box.get("y") or 0) + int(box.get("h") or 0) for box in member_boxes
+            ) - group["y"]
     dashboard["items"] = kept
     dashboard.pop("layout", None)
     return dashboard
@@ -175,7 +215,6 @@ def dashboard_node(state: AgentState) -> Dict[str, Any]:
                 "chatid": thread_id,
                 "items": [],
                 "dashboard_config": {},
-                "templateId": "",
             }
         }
     items = _items_from_collected(state)
@@ -187,11 +226,13 @@ def dashboard_node(state: AgentState) -> Dict[str, Any]:
                 "chatid": thread_id,
                 "items": [],
                 "dashboard_config": {},
-                "templateId": "",
                 "error": "No visualizations were produced for the dashboard.",
             }
         }
 
+    # Dedupe before layout: the KPI row width is split across the KPI
+    # tiles that survive, so repeated KPI charts must not consume slots.
+    items = _drop_duplicate_charts(items)
     runtime = resolve_plan_runtime(state.get("investigation_plan") or {})
     result = invoke_dashboard_layout(
         {
@@ -208,7 +249,7 @@ def dashboard_node(state: AgentState) -> Dict[str, Any]:
             "chatid": thread_id,
             "user_query": state.get("original_question") or "",
             "layout_plan": runtime["layout_guidance"],
-            "templateId": runtime["template_id"],
+            "include_summary": not bool(state.get("flat_sql")),
             "domain": (state.get("investigation_plan") or {}).get("domain") or state.get("selected_domains") or [],
             "topics": (state.get("investigation_plan") or {}).get("topics") or state.get("selected_topics") or [],
         }
@@ -219,7 +260,6 @@ def dashboard_node(state: AgentState) -> Dict[str, Any]:
         "title": result.get("title") or state.get("original_question") or "",
         "items": result.get("items") or items,
         "dashboard_config": result.get("dashboard_config") or {},
-        "templateId": result.get("templateId") or runtime["template_id"] or "",
         "token_usage": result.get("token_usage") or {},
     }
     if result.get("error"):
